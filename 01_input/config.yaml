@@ -1,0 +1,997 @@
+---
+# ---------------------------------------------- #
+#                      META                      #
+# ---------------------------------------------- #
+meta:
+  engine: 4.3.0
+  version: 0.1.0
+  author: JackMatanky
+  name: jacked_rufous
+  ref: &kb_ref "Jacked Berryline v0.1.0"
+  full_name: &kb_full_name "Jacked Berryline: a Berryline Style Keyboard, on Steroids"
+  url: &kb_url https://github.com/JackMatanky/kb_jacked_berryline
+  preset:
+    $extends:
+      - settings.switch
+      - settings.key_diode
+      - settings.mcu
+      - settings.display
+      - settings.power
+      - settings.reset
+      - settings.battery_connector
+      - settings.trackpoint
+
+# ---------------------------------------------- #
+#                    SETTINGS                    #
+# ---------------------------------------------- #
+settings:
+  switch:
+    # $extends: presets.key.mx
+    $extends: presets.key.choc_v1
+    # $extends: presets.key.choc_v2
+    key_size_xo: 0.5(key_size_x)
+    key_size_yo: 0.5(key_size_y)
+    # Key Padding
+    key_pad: 4
+    key_pad_x: key_size_x + key_pad
+    key_pad_y: key_size_y + key_pad
+    key_pad_xo: 0.5(key_pad_x)
+    key_pad_yo: 0.5(key_pad_y)
+    key_dpad_x: key_size_x + 2(key_pad)
+    key_dpad_y: key_size_y + 2(key_pad)
+  key_diode:
+    # $extends: presets.key_diode.single
+    $extends: presets.key_diode.double
+    diode_size_x: 1.2 # Short Side
+    diode_size_y: 4.2 # Long Side
+    diode_size_xo: diode_size_x/2
+    diode_size_yo: diode_size_y/2
+    diode_smd_size_x: diode_size_x
+    diode_smd_size_y: 0.9
+  mcu:
+    # $extends: presets.mcu.nice_nano
+    $extends: presets.mcu.xiao
+    mcu_size_xo: 0.5(mcu_size_x)
+    mcu_size_yo: 0.5(mcu_size_y)
+    mcu_usb_conn_size_x: 8.94
+    mcu_usb_conn_size_y: 7.35
+  display:
+    $extends: presets.display.nice_view
+    # $extends: presets.display.other_display
+    oled_size_xo: 0.5(oled_size_x)
+    oled_size_yo: 0.5(oled_size_y)
+  power:
+    $extends: presets.power.smd_side
+    # $extends: presets.power.tht_top
+    power_size_xo: 0.5(power_size_x)
+    power_size_yo: 0.5(power_size_y)
+  reset:
+    $extends: presets.reset.smd_side
+    # $extends: presets.reset.tht_top
+    reset_size_xo: 0.5(reset_size_x)
+    reset_size_yo: 0.5(reset_size_y)
+  battery_connector:
+    $extends: presets.battery_connector.jst_2p_curved
+    # $extends: presets.battery_connector.jst_2p_straight
+    bat_size_xo: 0.5(bat_size_x)
+    bat_size_yo: 0.5(bat_size_y)
+  point_debugger:
+    enabled: true
+
+# ---------------------------------------------- #
+#                    PRESETS                     #
+# ---------------------------------------------- #
+presets:
+  # These presets provide different layout options
+  # Select a preset in the `settings` section above
+  # Note: The appropriate switch footprint will still need
+  #       to be set in the `pcb` section
+
+  # --------- Key And Keycap Measures ---------- #
+  # size: spacing between key centers
+  # column spread: horizontal spacing between keys (default: 19)
+  # row padding: vertical spacing between keys (default: 19)
+  # switch cutout: size of the hole in the PCB for the switch
+  #                (cherry, choc v2: 14, choc v1: 13.8)
+  # keycap: size of the keycap (cherry: 18 x 18, choc: 17.5 x 16.5)
+  key:
+    mx:
+      key_size_x: u # 19
+      key_size_y: u # 19
+      key_switch_cutout_x: 14
+      key_switch_cutout_y: 14
+      key_cap_x: 18
+      key_cap_y: 18
+      key_col_spread: 19
+      key_row_padding: 19
+    choc_v1:
+      key_size_x: cx # 18
+      key_size_y: cy # 17
+      key_switch_cutout_x: 13.8
+      key_switch_cutout_y: 13.8
+      key_cap_x: key_size_x - 0.5
+      key_cap_y: key_size_y - 0.5
+      key_col_spread: key_size_x + 0.5
+      key_row_padding: key_size_y + 0.5
+    choc_v2:
+      $extends: presets.key.choc_v1
+      key_size_x: u
+      key_size_y: u
+      key_cap_x: 18
+      key_cap_y: 18
+      key_col_spread: 19
+      key_row_padding: 19
+
+  key_diode:
+    single:
+      diode_shift_x: 0
+      diode_shift_y: 3.5
+      diode_matrix_rotate: 180
+    double:
+      diode_shift_x: 7.8
+      diode_shift_y: 0.25
+      diode_matrix_rotate: 270
+
+  mcu:
+    nice_nano: # nice!nano: 34.1 x 18.3 x 3.3 (mm)
+      mcu_size_x: 18.3
+      mcu_size_y: 34.1
+      mcu_usb_conn_size_x: 8.94
+      mcu_usb_conn_size_y: 7.35
+    xiao: # XIAO nRF52840: 20 x 17.5 x 3.3 (mm)
+      mcu_size_x: 20
+      mcu_size_y: 17.5
+      mcu_usb_conn_size_x: 8.94
+      mcu_usb_conn_size_y: 7.35
+
+  display:
+    nice_view: # nice!view: 36 x 14 x 2.9 (mm)
+      oled_size_x: 14
+      oled_size_y: 36
+      oled_jumper_x: 12.82
+      oled_jumper_y: 2.66
+      oled_jumper_shift_y: -16.7
+      # nice!view Screen Size: 25.3 x 10.8 (mm)
+      oled_screen_size_x: 10.8 # 14 - 1.6 - 1.6
+      oled_screen_size_y: 25.3 # 36 - (2.45 + 3.65) - (1.3 + 1.7 + 1.6)
+      oled_screen_size_xo: 0.5(oled_screen_size_x)
+      oled_screen_size_yo: 0.5(oled_screen_size_y)
+      # Screen Offset From Center
+      oled_screen_offset_x: 1.6
+      oled_screen_offset_top_y: 2.45 + 3.65 # = 6.1
+      oled_screen_offset_bot_y: 1.3 + 1.7 + 1.6 # = 4.6
+      oled_screen_shift_x: 0
+      oled_screen_shift_y: oled_size_y/2 - (oled_screen_size_yo + oled_screen_offset_top_y)
+
+  power:
+    smd_side: # 3.0 ± 0.05 x 8.3
+      power_size_x: 4.55 # Footprint size
+      power_size_y: 8.8 # Footprint size; switch side
+
+  reset:
+    smd_side:
+      reset_size_x: 5.5 # Footprint; Actual height: 4.7
+      reset_size_y: 3.4 # Footprint; Actual width: 2.9
+    tht_top:
+      reset_size_x: 6.5 # Footprint; Actual height: 4.7
+      reset_size_y: 3.4 # Footprint; Actual width: 2.9
+
+  battery_connector:
+    jst_2p_curved: # JST 2P Curved Needle
+      # Footprint center at (3.45, 1.85)
+      bat_size_x: 6.9 # Footprint; Actual width: 4.5 ± 0.2
+      bat_size_y: 10.35 # Footprint; Actual height: 6.1 ± 0.1
+      bat_main_size_y: 3.7
+      bat_sec_size_y: bat_size_y - bat_main_size_y
+      bat_main_size_yo: 0.5(bat_main_size_y)
+      bat_sec_size_yo: 0.5(bat_sec_size_y)
+    jst_2p_straight: # JST 2P Straight Needle
+      bat_size_x: 6.9 # Footprint; Actual width: 4.5 ± 0.2
+      bat_size_y: 8.75 # Footprint; Actual height: 4.5 ± 0.1
+    molex_2p: # Molex PicoBlade 2P
+      bat_size_x: 6.5 # Footprint; Actual width: 4.0 ± 0.1
+      bat_size_y: 7.25 # Footprint; Actual height: 3.5 ± 0.1
+
+# ---------------------------------------------- #
+#                     UNITS                      #
+# ---------------------------------------------- #
+units:
+  $extends: meta.preset
+
+  # -------- Overrides of Preset Values -------- #
+  # Switch plate cutout (preset choc_v1: 13.8)
+  key_switch_cutout_x: 13.9
+  key_switch_cutout_y: 13.9
+  # XIAO is placed rotated 90 degrees (preset: 20 x 17.5)
+  mcu_size_x: 17.5
+  mcu_size_y: 20
+  # nice!view jumper height (preset: 2.66)
+  oled_jumper_y: 2.6
+  # Reset switch is placed rotated 90 degrees (preset smd_side: 5.5 x 3.4)
+  reset_size_x: 3.4
+  reset_size_y: 5.5
+  # Diode offsets (preset double: 7.8, 0.25)
+  diode_shift_x: 8.25
+  diode_shift_y: 1.5
+
+  key_rotate: 180
+
+  # Column Stagger
+  ring_col_stagger: 5(key_size_x)/8
+  middle_col_stagger: (key_size_x)/3
+  index_col_stagger: -2(key_size_x)/5
+  inner_col_stagger: -5(key_size_x)/9
+  thumb_col_stagger: -(key_size_x)/8
+
+  # Thumb
+  thumb_offset_x: 15.55
+  thumb_offset_y: -25
+  thumb_out_splay: -18
+  thumb_in_splay: -13
+  thumb_in_spread: key_size_x + 1.75
+
+  # Key Diodes
+  diode_shift_row_net_x: 7.75
+  diode_shift_row_net_y: 4.5
+  diode_shift_colrow_x: 3.5
+  diode_shift_colrow_y: -1.5
+
+  via_colrow_shift_x: 0
+  via_colrow_shift_y: -2.5
+  via_col_net_shift_x: 0
+  via_col_net_shift_y: -3.6
+
+  # ------------------- MCU -------------------- #
+  mcu_spacing_left: 1.5
+  mcu_spacing_right: 0.75
+  mcu_shift_x: key_size_xo + mcu_size_xo + mcu_spacing_left
+  mcu_shift_y: key_size_y - mcu_size_yo
+  mcu_right_board_shift_x: mcu_size_xo + mcu_spacing_right
+  mcu_top_left_board_shift_x: mcu_spacing_left - mcu_size_xo - 4
+  mcu_top_board_shift_y: mcu_size_yo + 1.45
+  mcu_bottom_board_shift_y: -(mcu_size_yo)
+
+  # --------------- OLED Display --------------- #
+  oled_shift_x: 0
+  oled_shift_y: mcu_size_yo - (oled_size_yo + oled_jumper_y + 0.5)
+
+  # --------------- Power Switch --------------- #
+  power_shift_x: mcu_size_xo - power_size_xo
+  power_shift_y: -(mcu_size_yo + power_size_yo + 1)
+  power_rotate: 0
+
+  # --------------- Reset Switch --------------- #
+  reset_shift_x: (reset_size_yo - mcu_size_xo) - 1.25
+  reset_shift_y: mcu_size_yo - 0.25
+  reset_rotate: 90
+
+  # ---------- JST Battery Connector ----------- #
+  bat_main_shift_x: bat_size_xo - 0.85
+  bat_main_shift_y: key_size_yo + bat_main_size_y - 0.75
+  bat_sec_shift_x: 0
+  bat_sec_shift_y: -(bat_main_size_yo + bat_sec_size_yo)
+  bat_rotate: 0
+
+  # ------------- PCB & Case Holes ------------- #
+  # Points height and width
+  hole_size: 0.1
+  # Screw, Standoff, and Screw Mount Radii
+  hole_radius_screw: 1
+  hole_radius_standoff: 1.5
+  hole_radius_mount: 2.15
+
+  # Hole Positions
+  # ! add positions for
+  # ! ring and index top and bottom corners at 0x and 0y
+  hole_shift: 9.25
+  hole_matrix_shift_y: key_size_yo + hole_radius_mount
+  hole_matrix_side_shift_x: (key_size_x)/5
+  hole_thumb_shift_x: .5(thumb_in_spread) + 0.6
+  hole_thumb_shift_y: (key_size_y)/3
+  hole_mcu_shift_x: 0
+  hole_mcu_shift_y: -(mcu_size_yo + hole_radius_mount + 1)
+
+  # Outline Shapes
+  board_fillet: 6.5
+  round_board_fillet: 2.5
+
+  # Top Border
+  top_rect_size_x: 5(key_size_x) + 0.4(key_pad_xo)
+  top_rect_size_y: 1.5(key_pad_x)
+  top_rect_shift_x: -0.25
+  top_rect_shift_y: 0
+
+  # Top Right Circle
+  top_crcl_radius: 69
+  top_crcl_shift_x: 1
+  top_crcl_shift_y: -40.25
+
+# ---------------------------------------------- #
+#                     POINTS                     #
+# ---------------------------------------------- #
+# columns nets up
+points.zones:
+  # ----------- Base Keyboard Layout ----------- #
+  matrix:
+    # Position in center of KiCAD workspace.
+    anchor.shift: [150, -150]
+    key:
+      padding: key_row_padding
+      spread: key_col_spread
+    rows:
+      bot.row_net: R3
+      mid.row_net: R2
+      top.row_net: R1
+    columns:
+      pinky:
+        key.tags: pinky
+        rows:
+          bot.skip: true
+          mid.column_net: C1
+          top.column_net: C1
+      ring:
+        key:
+          tags: ring
+          stagger: ring_col_stagger
+        rows:
+          bot.column_net: C1
+          mid.column_net: C2
+          top.column_net: C2
+      middle:
+        key:
+          tags: middle
+          stagger: middle_col_stagger
+        rows:
+          bot.column_net: C2
+          mid.column_net: C3
+          top.column_net: C3
+      index:
+        key:
+          tags: index
+          stagger: index_col_stagger
+        rows:
+          bot.column_net: C3
+          mid.column_net: C4
+          top.column_net: C4
+      inner:
+        key:
+          tags: inner
+          stagger: inner_col_stagger
+        rows:
+          bot.skip: true
+          mid.column_net: C5
+          top.column_net: C5
+  thumb:
+    key.tags: thumb
+    anchor:
+      ref: matrix_index_bot
+      shift: [thumb_offset_x, thumb_offset_y]
+    rows.home.row_net: R3
+    columns:
+      # Pinky side
+      out.key:
+        name: thumb_out
+        splay: thumb_out_splay
+        column_net: C4
+      # Inner side
+      in.key:
+        name: thumb_in
+        stagger: thumb_col_stagger
+        spread: thumb_in_spread
+        splay: thumb_in_splay
+        column_net: C5
+
+  # ---------------- Components ---------------- #
+  # Microcontroller
+  mcu:
+    key:
+      tags: part
+      name: mcu
+      width: mcu_size_x
+      height: mcu_size_y
+    anchor:
+      ref: matrix_inner_top
+      shift: [mcu_shift_x, mcu_shift_y - .4(key_size_x)]
+  # OLED Display
+  oled:
+    key:
+      tags: part
+      name: oled
+      width: oled_size_x
+      height: oled_size_y
+    anchor:
+      ref: mcu
+      shift: [oled_shift_x, oled_shift_y]
+  oled_screen:
+    key:
+      tags: part
+      name: oled_screen
+      width: oled_screen_size_x
+      height: oled_screen_size_y
+    anchor:
+      ref: oled
+      shift: [oled_screen_shift_x, oled_screen_shift_y]
+  # Power Switch
+  power:
+    key:
+      tags: part
+      name: power
+      width: power_size_x
+      height: power_size_y
+    anchor:
+      ref: mcu
+      shift: [power_shift_x, power_shift_y]
+      rotate: power_rotate
+  # Reset Switch
+  reset:
+    key:
+      tags: part
+      name: reset
+      width: reset_size_x
+      height: reset_size_y
+    anchor:
+      ref: mcu
+      shift: [reset_shift_x, reset_shift_y]
+      rotate: reset_rotate
+  bat_main:
+    key:
+      tags: part
+      name: bat_main
+      width: bat_size_x
+      height: bat_main_size_y
+    anchor:
+      ref: matrix_inner_top
+      shift: [bat_main_shift_x, bat_main_shift_y]
+      rotate: bat_rotate
+  bat_sec:
+    key:
+      tags: part
+      name: bat_sec
+      width: bat_size_x
+      height: bat_sec_size_y
+    anchor:
+      ref: bat_main
+      shift: [bat_sec_shift_x, bat_sec_shift_y]
+      #rotate: bat_rotate
+
+  # -------------- Mounting Holes -------------- #
+  hole_left_top:
+    key:
+      tags: hole
+      width: hole_size
+      height: hole_size
+    anchor:
+      ref: matrix_pinky_top
+      shift: [hole_matrix_side_shift_x, hole_matrix_shift_y]
+  hole_left_bot:
+    key:
+      tags: hole
+      width: hole_size
+      height: hole_size
+    anchor:
+      ref: matrix_pinky_mid
+      shift: [hole_matrix_side_shift_x, -hole_matrix_shift_y]
+
+  hole_top_left:
+    key:
+      tags: hole
+      width: hole_size
+      height: hole_size
+    anchor:
+      ref: matrix_ring_top
+      shift: [0, hole_matrix_shift_y]
+  hole_bot_left:
+    key:
+      tags: hole
+      width: hole_size
+      height: hole_size
+    anchor:
+      ref: matrix_ring_bot
+      shift: [0, -hole_matrix_shift_y]
+
+  hole_top_right:
+    key:
+      tags: hole
+      width: hole_size
+      height: hole_size
+    anchor:
+      ref: matrix_index_top
+      shift: [0, hole_matrix_shift_y]
+  hole_bot_right:
+    key:
+      tags: hole
+      width: hole_size
+      height: hole_size
+    anchor:
+      ref: matrix_index_bot
+      shift: [0, -hole_matrix_shift_y]
+
+  hole_right_top:
+    key:
+      tags: hole
+      width: hole_size
+      height: hole_size
+    anchor:
+      ref: matrix_inner_top
+      shift: [-hole_matrix_side_shift_x, hole_matrix_shift_y]
+  hole_right_bot:
+    key:
+      tags: hole
+      width: hole_size
+      height: hole_size
+    anchor:
+      ref: matrix_inner_mid
+      shift: [-hole_matrix_side_shift_x, -hole_matrix_shift_y]
+
+  hole_btwn_thumb:
+    key:
+      tags: hole
+      width: hole_size
+      height: hole_size
+    anchor:
+      ref: thumb_out
+      shift: [hole_shift, -hole_shift]
+
+  hole_mcu:
+    key:
+      tags: hole
+      width: hole_size
+      height: hole_size
+    anchor:
+      ref: mcu
+      shift: [hole_mcu_shift_x, hole_mcu_shift_y]
+
+# ---------------------------------------------- #
+#                    OUTLINES                    #
+# ---------------------------------------------- #
+outlines:
+  _raw:
+    - what: rectangle
+      where: /(matrix|thumb)_/
+      bound: true
+      size: [key_pad_x, key_pad_y]
+  _keycaps:
+    # Key outline minus .5mm to show overlapping keys.
+    - what: rectangle
+      where: /(matrix|thumb)_/
+      bound: false
+      size: [key_cap_x, key_cap_y]
+  _switches:
+    - what: rectangle
+      where: /(matrix|thumb)_/
+      bound: false
+      size: [key_switch_cutout_x, key_switch_cutout_y]
+
+  _mcu:
+    - what: rectangle
+      size: [mcu_size_x, mcu_size_y]
+      adjust.ref: mcu
+  _oled:
+    - what: rectangle
+      size: [oled_size_x, oled_size_y]
+      adjust.ref: oled
+  _oled_screen:
+    - what: rectangle
+      size: [oled_screen_size_x, oled_screen_size_y]
+      adjust.ref: oled_screen
+  _power:
+    - what: rectangle
+      size: [power_size_x, power_size_y]
+      adjust.ref: power
+  _jst:
+    - what: rectangle
+      size: [bat_size_x, bat_main_size_y]
+      adjust.ref: bat_main
+    - what: rectangle
+      size: [bat_size_x, bat_sec_size_y]
+      adjust.ref: bat_sec
+  _reset:
+    - what: rectangle
+      size: [reset_size_x, reset_size_y]
+      adjust.ref: reset
+  _holes_screw:
+    - what: circle
+      where: [hole]
+      radius: hole_radius_screw
+  _holes_standoff:
+    - what: circle
+      where: [hole]
+      radius: hole_radius_standoff
+  _holes_mount:
+    - what: circle
+      where: [hole]
+      radius: hole_radius_mount
+    - operation: stack
+      name: _holes_screw
+
+  # ------------------ Shapes ------------------ #
+  _board:
+    - what: polygon
+      fillet: board_fillet
+      points:
+        # Pinky
+        - ref: matrix_pinky_mid
+          shift: [-.95key_pad_xo, -key_pad_yo]
+        - ref: matrix_pinky_top
+          shift: [-.95key_pad_xo, key_size_yo]
+        # Ring
+        - ref: matrix_ring_top
+          shift: [-key_size_xo, key_size_yo]
+        # Middle
+        - ref: matrix_middle_top
+          shift: [-key_size_xo, key_size_yo]
+        - ref: matrix_middle_top
+          shift: [key_size_xo, key_size_yo]
+        # Inner
+        - ref: matrix_inner_top
+          shift: [.25(key_size_x), .5(key_pad_yo)]
+        # MCU
+        - ref: mcu # MCU Top Left Corner
+          shift: [mcu_top_left_board_shift_x, mcu_top_board_shift_y]
+        - ref: mcu # MCU Top Right Corner
+          shift:
+            [
+              mcu_right_board_shift_x - 2(hole_radius_mount),
+              mcu_top_board_shift_y,
+            ]
+        - ref: mcu # MCU Top Right Corner
+          shift: [mcu_right_board_shift_x, mcu_top_board_shift_y]
+        # Thumb
+        # MCU-thumb curve
+        - ref: thumb_in
+          shift: [key_pad_xo, .92(key_pad_yo)]
+        - ref: thumb_in
+          shift: [key_pad_xo, -key_pad_yo]
+
+  # Top Border
+  # Right Side
+  _top_rect:
+    - what: rectangle
+      size: [top_rect_size_x, top_rect_size_y]
+      adjust:
+        ref: matrix_middle_top
+        shift: [top_rect_shift_x, top_rect_shift_y]
+  _top_curve:
+    - name: _top_rect
+    - what: circle
+      radius: top_crcl_radius
+      adjust:
+        ref: matrix_middle_mid
+        shift: [top_crcl_shift_x, top_crcl_shift_y]
+      operation: intersect
+
+  # DXF PREVIEWS
+  # Pure key outline with nice!nano MCU
+  _raw_keys:
+    - name: _raw
+    - operation: stack
+      name: _keycaps
+  _components:
+    - name: _mcu
+      operation: stack
+    - name: _oled
+      operation: stack
+    - name: _oled_screen
+      operation: stack
+    - name: _power
+      operation: stack
+    - name: _jst
+      operation: stack
+    - name: _reset
+      operation: stack
+
+  plate_top:
+    - name: _holes_screw
+    - name: _switches
+    - name: _oled_screen
+  plate_bottom:
+    - name: _holes_standoff
+    # - name: _mcu
+    # - name: _jst
+  plate_opening:
+    - name: _power
+    - name: _reset
+  board_keys:
+    - name: _board
+    - operation: subtract
+      name: _keycaps
+  board_raw_keys:
+    - name: _board
+    - operation: subtract
+      name: _raw_keys
+  round_board:
+    - name: _board
+    - operation: add
+      name: _top_curve
+      #- operation: subtract
+      #  name: _bot_curve
+      fillet: round_board_fillet
+  _round_board_keys:
+    - name: round_board
+    - operation: subtract
+      name: _keycaps
+  round_board_raw_keys:
+    - name: round_board
+    - operation: subtract
+      name: _raw_keys
+  round_board_mcu_keys:
+    - name: _round_board_keys
+    - operation: subtract
+      name: _mcu
+  round_board_full:
+    - name: _round_board_keys
+    - operation: stack
+      name: _components
+    - operation: stack
+      name: _holes_mount
+    - operation: stack
+      name: _switches
+
+# ---------------------------------------------- #
+#                      PCB                       #
+# ---------------------------------------------- #
+pcbs.jacked_berryline:
+  outlines:
+    main.outline: round_board
+    plate_top:
+      outline: plate_top
+      layer: Eco1.User
+    plate_bottom:
+      outline: plate_bottom
+      layer: Eco2.User
+  footprints:
+    # Key Switches and Diodes
+    choc:
+      what: choc_kim
+      where: /(matrix|thumb)_/
+      adjust.rotate: key_rotate
+      params:
+        reverse: true
+        hotswap: true
+        solder: false
+        show_keycaps: true
+        from: "{{column_net}}"
+        to: "{{colrow}}"
+    diode_right:
+      what: diode_ceoloide
+      where: /(matrix|thumb)_/ # /(matrix_|thumb_out)/
+      adjust:
+        rotate: diode_matrix_rotate
+        shift: [diode_shift_x, diode_shift_y] #[0, 3.5]
+      params:
+        side: "F"
+        reversible: false
+        include_tht: false
+        from: "{{colrow}}"
+        to: "{{row_net}}"
+    diode_left:
+      what: diode_ceoloide
+      where: /(matrix|thumb)_/ # /(matrix_|thumb_out)/
+      adjust:
+        rotate: diode_matrix_rotate
+        shift: [-diode_shift_x, diode_shift_y] #[0, 3.5]
+      params:
+        side: "B"
+        reversible: false
+        include_tht: false
+        from: "{{colrow}}"
+        to: "{{row_net}}"
+    diode_right_via_row_net: # diode high
+      what: via
+      where: /(matrix|thumb)_/
+      adjust.shift: [diode_shift_row_net_x, diode_shift_row_net_y]
+      params.net: "{{row_net}}"
+    diode_right_via_colrow: # diode low
+      what: via
+      where: /(matrix|thumb)_/
+      adjust.shift: [diode_shift_colrow_x, diode_shift_colrow_y]
+      params.net: "{{colrow}}"
+    diode_left_via_row_net: # diode high
+      what: via
+      where: /(matrix|thumb)_/
+      adjust.shift: [-diode_shift_row_net_x, diode_shift_row_net_y]
+      params.net: "{{row_net}}"
+    diode_left_via_colrow: # diode low
+      what: via
+      where: /(matrix|thumb)_/
+      adjust.shift: [-diode_shift_colrow_x, diode_shift_colrow_y]
+      params.net: "{{colrow}}"
+    via_col_net:
+      what: via
+      where: /(matrix|thumb)_/
+      adjust.shift: [via_col_net_shift_x, via_col_net_shift_y]
+      params.net: "{{column_net}}"
+    via_colrow: # diode low
+      what: via
+      where: /(matrix|thumb)_/
+      adjust.shift: [via_colrow_shift_x, via_colrow_shift_y]
+      params.net: "{{colrow}}"
+    # via_matrix_col_net_low:
+    #   what: via
+    #   where: [top, mid, index, inner]
+    #   adjust.shift: [5.25, 2.5]
+    #   params.net: "{{column_net}}"
+    # via_thumb_row_net_1:
+    #   what: via
+    #   where:
+    #     ref: thumb_out
+    #     shift: [hole_thumb_shift_x - 0.5, -6.5]
+    #   params.net: R4
+    via_thumb_row_net:
+      what: via
+      where:
+        ref: thumb_out
+        shift: [hole_thumb_shift_x, hole_thumb_shift_y]
+      params.net: R4
+    via_thumb_col_net:
+      what: via
+      where: /thumb_/
+      adjust.shift: [-8.5, 8.5]
+      params.net: "{{column_net}}"
+
+    # MCU
+    xiao:
+      what: xiao_dev #xiao_flatfoot  xiao_virginia2244
+      where.ref: mcu
+      params:
+        # reversable: true
+        # label: true
+        # instructions: true
+        # traces: true
+        traces: true,
+        show_instructions: true,
+        show_silk_labels: true,
+        show_via_labels: true,
+
+        # Left Side
+        P0: "C1" # Column Pinky
+        P1: "C2" # Column Ring
+        P2: "C3" # Column Middle
+        P3: "C4" # Column Index
+        P4: "C5" # Column Inner
+        P5: "P5" # Row Top
+        P6: "P6" # Row Middle
+
+        # Right Side
+        # RAW5V:
+        # GND:
+        # RAW3V3:
+        P10: "DPD" # MOSI: Display Data
+        P9: "DPE" # Display CS (nice!view only)
+        P8: "DPC" # SCK: Display Clock
+        P7: "P7" # Row Bottom
+
+        # Main Cutout
+        # SWCLK:
+        # SWDIO:
+        # # GND Again
+        # RST:
+
+        # Power Cutout
+        # BAT_POS:
+        # BAT_NEG:
+
+        # NFC Cutout
+        # NFC0:
+        # NFC1:
+
+    # OLED
+    nice_view:
+      what: nice_view_kim
+      where.ref: oled
+      params:
+        reverse: true
+        MOSI: DPD # Display Data
+        SCK: DPC # Display Clock
+        CS: DPE # Display CS (nice!view only)
+        show_labels: true
+        jumpers_at_bottom: false
+    via_oled_mosi_1:
+      what: via
+      where:
+        ref: oled
+        shift: [-4.4, -(oled_size_yo - 5.5)]
+      params.net: MOSI
+    via_oled_mosi_2:
+      what: via
+      where:
+        ref: oled
+        shift: [4.4, -(oled_size_yo - 5.5)]
+      params.net: MOSI
+    via_oled_sck:
+      what: via
+      where:
+        ref: oled
+        shift: [0, -(oled_size_yo - 4.6)]
+      params.net: SCK
+    via_oled_cs_1:
+      what: via
+      where:
+        ref: oled
+        shift: [-3.8, -(oled_size_yo - 4.6)]
+      params.net: CS
+    via_oled_cs_2:
+      what: via
+      where:
+        ref: oled
+        shift: [3.8, -(oled_size_yo - 4.6)]
+      params.net: CS
+    via_oled_GND:
+      what: via
+      where:
+        ref: oled
+        shift: [0, -(oled_size_yo - 3.5)]
+      params.net: GND
+
+    # Power Switch
+    power:
+      what: switch_power
+      where.ref: power
+      params:
+        reverse: true
+        from: BAT_POS
+        to: RAW3V3 #RAW
+    via_pos: # left side of pwr switch
+      what: via
+      where:
+        ref: power
+        shift: [0.5(power_size_xo), 0]
+      params.net: pos
+
+    # JST Battery Connector
+    # jst_connector:
+    #   what: jst_bat
+    #   where.ref: bat_main
+    #   params:
+    #     reversible: true
+    #     BAT_P: pos
+    #     BAT_N: GND
+    # via_jst_pos: # adjacent to jst
+    #   what: via
+    #   where:
+    #     ref: bat_main
+    #     shift: [0, -(bat_size_yo - 1.5)]
+    #   params.net: pos
+    # via_jst_gnd: # adjacent to jst
+    #   what: via
+    #   where:
+    #     ref: bat_main
+    #     shift: [0, (bat_main_size_yo - 0.5)]
+    #   params.net: GND
+
+    # # Reset Button
+    # reset:
+    #   what: switch_reset
+    #   where.ref: reset
+    #   params:
+    #     reverse: true
+    #     from: GND
+    #     to: RST
+    # via_reset_rst: # left side
+    #   what: via
+    #   where:
+    #     ref: reset
+    #     shift:  [-0.35(reset_size_xo), (reset_size_yo + 1.6)]
+    #   params.net: RST
+    # via_reset_gnd: # right side
+    #   what: via
+    #   where:
+    #     ref: reset
+    #     shift: [-0.35(reset_size_xo), (reset_size_yo + 0.6)]
+    #   params.net: GND
+
+    # M2 Screw Holes
+    holes_mount:
+      what: mounting_hole
+      where: [hole]
+#---------------------------------------
+# sect: CASES
+#---------------------------------------
+# cases:
+#   switchplate:
+#     - what: outline
+#       name: round_board_switch
+#       extrude: 1.2
+#   bottom:
+#     - name: round_board
+#       extrude: 1.2
