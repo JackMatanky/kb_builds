@@ -303,16 +303,16 @@ units:
   power_rotate: -90
 
   # ---------- JST Battery Connector ----------- #
-  bat_main_shift_x: -(bat_size_x + mcu_size_xo)
-  bat_main_shift_y: mcu_size_y/3 #-(mcu_size_yo + oled_jumper_y + bat_size_x)
+  bat_main_shift_x: bat_size_x # -(bat_size_x + mcu_size_xo)
+  bat_main_shift_y: -mcu_size_y #-(mcu_size_yo + oled_jumper_y + bat_size_x)
   bat_sec_shift_x: 0
   bat_sec_shift_y: -(bat_main_size_yo + bat_sec_size_yo)
-  bat_rotate: 0
+  bat_rotate: 270
 
   # --------------- Reset Switch --------------- #
-  reset_shift_x: power_size_y
-  reset_shift_y: -(29 + reset_size_y)
-  reset_rotate: 180 # 270 + 52
+  reset_shift_x: reset_size_y - key_size_xo # power_size_y
+  reset_shift_y: key_size_yo # -(29 + reset_size_y)
+  reset_rotate: 0 # 270 + 52
 
   # ---------------- Trackpoint ---------------- #
   tp_shift_x: 1.9 # mirrored from the unibody right-half value (-2.5)
@@ -521,7 +521,7 @@ points.zones:
       width: reset_size_x
       height: reset_size_y
     anchor:
-      ref: mcu
+      ref: matrix_c1_r1
       shift: [reset_shift_x, reset_shift_y]
       rotate: reset_rotate
 
@@ -1211,7 +1211,7 @@ pcbs.jacked_berryline:
       params:
         net: "{{column_net}}"
         route: "b(3.25, 5.875)(8.25, 9.75)"
-    key_column_net_r2_r3_mid1_route:
+    key_column_net_r2_r3_route:
       what: ceoloide/utility_router
       where: /c[2-4]_r2/
       params:
