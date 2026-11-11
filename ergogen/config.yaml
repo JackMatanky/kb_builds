@@ -1169,8 +1169,8 @@ pcbs.jacked_rufous:
       params:
         reversible: true
 
-        # Required internal pad groups
-        include_swd_pads: true
+        # Required internal pad groups. SWD: only the RST pad is in use.
+        include_swd_pads: [RST]
         include_swd_traces: true
         swd_cutout: side_slots
         include_battery_pads: true
