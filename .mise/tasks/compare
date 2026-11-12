@@ -1,0 +1,71 @@
+#!/usr/bin/env -S uv run --script
+# [MISE] description="Compare two KiCad DRC JSON reports"
+# [USAGE] arg "<base>" help="Baseline DRC report (JSON)"
+# [USAGE] arg "<new>" help="New DRC report (JSON)"
+#
+# /// script
+# requires-python = ">=3.13"
+# dependencies = []
+# ///
+"""Compare KiCad DRC reports; exit 0 pass, 1 worse or new signature, 2 bad input."""
+
+import json
+import re
+import sys
+from collections import Counter
+
+TRACKED = [
+    "copper_edge_clearance",
+    "clearance",
+    "shorting_items",
+    "hole_clearance",
+    "tracks_crossing",
+    "unconnected",
+]
+
+
+def sigs(path):
+    try:
+        with open(path) as f:
+            data = json.load(f)
+        violations = data["violations"]
+        unconnected = data["unconnected_items"]
+        counts = Counter({"unconnected": len(unconnected)})
+        signatures = Counter()
+        for v in violations:
+            counts[v["type"]] += 1
+            items = sorted(
+                re.sub(r", length .*", "", i["description"])
+                for i in v.get("items", [])
+            )
+            signatures[(v["type"], tuple(items))] += 1
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"cannot read DRC report {path}: {e!r}", file=sys.stderr)
+        sys.exit(2)
+    return counts, signatures
+
+
+def main(base, new):
+    cb, sb = sigs(base)
+    cn, sn = sigs(new)
+    ok = True
+    for t in TRACKED:
+        worse = cn[t] > cb[t]
+        ok &= not worse
+        print(
+            f"{t:26s} base {cb[t]:4d} new {cn[t]:4d}{'  <-- WORSE' if worse else ''}"
+        )
+    new_sigs = [k for k in sn if k not in sb]
+    print("new signatures:", len(new_sigs))
+    for k in new_sigs[:15]:
+        print("  ", k)
+    ok &= not new_sigs
+    print("GATE", "PASS" if ok else "FAIL")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        print("usage: compare <base.json> <new.json>", file=sys.stderr)
+        sys.exit(2)
+    sys.exit(main(sys.argv[1], sys.argv[2]))

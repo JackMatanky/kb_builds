@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+#MISE description="Build base and new PCBs, run DRC, compare the reports"
+#MISE depends=["fetch"]
+#USAGE arg "<repo>" help="Ergogen dir relative to KB_ROOT"
+#USAGE arg "<config>" help="Config file name inside <repo>"
+#USAGE flag "--base <ref>" default="HEAD" help="kb_footprints baseline ref"
+#USAGE flag "--ref <ref>" default="" help="Read config from this git ref"
+#
+# Exit codes: 0 pass, 1 gate fails, 2 tooling, build or input error.
+
+# shellcheck disable=SC2154 # usage_* variables are set by mise.
+
+set -euo pipefail
+
+# shellcheck source=../lib/kb_builds.sh
+source "${MISE_PROJECT_ROOT}/.mise/lib/kb_builds.sh"
+
+main() {
+  local -r repo="${usage_repo}"
+  local -r config="${usage_config}"
+  local -r base="${usage_base:-HEAD}"
+  local -r ref="${usage_ref:-}"
+  local -r name="${repo%%/*}_${config%.*}"
+  local -r out="${MISE_PROJECT_ROOT}/out/${name}"
+  local base_rev
+
+  if ! base_rev="$(git -C "${KB_FOOTPRINTS}" rev-parse --verify \
+    "${base}^{commit}")"; then
+    kb::err "kb_footprints has no ref ${base}"
+    return 2
+  fi
+  echo "== ${name} =="
+  echo "kicad-cli $(kicad-cli --version)"
+  echo "ergogen ${ERGOGEN_SPEC##*#}"
+  echo "ceoloide ${CEOLOIDE_REV}"
+  echo "node $(node --version)"
+  echo "kb_footprints base ${base_rev}"
+
+  rm -rf "${out}"
+  mkdir -p "${out}"
+  kb::export_ref "${KB_FOOTPRINTS}" "${base_rev}" ergogen "${out}/base_src" ||
+    return 2
+  kb::build "${repo}" "${config}" "${out}/base_src/ergogen" "${ref}" \
+    "${out}/base" || return 2
+  kb::build "${repo}" "${config}" "${KB_FOOTPRINTS}/ergogen" "${ref}" \
+    "${out}/new" || return 2
+  kb::drc_dir "${out}/base" "${out}/base_drc" || return 2
+  kb::drc_dir "${out}/new" "${out}/new_drc" || return 2
+
+  local report stem rc=0 one
+  for report in "${out}"/base_drc/*.json; do
+    stem="$(basename "${report}")"
+    [[ -f "${out}/new_drc/${stem}" ]] || continue
+    echo "-- ${stem%.json}"
+    one=0
+    "${MISE_PROJECT_ROOT}/.mise/tasks/compare" "${report}" \
+      "${out}/new_drc/${stem}" || one=$?
+    if ((one == 2)); then
+      rc=2
+    elif ((one == 1 && rc != 2)); then
+      rc=1
+    fi
+  done
+  return "${rc}"
+}
+
+main "$@"

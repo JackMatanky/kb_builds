@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+#MISE description="Assemble an Ergogen project directory for a board"
+#USAGE arg "<repo>" help="Ergogen dir relative to KB_ROOT"
+#USAGE arg "<config>" help="Config file name inside <repo>"
+#USAGE arg "<dest>" help="Project dir to create"
+#USAGE flag "--kb-src <dir>" default="" help="kb_footprints *.js dir"
+#USAGE flag "--ref <ref>" default="" help="Read config from this git ref"
+#
+# Combine the board repo, the pinned ceoloide footprints and kb_footprints
+# into one directory that Ergogen can build.
+
+# shellcheck disable=SC2154 # usage_* variables are set by mise.
+
+set -euo pipefail
+
+# shellcheck source=../lib/kb_builds.sh
+source "${MISE_PROJECT_ROOT}/.mise/lib/kb_builds.sh"
+
+main() {
+  local -r repo="${usage_repo}"
+  local -r config="${usage_config}"
+  local -r dest="${usage_dest}"
+  local kb_src="${usage_kb_src:-}"
+  local -r ref="${usage_ref:-}"
+  local tmp layout rc=0
+  if [[ -z "${kb_src}" ]]; then
+    kb_src="${KB_FOOTPRINTS}/ergogen"
+  fi
+  tmp="$(mktemp -d)"
+  kb::config_text "${repo}" "${config}" "${ref}" "${tmp}/config" || rc=$?
+  if ((rc == 0)); then
+    layout="$(kb::detect_layout "${tmp}/config" "${kb_src}")" || rc=$?
+  fi
+  if ((rc == 0)); then
+    kb::assemble "${KB_ROOT}/${repo}" "${tmp}/config" "${kb_src}" \
+      "${layout}" "${dest}" || rc=$?
+  fi
+  rm -rf "${tmp}"
+  return "${rc}"
+}
+
+main "$@"

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+#MISE description="Build a board's PCBs with the pinned Ergogen"
+#MISE depends=["fetch"]
+#USAGE arg "<repo>" help="Ergogen dir relative to KB_ROOT"
+#USAGE arg "<config>" help="Config file name inside <repo>"
+#USAGE arg "<out>" help="Dir that receives the .kicad_pcb files"
+#USAGE flag "--kb-src <dir>" default="" help="kb_footprints *.js dir"
+#USAGE flag "--ref <ref>" default="" help="Read config from this git ref"
+#
+# Assemble the project and run Ergogen on it.
+
+# shellcheck disable=SC2154 # usage_* variables are set by mise.
+
+set -euo pipefail
+
+# shellcheck source=../lib/kb_builds.sh
+source "${MISE_PROJECT_ROOT}/.mise/lib/kb_builds.sh"
+
+main() {
+  local -r repo="${usage_repo}"
+  local -r config="${usage_config}"
+  local -r out="${usage_out}"
+  local kb_src="${usage_kb_src:-}"
+  local -r ref="${usage_ref:-}"
+  if [[ -z "${kb_src}" ]]; then
+    kb_src="${KB_FOOTPRINTS}/ergogen"
+  fi
+  kb::build "${repo}" "${config}" "${kb_src}" "${ref}" "${out}"
+}
+
+main "$@"

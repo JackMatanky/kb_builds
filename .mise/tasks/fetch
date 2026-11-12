@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+#MISE description="Fetch pinned ceoloide footprints and warm the Ergogen cache"
+#
+# Clone ${CEOLOIDE_REV} of ${CEOLOIDE_URL} into .cache/ceoloide-<rev> once,
+# then make sure npx has the pinned Ergogen.
+
+set -euo pipefail
+
+# shellcheck source=../lib/kb_builds.sh
+source "${MISE_PROJECT_ROOT}/.mise/lib/kb_builds.sh"
+
+main() {
+  local -r dest="${MISE_PROJECT_ROOT}/.cache/ceoloide-${CEOLOIDE_REV}"
+  if [[ ! -d "${dest}" ]]; then
+    mkdir -p "${MISE_PROJECT_ROOT}/.cache"
+    local tmp
+    tmp="$(mktemp -d "${MISE_PROJECT_ROOT}/.cache/.fetch.XXXXXX")"
+    if ! kb::fetch_pin "${CEOLOIDE_URL}" "${CEOLOIDE_REV}" "${tmp}"; then
+      rm -rf "${tmp}"
+      kb::err "fetch of ${CEOLOIDE_REV} from ${CEOLOIDE_URL} failed"
+      return 2
+    fi
+    mv "${tmp}" "${dest}"
+  fi
+  if [[ "${KB_SKIP_WARM:-}" != 1 ]]; then
+    if ! npx --yes "${ERGOGEN_SPEC}" --help >/dev/null 2>&1; then
+      kb::err "cannot run ${ERGOGEN_SPEC}"
+      return 2
+    fi
+  fi
+  echo "ceoloide ${CEOLOIDE_REV}"
+  echo "node $(node --version)"
+}
+
+main "$@"
