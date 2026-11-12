@@ -1,9 +1,10 @@
 # kb_builds
 
 Reproducible Ergogen builds and a KiCad DRC gate for the keyboard boards.
-This repo holds only the tooling. The `kb_*` folders next to `mise.toml`
-(`kb_jacked_rufous`, `kb_jacked_berryline`, `kb_snak`) are their own git
-repos and are ignored here. `kb_footprints` stays a sibling of this folder.
+This is one git repo. It holds the tooling and the board folders
+(`kb_jacked_rufous`, `kb_jacked_berryline`, `kb_snak`), each imported with its
+full history. `kb_footprints` is a separate repo and stays a sibling of this
+folder.
 
 ## Setup
 
