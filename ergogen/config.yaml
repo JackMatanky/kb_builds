@@ -62,12 +62,18 @@ settings:
     mcu_size_yo: 0.5(mcu_size_y)
     mcu_usb_conn_size_x: 8.94
     mcu_usb_conn_size_y: 7.35
+    mcu_usb_conn_size_xo: 0.5(mcu_usb_conn_size_x)
+    mcu_usb_conn_size_yo: 0.5(mcu_usb_conn_size_y)
   display:
     $extends: presets.display.nice_view
     # $extends: presets.display.ssd1306_091
     # $extends: presets.display.ssd1306_096
     oled_size_xo: 0.5(oled_size_x)
     oled_size_yo: 0.5(oled_size_y)
+    oled_screen_size_xo: 0.5(oled_screen_size_x)
+    oled_screen_size_yo: 0.5(oled_screen_size_y)
+    oled_jumper_y: 2.66
+    oled_jumper_yo: 0.5(oled_jumper_y)
   power:
     $extends: presets.power.smd_side
     power_size_xo: 0.5(power_size_x)
@@ -88,6 +94,8 @@ settings:
     $extends: presets.trackpoint.t460s
     tp_size_xo: 0.5(tp_size_x)
     tp_size_yo: 0.5(tp_size_y)
+    tp_mount_size_xo: 0.5(tp_mount_size_x)
+    tp_mount_size_yo: 0.5(tp_mount_size_y)
     tp_reset_size_x: 7.975
     tp_reset_size_y: 3.36
   point_debugger:
@@ -97,16 +105,15 @@ settings:
 #                    PRESETS                     #
 # ---------------------------------------------- #
 presets:
-  # These presets provide different layout options
-  # Select a preset in the `units` section below
-  # Note: The appropriate switch footprint will still need
-  #       to be set in the `pcb` section
+  # These presets give layout options.
+  # Select a preset in the `units` section below.
+  # The `pcb` section must also use the matching switch footprint.
 
-  # --------- Key And Keycap Measures ---------- #
-  # size: spacing between key centers
-  # column spread: horizontal spacing between keys (default: 19)
-  # row padding: vertical spacing between keys (default: 19)
-  # switch cutout: size of the hole in the PCB for the switch
+  # ---------------- Key Switch ---------------- #
+  # size: distance between key centers
+  # column spread: horizontal distance between keys (default: 19)
+  # row padding: vertical distance between keys (default: 19)
+  # switch cutout: size of the PCB hole for the switch
   #                (cherry, choc v2: 14, choc v1: 13.8)
   # keycap: size of the keycap (cherry: 18 x 18, choc: 17.5 x 16.5)
   key:
@@ -162,85 +169,96 @@ presets:
       oled_size_x: 14
       oled_size_y: 36
       oled_jumper_x: 12.82
-      oled_jumper_y: 2.66
       oled_jumper_shift_y: -16.7
       # nice!view Screen Size: 25.3 x 10.8 (mm)
       oled_screen_size_x: 10.8 # 14 - 1.6 - 1.6
       oled_screen_size_y: 25.3 # 36 - (2.45 + 3.65) - (1.3 + 1.7 + 1.6)
-      oled_screen_size_xo: 0.5(oled_screen_size_x)
-      oled_screen_size_yo: 0.5(oled_screen_size_y)
       # Screen Offset From Center
       oled_screen_offset_x: 1.6
       oled_screen_offset_top_y: 2.45 + 3.65 # = 6.1
       oled_screen_offset_bot_y: 1.3 + 1.7 + 1.6 # = 4.6
       oled_screen_shift_x: 0
-      oled_screen_shift_y: oled_size_y/2 - (oled_screen_size_yo + oled_screen_offset_top_y)
+      oled_screen_shift_y: oled_size_yo - (oled_screen_size_yo + oled_screen_offset_top_y)
     ssd1306_091: # 0.91" 128x32 OLED: 38 x 12 x 2.6 (mm)
       oled_size_x: 12
       oled_size_y: 38
-      oled_jumper_x: 10.82 # Scaled slightly narrower for 12mm width (standard 4-pin 2.54mm pitch = 10.16mm span)
+      # Narrower for the 12mm width (4 pins at 2.54mm pitch span 10.16mm)
+      oled_jumper_x: 10.82
       oled_jumper_y: 2.66
-      oled_jumper_shift_y: -17.7 # Adjusted for 38mm length (-38/2 + 1.3)
-      # Active Screen Size: 22.38 x 5.58 (mm) | Glass Panel: 30.0 x 11.5 (mm)
-      oled_screen_size_x: 5.58 # Or use 11.5 if cutting out for the full glass panel
-      oled_screen_size_y: 22.38 # Or use 30.0 if cutting out for the full glass panel
-      oled_screen_size_xo: 0.5(oled_screen_size_x)
-      oled_screen_size_yo: 0.5(oled_screen_size_y)
+      oled_jumper_shift_y: -17.7 # For 38mm length: -38/2 + 1.3
+      # Active screen: 22.38 x 5.58 (mm)
+      # Glass panel: 30.0 x 11.5 (mm)
+      oled_screen_size_x: 5.58 # 11.5 (full glass cutout)
+      oled_screen_size_y: 22.38 # 30.0 (full glass cutout)
       # Screen Offset From Center (Active Area margins on a 38x12 PCB)
       oled_screen_offset_x: 3.21 # (12 - 5.58) / 2
-      oled_screen_offset_top_y: 6.31 # ~2.5mm PCB top margin + ~3.81mm glass bezel
-      oled_screen_offset_bot_y: 9.31 # ~5.5mm PCB bottom header area + ~3.81mm glass bezel
+      # Top: ~2.5 (mm) + 3.81 (mm) (PCB margin + glass bezel)
+      oled_screen_offset_top_y: 6.31
+      # Bottom: ~5.5 (mm) + 3.81 (mm) (PCB header area + glass bezel)
+      oled_screen_offset_bot_y: 9.31
       oled_screen_shift_x: 0
-      oled_screen_shift_y: oled_size_y/2 - (oled_screen_size_yo + oled_screen_offset_top_y)
+      oled_screen_shift_y: oled_size_yo - (oled_screen_size_yo + oled_screen_offset_top_y)
     ssd1306_096: # 0.96" 128x64 OLED: 27.3 x 27.8 x 4.1 (mm)
       oled_size_x: 27.3
       oled_size_y: 27.8
       oled_jumper_x: 12.82
-      oled_jumper_y: 2.66
-      oled_jumper_shift_y: -12.6 # Adjusted for 27.8mm length (-27.8/2 + 1.3)
-      # Active Screen Size (Rotated Vertical): 10.86 x 21.74 (mm) | Glass Panel: 19.26 x 26.7 (mm)
-      oled_screen_size_x: 10.86 # Or use 19.26 for full glass cutout
-      oled_screen_size_y: 21.74 # Or use 26.7 for full glass cutout
-      oled_screen_size_xo: 0.5(oled_screen_size_x)
-      oled_screen_size_yo: 0.5(oled_screen_size_y)
+      oled_jumper_shift_y: -12.6 # For 27.8mm length: -27.8/2 + 1.3
+      # Active Screen Size (Rotated Vertical): 10.86 x 21.74 (mm)
+      # Glass Panel: 19.26 x 26.7 (mm)
+      oled_screen_size_x: 10.86 # 19.26 (full glass cutout)
+      oled_screen_size_y: 21.74 # 26.7 (full glass cutout)
       # Screen Offset From Center (Active Area margins on a 27.3x27.8 PCB)
       oled_screen_offset_x: 8.22 # (27.3 - 10.86) / 2
-      oled_screen_offset_top_y: 2.03 # ~0.5mm PCB top margin + ~1.53mm glass bezel
-      oled_screen_offset_bot_y: 4.03 # ~0.5mm PCB bottom margin + ~3.53mm ribbon bezel
+      # Top: ~0.5mm (PCB margin) + ~1.53mm (glass bezel)
+      oled_screen_offset_top_y: 2.03
+      # Bottom: ~0.5mm (PCB margin) + ~3.53mm (ribbon bezel)
+      oled_screen_offset_bot_y: 4.03
       oled_screen_shift_x: 0
-      oled_screen_shift_y: oled_size_y/2 - (oled_screen_size_yo + oled_screen_offset_top_y)
+      oled_screen_shift_y: oled_size_yo - (oled_screen_size_yo + oled_screen_offset_top_y)
 
   power:
     smd_side: # 3.0 ± 0.05 x 8.3
       power_size_x: 4.55 # Footprint size
       power_size_y: 8.8 # Footprint size; switch side
+      power_switch_size_x: 1.25
+      power_switch_size_y: 1.5
+      power_body_size_x: power_size_x - power_switch_size_x
+      power_body_size_y: power_size_y - power_switch_size_y
 
   reset:
-    smd_side:
-      reset_size_x: 5.5 # Footprint; Actual height: 4.7
-      reset_size_y: 3.4 # Footprint; Actual width: 2.9
-    tht_top:
-      reset_size_x: 6.5 # Footprint; Actual height: 4.7
-      reset_size_y: 3.4 # Footprint; Actual width: 2.9
+    smd_side: # Actual (h x w): 4.7 x 2.9
+      # Footprint Dimensions
+      reset_size_x: 5.5
+      reset_size_y: 3.4
+    tht_top: # Actual (h x w): 4.7 x 2.9
+      # Footprint Dimensions
+      reset_size_x: 6.5
+      reset_size_y: 3.4
 
   battery_connector:
     jst_2p_curved: # JST 2P Curved Needle
-      # Footprint center at (3.45, 1.85)
-      bat_size_x: 6.9 # Footprint; Actual width: 4.5 ± 0.2
-      bat_size_y: 10.35 # Footprint; Actual height: 6.1 ± 0.1
+      # Dimensions:
+      # Actual (h x w): 6.1 ± 0.1 x 4.5 ± 0.2
+      # Footprint: center at (3.45, 1.85)
+      bat_size_x: 6.9
+      bat_size_y: 10.35
       bat_main_size_y: 3.7
       bat_sec_size_y: bat_size_y - bat_main_size_y
       bat_main_size_yo: 0.5(bat_main_size_y)
       bat_sec_size_yo: 0.5(bat_sec_size_y)
     jst_2p_straight: # JST 2P Straight Needle
-      bat_size_x: 6.9 # Footprint; Actual width: 4.5 ± 0.2
-      bat_size_y: 8.75 # Footprint; Actual height: 4.5 ± 0.1
+      # Dimensions:
+      # Actual (h x w): 4.5 ± 0.1 x 4.5 ± 0.2
+      # Footprint: center at (3.45, 1.85)
+      bat_size_x: 6.9
+      bat_size_y: 8.75
     molex_2p: # Molex PicoBlade 2P
-      bat_size_x: 6.5 # Footprint; Actual width: 4.0 ± 0.1
-      bat_size_y: 7.25 # Footprint; Actual height: 3.5 ± 0.1
+      # Actual (h x w): 3.5 ± 0.1 x 4.5 ± 0.1
+      bat_size_x: 6.5
+      bat_size_y: 7.25
 
   ffc_connector:
-    molex_12p: # (Molex 2005280120)
+    molex_12p: # Molex 2005280120
       ffc_size_x: 18
       ffc_size_y: 5.3
 
@@ -250,12 +268,10 @@ presets:
       tp_size_y: 23.3
       tp_mount_size_x: 5.5
       tp_mount_size_y: 5
-      tp_mount_size_xo: 0.5(tp_mount_size_x)
-      tp_mount_size_yo: 0.5(tp_mount_size_y)
       tp_hex_diag_size: 3.5
       tp_hex_side_size: 6
       tp_hex_size_y: 2(tp_hex_diag_size) + tp_hex_side_size
-      tp_hex_size_yo: tp_hex_size_y/2
+      tp_hex_size_yo: 0.5(tp_hex_size_y)
       tp_stick_hole_radius: 2.1
       tp_cap_hole_radius: 3.7
 
@@ -299,12 +315,16 @@ units:
   $extends: meta.preset
   $default_autobind: 0
 
+  # -------------------------------------------- #
+  #            Board Shape & Outline             #
+  # -------------------------------------------- #
+
   # --------------- Board Mirror --------------- #
   mirror_shift: 16
   mirror_angle: 22
-  mirror_distance: 2.25(key_size_x) # 40.5; Original: 23
+  mirror_distance: 2.25(key_size_x) # 40.5 for Choc (first design: 23)
 
-  # ----------- Key Switch Position ------------ #
+  # ----------- Key Switch Positions ----------- #
   key_rotate: 180
   inner_key_rotate: 270
 
@@ -324,18 +344,118 @@ units:
   thumb_in_bind_bot: 0
   thumb_in_bind_left: 0
 
+  # ------------ Bottom Center Arc ------------- #
+  # Unibody bridge: a center rectangle joins the two halves. A circle,
+  # subtracted from below, leaves an arch over the thumb clusters.
+  # The arch depends only on keys and mirror_*. Components must fit under it.
+  # Heights are relative to ref_bottom_center unless a name says otherwise.
+
+  # Angles of the key frames, in degrees:
+  #   matrix_angle    = -mirror_angle - middle_splay
+  #   thumb_out_angle = matrix_angle + thumb_out_splay
+  #   thumb_in_angle  = thumb_out_angle + thumb_in_splay
+  # The pinky and ring splays cancel the matrix rotation.
+  arc_matrix_angle: -mirror_angle - middle_splay
+  arc_thumb_out_angle: arc_matrix_angle + thumb_out_splay
+  arc_thumb_in_angle: arc_thumb_out_angle + thumb_in_splay
+  # Units must be plain numbers. The web GUI cannot copy functions.
+  arc_matrix_cos: cos(arc_matrix_angle deg)
+  arc_matrix_sin: sin(arc_matrix_angle deg)
+  arc_thumb_out_cos: cos(arc_thumb_out_angle deg)
+  arc_thumb_out_sin: sin(arc_thumb_out_angle deg)
+  arc_thumb_in_cos: cos(arc_thumb_in_angle deg)
+  arc_thumb_in_sin: sin(arc_thumb_in_angle deg)
+
+  # Positions in the frame of matrix_c4_r3. Symbols:
+  #   m = matrix angle, o = thumb_out angle, S = mirror_shift
+  #   g = key_col_spread, p = key_row_padding, t = inner_col_stagger
+  #   (a, b) = (thumb_offset_x, thumb_offset_y)
+  #   h = thumb_in_spread, u = thumb_col_stagger
+  #   axis_x  = (g + S/2) cos m - (t + 2p + S/2) sin m
+  #   c5_r1_y = g sin m + (t + 2p) cos m
+  #   thumb_x = a cos m - b sin m + h cos o - u sin o
+  #   thumb_y = a sin m + b cos m + h sin o + u cos o
+  # The axis_x value excludes mirror_distance/2. arc_half_chord adds it.
+  arc_axis_x: (key_col_spread + 0.5(mirror_shift)) arc_matrix_cos
+    - (inner_col_stagger + 2(key_row_padding) + 0.5(mirror_shift))
+    arc_matrix_sin
+  arc_c5_r1_y: key_col_spread arc_matrix_sin
+    + (inner_col_stagger + 2(key_row_padding)) arc_matrix_cos
+  arc_thumb_in_x: thumb_offset_x arc_matrix_cos - thumb_offset_y arc_matrix_sin
+    + thumb_in_spread arc_thumb_out_cos - thumb_col_stagger arc_thumb_out_sin
+  arc_thumb_in_y: thumb_offset_x arc_matrix_sin + thumb_offset_y arc_matrix_cos
+    + thumb_in_spread arc_thumb_out_sin + thumb_col_stagger arc_thumb_out_cos
+
+  # Reference lines. ref_top_center and ref_bottom_center use these drops.
+  ref_top_drop: 0.75(key_size_y) # Below the c5_r1 centers
+  ref_bottom_drop: key_size_yo # Below the thumb_in centers
+  # top_center_y = c5_r1_y - thumb_y - top_drop + bottom_drop
+  arc_top_center_y: arc_c5_r1_y - arc_thumb_in_y - ref_top_drop + ref_bottom_drop
+
+  # Lowest corner of the thumb_in padded square. i = thumb_in angle.
+  #   dx = (key_pad_x/2) cos i + (key_pad_y/2) sin i
+  #   dy = (key_pad_x/2) sin i - (key_pad_y/2) cos i
+  # Distance to the mirror axis and height, with D = mirror_distance:
+  #   half_chord = axis_x - thumb_x + D/2 - dx
+  #   chord_y    = bottom_drop + dy
+  arc_corner_dx: key_pad_xo arc_thumb_in_cos + key_pad_yo arc_thumb_in_sin
+  arc_corner_dy: key_pad_xo arc_thumb_in_sin - key_pad_yo arc_thumb_in_cos
+  arc_half_chord: arc_axis_x - arc_thumb_in_x + mirror_distance/2 - arc_corner_dx
+  arc_chord_y: ref_bottom_drop + arc_corner_dy
+
+  # Arch: a circle through both corners. The sagitta s is the height of the
+  # apex above the corner chord. The half chord is a.
+  #   radius   = (a^2 + s^2) / (2 s)
+  #   apex_y   = chord_y + s
+  #   center_y = apex_y - radius
+  # The panel_dp and panel_tp radii are smaller by 1 and 2 wall steps.
+  arc_sagitta: key_size_y
+  arc_apex_y: arc_chord_y + arc_sagitta
+  bottom_arc_radius: (arc_half_chord^2 + arc_sagitta^2)/(2 arc_sagitta)
+  bottom_arc_wall: 2 # panel_dp adds 1 wall; panel_tp adds 2 walls
+  bottom_arc_radius_dp: bottom_arc_radius - bottom_arc_wall
+  bottom_arc_radius_tp: bottom_arc_radius - 2(bottom_arc_wall)
+  bottom_arc_shift_x: 0
+  bottom_arc_shift_y: arc_apex_y - bottom_arc_radius
+
+  # --------- Center Bridge Rectangle ---------- #
+  # The rectangle goes from the corner chord up to the top edge.
+  #   top_y   = top_center_y + rise * key_size_y
+  #   size_x  = 2 half_chord
+  #   size_y  = top_y - chord_y
+  #   shift_y = (chord_y + top_y) / 2
+  bridge_top_rise: 0.375 # In key heights above ref_top_center
+  bridge_top_y: arc_top_center_y + bridge_top_rise * key_size_y
+  bridge_size_x: 2(arc_half_chord)
+  bridge_size_y: bridge_top_y - arc_chord_y
+  bridge_shift_y: (arc_chord_y + bridge_top_y)/2
+
+  # -------------------------------------------- #
+  #                  Components                  #
+  # -------------------------------------------- #
+
   # ------------------- MCU -------------------- #
   mcu_shift_x: 0
-  mcu_shift_y: -power_size_x - 0.0635 # -0.0635: footprint origin (pad-row centre) is 0.0635 below the module body centre
+  mcu_shift_y: -0.375(ref_top_drop)
 
   # --------------- OLED Display --------------- #
-  oled_shift_x: -(oled_screen_offset_x)/2
-  oled_shift_y: mcu_size_yo - (oled_size_yo + oled_jumper_y + 1)
+  oled_shift_x: (oled_screen_offset_x)/2
+  oled_shift_y: mcu_size_yo - 1.5(oled_size_xo) + oled_jumper_yo
+  oled_rotate: 270
 
   # --------------- Power Switch --------------- #
   power_shift_x: 0 #0.9
-  power_shift_y: -(28.5 + power_size_x - 0.5)
-  power_rotate: -90
+  power_shift_y: ref_bottom_drop + power_body_size_x + 0.5
+  power_rotate_up: 90
+  power_rotate_down: -90
+  power_rotate: power_rotate_down
+
+  # --------------- Reset Switch --------------- #
+  reset_shift_x: 0 # power_size_y
+  reset_shift_y: mcu_size_yo - mcu_usb_conn_overhang - reset_size_y - 1
+  reset_rotate_up: 0
+  reset_rotate_down: 180
+  reset_rotate: reset_rotate_up
 
   # ---------- JST Battery Connector ----------- #
   bat_main_shift_x: 0 #-(bat_size_x + mcu_size_xo)
@@ -343,11 +463,6 @@ units:
   bat_sec_shift_x: 0
   bat_sec_shift_y: -(bat_main_size_yo + bat_sec_size_yo)
   bat_rotate: 270
-
-  # --------------- Reset Switch --------------- #
-  reset_shift_x: power_size_y
-  reset_shift_y: -(29 + reset_size_y)
-  reset_rotate: 180 # 270 + 52
 
   # ---------------- Trackpoint ---------------- #
   tp_shift_x: -2.5
@@ -393,48 +508,6 @@ units:
   hole_tp_shift_x: 0
   hole_tp_shift_y: (tp_size_yo - hole_radius_mount)
 
-  # -------------- Board Outline --------------- #
-  # Unibody Bridge: top edge beyond the USB-C tip; 0 = flush
-  top_rect_margin: -(mcu_usb_conn_overhang - 0.5)
-
-  # Circle: passes through the lowest corner of each thumb_in padded square
-  # (distance arc_a from the axis, height arc_k_y) and the apex (arc_apex).
-  # All heights are relative to ref_bottom_center.
-  arc_f: -mirror_angle # c4/c5/thumb frame (pinky/ring splays cancel the matrix rotation)
-  arc_out: arc_f + thumb_out_splay
-  arc_in: arc_out + thumb_in_splay
-  # Units must stay plain numbers: the web GUI cannot clone function values.
-  arc_cf: cos(arc_f deg)
-  arc_sf: sin(arc_f deg)
-  arc_co: cos(arc_out deg)
-  arc_so: sin(arc_out deg)
-  arc_ci: cos(arc_in deg)
-  arc_si: sin(arc_in deg)
-
-  # mirror axis (minus D/2) and matrix_c5_r1, both relative to matrix_c4_r3
-  arc_axis_x: (key_col_spread + 0.5(mirror_shift)) arc_cf - (inner_col_stagger + 2(key_row_padding) + 0.5(mirror_shift)) arc_sf
-  arc_c5_y: key_col_spread arc_sf + (inner_col_stagger + 2(key_row_padding)) arc_cf
-  # thumb_in relative to matrix_c4_r3
-  arc_th_x: thumb_offset_x arc_cf - thumb_offset_y arc_sf + thumb_in_spread arc_co - thumb_col_stagger arc_so
-  arc_th_y: thumb_offset_x arc_sf + thumb_offset_y arc_cf + thumb_in_spread arc_so + thumb_col_stagger arc_co
-
-  arc_clear: 1 # Bridge bottom edge below the lowest component
-  arc_rtc_y: arc_c5_y - arc_th_y - 0.75(key_size_y) + key_size_yo # ref_top_center
-  # Lowest corner of thumb_in's padded square: arc_a from the axis, arc_k_y high
-  arc_a: arc_axis_x - arc_th_x - (0.5(key_pad_x) arc_ci + 0.5(key_pad_y) arc_si) + mirror_distance/2
-  arc_k_y: key_size_yo + 0.5(key_pad_x) arc_si - 0.5(key_pad_y) arc_ci
-  # Apex: lowest of power toggle (0.625 = toggle width 1.25 / 2) and reset
-  arc_apex: arc_rtc_y + min(power_shift_y - power_size_xo - 0.625, reset_shift_y - reset_size_yo) - arc_clear
-  arc_top: arc_rtc_y + mcu_shift_y + mcu_size_yo + mcu_usb_conn_overhang + top_rect_margin
-
-  arc_s: arc_apex - arc_k_y
-  bottom_arc_radius: (arc_a^2 + arc_s^2)/(2 arc_s)
-  bottom_arc_wall: 2 # Case wall step: panel_dp = +1 wall, panel_tp = +2 walls
-  bottom_arc_radius_dp: bottom_arc_radius - bottom_arc_wall
-  bottom_arc_radius_tp: bottom_arc_radius - 2(bottom_arc_wall)
-  bottom_arc_shift_x: 0
-  bottom_arc_shift_y: arc_apex - bottom_arc_radius
-
   # ------------ Battery Rectangle ------------- #
   bat_rect_size_x: 50
   bat_rect_size_y: 40
@@ -456,8 +529,7 @@ units:
 points.zones:
   # ----------- Base Keyboard Matrix ----------- #
   matrix:
-    # Position in center of KiCAD workspace.
-    anchor.shift: [125, -125]
+    anchor.shift: [125, -125] # KiCad workspace center
     rotate: -mirror_angle + pinky_splay + ring_splay
     mirror:
       ref: matrix_c5_r1
@@ -597,19 +669,60 @@ points.zones:
       # Set here, not in the key: rows override column keys
       in.rows.home.mirror.to_net: K4
 
+  # ----- Unibody Bridge Center Reference ------ #
   ref_top_center:
     anchor:
       aggregate.parts:
         - ref: matrix_c5_r1
         - ref: mirror_matrix_c5_r1
-      shift: [0, -0.75(key_size_y)]
+      shift: [0, -ref_top_drop]
 
   ref_bottom_center:
     anchor:
       aggregate.parts:
         - ref: thumb_in
         - ref: mirror_thumb_in
-      shift: [0, -(key_size_yo)]
+      shift: [0, -ref_bottom_drop]
+
+  # --------- Charlieplex Diode Array ---------- #
+  # Charlie diode array: one column per node Kn, ordered to avoid crossings.
+  # Charlie diode (Kn -> Pn). Interrupt diode (Kn -> INT) is above, to the left.
+  diode_array:
+    key:
+      width: diode_array_size_x
+      height: diode_array_size_y
+      spread: diode_array_pitch_x
+      padding: diode_array_pitch_y
+    anchor:
+      ref: ref_top_center
+      shift: [diode_array_shift_x, diode_array_shift_y]
+    rows:
+      charlie: {}
+      interrupt:
+        shift: [diode_array_interrupt_shift_x, 0]
+        to_net: INT
+    columns:
+      k1:
+        key.from_net: K1
+        rows.charlie.to_net: P1
+      k7:
+        key.from_net: K7
+        rows.charlie.to_net: P7
+      k6:
+        key.from_net: K6
+        rows.charlie.to_net: P6
+      k2:
+        key.from_net: K2
+        rows.charlie.to_net: P2
+      k4:
+        key.from_net: K4
+        rows.charlie.to_net: P4
+      k3:
+        key.from_net: K3
+        rows.charlie.to_net: P3
+      k5:
+        key.from_net: K5
+        rows.charlie.to_net: P5
 
   # ---------------- Components ---------------- #
   mcu:
@@ -628,8 +741,8 @@ points.zones:
       height: oled_size_y
     anchor:
       ref: mcu
-      shift: [oled_shift_x, oled_shift_y + oled_jumper_y/2]
-      rotate: 90
+      shift: [oled_shift_x, oled_shift_y]
+      rotate: 270
   oled_screen:
     key:
       tags: part
@@ -645,7 +758,7 @@ points.zones:
       width: power_size_x
       height: power_size_y
     anchor:
-      ref: ref_top_center
+      ref: ref_bottom_center # ref_top_center
       shift: [power_shift_x, power_shift_y]
       rotate: power_rotate
 
@@ -713,6 +826,8 @@ points.zones:
       ref: mcu
       shift: [tp_ffc_shift_x, tp_ffc_shift_y]
       rotate: tp_ffc_rotate
+
+  # --------------- Scrollwheel ---------------- #
   encoder:
     key:
       name: encoder
@@ -723,46 +838,6 @@ points.zones:
       ref: thumb_in
       shift: [enc_shift_x, enc_shift_y]
       rotate: enc_rotate
-
-  # --------- Charlieplex Diode Array ---------- #
-  # Charlie diode array: one column per node Kn, ordered to avoid crossings.
-  # Charlie diode (Kn -> Pn). Interrupt diode (Kn -> INT) is above, to the left.
-  diode_array:
-    key:
-      width: diode_array_size_x
-      height: diode_array_size_y
-      spread: diode_array_pitch_x
-      padding: diode_array_pitch_y
-    anchor:
-      ref: mcu
-      shift: [diode_array_shift_x, diode_array_shift_y]
-    rows:
-      charlie: {}
-      interrupt:
-        shift: [diode_array_interrupt_shift_x, 0]
-        to_net: INT
-    columns:
-      k1:
-        key.from_net: K1
-        rows.charlie.to_net: P1
-      k7:
-        key.from_net: K7
-        rows.charlie.to_net: P7
-      k6:
-        key.from_net: K6
-        rows.charlie.to_net: P6
-      k2:
-        key.from_net: K2
-        rows.charlie.to_net: P2
-      k4:
-        key.from_net: K4
-        rows.charlie.to_net: P4
-      k3:
-        key.from_net: K3
-        rows.charlie.to_net: P3
-      k5:
-        key.from_net: K5
-        rows.charlie.to_net: P5
 
   # -------------- Mounting Holes -------------- #
   hole_top_left:
@@ -865,25 +940,25 @@ outlines:
   # MCU
   _mcu:
     - what: rectangle
-      where: [mcu]
+      where: mcu
       size: [mcu_size_x, mcu_size_y]
       fillet: 1
     - what: rectangle # USB C Connector
-      where: [mcu]
+      where: mcu
       size: [mcu_usb_conn_size_x, mcu_usb_conn_size_y]
       fillet: 0.1
       operation: stack
       adjust:
-        shift: [0, mcu_size_yo - mcu_usb_conn_size_y/2 + mcu_usb_conn_overhang]
+        shift: [0, mcu_size_yo - mcu_usb_conn_size_yo + mcu_usb_conn_overhang]
 
   # OLED Display
   _oled:
     - what: rectangle
-      where: [oled]
+      where: oled
       size: [oled_size_x, oled_size_y]
       fillet: 0.5
     - what: rectangle
-      where: [oled]
+      where: oled
       size: [oled_jumper_x, oled_jumper_y]
       operation: stack
       fillet: 0.1
@@ -891,7 +966,7 @@ outlines:
         shift: [0, oled_jumper_shift_y]
   _oled_screen:
     - what: rectangle
-      where: [oled_screen]
+      where: oled_screen
       size: [oled_screen_size_x, oled_screen_size_y]
 
   # MCU-OLED Cluster
@@ -910,17 +985,17 @@ outlines:
   _power:
     - what: rectangle
       size: [power_size_x, power_size_y]
-      where: [power]
+      where: power
     - what: rectangle # Toggle Switch
-      where: [power]
-      size: [1.25, 1.5]
+      where: power
+      size: [power_switch_size_x, power_switch_size_y]
       adjust.shift: [power_size_xo, 0]
 
   # Reset Switch
   _reset:
     - what: rectangle
       size: [reset_size_x, reset_size_y]
-      where: [reset]
+      where: reset
 
   # Charlieplex diode array
   _diode_array:
@@ -932,10 +1007,10 @@ outlines:
   _jst:
     - what: rectangle
       size: [bat_size_x, bat_main_size_y]
-      where: [bat_main]
+      where: bat_main
     - what: rectangle
       size: [bat_size_x, bat_sec_size_y]
-      where: [bat_sec]
+      where: bat_sec
 
   # ---------------- Trackpoint ---------------- #
   _tp_holes_mount:
@@ -948,16 +1023,16 @@ outlines:
       operation: stack
   _tp_stick_hole:
     - what: circle
-      where: [trackpoint]
+      where: trackpoint
       radius: tp_stick_hole_radius
   _tp_cap_hole:
     - what: circle
-      where: [trackpoint]
+      where: trackpoint
       radius: tp_cap_hole_radius
   _trackpoint:
     - what: rectangle # TP Length
       size: [tp_mount_size_x, tp_size_y]
-      where: [trackpoint]
+      where: trackpoint
     - what: polygon
       points:
         - ref: trackpoint # Right of top mount
@@ -984,7 +1059,7 @@ outlines:
       operation: stack
 
   _trackpoint_reset:
-    - what: rectangle # TP Length
+    - what: rectangle # TP reset circuit
       size: [tp_reset_size_x, tp_reset_size_y]
       where: [trackpoint_reset]
     - what: rectangle # TP FFC connector
@@ -1021,20 +1096,20 @@ outlines:
     - what: rectangle
       where: &center_rect
         ref: ref_bottom_center
-        shift: [0, (arc_k_y + arc_top)/2]
-      size: [2(arc_a), arc_top - arc_k_y]
+        shift: [0, bridge_shift_y]
+      size: [bridge_size_x, bridge_size_y]
   _center_rect_dp:
     - what: rectangle
       where:
         <<: *center_rect
       size:
-        [2(arc_a) + 2(bottom_arc_wall), arc_top - arc_k_y + 2(bottom_arc_wall)]
+        [bridge_size_x + 2(bottom_arc_wall), bridge_size_y + 2(bottom_arc_wall)]
   _center_rect_tp:
     - what: rectangle
       where:
         <<: *center_rect
       size:
-        [2(arc_a) + 4(bottom_arc_wall), arc_top - arc_k_y + 4(bottom_arc_wall)]
+        [bridge_size_x + 4(bottom_arc_wall), bridge_size_y + 4(bottom_arc_wall)]
 
   _bottom_arc:
     - what: circle
@@ -1055,7 +1130,7 @@ outlines:
 
   _panel:
     - name: _center_rect
-      fillet: 3 # The inner rounding where the glue meets the top center keys
+      fillet: 3 # Round the inner corner where the glue meets the top keys
     - _raw
     - operation: subtract
       name: _bottom_arc
@@ -1067,7 +1142,7 @@ outlines:
 
   panel_dp:
     - name: _center_rect_dp
-      fillet: 3 # The inner rounding where the glue meets the top center keys
+      fillet: 3 # Round the inner corner where the glue meets the top keys
     - name: _raw_dp
     - operation: subtract
       name: _bottom_arc_dp
@@ -1075,7 +1150,7 @@ outlines:
 
   panel_tp:
     - name: _center_rect_tp
-      fillet: 3 # The inner rounding where the glue meets the top center keys
+      fillet: 3 # Round the inner corner where the glue meets the top keys
     - name: _raw_tp
     - operation: subtract
       name: _bottom_arc_tp
@@ -1257,8 +1332,8 @@ pcbs.jacked_rufous:
 
     # -------------- Reset Button -------------- #
     reset:
-      what: ceoloide/reset_switch_smd_side #switch_reset
-      where: [reset]
+      what: ceoloide/reset_switch_smd_side
+      where: reset
       params:
         from: GND
         to: RST
@@ -1268,7 +1343,7 @@ pcbs.jacked_rufous:
         include_courtyard: false
     reset_rst_route: &reset_route
       what: ceoloide/utility_router
-      where: [reset]
+      where: reset
       params:
         net: RST
         routes:
@@ -1289,7 +1364,7 @@ pcbs.jacked_rufous:
     # --------- JST Battery Connector ---------- #
     bat_connector:
       what: ceoloide/battery_connector_jst_ph_2
-      where: [bat_main]
+      where: bat_main
       params:
         reversible: true
         include_traces: true
@@ -1301,7 +1376,7 @@ pcbs.jacked_rufous:
         BAT_N: GND
     bat_pos_route: &bat_route
       what: ceoloide/utility_router
-      where: [bat_main]
+      where: bat_main
       params:
         net: pos
         route: "f(-1.0, 2.82)(0, 3.7)v(1.0, 2.82)"
@@ -1353,7 +1428,8 @@ pcbs.jacked_rufous:
       what: kb_footprints/ergogen/conn_ffc_molex_12p
       where: trackpoint_ffc
       params:
-        # side: F # fingers face the PCB (bottom contact); confirm with the ribbon
+        # side: F # fingers face the PCB (bottom contact)
+        # Check this against the ribbon.
         reversible: true
         include_traces_vias: true
         pin_1: VCC
@@ -1898,7 +1974,7 @@ pcbs.jacked_rufous:
       params:
         net: "{{colrow}}"
         routes: [
-            # Hotswap diaganol to stabilizer hole
+            # Hotswap diagonal to stabilizer hole
             "b(-8.275, 3.75)(-6.421, 1.875)",
             # Horizontal line above stabilizer hole
             "b(-6.421, 1.875)(-4.0, 1.875)",
