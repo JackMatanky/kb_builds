@@ -33,8 +33,8 @@
 
 module.exports = {
   params: {
-    designator: "D",
-    side: "B",
+    designator: 'D',
+    side: 'B',
     reversible: false,
     include_tht: false,
     from: undefined,
@@ -81,10 +81,10 @@ module.exports = {
 
     let final = standard_opening;
 
-    if (p.side == "F" || p.reversible) {
+    if (p.side == 'F' || p.reversible) {
       final += front;
     }
-    if (p.side == "B" || p.reversible) {
+    if (p.side == 'B' || p.reversible) {
       final += back;
     }
     if (p.include_tht) {

@@ -80,7 +80,7 @@
 
 module.exports = {
   params: {
-    designator: "MCU",
+    designator: 'MCU',
 
     only_required_jumpers: false,
     use_rectangular_jumpers: false,
@@ -92,53 +92,53 @@ module.exports = {
     show_silk_labels: true,
     show_via_labels: true,
 
-    RAW_label: "",
-    GND_label: "",
-    RST_label: "",
-    VCC_label: "",
-    P21_label: "",
-    P20_label: "",
-    P19_label: "",
-    P18_label: "",
-    P15_label: "",
-    P14_label: "",
-    P16_label: "",
-    P10_label: "",
+    RAW_label: '',
+    GND_label: '',
+    RST_label: '',
+    VCC_label: '',
+    P21_label: '',
+    P20_label: '',
+    P19_label: '',
+    P18_label: '',
+    P15_label: '',
+    P14_label: '',
+    P16_label: '',
+    P10_label: '',
 
-    P1_label: "",
-    P0_label: "",
-    P2_label: "",
-    P3_label: "",
-    P4_label: "",
-    P5_label: "",
-    P6_label: "",
-    P7_label: "",
-    P8_label: "",
-    P9_label: "",
+    P1_label: '',
+    P0_label: '',
+    P2_label: '',
+    P3_label: '',
+    P4_label: '',
+    P5_label: '',
+    P6_label: '',
+    P7_label: '',
+    P8_label: '',
+    P9_label: '',
 
-    RAW: { type: "net", value: "RAW" },
-    GND: { type: "net", value: "GND" },
-    RST: { type: "net", value: "RST" },
-    VCC: { type: "net", value: "VCC" },
-    P21: { type: "net", value: "P21" },
-    P20: { type: "net", value: "P20" },
-    P19: { type: "net", value: "P19" },
-    P18: { type: "net", value: "P18" },
-    P15: { type: "net", value: "P15" },
-    P14: { type: "net", value: "P14" },
-    P16: { type: "net", value: "P16" },
-    P10: { type: "net", value: "P10" },
+    RAW: { type: 'net', value: 'RAW' },
+    GND: { type: 'net', value: 'GND' },
+    RST: { type: 'net', value: 'RST' },
+    VCC: { type: 'net', value: 'VCC' },
+    P21: { type: 'net', value: 'P21' },
+    P20: { type: 'net', value: 'P20' },
+    P19: { type: 'net', value: 'P19' },
+    P18: { type: 'net', value: 'P18' },
+    P15: { type: 'net', value: 'P15' },
+    P14: { type: 'net', value: 'P14' },
+    P16: { type: 'net', value: 'P16' },
+    P10: { type: 'net', value: 'P10' },
 
-    P1: { type: "net", value: "P1" },
-    P0: { type: "net", value: "P0" },
-    P2: { type: "net", value: "P2" },
-    P3: { type: "net", value: "P3" },
-    P4: { type: "net", value: "P4" },
-    P5: { type: "net", value: "P5" },
-    P6: { type: "net", value: "P6" },
-    P7: { type: "net", value: "P7" },
-    P8: { type: "net", value: "P8" },
-    P9: { type: "net", value: "P9" },
+    P1: { type: 'net', value: 'P1' },
+    P0: { type: 'net', value: 'P0' },
+    P2: { type: 'net', value: 'P2' },
+    P3: { type: 'net', value: 'P3' },
+    P4: { type: 'net', value: 'P4' },
+    P5: { type: 'net', value: 'P5' },
+    P6: { type: 'net', value: 'P6' },
+    P7: { type: 'net', value: 'P7' },
+    P8: { type: 'net', value: 'P8' },
+    P9: { type: 'net', value: 'P9' },
   },
   body: (p) => {
     const get_pin_net_name = (p, pin_name) => {
@@ -156,7 +156,7 @@ module.exports = {
 
     const get_pin_label = (p, pin_name) => {
       label = get_pin_label_override(p, pin_name);
-      if (label == "") {
+      if (label == '') {
         label = get_pin_net_name(p, pin_name);
       }
 
@@ -218,7 +218,7 @@ module.exports = {
         -3.4,
         -12.7 + row_num * 2.54
       )}) (width 0.25) (layer F.Cu) (net 13))
-          
+
           (segment (start ${adjust_point(
             -7.62,
             -12.7 + row_num * 2.54
@@ -247,7 +247,7 @@ module.exports = {
         5.5,
         -12.7 + row_num * 2.54
       )}) (width 0.25) (layer B.Cu) (net 24))
-          
+
           (segment (start ${adjust_point(
             -2.604695,
             0.23 + row_num * 2.54 - 12.7
@@ -325,7 +325,7 @@ module.exports = {
     };
 
     const gen_traces = () => {
-      let traces = "";
+      let traces = '';
       for (let i = 0; i < 12; i++) {
         if (i < 4 || !p.only_required_jumpers) {
           row_traces = gen_traces_row(i);
@@ -366,7 +366,7 @@ module.exports = {
       const net_silk_back_right = via_label_left;
 
       let socket_row_base = `
-        ${"" /* Socket Holes */}
+        ${'' /* Socket Holes */}
         (pad ${socket_hole_num_left} thru_hole circle (at -7.62 ${
         -12.7 + row_offset_y
       } ${p.rot}) (size 1.7 1.7) (drill 1) (layers *.Cu *.Mask) ${
@@ -383,7 +383,7 @@ module.exports = {
       })
       `;
       let socket_row_vias = `
-        ${"" /* Inside VIAS */}
+        ${'' /* Inside VIAS */}
         (pad ${via_num_right} thru_hole circle (at 3.4 ${
         -12.7 + row_offset_y
       } ${p.rot}) (size ${p.via_size} ${p.via_size}) (drill ${
@@ -397,7 +397,7 @@ module.exports = {
       `;
 
       let socket_row_rectangular_jumpers = `
-        ${"" /* Jumper Pads - Front Left */}
+        ${'' /* Jumper Pads - Front Left */}
         (pad ${socket_hole_num_left} smd rect (at -5.48 ${
         -12.7 + row_offset_y
       } ${p.rot}) (size 0.6 1.2) (layers F.Cu F.Mask) ${
@@ -407,7 +407,7 @@ module.exports = {
         p.rot
       }) (size 0.6 1.2) (layers F.Cu F.Mask) ${net_left})
 
-        ${"" /* Jumper Pads - Front Right */}
+        ${'' /* Jumper Pads - Front Right */}
         (pad ${via_num_right} smd rect (at 4.58 ${-12.7 + row_offset_y} ${
         p.rot
       }) (size 0.6 1.2) (layers F.Cu F.Mask) ${net_right})
@@ -417,7 +417,7 @@ module.exports = {
         p.local_net(socket_hole_num_right).str
       })
 
-        ${"" /* Jumper Pads - Back Left */}
+        ${'' /* Jumper Pads - Back Left */}
         (pad ${socket_hole_num_left} smd rect (at -5.48 ${
         -12.7 + row_offset_y
       } ${p.rot}) (size 0.6 1.2) (layers B.Cu B.Mask) ${
@@ -427,7 +427,7 @@ module.exports = {
         p.rot
       }) (size 0.6 1.2) (layers B.Cu B.Mask) ${net_right})
 
-        ${"" /* Jumper Pads - Back Right */}
+        ${'' /* Jumper Pads - Back Right */}
         (pad ${via_num_left} smd rect (at 4.58 ${-12.7 + row_offset_y} ${
         p.rot
       }) (size 0.6 1.2) (layers B.Cu B.Mask) ${net_left})
@@ -439,7 +439,7 @@ module.exports = {
         `;
 
       let socket_row_chevron_jumpers = `
-          ${"" /* Jumper Pads - Front Left */}
+          ${'' /* Jumper Pads - Front Left */}
           (pad ${socket_hole_num_left} smd custom (at -5.5 ${
         -12.7 + row_offset_y
       } ${p.rot}) (size 0.2 0.2) (layers F.Cu F.Mask) ${
@@ -463,7 +463,7 @@ module.exports = {
             ) (width 0))
           ))
 
-          ${"" /* Jumper Pads - Front Right */}
+          ${'' /* Jumper Pads - Front Right */}
           (pad ${via_num_right} smd custom (at 4.775 ${-12.7 + row_offset_y} ${
         180 + p.rot
       }) (size 0.2 0.2) (layers F.Cu F.Mask) ${net_right}
@@ -487,7 +487,7 @@ module.exports = {
             ) (width 0))
           ))
 
-          ${"" /* Jumper Pads - Back Left */}
+          ${'' /* Jumper Pads - Back Left */}
           (pad ${socket_hole_num_left} smd custom (at -5.5 ${
         -12.7 + row_offset_y
       } ${p.rot}) (size 0.2 0.2) (layers B.Cu B.Mask) ${
@@ -512,7 +512,7 @@ module.exports = {
             ) (width 0))
           ))
 
-          ${"" /* Jumper Pads - Back Right */}
+          ${'' /* Jumper Pads - Back Right */}
           (pad ${via_num_left} smd custom (at 4.775 ${-12.7 + row_offset_y} ${
         180 + p.rot
       }) (size 0.2 0.2) (layers B.Cu B.Mask) ${net_left}
@@ -548,7 +548,7 @@ module.exports = {
       if (show_silk_labels == true) {
         socket_row += `
 
-            ${"" /* Silkscreen Labels - Front */}
+            ${'' /* Silkscreen Labels - Front */}
             (fp_text user ${net_silk_front_left} (at -${
           row_num < 4 || !p.only_required_jumpers ? 3 : 6
         } ${-12.7 + row_offset_y} ${p.rot}) (layer F.SilkS)
@@ -560,7 +560,7 @@ module.exports = {
               (effects (font (size 1 1) (thickness 0.15)) (justify right))
             )
 
-            ${"" /* Silkscreen Labels - Back */}
+            ${'' /* Silkscreen Labels - Back */}
             (fp_text user ${net_silk_back_left} (at -${
           row_num < 4 || !p.only_required_jumpers ? 3 : 6
         } ${-12.7 + row_offset_y} ${180 + p.rot}) (layer B.SilkS)
@@ -576,7 +576,7 @@ module.exports = {
 
       if (show_via_labels && (row_num < 4 || !p.only_required_jumpers)) {
         socket_row += `
-            ${"" /* Via Labels - Front */}
+            ${'' /* Via Labels - Front */}
             (fp_text user ${via_label_left} (at -3.262 ${
           -13.5 + row_offset_y
         } ${p.rot}) (layer F.Fab)
@@ -588,7 +588,7 @@ module.exports = {
               (effects (font (size 0.5 0.5) (thickness 0.08)))
             )
 
-            ${"" /* Via Labels - Back */}
+            ${'' /* Via Labels - Back */}
             (fp_text user ${via_label_left} (at -3.262 ${
           -13.5 + row_offset_y
         } ${180 + p.rot}) (layer B.Fab)
@@ -607,20 +607,20 @@ module.exports = {
 
     const gen_socket_rows = (show_via_labels, show_silk_labels) => {
       const pin_names = [
-        ["P1", "RAW"],
-        ["P0", "GND"],
-        ["GND", "RST"],
-        ["GND", "VCC"],
-        ["P2", "P21"],
-        ["P3", "P20"],
-        ["P4", "P19"],
-        ["P5", "P18"],
-        ["P6", "P15"],
-        ["P7", "P14"],
-        ["P8", "P16"],
-        ["P9", "P10"],
+        ['P1', 'RAW'],
+        ['P0', 'GND'],
+        ['GND', 'RST'],
+        ['GND', 'VCC'],
+        ['P2', 'P21'],
+        ['P3', 'P20'],
+        ['P4', 'P19'],
+        ['P5', 'P18'],
+        ['P6', 'P15'],
+        ['P7', 'P14'],
+        ['P8', 'P16'],
+        ['P9', 'P10'],
       ];
-      let socket_rows = "";
+      let socket_rows = '';
       for (let i = 0; i < pin_names.length; i++) {
         pin_name_left = pin_names[i][0];
         pin_name_right = pin_names[i][1];
@@ -649,13 +649,13 @@ module.exports = {
             (effects (font (size 1 1) (thickness 0.15)))
           )
 
-          ${"" /* USB Socket Outline */}
+          ${'' /* USB Socket Outline */}
           (fp_line (start 3.556 -18.034) (end 3.556 -16.51) (layer Dwgs.User) (width 0.15))
           (fp_line (start -3.81 -16.51) (end -3.81 -18.034) (layer Dwgs.User) (width 0.15))
           (fp_line (start -3.81 -18.034) (end 3.556 -18.034) (layer Dwgs.User) (width 0.15))
 
 
-          ${"" /* Controller top part outline */}
+          ${'' /* Controller top part outline */}
           (fp_line (start -8.89 -16.51) (end 8.89 -16.51) (layer F.Fab) (width 0.12))
           (fp_line (start -8.89 -16.51) (end -8.89 -14) (layer F.Fab) (width 0.12))
           (fp_line (start 8.89 -16.51) (end 8.89 -14) (layer F.Fab) (width 0.12))
@@ -663,7 +663,7 @@ module.exports = {
           (fp_line (start 8.89 -16.51) (end 8.89 -14) (layer B.Fab) (width 0.12))
           (fp_line (start -8.89 -16.51) (end 8.89 -16.51) (layer B.Fab) (width 0.12))
 
-          ${"" /* Socket outlines */}
+          ${'' /* Socket outlines */}
           (fp_line (start 6.29 -11.43) (end 8.95 -11.43) (layer F.SilkS) (width 0.12))
           (fp_line (start 6.29 -14.03) (end 8.95 -14.03) (layer F.SilkS) (width 0.12))
           (fp_line (start 6.29 -14.03) (end 6.29 16.57) (layer F.SilkS) (width 0.12))
@@ -697,14 +697,14 @@ module.exports = {
     const traces = gen_traces();
 
     return `
-          ${"" /* Controller*/}
+          ${'' /* Controller*/}
           ${common_top}
           ${socket_rows}
-          ${p.show_instructions ? instructions : ""}
+          ${p.show_instructions ? instructions : ''}
         )
 
-        ${"" /* Traces */}
-        ${p.include_traces ? traces : ""}
+        ${'' /* Traces */}
+        ${p.include_traces ? traces : ''}
     `;
   },
 };

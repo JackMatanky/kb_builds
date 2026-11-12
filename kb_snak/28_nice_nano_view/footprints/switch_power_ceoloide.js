@@ -49,14 +49,14 @@
 
 module.exports = {
   params: {
-    designator: "PWR",
-    side: "F",
+    designator: 'PWR',
+    side: 'F',
     reversible: false,
     invert_behavior: false,
     include_silkscreen: true,
     include_courtyard: false,
-    from: { type: "net", value: "BAT_P" },
-    to: { type: "net", value: "RAW" },
+    from: { type: 'net', value: 'BAT_P' },
+    to: { type: 'net', value: 'RAW' },
   },
   body: (p) => {
     const common_start = `
@@ -75,18 +75,18 @@ module.exports = {
     }) (layer F.SilkS) ${p.ref_hide}
           (effects (font (size 1 1) (thickness 0.15)))
         )
-        (fp_text user "ON" (at 0 ${p.invert_behavior ? "-" : ""}4.5 ${
+        (fp_text user "ON" (at 0 ${p.invert_behavior ? '-' : ''}4.5 ${
       p.rot
     }) (layer "F.SilkS")
           (effects (font (size 1 1) (thickness 0.15)) (justify ${
-            p.invert_behavior ? "bottom" : "top"
+            p.invert_behavior ? 'bottom' : 'top'
           }))
         )
-        (fp_text user "OFF" (at 0 ${p.invert_behavior ? "" : "-"}4.5 ${
+        (fp_text user "OFF" (at 0 ${p.invert_behavior ? '' : '-'}4.5 ${
       p.rot
     }) (layer "F.SilkS")
           (effects (font (size 1 1) (thickness 0.15)) (justify ${
-            p.invert_behavior ? "top" : "bottom"
+            p.invert_behavior ? 'top' : 'bottom'
           }))
         )
         (fp_line (start 0.415 -3.45) (end -0.375 -3.45) (layer F.SilkS) (width 0.12))
@@ -101,18 +101,18 @@ module.exports = {
     }
           (effects (font (size 1 1) (thickness 0.15)) (justify mirror))
         )
-        (fp_text user "ON" (at 0 ${p.invert_behavior ? "-" : ""}4.5 ${
+        (fp_text user "ON" (at 0 ${p.invert_behavior ? '-' : ''}4.5 ${
       p.rot
     }) (layer "B.SilkS")
           (effects (font (size 1 1) (thickness 0.15)) (justify ${
-            p.invert_behavior ? "bottom" : "top"
+            p.invert_behavior ? 'bottom' : 'top'
           } mirror))
         )
-        (fp_text user "OFF" (at 0 ${p.invert_behavior ? "" : "-"}4.5 ${
+        (fp_text user "OFF" (at 0 ${p.invert_behavior ? '' : '-'}4.5 ${
       p.rot
     }) (layer "B.SilkS")
           (effects (font (size 1 1) (thickness 0.15)) (justify ${
-            p.invert_behavior ? "top" : "bottom"
+            p.invert_behavior ? 'top' : 'bottom'
           } mirror))
         )
         (fp_line (start -1.425 1.4) (end -1.425 1.6) (layer B.SilkS) (width 0.12))
@@ -168,7 +168,7 @@ module.exports = {
         (pad 1 smd rect (at -1.735 2.25 ${
           90 + p.rot
         }) (size 0.7 1.5) (layers F.Cu F.Paste F.Mask) ${
-      p.invert_behavior ? "" : p.from.str
+      p.invert_behavior ? '' : p.from.str
     })
         (pad 2 smd rect (at -1.735 -0.75 ${
           90 + p.rot
@@ -176,7 +176,7 @@ module.exports = {
         (pad 3 smd rect (at -1.735 -2.25 ${
           90 + p.rot
         }) (size 0.7 1.5) (layers F.Cu F.Paste F.Mask) ${
-      p.invert_behavior ? p.from.str : ""
+      p.invert_behavior ? p.from.str : ''
     })
 
     `;
@@ -206,7 +206,7 @@ module.exports = {
         (pad 1 smd rect (at -1.735 -2.25 ${
           270 + p.rot
         }) (size 0.7 1.5) (layers B.Cu B.Paste B.Mask) ${
-      p.invert_behavior ? p.from.str : ""
+      p.invert_behavior ? p.from.str : ''
     })
         (pad 2 smd rect (at -1.735 0.75 ${
           270 + p.rot
@@ -214,7 +214,7 @@ module.exports = {
         (pad 3 smd rect (at -1.735 2.25 ${
           270 + p.rot
         }) (size 0.7 1.5) (layers B.Cu B.Paste B.Mask) ${
-      p.invert_behavior ? "" : p.from.str
+      p.invert_behavior ? '' : p.from.str
     })
       `;
     const common_end = `
@@ -228,7 +228,7 @@ module.exports = {
     `;
 
     let final = common_start;
-    if (p.side == "F" || p.reversible) {
+    if (p.side == 'F' || p.reversible) {
       final += pads_front;
       if (p.include_silkscreen) {
         final += silkscreen_front;
@@ -237,7 +237,7 @@ module.exports = {
         final += courtyard_front;
       }
     }
-    if (p.side == "B" || p.reversible) {
+    if (p.side == 'B' || p.reversible) {
       final += pads_back;
       if (p.include_silkscreen) {
         final += silkscreen_back;

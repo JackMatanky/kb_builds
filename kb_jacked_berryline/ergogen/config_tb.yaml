@@ -8,18 +8,19 @@ meta:
   author: JackMatanky
   name: jacked_berryline
   ref: &kb_ref "Jacked Berryline v0.1.0"
-  full_name: &kb_full_name "Jacked Berryline: a Rufous Style Keyboard, on Steroids"
+  full_name: &kb_full_name "Jacked Berryline: A Berryline Style Keyboard, on Steroids"
   url: &kb_url https://github.com/JackMatanky/kb_jacked_berryline
   preset:
     $extends:
-      - settings.switch
       - settings.layout
+      - settings.switch
       - settings.key_diode
       - settings.mcu
       - settings.display
       - settings.power
       - settings.reset
       - settings.battery_connector
+      - settings.screw_mount
       - settings.ffc_connector
       - settings.trackpoint
 
@@ -44,9 +45,11 @@ settings:
     key_pad_yo: 0.5(key_pad_y)
     key_dpad_x: key_size_x + 2(key_pad)
     key_dpad_y: key_size_y + 2(key_pad)
+    key_tpad_x: key_size_x + 3(key_pad)
+    key_tpad_y: key_size_y + 3(key_pad)
   key_diode:
-    # $extends: presets.key_diode.single
-    $extends: presets.key_diode.double
+    $extends: presets.key_diode.single
+    # $extends: presets.key_diode.double
     diode_size_x: 1.2 # Short Side
     diode_size_y: 4.2 # Long Side
     diode_size_xo: diode_size_x/2
@@ -60,14 +63,22 @@ settings:
     mcu_size_yo: 0.5(mcu_size_y)
     mcu_usb_conn_size_x: 8.94
     mcu_usb_conn_size_y: 7.35
+    mcu_usb_conn_size_xo: 0.5(mcu_usb_conn_size_x)
+    mcu_usb_conn_size_yo: 0.5(mcu_usb_conn_size_y)
   display:
     $extends: presets.display.nice_view
-    # $extends: presets.display.other_display
+    # $extends: presets.display.ssd1306_091
+    # $extends: presets.display.ssd1306_096
     oled_size_xo: 0.5(oled_size_x)
     oled_size_yo: 0.5(oled_size_y)
+    oled_screen_size_xo: 0.5(oled_screen_size_x)
+    oled_screen_size_yo: 0.5(oled_screen_size_y)
+    oled_jumper_y: 2.66
+    oled_jumper_yo: 0.5(oled_jumper_y)
+    oled_screen_shift_x: 0
+    oled_screen_shift_y: oled_size_yo - (oled_screen_size_yo + oled_screen_offset_top_y)
   power:
     $extends: presets.power.smd_side
-    # $extends: presets.power.tht_top
     power_size_xo: 0.5(power_size_x)
     power_size_yo: 0.5(power_size_y)
   reset:
@@ -80,12 +91,18 @@ settings:
     # $extends: presets.battery_connector.jst_2p_straight
     bat_size_xo: 0.5(bat_size_x)
     bat_size_yo: 0.5(bat_size_y)
+  screw_mount:
+    $extends: presets.screw_mount.m2
+    # $extends: presets.screw_mount.m2_5
+    # $extends: presets.screw_mount.m3
   ffc_connector:
     $extends: presets.ffc_connector.molex_12p
   trackpoint:
     $extends: presets.trackpoint.t460s
     tp_size_xo: 0.5(tp_size_x)
     tp_size_yo: 0.5(tp_size_y)
+    tp_mount_size_xo: 0.5(tp_mount_size_x)
+    tp_mount_size_yo: 0.5(tp_mount_size_y)
     tp_reset_size_x: 7.975
     tp_reset_size_y: 3.36
   point_debugger:
@@ -95,16 +112,15 @@ settings:
 #                    PRESETS                     #
 # ---------------------------------------------- #
 presets:
-  # These presets provide different layout options
-  # Select a preset in the `units` section below
-  # Note: The appropriate switch footprint will still need
-  #       to be set in the `pcb` section
+  # These presets give layout options.
+  # Select a preset in the `units` section below.
+  # The `pcb` section must also use the matching switch footprint.
 
-  # --------- Key And Keycap Measures ---------- #
-  # size: spacing between key centers
-  # column spread: horizontal spacing between keys (default: 19)
-  # row padding: vertical spacing between keys (default: 19)
-  # switch cutout: size of the hole in the PCB for the switch
+  # ---------------- Key Switch ---------------- #
+  # size: distance between key centers
+  # column spread: horizontal distance between keys (default: 19)
+  # row padding: vertical distance between keys (default: 19)
+  # switch cutout: size of the PCB hole for the switch
   #                (cherry, choc v2: 14, choc v1: 13.8)
   # keycap: size of the keycap (cherry: 18 x 18, choc: 17.5 x 16.5)
   key:
@@ -146,63 +162,127 @@ presets:
       diode_matrix_rotate: 270
 
   mcu:
-    nice_nano: # nice!nano: 34.1 x 18.3 x 3.3 (mm)
+    nice_nano: # nice!nano: 18.3 x 33 x 3.3 (mm)
       mcu_size_x: 18.3
-      mcu_size_y: 34.1
-    xiao: # XIAO nRF52840: 20 x 17.5 x 3.3 (mm)
-      mcu_size_x: 20
-      mcu_size_y: 17.5
+      mcu_size_y: 33
+      mcu_usb_conn_overhang: 1.1
+    xiao: # XIAO nRF52840: 17.8 x 21 x 5 (mm)
+      mcu_size_x: 17.8
+      mcu_size_y: 21
+      mcu_usb_conn_overhang: 1.51
 
   display:
     nice_view: # nice!view: 36 x 14 x 2.9 (mm)
       oled_size_x: 14
       oled_size_y: 36
       oled_jumper_x: 12.82
-      oled_jumper_y: 2.66
       oled_jumper_shift_y: -16.7
       # nice!view Screen Size: 25.3 x 10.8 (mm)
       oled_screen_size_x: 10.8 # 14 - 1.6 - 1.6
       oled_screen_size_y: 25.3 # 36 - (2.45 + 3.65) - (1.3 + 1.7 + 1.6)
-      oled_screen_size_xo: 0.5(oled_screen_size_x)
-      oled_screen_size_yo: 0.5(oled_screen_size_y)
       # Screen Offset From Center
       oled_screen_offset_x: 1.6
       oled_screen_offset_top_y: 2.45 + 3.65 # = 6.1
       oled_screen_offset_bot_y: 1.3 + 1.7 + 1.6 # = 4.6
-      oled_screen_shift_x: 0
-      oled_screen_shift_y: oled_size_y/2 - (oled_screen_size_yo + oled_screen_offset_top_y)
+    ssd1306_091: # 0.91" 128x32 OLED: 38 x 12 x 2.6 (mm)
+      oled_size_x: 12
+      oled_size_y: 38
+      # Narrower for the 12mm width (4 pins at 2.54mm pitch span 10.16mm)
+      oled_jumper_x: 10.82
+      oled_jumper_y: 2.66
+      oled_jumper_shift_y: -17.7 # For 38mm length: -38/2 + 1.3
+      # Active screen: 22.38 x 5.58 (mm)
+      # Glass panel: 30.0 x 11.5 (mm)
+      oled_screen_size_x: 5.58 # 11.5 (full glass cutout)
+      oled_screen_size_y: 22.38 # 30.0 (full glass cutout)
+      # Screen Offset From Center (Active Area margins on a 38x12 PCB)
+      oled_screen_offset_x: 3.21 # (12 - 5.58) / 2
+      # Top: ~2.5 (mm) + 3.81 (mm) (PCB margin + glass bezel)
+      oled_screen_offset_top_y: 6.31
+      # Bottom: ~5.5 (mm) + 3.81 (mm) (PCB header area + glass bezel)
+      oled_screen_offset_bot_y: 9.31
+    ssd1306_096: # 0.96" 128x64 OLED: 27.3 x 27.8 x 4.1 (mm)
+      oled_size_x: 27.3
+      oled_size_y: 27.8
+      oled_jumper_x: 12.82
+      oled_jumper_shift_y: -12.6 # For 27.8mm length: -27.8/2 + 1.3
+      # Active Screen Size (Rotated Vertical): 10.86 x 21.74 (mm)
+      # Glass Panel: 19.26 x 26.7 (mm)
+      oled_screen_size_x: 10.86 # 19.26 (full glass cutout)
+      oled_screen_size_y: 21.74 # 26.7 (full glass cutout)
+      # Screen Offset From Center (Active Area margins on a 27.3x27.8 PCB)
+      oled_screen_offset_x: 8.22 # (27.3 - 10.86) / 2
+      # Top: ~0.5mm (PCB margin) + ~1.53mm (glass bezel)
+      oled_screen_offset_top_y: 2.03
+      # Bottom: ~0.5mm (PCB margin) + ~3.53mm (ribbon bezel)
+      oled_screen_offset_bot_y: 4.03
 
   power:
-    smd_side: # 3.0 ± 0.05 x 8.3
-      power_size_x: 4.55 # Footprint size
-      power_size_y: 8.8 # Footprint size; switch side
+    smd_side: # Actual (h x w): 3.0 ± 0.05 x 8.3
+      # Footprint Dimensions
+      power_size_x: 4.55
+      power_size_y: 8.8
+      power_switch_size_x: 1.25
+      power_switch_size_y: 1.5
+      power_body_size_x: power_size_x - power_switch_size_x
+      power_body_size_y: power_size_y - power_switch_size_y
+      power_rotate_up: 90 # Switch facing up
+      power_rotate_down: -90 # Switch facing down
 
   reset:
-    smd_side:
-      reset_size_x: 5.5 # Footprint; Actual height: 4.7
-      reset_size_y: 3.4 # Footprint; Actual width: 2.9
-    tht_top:
-      reset_size_x: 6.5 # Footprint; Actual height: 4.7
-      reset_size_y: 3.4 # Footprint; Actual width: 2.9
+    smd_side: # Actual (h x w): 4.7 x 2.9
+      # Footprint Dimensions
+      reset_size_x: 5.5
+      reset_size_y: 3.4
+      reset_rotate_up: 0
+      reset_rotate_down: 180
+    tht_top: # Actual (h x w): 4.7 x 2.9
+      # Footprint Dimensions
+      reset_size_x: 6.5
+      reset_size_y: 3.4
 
   battery_connector:
     jst_2p_curved: # JST 2P Curved Needle
-      # Footprint center at (3.45, 1.85)
-      bat_size_x: 6.9 # Footprint; Actual width: 4.5 ± 0.2
-      bat_size_y: 10.35 # Footprint; Actual height: 6.1 ± 0.1
+      # Dimensions:
+      # Actual (h x w): 6.1 ± 0.1 x 4.5 ± 0.2
+      # Footprint: center at (3.45, 1.85)
+      bat_size_x: 6.9
+      bat_size_y: 10.35
       bat_main_size_y: 3.7
       bat_sec_size_y: bat_size_y - bat_main_size_y
       bat_main_size_yo: 0.5(bat_main_size_y)
       bat_sec_size_yo: 0.5(bat_sec_size_y)
     jst_2p_straight: # JST 2P Straight Needle
-      bat_size_x: 6.9 # Footprint; Actual width: 4.5 ± 0.2
-      bat_size_y: 8.75 # Footprint; Actual height: 4.5 ± 0.1
+      # Dimensions:
+      # Actual (h x w): 4.5 ± 0.1 x 4.5 ± 0.2
+      # Footprint: center at (3.45, 1.85)
+      bat_size_x: 6.9
+      bat_size_y: 8.75
     molex_2p: # Molex PicoBlade 2P
-      bat_size_x: 6.5 # Footprint; Actual width: 4.0 ± 0.1
-      bat_size_y: 7.25 # Footprint; Actual height: 3.5 ± 0.1
+      # Actual (h x w): 3.5 ± 0.1 x 4.5 ± 0.1
+      bat_size_x: 6.5
+      bat_size_y: 7.25
+
+  # Mounting hole radii by screw size (mm).
+  screw_mount:
+    m2:
+      hole_size: 0.1
+      hole_radius_screw: 1
+      hole_radius_standoff: 1.5
+      hole_radius_mount: 2.1
+    m2_5:
+      hole_size: 0.1
+      hole_radius_screw: 1.25
+      hole_radius_standoff: 1.75
+      hole_radius_mount: 2.35
+    m3:
+      hole_size: 0.1
+      hole_radius_screw: 1.5
+      hole_radius_standoff: 2
+      hole_radius_mount: 2.6
 
   ffc_connector:
-    molex_12p:
+    molex_12p: # Molex 2005280120
       ffc_size_x: 18
       ffc_size_y: 5.3
 
@@ -212,13 +292,23 @@ presets:
       tp_size_y: 23.3
       tp_mount_size_x: 5.5
       tp_mount_size_y: 5
-      tp_mount_size_xo: 0.5(tp_mount_size_x)
-      tp_mount_size_yo: 0.5(tp_mount_size_y)
       tp_hex_diag_size: 3.5
       tp_hex_side_size: 6
       tp_hex_size_y: 2(tp_hex_diag_size) + tp_hex_side_size
-      tp_hex_size_yo: tp_hex_size_y/2
-      tp_hole_radius_stick: 3.7
+      tp_hex_size_yo: 0.5(tp_hex_size_y)
+      tp_stick_hole_radius: 2.1
+      tp_cap_hole_radius: 3.7
+
+  vik_connector:
+    horizontal:
+      vik_size_x: 11.0
+      vik_size_y: 6.5
+    horizontal_mini:
+      vik_size_x: 7.7
+      vik_size_y: 3.35
+    vertical:
+      vik_size_x: 11.6
+      vik_size_y: 3.0
 
   layout:
     rufous:
@@ -280,6 +370,10 @@ units:
   thumb_in_bind_bot: 0
   thumb_in_bind_left: 0
 
+  # -------------------------------------------- #
+  #                  Components                  #
+  # -------------------------------------------- #
+
   # ------------------- MCU -------------------- #
   mcu_shift_x: 1.15(mcu_size_x)
   mcu_shift_y: -1
@@ -300,7 +394,12 @@ units:
   # --------------- Power Switch --------------- #
   power_shift_x: 0 #0.9
   power_shift_y: -(28.5 + power_size_x - 0.5)
-  power_rotate: -90
+  power_rotate: power_rotate_down
+
+  # --------------- Reset Switch --------------- #
+  reset_shift_x: reset_size_y - key_size_xo # power_size_y
+  reset_shift_y: key_size_yo # -(29 + reset_size_y)
+  reset_rotate: reset_rotate_up
 
   # ---------- JST Battery Connector ----------- #
   bat_main_shift_x: bat_size_x # -(bat_size_x + mcu_size_xo)
@@ -308,11 +407,6 @@ units:
   bat_sec_shift_x: 0
   bat_sec_shift_y: -(bat_main_size_yo + bat_sec_size_yo)
   bat_rotate: 270
-
-  # --------------- Reset Switch --------------- #
-  reset_shift_x: reset_size_y - key_size_xo # power_size_y
-  reset_shift_y: key_size_yo # -(29 + reset_size_y)
-  reset_rotate: 0 # 270 + 52
 
   # ---------------- Trackpoint ---------------- #
   tp_shift_x: 1.9 # mirrored from the unibody right-half value (-2.5)
@@ -332,13 +426,6 @@ units:
   tp_ffc_rotate: 0 # connector +y (ribbon side) must face the stick
 
   # ------------- PCB & Case Holes ------------- #
-  # Points height and width
-  hole_size: 0.1
-  hole_radius_screw: 1
-  hole_radius_standoff: 1.5
-  hole_radius_mount: 2.1
-
-  # Hole Positions
   hole_key_shift: key_size_yo + hole_radius_mount
   hole_thumb_shift: 18.5/4 #9.25
   hole_tp_shift_x: 0
@@ -366,8 +453,7 @@ units:
 points.zones:
   # ----------- Base Keyboard Matrix ----------- #
   matrix:
-    # Position in center of KiCAD workspace.
-    anchor.shift: [150, -150]
+    anchor.shift: [150, -150] # KiCad workspace
     # rotate: -matrix_angle + pinky_splay + ring_splay
     key:
       width: key_cap_x
@@ -377,9 +463,9 @@ points.zones:
       # autobind: false
       # bind: [top, right, bottom, left]
     rows:
-      r3.row_net: R3
-      r2.row_net: R2
-      r1.row_net: R1
+      r3.row_net: R3 # Bottom
+      r2.row_net: R2 # Home
+      r1.row_net: R1 # Top
     columns:
       c1:
         key:
@@ -444,6 +530,7 @@ points.zones:
           r1:
             bind: [0, 1.3(key_size_x), 0, 0]
             column_net: C5
+
   thumb:
     key:
       tags:

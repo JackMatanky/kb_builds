@@ -7,8 +7,8 @@ meta:
   version: 0.2.1
   author: JackMatanky
   name: snak
-  ref: &kb_ref "SNAK v0.2.1"
-  full_name: &kb_full_name "SNAK: Sisyphus Needed a Keyboard, v0.2.1"
+  ref: &kb_ref 'SNAK v0.2.1'
+  full_name: &kb_full_name 'SNAK: Sisyphus Needed a Keyboard, v0.2.1'
   url: &kb_url https://github.com/JackMatanky/kb_snak
   # switch:
   #   $extends: presets.mx
@@ -177,7 +177,7 @@ points.zones:
   # * Base Keyboard Layout
   matrix:
     # Position in center of KiCAD workspace.
-    anchor.shift: [100, -100]
+    anchor.shift: [150, -150]
     key:
       padding: padding_key
       spread: spread_key
@@ -603,8 +603,8 @@ pcbs.snak:
         hotswap: true
         solder: false
         show_keycaps: true
-        from: "{{column_net}}"
-        to: "{{colrow}}"
+        from: '{{column_net}}'
+        to: '{{colrow}}'
     diode_right:
       what: diode_ceoloide
       where: /(matrix|thumb)_/ # /(matrix_|thumb_out)/
@@ -612,11 +612,11 @@ pcbs.snak:
         rotate: 270
         shift: [diode_shift_x, diode_shift_y] #[0, 3.5]
       params:
-        side: "F"
+        side: 'F'
         reversible: false
         include_tht: false
-        from: "{{colrow}}"
-        to: "{{row_net}}"
+        from: '{{colrow}}'
+        to: '{{row_net}}'
     diode_left:
       what: diode_ceoloide
       where: /(matrix|thumb)_/ # /(matrix_|thumb_out)/
@@ -624,41 +624,41 @@ pcbs.snak:
         rotate: 270
         shift: [-diode_shift_x, diode_shift_y] #[0, 3.5]
       params:
-        side: "B"
+        side: 'B'
         reversible: false
         include_tht: false
-        from: "{{colrow}}"
-        to: "{{row_net}}"
+        from: '{{colrow}}'
+        to: '{{row_net}}'
     diode_right_via_row_net: # diode high
       what: via
       where: /(matrix|thumb)_/
       adjust.shift: [diode_shift_row_net_x, diode_shift_row_net_y]
-      params.net: "{{row_net}}"
+      params.net: '{{row_net}}'
     diode_right_via_colrow: # diode low
       what: via
       where: /(matrix|thumb)_/
       adjust.shift: [diode_shift_colrow_x, diode_shift_colrow_y]
-      params.net: "{{colrow}}"
+      params.net: '{{colrow}}'
     diode_left_via_row_net: # diode high
       what: via
       where: /(matrix|thumb)_/
       adjust.shift: [-diode_shift_row_net_x, diode_shift_row_net_y]
-      params.net: "{{row_net}}"
+      params.net: '{{row_net}}'
     diode_left_via_colrow: # diode low
       what: via
       where: /(matrix|thumb)_/
       adjust.shift: [-diode_shift_colrow_x, diode_shift_colrow_y]
-      params.net: "{{colrow}}"
+      params.net: '{{colrow}}'
     via_col_net:
       what: via
       where: /(matrix|thumb)_/
       adjust.shift: [0, -3.6]
-      params.net: "{{column_net}}"
+      params.net: '{{column_net}}'
     via_colrow: # diode low
       what: via
       where: /(matrix|thumb)_/
       adjust.shift: [0, -2.5]
-      params.net: "{{colrow}}"
+      params.net: '{{colrow}}'
     # via_matrix_col_net_low:
     #   what: via
     #   where: [top, mid, index, inner]
@@ -680,7 +680,7 @@ pcbs.snak:
       what: via
       where: /thumb_/
       adjust.shift: [-8.5, 8.5]
-      params.net: "{{column_net}}"
+      params.net: '{{column_net}}'
 
     # MCU
     nice_nano:
@@ -694,32 +694,32 @@ pcbs.snak:
 
         # Pin Assignments (Controller on top facing down)
         # Right Side - Excluding P8/9, all high frequency and support SPI/I2C
-        P0: "F1"   # FREE PIN
-        P1: "F2"   # FREE PIN
+        P0: 'F1' # FREE PIN
+        P1: 'F2' # FREE PIN
         # GND
         # GND
-        P2: "F3"   # FREE PIN
-        P3: "R1"   # Row Top
-        P4: "R2"   # Row Middle
-        P5: "R3"   # Row Bottom
-        P6: "MOSI" # MOSI: Display Data
-        P7: "SCK"  # SCK: Display Clock
-        P8: "CS"   # Display CS (nice!view only)
-        P9: "R4"   # Row Thumb
+        P2: 'F3' # FREE PIN
+        P3: 'R1' # Row Top
+        P4: 'R2' # Row Middle
+        P5: 'R3' # Row Bottom
+        P6: 'MOSI' # MOSI: Display Data
+        P7: 'SCK' # SCK: Display Clock
+        P8: 'CS' # Display CS (nice!view only)
+        P9: 'R4' # Row Thumb
 
         # Left Side - All low frequency
         # RAW      # Battery Pos
         # GND      # Ground / Battery Neg
         # RST      # Reset pin
         # VCC      # External Power
-        P21: "C1"  # Column Pinky
-        P20: "C2"  # Column Ring
-        P19: "C3"  # Column Middle
-        P18: "C4"  # Column Index
-        P15: "C5"  # Column Inner
-        P14: "F4"  # FREE PIN
-        P16: "F5"  # FREE PIN
-        P10: "F6"  # FREE PIN
+        P21: 'C1' # Column Pinky
+        P20: 'C2' # Column Ring
+        P19: 'C3' # Column Middle
+        P18: 'C4' # Column Index
+        P15: 'C5' # Column Inner
+        P14: 'F4' # FREE PIN
+        P16: 'F5' # FREE PIN
+        P10: 'F6' # FREE PIN
     # OLED
     nice_view:
       what: nice_view
@@ -829,7 +829,6 @@ pcbs.snak:
     holes_mount:
       what: mounting_hole
       where: [hole]
-
 #---------------------------------------
 # sect: CASES
 #---------------------------------------

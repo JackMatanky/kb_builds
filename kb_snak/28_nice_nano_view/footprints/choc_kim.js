@@ -39,7 +39,7 @@
 
 module.exports = {
   params: {
-    designator: "S",
+    designator: 'S',
     reverse: false,
     hotswap: true,
     solder: false,
@@ -57,19 +57,19 @@ module.exports = {
             ${p.at /* parametric position */}
             (attr virtual)
 
-            ${"" /* footprint reference */}
+            ${'' /* footprint reference */}
             (fp_text reference "${p.ref}" (at 0 0) (layer F.SilkS) ${
       p.ref_hide
     } (effects (font (size 1.27 1.27) (thickness 0.15))))
 
-            ${"" /* middle shaft */}
+            ${'' /* middle shaft */}
             (pad "" np_thru_hole circle (at 0 0) (size 3.429 3.429) (drill 3.429) (layers *.Cu *.Mask))
 
-            ${"" /* stabilizers */}
+            ${'' /* stabilizers */}
             (pad "" np_thru_hole circle (at 5.5 0) (size 1.7018 1.7018) (drill 1.7018) (layers *.Cu *.Mask))
             (pad "" np_thru_hole circle (at -5.5 0) (size 1.7018 1.7018) (drill 1.7018) (layers *.Cu *.Mask))
 
-            ${"" /* corner marks - front */}
+            ${'' /* corner marks - front */}
             (fp_line (start -7 -6) (end -7 -7) (layer F.SilkS) (width 0.15))
             (fp_line (start -7 7) (end -6 7) (layer F.SilkS) (width 0.15))
             (fp_line (start -6 -7) (end -7 -7) (layer F.SilkS) (width 0.15))
@@ -79,7 +79,7 @@ module.exports = {
             (fp_line (start 6 7) (end 7 7) (layer F.SilkS) (width 0.15))
             (fp_line (start 7 -7) (end 7 -6) (layer F.SilkS) (width 0.15))
 
-            ${"" /* corner marks - back */}
+            ${'' /* corner marks - back */}
             (fp_line (start -7 -6) (end -7 -7) (layer B.SilkS) (width 0.15))
             (fp_line (start -7 7) (end -6 7) (layer B.SilkS) (width 0.15))
             (fp_line (start -6 -7) (end -7 -7) (layer B.SilkS) (width 0.15))
@@ -93,7 +93,7 @@ module.exports = {
     const keycap_xo = 0.5 * p.keycaps_x;
     const keycap_yo = 0.5 * p.keycaps_y;
     const keycap_marks = `
-            ${"" /* keycap marks - 1u */}
+            ${'' /* keycap marks - 1u */}
             (fp_line (start ${-keycap_xo} ${-keycap_yo}) (end ${keycap_xo} ${-keycap_yo}) (layer Dwgs.User) (width 0.15))
             (fp_line (start ${keycap_xo} ${-keycap_yo}) (end ${keycap_xo} ${keycap_yo}) (layer Dwgs.User) (width 0.15))
             (fp_line (start ${keycap_xo} ${keycap_yo}) (end ${-keycap_xo} ${keycap_yo}) (layer Dwgs.User) (width 0.15))
@@ -101,7 +101,7 @@ module.exports = {
         `;
 
     const hotswap_common = `
-            ${"" /* Middle Hole */}
+            ${'' /* Middle Hole */}
             (pad "" np_thru_hole circle (at 0 -5.95) (size 3 3) (drill 3) (layers *.Cu *.Mask))
 
         `;
@@ -122,7 +122,7 @@ module.exports = {
         `;
 
     const hotswap_front = `
-            ${"" /* Silkscreen outline */}
+            ${'' /* Silkscreen outline */}
             (fp_line (start 7 -7) (end 7 -6) (layer B.SilkS) (width 0.15))
             (fp_line (start 1.5 -8.2) (end 2 -7.7) (layer B.SilkS) (width 0.15))
             (fp_line (start 7 -1.5) (end 7 -2) (layer B.SilkS) (width 0.15))
@@ -139,23 +139,23 @@ module.exports = {
             (fp_arc (start 2.499999 -6.7) (end 2 -6.690001) (angle -88.9) (layer B.SilkS) (width 0.15))
             (fp_arc (start 0.97 -2.17) (end 2.5 -2.17) (angle -90) (layer B.SilkS) (width 0.15))
 
-            ${"" /* Left Pad*/}
+            ${'' /* Left Pad*/}
 
             ${p.reverse ? hotswap_front_pad_cutoff : hotswap_front_pad_full}
 
-            ${"" /* Right Pad (not cut off) */}
+            ${'' /* Right Pad (not cut off) */}
             (pad 2 smd rect (at ${
               8.275 - (2.6 - p.outer_pad_width_back) / 2
             } -3.75 ${p.rot}) (size ${
       p.outer_pad_width_back
     } 2.6) (layers B.Cu B.Paste B.Mask) ${p.to.str})
 
-            ${"" /* Side Hole */}
+            ${'' /* Side Hole */}
             (pad "" np_thru_hole circle (at 5 -3.75 195) (size 3 3) (drill 3) (layers *.Cu *.Mask))
         `;
 
     const hotswap_back = `
-            ${"" /* Silkscreen outline */}
+            ${'' /* Silkscreen outline */}
             (fp_line (start 2 -4.2) (end 1.5 -3.7) (layer F.SilkS) (width 0.15))
             (fp_line (start 2 -7.7) (end 1.5 -8.2) (layer F.SilkS) (width 0.15))
             (fp_line (start -7 -5.6) (end -7 -6.2) (layer F.SilkS) (width 0.15))
@@ -170,7 +170,7 @@ module.exports = {
             (fp_arc (start -0.91 -2.11) (end -0.8 -3.7) (angle -90) (layer F.SilkS) (width 0.15))
             (fp_arc (start -2.55 -6.75) (end -2.52 -6.2) (angle -90) (layer F.SilkS) (width 0.15))
 
-            ${"" /* Right Pad (cut off) */}
+            ${'' /* Right Pad (cut off) */}
             (pad 1 connect custom (at 3.275 -5.95 ${
               p.rot
             }) (size 0.5 0.5) (layers F.Cu F.Mask)
@@ -182,14 +182,14 @@ module.exports = {
                 ) (width 0))
             ) ${p.from.str})
 
-            ${"" /* Left Pad (not cut off) */}
+            ${'' /* Left Pad (not cut off) */}
             (pad 2 smd rect (at ${
               -8.275 + (2.6 - p.outer_pad_width_front) / 2
             } -3.75 ${p.rot}) (size ${
       p.outer_pad_width_front
     } 2.6) (layers F.Cu F.Paste F.Mask) ${p.to.str})
 
-            ${"" /* Side Hole */}
+            ${'' /* Side Hole */}
             (pad "" np_thru_hole circle (at -5 -3.75 195) (size 3 3) (drill 3) (layers *.Cu *.Mask))
         `;
 
@@ -197,13 +197,13 @@ module.exports = {
     // "down" to the opposite side of the switch.
     // Since switches can be rotated by 90 degrees, this won't be a
     // problem as long as we switch the side the holes are on.
-    let solder_offset_x_front = "";
-    let solder_offset_x_back = "-";
-    let solder_offset_y = "-";
+    let solder_offset_x_front = '';
+    let solder_offset_x_back = '-';
+    let solder_offset_y = '-';
     if (p.hotswap == true && p.solder == true) {
-      solder_offset_x_front = "-";
-      solder_offset_x_back = "";
-      solder_offset_y = "";
+      solder_offset_x_front = '-';
+      solder_offset_x_back = '';
+      solder_offset_y = '';
     }
     const solder_common = `
             (pad 2 thru_hole circle (at 0 ${solder_offset_y}5.9 195) (size 2.032 2.032) (drill 1.27) (layers *.Cu *.Mask) ${p.to.str})
@@ -224,15 +224,15 @@ module.exports = {
     const final = `
             ${common_top}
 
-            ${p.show_keycaps ? keycap_marks : ""}
+            ${p.show_keycaps ? keycap_marks : ''}
 
-            ${p.hotswap ? hotswap_common : ""}
-            ${p.hotswap ? hotswap_front : ""}
-            ${p.hotswap && p.reverse ? hotswap_back : ""}
+            ${p.hotswap ? hotswap_common : ''}
+            ${p.hotswap ? hotswap_front : ''}
+            ${p.hotswap && p.reverse ? hotswap_back : ''}
 
-            ${p.solder ? solder_common : ""}
-            ${p.solder ? solder_front : ""}
-            ${p.solder && p.reverse ? solder_back : ""}
+            ${p.solder ? solder_common : ''}
+            ${p.solder ? solder_front : ''}
+            ${p.solder && p.reverse ? solder_back : ''}
 
             ${common_bottom}
         `;

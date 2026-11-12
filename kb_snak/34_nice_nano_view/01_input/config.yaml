@@ -1,3 +1,4 @@
+---
 #--------------------------------------
 # sect: META
 #--------------------------------------
@@ -6,8 +7,8 @@ meta:
   version: 0.1.2
   author: JackMatanky
   name: snak
-  ref: &kb_ref "SNAK v0.1.2"
-  full_name: &kb_full_name "SNAK: Sisyphus Needed a Keyboard, v0.1.2"
+  ref: &kb_ref 'SNAK v0.1.2'
+  full_name: &kb_full_name 'SNAK: Sisyphus Needed a Keyboard, v0.1.2'
   url: &kb_url https://github.com/JackMatanky/kb_snak
   # switch:
   #   $extends: presets.mx
@@ -150,7 +151,7 @@ units:
   top_rect_size_y: 1.5px
   top_rect_shift_x: 0.3
   top_rect_shift_y: 0
-  
+
   # Top Right Circle
   top_right_crcl_radius: 125
   top_right_crcl_shift_x: -1.561
@@ -176,7 +177,7 @@ units:
 #--------------------------------------
 # columns nets up
 points.zones:
-  # * Base Keyboard Layout 
+  # * Base Keyboard Layout
   matrix:
     # Position in center of KiCAD workspace.
     anchor:
@@ -210,7 +211,7 @@ points.zones:
         column_net: C5
 
   thumb:
-    key.tags: 
+    key.tags:
       - key
       - thumb
     anchor:
@@ -230,7 +231,7 @@ points.zones:
         spread: spread_thumb_in
         splay: splay_thumb_in
         column_net: C5
-  
+
   # * Components
   mcu:
     key:
@@ -352,7 +353,7 @@ outlines:
       bound: true
       size: [px, py]
   _keycaps:
-  # Key outline minus .5mm to show overlapping keys.
+    # Key outline minus .5mm to show overlapping keys.
     - what: rectangle
       where: /(matrix|thumb)_/
       bound: false
@@ -362,7 +363,7 @@ outlines:
       where: /(matrix|thumb)_/
       bound: false
       size: [kcutout_x, kcutout_y]
-  
+
   _mcu:
     - what: rectangle
       size: [mcu_size_x, mcu_size_y]
@@ -460,7 +461,7 @@ outlines:
     - name: _top_left
     - name: _top_right
       operation: intersect
-  
+
   # Bottom Border
   _bot_rect:
     - what: rectangle
@@ -563,8 +564,8 @@ pcbs.snak:
         hotswap: true
         solder: false
         show_keycaps: true
-        from: "{{column_net}}"
-        to: "{{colrow}}"
+        from: '{{column_net}}'
+        to: '{{colrow}}'
     diode:
       what: diode_kim
       where: /(matrix_|thumb_out)/
@@ -573,8 +574,8 @@ pcbs.snak:
         shift: [-7.75, 1.5] #[0, 3.5]
       params:
         include_tht: false
-        from: "{{colrow}}"
-        to: "{{row_net}}"
+        from: '{{colrow}}'
+        to: '{{row_net}}'
     diode_thumb_in:
       what: diode_kim
       where: thumb_in
@@ -583,33 +584,33 @@ pcbs.snak:
         shift: [7.75, 1.5] #[0, 3.5]
       params:
         include_tht: false
-        from: "{{colrow}}"
-        to: "{{row_net}}"
+        from: '{{colrow}}'
+        to: '{{row_net}}'
     via_row_net:
       what: via
       where: /(matrix_|thumb_out)/
       adjust.shift: [-7.75, 4.5]
-      params.net: "{{row_net}}"
+      params.net: '{{row_net}}'
     via_row_net_thumb_in:
       what: via
       where: thumb_in
       adjust.shift: [7.75, 4.5]
-      params.net: "{{row_net}}"
+      params.net: '{{row_net}}'
     via_colrow:
       what: via
       where: /(matrix_|thumb_out)/
       adjust.shift: [-7.75, -1.5]
-      params.net: "{{colrow}}"
+      params.net: '{{colrow}}'
     via_colrow_thumb_in:
       what: via
       where: thumb_in
       adjust.shift: [7.75, -1.5] # [0, 3.5]
-      params.net: "{{colrow}}"
+      params.net: '{{colrow}}'
     via_matrix_col_net:
       what: via
       where: /((rows_top|rows_mid)|(columns_index|columns_inner))/
       adjust.shift: [0, -8.5]
-      params.net: "{{column_net}}"
+      params.net: '{{column_net}}'
     # via_col_row_high:
     #   what: via
     #   where: /(matrix|thumb)_/
@@ -646,7 +647,7 @@ pcbs.snak:
       what: via
       where: /thumb_/
       adjust.shift: [0, 8.5]
-      params.net: "{{column_net}}"
+      params.net: '{{column_net}}'
 
     # MCU
     nice_nano:
@@ -660,32 +661,32 @@ pcbs.snak:
 
         # Pin Assignments (Controller on top facing down)
         # Right Side
-        P0: "F1"  # FREE PIN
-        P1: "F2"  # FREE PIN
+        P0: 'F1' # FREE PIN
+        P1: 'F2' # FREE PIN
         # GND
         # GND
-        P2: "F3"  # FREE PIN
-        P3: "DPD" # MOSI: Display Data
-        P4: "DPC" # SCK: Display Clock
-        P5: "DPE" # Display CS (nice!view only)
-        P6: "R1"  # Row Top
-        P7: "R2"  # Row Middle
-        P8: "R3"  # Row Bottom
-        P9: "R4"  # Row Thumb
+        P2: 'F3' # FREE PIN
+        P3: 'DPD' # MOSI: Display Data
+        P4: 'DPC' # SCK: Display Clock
+        P5: 'DPE' # Display CS (nice!view only)
+        P6: 'R1' # Row Top
+        P7: 'R2' # Row Middle
+        P8: 'R3' # Row Bottom
+        P9: 'R4' # Row Thumb
 
         # Left Side
         # RAW     # Battery Pos
         # GND     # Ground / Battery Neg
         # RST     # Reset pin
         # VCC     # External Power
-        P21: "C1" # Column Pinky
-        P20: "C2" # Column Ring
-        P19: "C3" # Column Middle
-        P18: "C4" # Column Index
-        P15: "C5" # Column Inner
-        P14: "F4" # FREE PIN
-        P16: "F5" # Thumb Outer
-        P10: "F6" # Thumb Inner
+        P21: 'C1' # Column Pinky
+        P20: 'C2' # Column Ring
+        P19: 'C3' # Column Middle
+        P18: 'C4' # Column Index
+        P15: 'C5' # Column Inner
+        P14: 'F4' # FREE PIN
+        P16: 'F5' # Thumb Outer
+        P10: 'F6' # Thumb Inner
 
     # OLED
     nice_view:
@@ -744,7 +745,7 @@ pcbs.snak:
         ref: sw_power
         shift: [0.5(sw_power_size_xo), 0]
       params.net: pos
-    
+
     # JST Battery Connector
     jst_connector:
       what: jst_bat
@@ -765,7 +766,7 @@ pcbs.snak:
         ref: jst_main
         shift: [0, jst_main_size_yo + 0.5]
       params.net: GND
-    
+
     # Reset Button
     reset:
       what: switch_reset
@@ -798,12 +799,11 @@ pcbs.snak:
         ref: sw_reset
         shift: [0.35(sw_reset_size_xo), -(sw_reset_size_yo + 3)]
       params.net: GND
-    
+
     # M2 Screw Holes
     holes_mount:
       what: mounting_hole
       where: [hole]
-
 #---------------------------------------
 # sect: CASES
 #---------------------------------------

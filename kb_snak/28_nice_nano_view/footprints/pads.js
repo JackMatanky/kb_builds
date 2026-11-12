@@ -9,26 +9,26 @@
 
 module.exports = {
   params: {
-    designator: "PAD",
-    side: "F",
+    designator: 'PAD',
+    side: 'F',
     reverse: true,
     width: 1.25,
     height: 2.5,
     space: 2,
     mirror: true,
     pads: 2,
-    net_1: { type: "net", value: "PAD_1" },
-    net_2: { type: "net", value: "PAD_2" },
-    net_3: { type: "net", value: "PAD_3" },
-    net_4: { type: "net", value: "PAD_4" },
-    net_5: { type: "net", value: "PAD_5" },
-    net_6: { type: "net", value: "PAD_5" },
-    label_1: "",
-    label_2: "",
-    label_3: "",
-    label_4: "",
-    label_5: "",
-    label_6: "",
+    net_1: { type: 'net', value: 'PAD_1' },
+    net_2: { type: 'net', value: 'PAD_2' },
+    net_3: { type: 'net', value: 'PAD_3' },
+    net_4: { type: 'net', value: 'PAD_4' },
+    net_5: { type: 'net', value: 'PAD_5' },
+    net_6: { type: 'net', value: 'PAD_5' },
+    label_1: '',
+    label_2: '',
+    label_3: '',
+    label_4: '',
+    label_5: '',
+    label_6: '',
     label_at_bottom: false,
   },
   body: (p) => {
@@ -83,33 +83,33 @@ module.exports = {
       const pos_x = pos_x_raw - ((width + space) * (pad_cnt - 1)) / 2;
 
       let label_pos_y = -1 * (height / 2 + 0.2);
-      let label_justify_direction = "left";
+      let label_justify_direction = 'left';
       if (label_at_bottom) {
         label_pos_y = label_pos_y * -1;
-        label_justify_direction = "right";
+        label_justify_direction = 'right';
       }
 
-      if (label_at_bottom == false || layer == "B") {
+      if (label_at_bottom == false || layer == 'B') {
         if ((rot > 0 && rot <= 180) || rot <= -180) {
-          label_justify_direction = "right";
+          label_justify_direction = 'right';
         } else {
-          label_justify_direction = "left";
+          label_justify_direction = 'left';
         }
       } else {
         if ((rot > 0 && rot <= 180) || rot <= -180) {
-          label_justify_direction = "left";
+          label_justify_direction = 'left';
         } else {
-          label_justify_direction = "right";
+          label_justify_direction = 'right';
         }
       }
 
-      let justify_mirror = "";
-      if (layer == "B") {
-        justify_mirror = "mirror";
+      let justify_mirror = '';
+      if (layer == 'B') {
+        justify_mirror = 'mirror';
       }
 
-      let label_justify = "";
-      if (justify_mirror != "" || label_justify_direction != "") {
+      let label_justify = '';
+      if (justify_mirror != '' || label_justify_direction != '') {
         label_justify = `(justify ${label_justify_direction} ${justify_mirror})`;
       }
 
@@ -146,7 +146,7 @@ module.exports = {
         nets = nets.slice().reverse();
       }
 
-      let pads = "";
+      let pads = '';
       for (let [net_idx, net] of nets.entries()) {
         const net_str = net[0];
         const net_label = net[1];
@@ -172,29 +172,29 @@ module.exports = {
 
     const nets = gen_nets(p);
 
-    let pads_front = "";
-    if (p.side == "F" || p.reverse) {
+    let pads_front = '';
+    if (p.side == 'F' || p.reverse) {
       pads_front = gen_pads(
         nets,
         p.width,
         p.height,
         p.space,
         p.rot,
-        "F",
+        'F',
         p.label_at_bottom,
         false
       );
     }
 
-    let pads_back = "";
-    if (p.side == "B" || p.reverse) {
+    let pads_back = '';
+    if (p.side == 'B' || p.reverse) {
       pads_back = gen_pads(
         nets,
         p.width,
         p.height,
         p.space,
         p.rot,
-        "B",
+        'B',
         p.label_at_bottom,
         p.mirror
       );
