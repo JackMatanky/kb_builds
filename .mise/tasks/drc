@@ -25,6 +25,7 @@ readonly REPORT_DIR="${usage_report_dir}"
 #   0 on success, 2 on failure.
 #######################################
 main() {
+  cd "${MISE_PROJECT_ROOT}"
   kb::drc_dir "${PCB_DIR}" "${REPORT_DIR}"
 }
 

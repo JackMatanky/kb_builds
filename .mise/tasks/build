@@ -1,11 +1,11 @@
 #!/bin/bash
 #MISE description="Build a board's PCBs with the pinned Ergogen"
-#MISE depends=["fetch"]
-#USAGE arg "<repo>" help="Ergogen dir relative to KB_ROOT"
-#USAGE arg "<config>" help="Config file name inside <repo>"
+#USAGE arg "<config>" help="Board config file"
 #USAGE arg "<out>" help="Dir that receives the .kicad_pcb files"
-#USAGE flag "--kb-src <dir>" default="" help="kb_footprints *.js dir"
-#USAGE flag "--ref <ref>" default="" help="Read config from this git ref"
+#USAGE flag "--root <dir>" default="" help="Board dir (default: config dir)"
+#USAGE flag "--ref <ref>" default="" help="Read the config from this git ref"
+#USAGE flag "--footprints <dir>" default="../kb_footprints"
+#USAGE flag "--ceoloide <dir>" default="" help="ceoloide dir (default: mise)"
 #
 # Assemble the project and run Ergogen on it.
 
@@ -15,31 +15,37 @@ set -euo pipefail
 # shellcheck source=../lib/kb_builds.sh
 source "${MISE_PROJECT_ROOT}/.mise/lib/kb_builds.sh"
 
-readonly REPO="${usage_repo}"
 readonly CONFIG="${usage_config}"
 readonly OUT="${usage_out}"
+readonly ROOT="${usage_root:-}"
 readonly REF="${usage_ref:-}"
-KB_SRC="${usage_kb_src:-}"
-if [[ -z "${KB_SRC}" ]]; then
-  KB_SRC="${KB_FOOTPRINTS}/ergogen"
-fi
-readonly KB_SRC
+readonly FOOTPRINTS="${usage_footprints}"
+readonly CEOLOIDE="${usage_ceoloide:-}"
 
 #######################################
 # Build the PCBs into OUT.
 # Globals:
-#   REPO
 #   CONFIG
 #   OUT
+#   ROOT
 #   REF
-#   KB_SRC
+#   FOOTPRINTS
+#   CEOLOIDE
 # Outputs:
 #   Writes errors to STDERR.
 # Returns:
 #   0 on success, 2 on failure.
 #######################################
 main() {
-  kb::build "${REPO}" "${CONFIG}" "${KB_SRC}" "${REF}" "${OUT}"
+  cd "${MISE_PROJECT_ROOT}"
+  local root="${ROOT}"
+  local ceoloide
+  if [[ -z "${root}" ]]; then
+    root="$(dirname "${CONFIG}")"
+  fi
+  ceoloide="$(kb::resolve_ceoloide "${CEOLOIDE}")" || return 2
+  kb::build "${CONFIG}" "${root}" "${REF}" "${FOOTPRINTS}/ergogen" \
+    "${ceoloide}" "${OUT}"
 }
 
 main "$@"

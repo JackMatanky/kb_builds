@@ -1,12 +1,13 @@
 #!/bin/bash
 #MISE description="Assemble an Ergogen project directory for a board"
-#USAGE arg "<repo>" help="Ergogen dir relative to KB_ROOT"
-#USAGE arg "<config>" help="Config file name inside <repo>"
+#USAGE arg "<config>" help="Board config file"
 #USAGE arg "<dest>" help="Project dir to create"
-#USAGE flag "--kb-src <dir>" default="" help="kb_footprints *.js dir"
-#USAGE flag "--ref <ref>" default="" help="Read config from this git ref"
+#USAGE flag "--root <dir>" default="" help="Board dir (default: config dir)"
+#USAGE flag "--ref <ref>" default="" help="Read the config from this git ref"
+#USAGE flag "--footprints <dir>" default="../kb_footprints"
+#USAGE flag "--ceoloide <dir>" default="" help="ceoloide dir (default: mise)"
 #
-# Combine the board repo, the pinned ceoloide footprints and kb_footprints
+# Combine the board dir, the pinned ceoloide footprints and kb_footprints
 # into one directory that Ergogen can build.
 
 # shellcheck disable=SC2154 # usage_* variables are set by mise.
@@ -15,41 +16,45 @@ set -euo pipefail
 # shellcheck source=../lib/kb_builds.sh
 source "${MISE_PROJECT_ROOT}/.mise/lib/kb_builds.sh"
 
-readonly REPO="${usage_repo}"
 readonly CONFIG="${usage_config}"
 readonly DEST="${usage_dest}"
+readonly ROOT="${usage_root:-}"
 readonly REF="${usage_ref:-}"
-KB_SRC="${usage_kb_src:-}"
-if [[ -z "${KB_SRC}" ]]; then
-  KB_SRC="${KB_FOOTPRINTS}/ergogen"
-fi
-readonly KB_SRC
+readonly FOOTPRINTS="${usage_footprints}"
+readonly CEOLOIDE="${usage_ceoloide:-}"
 
 #######################################
 # Read the config, detect the footprint layout and assemble the project.
 # Globals:
-#   REPO
 #   CONFIG
 #   DEST
+#   ROOT
 #   REF
-#   KB_SRC
-#   KB_ROOT
+#   FOOTPRINTS
+#   CEOLOIDE
 # Outputs:
 #   Writes errors to STDERR.
 # Returns:
 #   0 on success, 2 on failure.
 #######################################
 main() {
-  local tmp layout
+  cd "${MISE_PROJECT_ROOT}"
+  local root="${ROOT}"
+  local tmp layout ceoloide
   local rc=0
+  if [[ -z "${root}" ]]; then
+    root="$(dirname "${CONFIG}")"
+  fi
+  ceoloide="$(kb::resolve_ceoloide "${CEOLOIDE}")" || return 2
   tmp="$(mktemp -d)"
-  kb::config_text "${REPO}" "${CONFIG}" "${REF}" "${tmp}/config" || rc=$?
+  kb::config_text "${CONFIG}" "${REF}" "${tmp}/config" || rc=$?
   if ((rc == 0)); then
-    layout="$(kb::detect_layout "${tmp}/config" "${KB_SRC}")" || rc=$?
+    layout="$(kb::detect_layout "${tmp}/config" "${FOOTPRINTS}/ergogen")" \
+      || rc=$?
   fi
   if ((rc == 0)); then
-    kb::assemble "${KB_ROOT}/${REPO}" "${tmp}/config" "${KB_SRC}" \
-      "${layout}" "${DEST}" || rc=$?
+    kb::assemble "${root}" "${tmp}/config" "${FOOTPRINTS}/ergogen" \
+      "${ceoloide}" "${layout}" "${DEST}" || rc=$?
   fi
   rm -rf "${tmp}"
   return "${rc}"

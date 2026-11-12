@@ -1,44 +1,22 @@
 [tools]
 uv = "latest"
+node = "26"
+# ergogen v4.3.0 is a branch upstream (no tags, not on npm), so pin the SHA.
+# The upstream package has no bin dir; postinstall installs the runtime
+# dependencies and links src/cli.js as bin/ergogen.
+"http:ergogen" = { version = "37bcf42", url = "https://github.com/ceoloide/ergogen/archive/37bcf42b621d217a92aceb7e51a310fd898fb7b8.tar.gz", strip_components = 1, postinstall = "cd \"$MISE_TOOL_INSTALL_PATH\" && mise exec node@26 -- npm install --omit=dev --no-audit --no-fund --silent && mkdir -p bin && ln -sf ../src/cli.js bin/ergogen && chmod +x src/cli.js", bin_path = "bin" }
+"http:ceoloide" = { version = "36a24f5", url = "https://github.com/ceoloide/ergogen-footprints/archive/36a24f5d90f867e6a501a1e52b777bc3bb6942d1.tar.gz", strip_components = 1 }
 
-# get_env lets tests and one-off runs redirect any of these from the shell.
-[env]
-KB_ROOT = "{{ get_env(name='KB_ROOT', default=config_root ~ '/..') }}"
-KB_FOOTPRINTS = "{{ get_env(name='KB_FOOTPRINTS', default=config_root ~ '/../kb_footprints') }}"
-CEOLOIDE_URL = "{{ get_env(name='CEOLOIDE_URL', default='https://github.com/ceoloide/ergogen-footprints.git') }}"
-CEOLOIDE_REV = "{{ get_env(name='CEOLOIDE_REV', default='36a24f5d90f867e6a501a1e52b777bc3bb6942d1') }}"
-# v4.3.0 is a branch upstream, so only the SHA is reproducible.
-ERGOGEN_URL = "github:ceoloide/ergogen"
-ERGOGEN_REV = "37bcf42b621d217a92aceb7e51a310fd898fb7b8"
-_.path = ["{{ config_root }}/.cache/ergogen/node_modules/.bin"]
-
-[tasks."gate:rufous"]
-description = "DRC gate: rufous"
-usage = '''
-flag "--base <ref>" default="HEAD"
-flag "--ref <ref>" default=""
-'''
-depends = [{ task = "gate", args = ["kb_jacked_rufous/ergogen", "config.yaml", "--base={{usage.base}}", "--ref={{usage.ref}}"] }]
-
-[tasks."gate:berryline_tp"]
-description = "DRC gate: berryline trackpoint"
-usage = '''
-flag "--base <ref>" default="HEAD"
-flag "--ref <ref>" default=""
-'''
-depends = [{ task = "gate", args = ["kb_jacked_berryline/ergogen", "config_tp.yaml", "--base={{usage.base}}", "--ref={{usage.ref}}"] }]
-
-[tasks."gate:berryline_tb"]
-description = "DRC gate: berryline trackball"
-usage = '''
-flag "--base <ref>" default="HEAD"
-flag "--ref <ref>" default=""
-'''
-depends = [{ task = "gate", args = ["kb_jacked_berryline/ergogen", "config_tb.yaml", "--base={{usage.base}}", "--ref={{usage.ref}}"] }]
-
+# One line per build; see `mise run gate --help` for the per-build flags,
+# e.g. a board whose footprints sit beside its input dir:
+#   { task = "gate", args = ["kb_snak/28_nice_nano_view/01_input/config.yaml", "--root", "kb_snak/28_nice_nano_view"] }
 [tasks.all]
-description = "Gate every build"
-depends = ["gate:*"]
+description = "Gate every build (use -c to keep going after a failure)"
+depends = [
+  { task = "gate", args = ["../kb_jacked_rufous/ergogen/config.yaml"] },
+  { task = "gate", args = ["kb_jacked_berryline/ergogen/config_tp.yaml"] },
+  { task = "gate", args = ["kb_jacked_berryline/ergogen/config_tb.yaml"] },
+]
 
 [tasks.test]
 description = "Run kb_builds tests"
@@ -47,4 +25,4 @@ run = "uv run --with pytest pytest tests"
 [tasks.lint]
 description = "shellcheck + shfmt"
 tools = { shellcheck = "latest", shfmt = "latest" }
-run = "shellcheck -x -P SCRIPTDIR .mise/tasks/fetch .mise/tasks/assemble .mise/tasks/build .mise/tasks/drc .mise/tasks/gate .mise/lib/kb_builds.sh && shfmt -d -i 2 -ci -bn .mise/tasks/fetch .mise/tasks/assemble .mise/tasks/build .mise/tasks/drc .mise/tasks/gate .mise/lib/kb_builds.sh"
+run = "shellcheck -x -P SCRIPTDIR .mise/tasks/assemble .mise/tasks/build .mise/tasks/drc .mise/tasks/gate .mise/lib/kb_builds.sh && shfmt -d -i 2 -ci -bn .mise/tasks/assemble .mise/tasks/build .mise/tasks/drc .mise/tasks/gate .mise/lib/kb_builds.sh"

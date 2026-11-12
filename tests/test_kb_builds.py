@@ -1,6 +1,6 @@
-import filecmp
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -9,7 +9,6 @@ import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 COMPARE = REPO / ".mise/tasks/compare"
-DEFAULT_REV = "36a24f5d90f867e6a501a1e52b777bc3bb6942d1"
 
 
 def run(cmd, cwd=None, env=None):
@@ -95,54 +94,46 @@ def test_compare_empty_file_is_an_input_error(tmp_path):
     assert compare(a, b).returncode == 2
 
 
-# --- assemble and fetch: isolated copy of the project ------------------------
+# --- assemble: isolated copy of the project ----------------------------------
 
 
 @pytest.fixture
 def proj(tmp_path):
     root = tmp_path / "kb_builds"
     root.mkdir()
-    (root / "mise.toml").write_text(
-        (REPO / "mise.toml").read_text().replace('[tools]\nuv = "latest"\n', "")
-    )
+    # No [tools]: assemble needs none, and the tests must not install any.
+    toml = re.sub(r"\[tools\].*?(?=\n\[)", "", (REPO / "mise.toml").read_text(), flags=re.S)
+    (root / "mise.toml").write_text(toml)
     shutil.copytree(REPO / ".mise", root / ".mise")
     run(["mise", "trust", str(root)])
-    kb = tmp_path / "kb"
-    kb_src = tmp_path / "kb_footprints/ergogen"
-    kb_src.mkdir(parents=True)
+    footprints = tmp_path / "kb_footprints"
     for n in ("a", "b"):
-        (kb_src / f"{n}.js").write_text(f"// {n}\n")
-    pin = root / ".cache/ceoloide-fake"
-    (pin / ".git").mkdir(parents=True)
-    (pin / "cfp.js").write_text("// ceoloide\n")
-    board = kb / "board/ergogen"
+        (footprints / "ergogen").mkdir(parents=True, exist_ok=True)
+        (footprints / "ergogen" / f"{n}.js").write_text(f"// {n}\n")
+    ceoloide = tmp_path / "ceoloide"
+    (ceoloide / ".git").mkdir(parents=True)
+    (ceoloide / "cfp.js").write_text("// ceoloide\n")
+    board = tmp_path / "board/ergogen"
     (board / "footprints/kb_footprints").mkdir(parents=True)
     (board / "footprints/ceoloide").mkdir()
     (board / "footprints/kb_footprints/stale.js").write_text("")
     (board / "footprints/ceoloide/stale.js").write_text("")
     (board / "own.js").write_text("// board file\n")
-    env = {
-        **os.environ,
-        "KB_ROOT": str(kb),
-        "KB_FOOTPRINTS": str(tmp_path / "kb_footprints"),
-        "CEOLOIDE_REV": "fake",
-        "KB_SKIP_ERGOGEN": "1",
-    }
 
     class P:
         pass
 
     p = P()
-    p.root, p.kb, p.kb_src, p.board, p.env, p.tmp = root, kb, kb_src, board, env, tmp_path
+    p.tmp, p.board = tmp_path, board
 
     def assemble(config_text, *extra):
-        (board / "config.yaml").write_text(config_text)
+        config = board / "config.yaml"
+        config.write_text(config_text)
         dest = tmp_path / "dest"
         r = run(
-            ["mise", "run", "-q", "assemble", "board/ergogen", "config.yaml", str(dest),
-             "--kb-src", str(kb_src), *extra],
+            ["mise", "run", "-q", "assemble", str(config), str(dest),
+             "--footprints", str(footprints), "--ceoloide", str(ceoloide), *extra],
             cwd=root,
-            env=env,
         )
         return r, dest
 
@@ -188,11 +179,11 @@ def test_assemble_flat_name_without_js_fails(proj):
 
 
 def test_assemble_ref_uses_committed_config(proj):
-    board = proj.board
-    (board / "config.yaml").write_text("- what: kb_footprints/ergogen/a\n")
-    git(proj.kb / "board", "init", "-q")
-    git(proj.kb / "board", "add", "-A")
-    git(proj.kb / "board", "commit", "-q", "-m", "c")
+    repo = proj.tmp / "board"
+    (proj.board / "config.yaml").write_text("- what: kb_footprints/ergogen/a\n")
+    git(repo, "init", "-q")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "c")
     # Working tree now says flat; the commit says nested.
     r, dest = proj.assemble("- what: b\n", "--ref", "HEAD")
     assert r.returncode == 0, r.stderr
@@ -200,72 +191,33 @@ def test_assemble_ref_uses_committed_config(proj):
     assert (dest / "footprints/kb_footprints/ergogen/a.js").is_file()
 
 
-def test_assemble_missing_pin_fails(proj):
-    shutil.rmtree(proj.root / ".cache/ceoloide-fake")
-    r, _ = proj.assemble("- what: a\n")
+def test_assemble_root_flag_copies_another_dir(proj):
+    other = proj.tmp / "other"
+    other.mkdir()
+    (other / "marker.txt").write_text("m")
+    r, dest = proj.assemble("- what: a\n", "--root", str(other))
+    assert r.returncode == 0, r.stderr
+    assert (dest / "marker.txt").is_file()
+    assert not (dest / "own.js").exists()
+
+
+def test_assemble_missing_ceoloide_dir_fails(proj):
+    r, _ = proj.assemble("- what: a\n", "--ceoloide", str(proj.tmp / "nope"))
     assert r.returncode == 2
-    assert "mise run fetch" in r.stderr
+    assert "no ceoloide footprints dir" in r.stderr
 
 
-# --- fetch -----------------------------------------------------------------
-
-
-def test_fetch_is_idempotent_and_failure_leaves_no_cache(proj):
-    src = proj.tmp / "ceoloide_src"
-    src.mkdir()
-    (src / "f.js").write_text("// f\n")
-    git(src, "init", "-q")
-    git(src, "add", "-A")
-    git(src, "commit", "-q", "-m", "c")
-    rev = git(src, "rev-parse", "HEAD")
-    env = {**proj.env, "CEOLOIDE_URL": str(src), "CEOLOIDE_REV": rev}
-
-    first = run(["mise", "run", "-q", "fetch"], cwd=proj.root, env=env)
-    assert first.returncode == 0, first.stderr
-    pin = proj.root / f".cache/ceoloide-{rev}"
-    assert (pin / "f.js").is_file()
-    mtime = pin.stat().st_mtime_ns
-    second = run(["mise", "run", "-q", "fetch"], cwd=proj.root, env=env)
-    assert second.returncode == 0
-    assert pin.stat().st_mtime_ns == mtime
-
-    bogus = "0" * 40
-    bad = run(
-        ["mise", "run", "-q", "fetch"],
-        cwd=proj.root,
-        env={**env, "CEOLOIDE_REV": bogus},
-    )
-    assert bad.returncode != 0
-    assert not (proj.root / f".cache/ceoloide-{bogus}").exists()
-    assert not list((proj.root / ".cache").glob(".fetch.*"))
-
-
-# --- pin drift and smoke ---------------------------------------------------
-
-
-def differs(cmp):
-    return (
-        cmp.left_only
-        or cmp.right_only
-        or cmp.diff_files
-        or cmp.funny_files
-        or any(differs(s) for s in cmp.subdirs.values())
-    )
-
-
-def test_pin_matches_rufous_vendored_copy():
-    pin = REPO / f".cache/ceoloide-{DEFAULT_REV}"
-    vendored = REPO.parent / "kb_jacked_rufous/ergogen/footprints/ceoloide"
-    if not pin.is_dir() or not vendored.is_dir():
-        pytest.skip("pin cache or rufous copy missing")
-    assert not differs(filecmp.dircmp(pin, vendored, ignore=[".git"]))
+# --- smoke -----------------------------------------------------------------
 
 
 @pytest.mark.skipif(
-    not (shutil.which("npx") and shutil.which("kicad-cli")),
-    reason="needs npx and kicad-cli",
+    not (shutil.which("mise") and shutil.which("kicad-cli")),
+    reason="needs mise and kicad-cli",
 )
 def test_smoke_gate_berryline_tp():
-    r = run(["mise", "run", "-q", "gate:berryline_tp"], cwd=REPO)
+    cfg = REPO / "kb_jacked_berryline/ergogen/config_tp.yaml"
+    if not cfg.is_file():
+        pytest.skip("kb_jacked_berryline not present")
+    r = run(["mise", "run", "-q", "gate", str(cfg)], cwd=REPO, env=os.environ)
     assert r.returncode in (0, 1), r.stderr
     assert "GATE " in r.stdout
