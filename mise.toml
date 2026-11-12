@@ -8,7 +8,9 @@ KB_FOOTPRINTS = "{{ get_env(name='KB_FOOTPRINTS', default=config_root ~ '/../kb_
 CEOLOIDE_URL = "{{ get_env(name='CEOLOIDE_URL', default='https://github.com/ceoloide/ergogen-footprints.git') }}"
 CEOLOIDE_REV = "{{ get_env(name='CEOLOIDE_REV', default='36a24f5d90f867e6a501a1e52b777bc3bb6942d1') }}"
 # v4.3.0 is a branch upstream, so only the SHA is reproducible.
-ERGOGEN_SPEC = "github:ceoloide/ergogen#37bcf42b621d217a92aceb7e51a310fd898fb7b8"
+ERGOGEN_URL = "github:ceoloide/ergogen"
+ERGOGEN_REV = "37bcf42b621d217a92aceb7e51a310fd898fb7b8"
+_.path = ["{{ config_root }}/.cache/ergogen/node_modules/.bin"]
 
 [tasks."gate:rufous"]
 description = "DRC gate: rufous"
@@ -45,4 +47,4 @@ run = "uv run --with pytest pytest tests"
 [tasks.lint]
 description = "shellcheck + shfmt"
 tools = { shellcheck = "latest", shfmt = "latest" }
-run = "shellcheck -x -P SCRIPTDIR .mise/tasks/fetch .mise/tasks/assemble .mise/tasks/build .mise/tasks/drc .mise/tasks/gate .mise/lib/kb_builds.sh && shfmt -d -i 2 -ci .mise/tasks/fetch .mise/tasks/assemble .mise/tasks/build .mise/tasks/drc .mise/tasks/gate .mise/lib/kb_builds.sh"
+run = "shellcheck -x -P SCRIPTDIR .mise/tasks/fetch .mise/tasks/assemble .mise/tasks/build .mise/tasks/drc .mise/tasks/gate .mise/lib/kb_builds.sh && shfmt -d -i 2 -ci -bn .mise/tasks/fetch .mise/tasks/assemble .mise/tasks/build .mise/tasks/drc .mise/tasks/gate .mise/lib/kb_builds.sh"

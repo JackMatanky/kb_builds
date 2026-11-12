@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/bash
 #MISE description="Assemble an Ergogen project directory for a board"
 #USAGE arg "<repo>" help="Ergogen dir relative to KB_ROOT"
 #USAGE arg "<config>" help="Config file name inside <repo>"
@@ -10,30 +10,46 @@
 # into one directory that Ergogen can build.
 
 # shellcheck disable=SC2154 # usage_* variables are set by mise.
-
 set -euo pipefail
 
 # shellcheck source=../lib/kb_builds.sh
 source "${MISE_PROJECT_ROOT}/.mise/lib/kb_builds.sh"
 
+readonly REPO="${usage_repo}"
+readonly CONFIG="${usage_config}"
+readonly DEST="${usage_dest}"
+readonly REF="${usage_ref:-}"
+KB_SRC="${usage_kb_src:-}"
+if [[ -z "${KB_SRC}" ]]; then
+  KB_SRC="${KB_FOOTPRINTS}/ergogen"
+fi
+readonly KB_SRC
+
+#######################################
+# Read the config, detect the footprint layout and assemble the project.
+# Globals:
+#   REPO
+#   CONFIG
+#   DEST
+#   REF
+#   KB_SRC
+#   KB_ROOT
+# Outputs:
+#   Writes errors to STDERR.
+# Returns:
+#   0 on success, 2 on failure.
+#######################################
 main() {
-  local -r repo="${usage_repo}"
-  local -r config="${usage_config}"
-  local -r dest="${usage_dest}"
-  local kb_src="${usage_kb_src:-}"
-  local -r ref="${usage_ref:-}"
-  local tmp layout rc=0
-  if [[ -z "${kb_src}" ]]; then
-    kb_src="${KB_FOOTPRINTS}/ergogen"
-  fi
+  local tmp layout
+  local rc=0
   tmp="$(mktemp -d)"
-  kb::config_text "${repo}" "${config}" "${ref}" "${tmp}/config" || rc=$?
+  kb::config_text "${REPO}" "${CONFIG}" "${REF}" "${tmp}/config" || rc=$?
   if ((rc == 0)); then
-    layout="$(kb::detect_layout "${tmp}/config" "${kb_src}")" || rc=$?
+    layout="$(kb::detect_layout "${tmp}/config" "${KB_SRC}")" || rc=$?
   fi
   if ((rc == 0)); then
-    kb::assemble "${KB_ROOT}/${repo}" "${tmp}/config" "${kb_src}" \
-      "${layout}" "${dest}" || rc=$?
+    kb::assemble "${KB_ROOT}/${REPO}" "${tmp}/config" "${KB_SRC}" \
+      "${layout}" "${DEST}" || rc=$?
   fi
   rm -rf "${tmp}"
   return "${rc}"

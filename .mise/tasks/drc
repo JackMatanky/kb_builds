@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/bash
 #MISE description="Run KiCad DRC on every PCB in a directory"
 #USAGE arg "<pcb_dir>" help="Dir with .kicad_pcb files"
 #USAGE arg "<report_dir>" help="Dir that receives <stem>.json reports"
@@ -6,16 +6,26 @@
 # One kicad-cli DRC run per PCB.
 
 # shellcheck disable=SC2154 # usage_* variables are set by mise.
-
 set -euo pipefail
 
 # shellcheck source=../lib/kb_builds.sh
 source "${MISE_PROJECT_ROOT}/.mise/lib/kb_builds.sh"
 
+readonly PCB_DIR="${usage_pcb_dir}"
+readonly REPORT_DIR="${usage_report_dir}"
+
+#######################################
+# Run DRC on every PCB in PCB_DIR.
+# Globals:
+#   PCB_DIR
+#   REPORT_DIR
+# Outputs:
+#   Writes errors to STDERR.
+# Returns:
+#   0 on success, 2 on failure.
+#######################################
 main() {
-  local -r pcb_dir="${usage_pcb_dir}"
-  local -r report_dir="${usage_report_dir}"
-  kb::drc_dir "${pcb_dir}" "${report_dir}"
+  kb::drc_dir "${PCB_DIR}" "${REPORT_DIR}"
 }
 
 main "$@"

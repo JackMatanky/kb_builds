@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/bash
 #MISE description="Build a board's PCBs with the pinned Ergogen"
 #MISE depends=["fetch"]
 #USAGE arg "<repo>" help="Ergogen dir relative to KB_ROOT"
@@ -10,22 +10,36 @@
 # Assemble the project and run Ergogen on it.
 
 # shellcheck disable=SC2154 # usage_* variables are set by mise.
-
 set -euo pipefail
 
 # shellcheck source=../lib/kb_builds.sh
 source "${MISE_PROJECT_ROOT}/.mise/lib/kb_builds.sh"
 
+readonly REPO="${usage_repo}"
+readonly CONFIG="${usage_config}"
+readonly OUT="${usage_out}"
+readonly REF="${usage_ref:-}"
+KB_SRC="${usage_kb_src:-}"
+if [[ -z "${KB_SRC}" ]]; then
+  KB_SRC="${KB_FOOTPRINTS}/ergogen"
+fi
+readonly KB_SRC
+
+#######################################
+# Build the PCBs into OUT.
+# Globals:
+#   REPO
+#   CONFIG
+#   OUT
+#   REF
+#   KB_SRC
+# Outputs:
+#   Writes errors to STDERR.
+# Returns:
+#   0 on success, 2 on failure.
+#######################################
 main() {
-  local -r repo="${usage_repo}"
-  local -r config="${usage_config}"
-  local -r out="${usage_out}"
-  local kb_src="${usage_kb_src:-}"
-  local -r ref="${usage_ref:-}"
-  if [[ -z "${kb_src}" ]]; then
-    kb_src="${KB_FOOTPRINTS}/ergogen"
-  fi
-  kb::build "${repo}" "${config}" "${kb_src}" "${ref}" "${out}"
+  kb::build "${REPO}" "${CONFIG}" "${KB_SRC}" "${REF}" "${OUT}"
 }
 
 main "$@"

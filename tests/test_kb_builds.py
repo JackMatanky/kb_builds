@@ -126,7 +126,7 @@ def proj(tmp_path):
         "KB_ROOT": str(kb),
         "KB_FOOTPRINTS": str(tmp_path / "kb_footprints"),
         "CEOLOIDE_REV": "fake",
-        "KB_SKIP_WARM": "1",
+        "KB_SKIP_ERGOGEN": "1",
     }
 
     class P:
