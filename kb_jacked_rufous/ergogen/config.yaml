@@ -1,0 +1,2073 @@
+---
+# ---------------------------------------------- #
+#                      META                      #
+# ---------------------------------------------- #
+meta:
+  engine: 4.3.0
+  version: 0.1.0
+  author: JackMatanky
+  name: jacked_rufous
+  ref: &kb_ref "Jacked Rufous v0.1.0"
+  full_name: &kb_full_name "Jacked Rufous: a Rufous Style Keyboard, on Steroids"
+  url: &kb_url https://github.com/JackMatanky/kb_jacked_rufous
+  preset:
+    $extends:
+      - settings.layout
+      - settings.switch
+      - settings.key_diode
+      - settings.mcu
+      - settings.display
+      - settings.power
+      - settings.reset
+      - settings.battery_connector
+      - settings.screw_mount
+      - settings.ffc_connector
+      - settings.trackpoint
+
+# ---------------------------------------------- #
+#                    SETTINGS                    #
+# ---------------------------------------------- #
+settings:
+  layout:
+    $extends: presets.layout.rufous.choc
+    # $extends: presets.layout.rufous.mx
+  switch:
+    # $extends: presets.key.mx
+    $extends: presets.key.choc_v1
+    # $extends: presets.key.choc_v2
+    key_size_xo: 0.5(key_size_x)
+    key_size_yo: 0.5(key_size_y)
+    # Key Padding
+    key_pad: 4
+    key_pad_x: key_size_x + key_pad
+    key_pad_y: key_size_y + key_pad
+    key_pad_xo: 0.5(key_pad_x)
+    key_pad_yo: 0.5(key_pad_y)
+    key_dpad_x: key_size_x + 2(key_pad)
+    key_dpad_y: key_size_y + 2(key_pad)
+    key_tpad_x: key_size_x + 3(key_pad)
+    key_tpad_y: key_size_y + 3(key_pad)
+  key_diode:
+    $extends: presets.key_diode.single
+    # $extends: presets.key_diode.double
+    diode_size_x: 1.2 # Short Side
+    diode_size_y: 4.2 # Long Side
+    diode_size_xo: diode_size_x/2
+    diode_size_yo: diode_size_y/2
+    diode_smd_size_x: diode_size_x
+    diode_smd_size_y: 0.9
+  mcu:
+    # $extends: presets.mcu.nice_nano
+    $extends: presets.mcu.xiao
+    mcu_size_xo: 0.5(mcu_size_x)
+    mcu_size_yo: 0.5(mcu_size_y)
+    mcu_usb_conn_size_x: 8.94
+    mcu_usb_conn_size_y: 7.35
+    mcu_usb_conn_size_xo: 0.5(mcu_usb_conn_size_x)
+    mcu_usb_conn_size_yo: 0.5(mcu_usb_conn_size_y)
+  display:
+    $extends: presets.display.nice_view
+    # $extends: presets.display.ssd1306_091
+    # $extends: presets.display.ssd1306_096
+    oled_size_xo: 0.5(oled_size_x)
+    oled_size_yo: 0.5(oled_size_y)
+    oled_screen_size_xo: 0.5(oled_screen_size_x)
+    oled_screen_size_yo: 0.5(oled_screen_size_y)
+    oled_jumper_y: 2.66
+    oled_jumper_yo: 0.5(oled_jumper_y)
+    oled_screen_shift_x: 0
+    oled_screen_shift_y: oled_size_yo - (oled_screen_size_yo + oled_screen_offset_top_y)
+  power:
+    $extends: presets.power.smd_side
+    power_size_xo: 0.5(power_size_x)
+    power_size_yo: 0.5(power_size_y)
+  reset:
+    $extends: presets.reset.smd_side
+    # $extends: presets.reset.tht_top
+    reset_size_xo: 0.5(reset_size_x)
+    reset_size_yo: 0.5(reset_size_y)
+  battery_connector:
+    $extends: presets.battery_connector.jst_2p_curved
+    # $extends: presets.battery_connector.jst_2p_straight
+    bat_size_xo: 0.5(bat_size_x)
+    bat_size_yo: 0.5(bat_size_y)
+  screw_mount:
+    $extends: presets.screw_mount.m2
+    # $extends: presets.screw_mount.m2_5
+    # $extends: presets.screw_mount.m3
+  ffc_connector:
+    $extends: presets.ffc_connector.molex_12p
+  trackpoint:
+    $extends: presets.trackpoint.t460s
+    tp_size_xo: 0.5(tp_size_x)
+    tp_size_yo: 0.5(tp_size_y)
+    tp_mount_size_xo: 0.5(tp_mount_size_x)
+    tp_mount_size_yo: 0.5(tp_mount_size_y)
+    tp_reset_size_x: 7.975
+    tp_reset_size_y: 3.36
+  point_debugger:
+    enabled: true
+
+# ---------------------------------------------- #
+#                    PRESETS                     #
+# ---------------------------------------------- #
+presets:
+  # These presets give layout options.
+  # Select a preset in the `units` section below.
+  # The `pcb` section must also use the matching switch footprint.
+
+  # ---------------- Key Switch ---------------- #
+  # size: distance between key centers
+  # column spread: horizontal distance between keys (default: 19)
+  # row padding: vertical distance between keys (default: 19)
+  # switch cutout: size of the PCB hole for the switch
+  #                (cherry, choc v2: 14, choc v1: 13.8)
+  # keycap: size of the keycap (cherry: 18 x 18, choc: 17.5 x 16.5)
+  key:
+    mx:
+      key_size_x: u # 19
+      key_size_y: u # 19
+      key_switch_cutout_x: 14
+      key_switch_cutout_y: 14
+      key_cap_x: 18
+      key_cap_y: 18
+      key_col_spread: 19
+      key_row_padding: 19
+    choc_v1:
+      key_size_x: cx # 18
+      key_size_y: cy # 17
+      key_switch_cutout_x: 13.8
+      key_switch_cutout_y: 13.8
+      key_cap_x: key_size_x - 0.5
+      key_cap_y: key_size_y - 0.5
+      key_col_spread: key_size_x + 0.5
+      key_row_padding: key_size_y + 0.5
+    choc_v2:
+      $extends: presets.key.choc_v1
+      key_size_x: u
+      key_size_y: u
+      key_cap_x: 18
+      key_cap_y: 18
+      key_col_spread: 19
+      key_row_padding: 19
+
+  key_diode:
+    single:
+      diode_shift_x: 0
+      diode_shift_y: 3.5
+      diode_matrix_rotate: 180
+    double:
+      diode_shift_x: 7.8
+      diode_shift_y: 0.25
+      diode_matrix_rotate: 270
+
+  mcu:
+    nice_nano: # nice!nano: 18.3 x 33 x 3.3 (mm)
+      mcu_size_x: 18.3
+      mcu_size_y: 33
+      mcu_usb_conn_overhang: 1.1
+    xiao: # XIAO nRF52840: 17.8 x 21 x 5 (mm)
+      mcu_size_x: 17.8
+      mcu_size_y: 21
+      mcu_usb_conn_overhang: 1.51
+
+  display:
+    nice_view: # nice!view: 36 x 14 x 2.9 (mm)
+      oled_size_x: 14
+      oled_size_y: 36
+      oled_jumper_x: 12.82
+      oled_jumper_shift_y: -16.7
+      # nice!view Screen Size: 25.3 x 10.8 (mm)
+      oled_screen_size_x: 10.8 # 14 - 1.6 - 1.6
+      oled_screen_size_y: 25.3 # 36 - (2.45 + 3.65) - (1.3 + 1.7 + 1.6)
+      # Screen Offset From Center
+      oled_screen_offset_x: 1.6
+      oled_screen_offset_top_y: 2.45 + 3.65 # = 6.1
+      oled_screen_offset_bot_y: 1.3 + 1.7 + 1.6 # = 4.6
+    ssd1306_091: # 0.91" 128x32 OLED: 38 x 12 x 2.6 (mm)
+      oled_size_x: 12
+      oled_size_y: 38
+      # Narrower for the 12mm width (4 pins at 2.54mm pitch span 10.16mm)
+      oled_jumper_x: 10.82
+      oled_jumper_y: 2.66
+      oled_jumper_shift_y: -17.7 # For 38mm length: -38/2 + 1.3
+      # Active screen: 22.38 x 5.58 (mm)
+      # Glass panel: 30.0 x 11.5 (mm)
+      oled_screen_size_x: 5.58 # 11.5 (full glass cutout)
+      oled_screen_size_y: 22.38 # 30.0 (full glass cutout)
+      # Screen Offset From Center (Active Area margins on a 38x12 PCB)
+      oled_screen_offset_x: 3.21 # (12 - 5.58) / 2
+      # Top: ~2.5 (mm) + 3.81 (mm) (PCB margin + glass bezel)
+      oled_screen_offset_top_y: 6.31
+      # Bottom: ~5.5 (mm) + 3.81 (mm) (PCB header area + glass bezel)
+      oled_screen_offset_bot_y: 9.31
+    ssd1306_096: # 0.96" 128x64 OLED: 27.3 x 27.8 x 4.1 (mm)
+      oled_size_x: 27.3
+      oled_size_y: 27.8
+      oled_jumper_x: 12.82
+      oled_jumper_shift_y: -12.6 # For 27.8mm length: -27.8/2 + 1.3
+      # Active Screen Size (Rotated Vertical): 10.86 x 21.74 (mm)
+      # Glass Panel: 19.26 x 26.7 (mm)
+      oled_screen_size_x: 10.86 # 19.26 (full glass cutout)
+      oled_screen_size_y: 21.74 # 26.7 (full glass cutout)
+      # Screen Offset From Center (Active Area margins on a 27.3x27.8 PCB)
+      oled_screen_offset_x: 8.22 # (27.3 - 10.86) / 2
+      # Top: ~0.5mm (PCB margin) + ~1.53mm (glass bezel)
+      oled_screen_offset_top_y: 2.03
+      # Bottom: ~0.5mm (PCB margin) + ~3.53mm (ribbon bezel)
+      oled_screen_offset_bot_y: 4.03
+
+  power:
+    smd_side: # Actual (h x w): 3.0 ± 0.05 x 8.3
+      # Footprint Dimensions
+      power_size_x: 4.55
+      power_size_y: 8.8
+      power_switch_size_x: 1.25
+      power_switch_size_y: 1.5
+      power_body_size_x: power_size_x - power_switch_size_x
+      power_body_size_y: power_size_y - power_switch_size_y
+      power_rotate_up: 90 # Switch facing up
+      power_rotate_down: -90 # Switch facing down
+
+  reset:
+    smd_side: # Actual (h x w): 4.7 x 2.9
+      # Footprint Dimensions
+      reset_size_x: 5.5
+      reset_size_y: 3.4
+      reset_rotate_up: 0
+      reset_rotate_down: 180
+    tht_top: # Actual (h x w): 4.7 x 2.9
+      # Footprint Dimensions
+      reset_size_x: 6.5
+      reset_size_y: 3.4
+
+  battery_connector:
+    jst_2p_curved: # JST 2P Curved Needle
+      # Dimensions:
+      # Actual (h x w): 6.1 ± 0.1 x 4.5 ± 0.2
+      # Footprint: center at (3.45, 1.85)
+      bat_size_x: 6.9
+      bat_size_y: 10.35
+      bat_main_size_y: 3.7
+      bat_sec_size_y: bat_size_y - bat_main_size_y
+      bat_main_size_yo: 0.5(bat_main_size_y)
+      bat_sec_size_yo: 0.5(bat_sec_size_y)
+    jst_2p_straight: # JST 2P Straight Needle
+      # Dimensions:
+      # Actual (h x w): 4.5 ± 0.1 x 4.5 ± 0.2
+      # Footprint: center at (3.45, 1.85)
+      bat_size_x: 6.9
+      bat_size_y: 8.75
+    molex_2p: # Molex PicoBlade 2P
+      # Actual (h x w): 3.5 ± 0.1 x 4.5 ± 0.1
+      bat_size_x: 6.5
+      bat_size_y: 7.25
+
+  # Mounting hole radii by screw size (mm).
+  screw_mount:
+    m2:
+      hole_size: 0.1
+      hole_radius_screw: 1
+      hole_radius_standoff: 1.5
+      hole_radius_mount: 2.1
+    m2_5:
+      hole_size: 0.1
+      hole_radius_screw: 1.25
+      hole_radius_standoff: 1.75
+      hole_radius_mount: 2.35
+    m3:
+      hole_size: 0.1
+      hole_radius_screw: 1.5
+      hole_radius_standoff: 2
+      hole_radius_mount: 2.6
+
+  ffc_connector:
+    molex_12p: # Molex 2005280120
+      ffc_size_x: 18
+      ffc_size_y: 5.3
+
+  trackpoint:
+    t460s:
+      tp_size_x: 12.5
+      tp_size_y: 23.3
+      tp_mount_size_x: 5.5
+      tp_mount_size_y: 5
+      tp_hex_diag_size: 3.5
+      tp_hex_side_size: 6
+      tp_hex_size_y: 2(tp_hex_diag_size) + tp_hex_side_size
+      tp_hex_size_yo: 0.5(tp_hex_size_y)
+      tp_stick_hole_radius: 2.1
+      tp_cap_hole_radius: 3.7
+
+  vik_connector:
+    horizontal:
+      vik_size_x: 11.0
+      vik_size_y: 6.5
+    horizontal_mini:
+      vik_size_x: 7.7
+      vik_size_y: 3.35
+    vertical:
+      vik_size_x: 11.6
+      vik_size_y: 3.0
+
+  layout:
+    rufous:
+      base: # Minimum Spacing
+        # Degrees of splay between pinky and ring columns
+        pinky_splay: 5
+        # Adjustment to compensate for splay spacing
+        pinky_adj: -3
+        ring_splay: 3
+        ring_adj: -8
+        middle_splay: 3
+        middle_adj: -5
+      choc:
+        $extends: presets.layout.rufous.base
+        middle_splay: 0
+        middle_adj: 0
+      mx:
+        $extends: presets.layout.rufous.base
+        pinky_adj: -4
+        ring_adj: -10
+        middle_splay: 0
+        middle_adj: 0
+
+# ---------------------------------------------- #
+#                     UNITS                      #
+# ---------------------------------------------- #
+units:
+  $extends: meta.preset
+  $default_autobind: 0
+
+  # -------------------------------------------- #
+  #            Board Shape & Outline             #
+  # -------------------------------------------- #
+
+  # --------------- Board Mirror --------------- #
+  mirror_shift: 16
+  mirror_shift_o: 0.5(mirror_shift)
+  mirror_angle: 22
+  mirror_distance: 2.25(key_size_x) # 40.5 for Choc (first design: 23)
+
+  # ----------- Key Switch Positions ----------- #
+  key_rotate: 180
+  inner_key_rotate: 270
+
+  ring_col_stagger: 3(key_size_x)/5
+  middle_col_stagger: (key_size_x)/3
+  index_col_stagger: -2(key_size_x)/5
+  inner_col_stagger: -3(key_size_x)/5
+  thumb_col_stagger: -(key_size_x)/8
+
+  thumb_offset_x: 0 #(key_size_x)/7
+  thumb_offset_y: -(key_size_y + 5)
+  thumb_out_splay: -12
+  thumb_in_splay: -13
+  thumb_in_spread: key_size_x + 1.75
+  thumb_in_bind_top: 1.5(key_size_y)
+  thumb_in_bind_right: key_size_x
+  thumb_in_bind_bot: 0
+  thumb_in_bind_left: 0
+
+  # ------------ Bottom Center Arc ------------- #
+  # Unibody bridge: a center rectangle joins the two halves. A circle,
+  # subtracted from below, leaves an arch over the thumb clusters.
+  # The arch depends only on keys and mirror_*. Components must fit under it.
+  # Heights are relative to ref_bottom_center unless a name says otherwise.
+
+  # Angles of the key frames, in degrees:
+  #   matrix_angle    = -mirror_angle - middle_splay
+  #   thumb_out_angle = matrix_angle + thumb_out_splay
+  #   thumb_in_angle  = thumb_out_angle + thumb_in_splay
+  # The pinky and ring splays cancel the matrix rotation.
+  arc_matrix_angle: -mirror_angle - middle_splay
+  arc_thumb_out_angle: arc_matrix_angle + thumb_out_splay
+  arc_thumb_in_angle: arc_thumb_out_angle + thumb_in_splay
+  # Units must be plain numbers. The web GUI cannot copy functions.
+  arc_matrix_cos: cos(arc_matrix_angle deg)
+  arc_matrix_sin: sin(arc_matrix_angle deg)
+  arc_thumb_out_cos: cos(arc_thumb_out_angle deg)
+  arc_thumb_out_sin: sin(arc_thumb_out_angle deg)
+  arc_thumb_in_cos: cos(arc_thumb_in_angle deg)
+  arc_thumb_in_sin: sin(arc_thumb_in_angle deg)
+
+  # Positions in the frame of matrix_c4_r3. Symbols:
+  #   m = matrix angle, o = thumb_out angle, S = mirror_shift
+  #   g = key_col_spread, p = key_row_padding, t = inner_col_stagger
+  #   (a, b) = (thumb_offset_x, thumb_offset_y)
+  #   h = thumb_in_spread, u = thumb_col_stagger
+  #   axis_x  = (g + S/2) cos m - (t + 2p + S/2) sin m
+  #   c5_r1_y = g sin m + (t + 2p) cos m
+  #   thumb_x = a cos m - b sin m + h cos o - u sin o
+  #   thumb_y = a sin m + b cos m + h sin o + u cos o
+  # The axis_x value excludes mirror_distance/2. arc_half_chord adds it.
+  arc_axis_x: (key_col_spread + mirror_shift_o) arc_matrix_cos
+    - (inner_col_stagger + 2(key_row_padding) + mirror_shift_o)
+    arc_matrix_sin
+  arc_c5_r1_y: key_col_spread arc_matrix_sin
+    + (inner_col_stagger + 2(key_row_padding)) arc_matrix_cos
+  arc_thumb_in_x: thumb_offset_x arc_matrix_cos - thumb_offset_y arc_matrix_sin
+    + thumb_in_spread arc_thumb_out_cos - thumb_col_stagger arc_thumb_out_sin
+  arc_thumb_in_y: thumb_offset_x arc_matrix_sin + thumb_offset_y arc_matrix_cos
+    + thumb_in_spread arc_thumb_out_sin + thumb_col_stagger arc_thumb_out_cos
+
+  # Reference lines. ref_top_center and ref_bottom_center use these drops.
+  ref_top_drop: 0.75(key_size_y) # Below the c5_r1 centers
+  ref_bottom_drop: key_size_yo # Below the thumb_in centers
+  # top_center_y = c5_r1_y - thumb_y - top_drop + bottom_drop
+  arc_top_center_y: arc_c5_r1_y - arc_thumb_in_y - ref_top_drop + ref_bottom_drop
+
+  # Lowest corner of the thumb_in padded square. i = thumb_in angle.
+  #   dx = (key_pad_x/2) cos i + (key_pad_y/2) sin i
+  #   dy = (key_pad_x/2) sin i - (key_pad_y/2) cos i
+  # Distance to the mirror axis and height, with D = mirror_distance:
+  #   half_chord = axis_x - thumb_x + D/2 - dx
+  #   chord_y    = bottom_drop + dy
+  arc_corner_dx: key_pad_xo arc_thumb_in_cos + key_pad_yo arc_thumb_in_sin
+  arc_corner_dy: key_pad_xo arc_thumb_in_sin - key_pad_yo arc_thumb_in_cos
+  arc_half_chord: arc_axis_x - arc_thumb_in_x + mirror_distance/2 - arc_corner_dx
+  arc_chord_y: ref_bottom_drop + arc_corner_dy
+
+  # Arch: a circle through both corners. The sagitta s is the height of the
+  # apex above the corner chord. The half chord is a.
+  #   radius   = (a^2 + s^2) / (2 s)
+  #   apex_y   = chord_y + s
+  #   center_y = apex_y - radius
+  # The panel_dp and panel_tp radii are smaller by 1 and 2 wall steps.
+  arc_sagitta: key_size_y
+  arc_apex_y: arc_chord_y + arc_sagitta
+  bottom_arc_radius: (arc_half_chord^2 + arc_sagitta^2)/(2 arc_sagitta)
+  bottom_arc_wall: 2 # panel_dp adds 1 wall; panel_tp adds 2 walls
+  bottom_arc_radius_dp: bottom_arc_radius - bottom_arc_wall
+  bottom_arc_radius_tp: bottom_arc_radius - 2(bottom_arc_wall)
+  bottom_arc_shift_x: 0
+  bottom_arc_shift_y: arc_apex_y - bottom_arc_radius
+
+  # --------- Center Bridge Rectangle ---------- #
+  # The rectangle goes from the corner chord up to the top edge.
+  #   top_y   = top_center_y + rise * key_size_y
+  #   size_x  = 2 half_chord
+  #   size_y  = top_y - chord_y
+  #   shift_y = (chord_y + top_y) / 2
+  bridge_top_rise: 0.375 # In key heights above ref_top_center
+  bridge_top_y: arc_top_center_y + bridge_top_rise * key_size_y
+  bridge_size_x: 2(arc_half_chord)
+  bridge_size_y: bridge_top_y - arc_chord_y
+  bridge_shift_y: (arc_chord_y + bridge_top_y)/2
+
+  # -------------------------------------------- #
+  #                  Components                  #
+  # -------------------------------------------- #
+
+  # ------------------- MCU -------------------- #
+  mcu_shift_x: 0
+  mcu_shift_y: -0.375(ref_top_drop)
+
+  # --------------- OLED Display --------------- #
+  oled_shift_x: (oled_screen_offset_x)/2
+  oled_shift_y: mcu_size_yo - 1.5(oled_size_xo) + oled_jumper_yo
+  oled_rotate: 270
+
+  # --------------- Power Switch --------------- #
+  power_shift_x: 0 #0.9
+  power_shift_y: ref_bottom_drop + power_body_size_x + 0.5
+  power_rotate: power_rotate_down
+
+  # --------------- Reset Switch --------------- #
+  reset_shift_x: 0 # power_size_y
+  reset_shift_y: mcu_size_yo - mcu_usb_conn_overhang - reset_size_y - 1
+  reset_rotate: reset_rotate_up
+
+  # ---------- JST Battery Connector ----------- #
+  bat_main_shift_x: 0 #-(bat_size_x + mcu_size_xo)
+  bat_main_shift_y: 0 # mcu_size_y/3 #-(mcu_size_yo + oled_jumper_y + bat_size_x)
+  bat_sec_shift_x: 0
+  bat_sec_shift_y: -(bat_main_size_yo + bat_sec_size_yo)
+  bat_rotate: 270
+
+  # ---------------- Trackpoint ---------------- #
+  tp_shift_x: -2.5
+  tp_shift_y: 1.5
+  tp_rotate: 0
+
+  # TP Reset Circuit
+  tp_reset_shift_x: mcu_size_x
+  tp_reset_shift_y: mcu_size_y/3
+  tp_reset_rotate: 180
+
+  # TP FFC connector (Molex 2005280120)
+  tp_ffc_shift_x: 0
+  tp_ffc_shift_y: -mcu_size_y
+  tp_ffc_rotate: 0 # connector +y (ribbon side) must face the stick
+
+  # ----------------- Encoder ------------------ #
+  enc_shift_x: key_size_x
+  enc_shift_y: key_size_y
+  enc_rotate: 90
+  enc_diode_shift_x: -5.925
+  enc_diode_shift_y: -9
+
+  # --------- Charlieplex Diode Array ---------- #
+  diode_array_size_x: 1.6
+  diode_array_size_y: 4.9
+  diode_array_pitch_x: diode_array_size_x + 5 # 6.6
+  diode_array_pitch_y: diode_array_size_y - diode_array_size_x # 3.3
+  diode_array_interrupt_shift_x: -(diode_array_size_x + 1) # -2.6
+  diode_array_shift_x: -3(diode_array_pitch_x) - diode_array_interrupt_shift_x / 2
+  diode_array_shift_y: -22 # MCU frame; under the pad rows
+
+  # ------------- PCB & Case Holes ------------- #
+  # hole_key_shift: key_size_yo + hole_radius_mount
+  hole_thumb_shift: 18.5/4 #9.25
+  hole_tp_shift_x: 0
+  hole_tp_shift_y: (tp_size_yo - hole_radius_mount)
+
+  # ------------ Battery Rectangle ------------- #
+  bat_rect_size_x: 50
+  bat_rect_size_y: 40
+  bat_rect_shift_x: 2.5
+  bat_rect_shift_y: -6.75
+  bat_rect_rotate: 0
+
+# ---------------------------------------------- #
+#                     POINTS                     #
+# ---------------------------------------------- #
+# Charlieplex nets
+# Each key: switch from_net (P1..P7) -> diode -> to_net (K1..K7).
+# A charlie diode (Kn -> Pn) joins each node to its pin.
+# Each (from_net, to_net) pair is unique, with different indexes.
+#   - A column uses one pin in both halves, so no mirror.from_net.
+#   - Each half has one node per row, so mirror.to_net is set.
+#     Left: r1=K6, r2=K7, r3=K1. Right: r1=K2, r2=K3, r3=K5.
+#   - Four keys use K4: a pin cannot pair with its own node.
+points.zones:
+  # ----------- Base Keyboard Matrix ----------- #
+  matrix:
+    anchor.shift: [125, -125] # KiCad workspace center
+    rotate: -mirror_angle + pinky_splay + ring_splay
+    mirror:
+      ref: matrix_c5_r1
+      shift: [mirror_shift_o, mirror_shift_o]
+      distance: mirror_distance
+    key:
+      width: key_cap_x
+      height: key_cap_y
+      padding: key_row_padding
+      spread: key_col_spread
+      # autobind: false
+      # bind: [top, right, bottom, left]
+    rows:
+      r3: # Bottom
+        to_net: K1
+        mirror.to_net: K5
+      r2: # Home
+        to_net: K7
+        mirror.to_net: K3
+      r1: # Top
+        to_net: K6
+        mirror.to_net: K2
+    columns:
+      c1:
+        key:
+          tags:
+            - key
+            - pinky
+            - non_tp
+        rows:
+          r3.skip: true
+          r2.from_net: P1
+          r1.from_net: P1
+      c2:
+        key:
+          tags:
+            - key
+            - ring
+            - non_tp
+          stagger: ring_col_stagger
+          splay: -pinky_splay
+          origin: [0, pinky_adj]
+        rows:
+          r3:
+            from_net: P1
+            to_net: K4
+          r2:
+            from_net: P2
+          r1:
+            from_net: P2
+            mirror.to_net: K4
+      c3:
+        key:
+          tags:
+            - key
+            - middle
+            - non_tp
+          stagger: middle_col_stagger
+          splay: -ring_splay
+          origin: [0, ring_adj]
+        rows:
+          r3:
+            bind: [key_size_yo, key_size_xo, 0, key_size_xo]
+            from_net: P2
+          r2:
+            bind: [0, key_size_xo, 0, 0]
+            from_net: P3
+            mirror.to_net: K4
+          r1:
+            bind: [0, 0, key_size_yo, 0]
+            from_net: P3
+      c4:
+        key:
+          tags:
+            - key
+            - index
+            - non_tp
+          stagger: index_col_stagger
+          splay: -middle_splay
+          origin: [0, middle_adj]
+        rows:
+          r3:
+            bind: [0, 0, key_size_y, 0]
+            from_net: P3
+          r2:
+            from_net: P4
+          r1:
+            from_net: P4
+      c5:
+        key:
+          tags:
+            - key
+            - inner
+          stagger: inner_col_stagger
+        rows:
+          r3.skip: true
+          r2:
+            bind: [key_size_yo, 0, key_size_yo, key_size_xo]
+            from_net: P5
+          r1:
+            from_net: P5
+
+  thumb:
+    mirror.$extends: points.zones.matrix.mirror
+    key:
+      tags:
+        - key
+        - thumb
+        - non_tp
+    anchor:
+      ref: matrix_c4_r3
+      shift: [thumb_offset_x, thumb_offset_y]
+    rows.home:
+      to_net: K1
+      mirror.to_net: K5
+    columns:
+      # Pinky side (tucky)
+      out.key:
+        name: thumb_out
+        splay: thumb_out_splay
+        bind: [key_size_yo, key_size_xo, 0, 0]
+        from_net: P4
+      # Inner side (reachy)
+      in.key:
+        name: thumb_in
+        stagger: thumb_col_stagger
+        spread: thumb_in_spread
+        splay: thumb_in_splay
+        bind:
+          [
+            thumb_in_bind_top,
+            thumb_in_bind_right,
+            thumb_in_bind_bot,
+            thumb_in_bind_left,
+          ]
+        from_net: P5
+      # Set here, not in the key: rows override column keys
+      in.rows.home.mirror.to_net: K4
+
+  # ----- Unibody Bridge Center Reference ------ #
+  ref_top_center:
+    anchor:
+      aggregate.parts:
+        - ref: matrix_c5_r1
+        - ref: mirror_matrix_c5_r1
+      shift: [0, -ref_top_drop]
+
+  ref_bottom_center:
+    anchor:
+      aggregate.parts:
+        - ref: thumb_in
+        - ref: mirror_thumb_in
+      shift: [0, -ref_bottom_drop]
+
+  # --------- Charlieplex Diode Array ---------- #
+  # Charlie diode array: one column per node Kn, ordered to avoid crossings.
+  # Charlie diode (Kn -> Pn). Interrupt diode (Kn -> INT) is above, to the left.
+  diode_array:
+    key:
+      width: diode_array_size_x
+      height: diode_array_size_y
+      spread: diode_array_pitch_x
+      padding: diode_array_pitch_y
+    anchor:
+      ref: ref_top_center
+      shift: [diode_array_shift_x, diode_array_shift_y]
+    rows:
+      charlie: {}
+      interrupt:
+        shift: [diode_array_interrupt_shift_x, 0]
+        to_net: INT
+    columns:
+      k1:
+        key.from_net: K1
+        rows.charlie.to_net: P1
+      k7:
+        key.from_net: K7
+        rows.charlie.to_net: P7
+      k6:
+        key.from_net: K6
+        rows.charlie.to_net: P6
+      k2:
+        key.from_net: K2
+        rows.charlie.to_net: P2
+      k4:
+        key.from_net: K4
+        rows.charlie.to_net: P4
+      k3:
+        key.from_net: K3
+        rows.charlie.to_net: P3
+      k5:
+        key.from_net: K5
+        rows.charlie.to_net: P5
+
+  # ---------------- Components ---------------- #
+  mcu:
+    key:
+      tags: part
+      width: mcu_size_x
+      height: mcu_size_y
+    anchor:
+      ref: ref_top_center
+      shift: [mcu_shift_x, mcu_shift_y]
+
+  oled:
+    key:
+      tags: part
+      width: oled_size_x
+      height: oled_size_y
+    anchor:
+      ref: mcu
+      shift: [oled_shift_x, oled_shift_y]
+      rotate: 270
+  oled_screen:
+    key:
+      tags: part
+      width: oled_screen_size_x
+      height: oled_screen_size_y
+    anchor:
+      ref: oled
+      shift: [oled_screen_shift_x, oled_screen_shift_y]
+
+  power:
+    key:
+      tags: part
+      width: power_size_x
+      height: power_size_y
+    anchor:
+      ref: ref_bottom_center # ref_top_center
+      shift: [power_shift_x, power_shift_y]
+      rotate: power_rotate
+
+  reset:
+    key:
+      tags: part
+      width: reset_size_x
+      height: reset_size_y
+    anchor:
+      ref: ref_top_center
+      shift: [reset_shift_x, reset_shift_y]
+      rotate: reset_rotate
+
+  bat_main:
+    key:
+      tags: part
+      name: bat_main
+      width: bat_size_x
+      height: bat_main_size_y
+    anchor:
+      aggregate.parts:
+        - ref: mirror_matrix_c5_r2
+        - ref: mirror_matrix_c4_r3
+        - ref: mirror_thumb_out
+        - ref: mirror_thumb_in
+      shift: [bat_main_shift_x, bat_main_shift_y]
+      rotate: bat_rotate
+  bat_sec:
+    key:
+      tags: part
+      name: bat_sec
+      width: bat_size_x
+      height: bat_sec_size_y
+    anchor:
+      ref: bat_main
+      shift: [bat_sec_shift_x, bat_sec_shift_y]
+
+  trackpoint:
+    key:
+      tags: part
+      width: tp_size_x
+      height: tp_size_y
+    anchor:
+      aggregate.parts:
+        - ref: mirror_matrix_c5_r1
+        - ref: mirror_matrix_c4_r1
+        - ref: mirror_matrix_c4_r2
+      shift: [tp_shift_x, tp_shift_y]
+      rotate: tp_rotate
+  trackpoint_reset:
+    key:
+      tags: part
+      width: tp_reset_size_x
+      height: tp_reset_size_y
+    anchor:
+      ref: mcu
+      shift: [tp_reset_shift_x, tp_reset_shift_y]
+      rotate: tp_reset_rotate
+  trackpoint_ffc:
+    key:
+      tags: part
+      width: ffc_size_x
+      height: ffc_size_y
+    anchor:
+      ref: mcu
+      shift: [tp_ffc_shift_x, tp_ffc_shift_y]
+      rotate: tp_ffc_rotate
+
+  # --------------- Scrollwheel ---------------- #
+  encoder:
+    key:
+      name: encoder
+      colrow: encoder
+      from_net: P6
+      to_net: K7
+    anchor:
+      ref: thumb_in
+      shift: [enc_shift_x, enc_shift_y]
+      rotate: enc_rotate
+
+  # -------------- Mounting Holes -------------- #
+  hole_top_left:
+    key: &hole
+      tags: hole
+      width: hole_size
+      height: hole_size
+    anchor:
+      aggregate.parts:
+        - ref: matrix_c1_r1
+        - ref: matrix_c1_r1
+        - ref: matrix_c2_r1
+        - ref: matrix_c2_r2
+  hole_top_right:
+    key:
+      <<: *hole
+    anchor:
+      aggregate.parts:
+        - ref: mirror_matrix_c1_r1
+        - ref: mirror_matrix_c1_r1
+        - ref: mirror_matrix_c2_r1
+        - ref: mirror_matrix_c2_r2
+
+  hole_thumb_left:
+    key:
+      <<: *hole
+    anchor:
+      aggregate.parts:
+        - ref: thumb_out
+        - ref: thumb_in
+      shift: [0, hole_thumb_shift]
+  hole_thumb_right:
+    key:
+      <<: *hole
+    anchor:
+      aggregate.parts:
+        - ref: mirror_thumb_out
+        - ref: mirror_thumb_in
+      shift: [0, hole_thumb_shift]
+
+  hole_tp_stick:
+    key: &tp_hole
+      tags: tp_hole
+      width: hole_size
+      height: hole_size
+    anchor:
+      ref: trackpoint
+  hole_tp_top:
+    key:
+      <<: *tp_hole
+    anchor:
+      ref: trackpoint
+      shift: [hole_tp_shift_x, hole_tp_shift_y]
+  hole_tp_bot:
+    key:
+      <<: *tp_hole
+    anchor:
+      ref: trackpoint
+      shift: [hole_tp_shift_x, -hole_tp_shift_y]
+
+# ---------------------------------------------- #
+#                    OUTLINES                    #
+# ---------------------------------------------- #
+outlines:
+  # ------------ Full Board Outline ------------ #
+  _raw: &raw_outline
+    - what: rectangle
+      bound: true
+      size: [key_pad_x, key_pad_y]
+      where:
+        - /matrix_.*/
+        - /thumb_(in|out)/
+  _raw_dp:
+    - what: rectangle
+      <<: *raw_outline
+      size: [key_dpad_x, key_dpad_y]
+  _raw_tp:
+    - what: rectangle
+      <<: *raw_outline
+      size: [key_tpad_x, key_tpad_y]
+
+  _keycaps:
+    # Key outline minus .5mm to show overlapping keys.
+    - what: rectangle
+      bound: false
+      size: [key_cap_x, key_cap_y]
+      where:
+        - /matrix_.*/
+        - /thumb_(in|out)/
+
+  _switches:
+    - what: rectangle
+      bound: false
+      size: [key_switch_cutout_x, key_switch_cutout_y]
+      where:
+        - /matrix_.*/
+        - /thumb_(in|out)/
+
+  # ------------- Board Components ------------- #
+  # MCU
+  _mcu:
+    - what: rectangle
+      where: mcu
+      size: [mcu_size_x, mcu_size_y]
+      fillet: 1
+    - what: rectangle # USB C Connector
+      where: mcu
+      size: [mcu_usb_conn_size_x, mcu_usb_conn_size_y]
+      fillet: 0.1
+      operation: stack
+      adjust:
+        shift: [0, mcu_size_yo - mcu_usb_conn_size_yo + mcu_usb_conn_overhang]
+
+  # OLED Display
+  _oled:
+    - what: rectangle
+      where: oled
+      size: [oled_size_x, oled_size_y]
+      fillet: 0.5
+    - what: rectangle
+      where: oled
+      size: [oled_jumper_x, oled_jumper_y]
+      operation: stack
+      fillet: 0.1
+      adjust:
+        shift: [0, oled_jumper_shift_y]
+  _oled_screen:
+    - what: rectangle
+      where: oled_screen
+      size: [oled_screen_size_x, oled_screen_size_y]
+
+  # MCU-OLED Cluster
+  _mcu_cluster:
+    - what: outline
+      name: _mcu
+      operation: stack
+    - what: outline
+      name: _oled
+      operation: stack
+    - what: outline
+      name: _oled_screen
+      operation: stack
+
+  # Power Switch
+  _power:
+    - what: rectangle
+      size: [power_size_x, power_size_y]
+      where: power
+    - what: rectangle # Toggle Switch
+      where: power
+      size: [power_switch_size_x, power_switch_size_y]
+      adjust.shift: [power_size_xo, 0]
+
+  # Reset Switch
+  _reset:
+    - what: rectangle
+      size: [reset_size_x, reset_size_y]
+      where: reset
+
+  # Charlieplex diode array
+  _diode_array:
+    - what: rectangle
+      size: [diode_size_x, diode_size_y]
+      where: /^diode_array_/
+
+  # JST Battery Connector
+  _jst:
+    - what: rectangle
+      size: [bat_size_x, bat_main_size_y]
+      where: bat_main
+    - what: rectangle
+      size: [bat_size_x, bat_sec_size_y]
+      where: bat_sec
+
+  # ---------------- Trackpoint ---------------- #
+  _tp_holes_mount:
+    - what: circle
+      where: /hole_tp_(top|bot)$/
+      radius: hole_radius_screw
+    - what: circle
+      where: /hole_tp_(top|bot)$/
+      radius: hole_radius_mount
+      operation: stack
+  _tp_stick_hole:
+    - what: circle
+      where: trackpoint
+      radius: tp_stick_hole_radius
+  _tp_cap_hole:
+    - what: circle
+      where: trackpoint
+      radius: tp_cap_hole_radius
+  _trackpoint:
+    - what: rectangle # TP Length
+      size: [tp_mount_size_x, tp_size_y]
+      where: trackpoint
+    - what: polygon
+      points:
+        - ref: trackpoint # Right of top mount
+          shift: [tp_mount_size_xo, tp_hex_size_yo]
+        - ref: trackpoint
+          shift: [tp_size_xo, (tp_hex_side_size)/2]
+        - ref: trackpoint # Right of tp hole
+          shift: [tp_size_xo, -(tp_hex_side_size)/2]
+        - ref: trackpoint
+          shift: [tp_mount_size_xo, -tp_hex_size_yo]
+        - ref: trackpoint # Left of bottom mount
+          shift: [-tp_mount_size_xo, -tp_hex_size_yo]
+        - ref: trackpoint
+          shift: [-(tp_size_xo), -(tp_hex_side_size)/2]
+        - ref: trackpoint # Left of tp hole
+          shift: [-(tp_size_xo), (tp_hex_side_size)/2]
+        - ref: trackpoint
+          shift: [-tp_mount_size_xo, tp_hex_size_yo]
+    - name: _tp_stick_hole
+      operation: stack
+    - name: _tp_cap_hole
+      operation: stack
+    - name: _tp_holes_mount
+      operation: stack
+
+  _trackpoint_reset:
+    - what: rectangle # TP reset circuit
+      size: [tp_reset_size_x, tp_reset_size_y]
+      where: [trackpoint_reset]
+    - what: rectangle # TP FFC connector
+      size: [ffc_size_x, ffc_size_y]
+      where: [trackpoint_ffc]
+
+  # -------------- Mounting Holes -------------- #
+  _holes_screw:
+    - what: circle
+      where: [hole]
+      radius: hole_radius_screw
+  _holes_standoff:
+    - what: circle
+      where: [hole]
+      radius: hole_radius_standoff
+  _holes_mount:
+    - what: circle
+      where: [hole]
+      radius: hole_radius_mount
+    - operation: stack
+      name: _holes_screw
+
+  # ----------------- Battery ------------------ #
+  _bat_rect:
+    - what: rectangle
+      size: [bat_rect_size_x, bat_rect_size_y]
+      adjust:
+        ref: matrix_c3_r2
+        shift: [bat_rect_shift_x, bat_rect_shift_y]
+        rotate: bat_rect_rotate
+
+  # -------------- Unibody Bridge -------------- #
+  _center_rect:
+    - what: rectangle
+      where: &center_rect
+        ref: ref_bottom_center
+        shift: [0, bridge_shift_y]
+      size: [bridge_size_x, bridge_size_y]
+  _center_rect_dp:
+    - what: rectangle
+      where:
+        <<: *center_rect
+      size:
+        [bridge_size_x + 2(bottom_arc_wall), bridge_size_y + 2(bottom_arc_wall)]
+  _center_rect_tp:
+    - what: rectangle
+      where:
+        <<: *center_rect
+      size:
+        [bridge_size_x + 4(bottom_arc_wall), bridge_size_y + 4(bottom_arc_wall)]
+
+  _bottom_arc:
+    - what: circle
+      radius: bottom_arc_radius
+      where: &bottom_arc
+        ref: ref_bottom_center
+        shift: [bottom_arc_shift_x, bottom_arc_shift_y]
+  _bottom_arc_dp:
+    - what: circle
+      radius: bottom_arc_radius_dp
+      where:
+        <<: *bottom_arc
+  _bottom_arc_tp:
+    - what: circle
+      radius: bottom_arc_radius_tp
+      where:
+        <<: *bottom_arc
+
+  _panel:
+    - name: _center_rect
+      fillet: 3 # Round the inner corner where the glue meets the top keys
+    - _raw
+    - operation: subtract
+      name: _bottom_arc
+      fillet: 1.5
+  panel:
+    - name: _panel
+      fillet: 1.5
+    # - name: _holes_standoff
+
+  panel_dp:
+    - name: _center_rect_dp
+      fillet: 3 # Round the inner corner where the glue meets the top keys
+    - name: _raw_dp
+    - operation: subtract
+      name: _bottom_arc_dp
+      fillet: 1.5
+
+  panel_tp:
+    - name: _center_rect_tp
+      fillet: 3 # Round the inner corner where the glue meets the top keys
+    - name: _raw_tp
+    - operation: subtract
+      name: _bottom_arc_tp
+      fillet: 1.5
+
+  panel_compare:
+    - name: panel_tp
+    - operation: stack
+      name: panel_dp
+    - operation: stack
+      name: panel
+
+  # --------------- DXF PREVIEWS --------------- #
+  # Pure key outline with nice!nano MCU
+  _raw_keys:
+    - name: _raw
+    - operation: stack
+      name: _keycaps
+  _components:
+    - name: _mcu_cluster
+      operation: stack
+    - name: _power
+      operation: stack
+    - name: _jst
+      operation: stack
+    - name: _reset
+      operation: stack
+    - name: _trackpoint
+      operation: stack
+    - name: _trackpoint_reset
+      operation: stack
+    - name: _diode_array
+      operation: stack
+  _mount_holes:
+    - operation: stack
+      name: _holes_mount
+    - operation: stack
+      name: _tp_stick_hole
+
+  # Rufous
+  demo_switches:
+    - panel
+    - ^_switches
+    - ^_components
+    - ^_holes_screw
+  demo_keycaps:
+    - panel
+    - ^_keycaps
+    - ^_components
+    - ^_mount_holes
+  demo_key_switch:
+    - panel
+    - ^_switches
+    - ^_keycaps
+    - ^_components
+    - ^_mount_holes
+  switchplate:
+    - panel
+    - operation: subtract
+      name: _switches
+      fillet: 0.5
+    - operation: subtract
+      name: _holes_screw
+    - operation: subtract
+      name: _tp_stick_hole
+    - operation: subtract
+      name: _oled_screen
+
+  plate_opening:
+    - name: _power
+    - name: _reset
+
+# ---------------------------------------------- #
+#                      PCB                       #
+# ---------------------------------------------- #
+pcbs.jacked_rufous:
+  template: kicad8
+  outlines:
+    main.outline: panel
+    plate_top:
+      outline: switchplate
+      layer: Eco1.User
+    plate_bottom:
+      outline: panel
+      layer: Eco2.User
+  footprints:
+    # ------------------ MCU ------------------- #
+    mcu:
+      what: kb_footprints/ergogen/mcu_xiao_nrf52840_plus
+      where: mcu
+      params:
+        reversible: true
+
+        # Required internal pad groups. SWD: only the RST pad is in use.
+        include_swd_pads: [RST]
+        include_swd_traces: true
+        swd_cutout: side_slots
+        include_battery_pads: true
+        include_battery_cutout: true
+        include_battery_traces: true
+        include_traces_vias: true
+
+        # Drive pins P1..P7 (no key drives P7), in array column order
+        D0: P1
+        D1: P7
+        D2: P6
+        D3: P2
+        D4: P4
+        D5: P3
+        D6: P5
+
+        # Interrupt: any key press wakes the MCU
+        D7: INT
+
+        # nice!view SPI
+        D8: SCK
+        D9: CS
+        D10: MOSI
+
+        # TrackPoint PS/2
+        D11: TPD
+        D12: TPC
+
+        # Roller encoder channels
+        D14: RE_A
+        D15: RE_B
+
+        # Spare pads: D13, D17, D18, D19
+
+        # Reset
+        RST: RST
+
+        # Power
+        V3_3: VCC
+        GND: GND
+        BAT_POS: RAW
+        BAT_NEG: GND
+
+    # -------------- OLED Display -------------- #
+    oled:
+      what: ceoloide/display_nice_view
+      where: oled
+      params:
+        side: F
+        reversible: false
+        include_traces: true
+        gnd_trace_width: 0.25
+        signal_trace_width: 0.25
+        invert_jumpers_position: false
+        include_labels: true
+        invert_labels_position: true
+        MOSI: MOSI # DPD
+        SCK: SCK # DPC
+        CS: CS # DPE
+
+    # -------------- Power Switch -------------- #
+    power:
+      what: ceoloide/power_switch_smd_side
+      where: power
+      params:
+        from: pos
+        to: RAW
+        side: F
+        reversible: true
+        invert_behavior: false
+        include_silkscreen: true
+        include_courtyard: false
+    power_pos_route: &power_route
+      what: ceoloide/utility_router
+      where: power
+      params:
+        net: pos
+        route: "f(-1.75, 2.25)(-0.65, 2.25)v(-1.75, 2.25)"
+    power_raw_route:
+      <<: *power_route
+      params:
+        net: RAW
+        route: "f(-1.75, -0.75)(-1.75, 0)v(-1.75, 0.75)"
+
+    # -------------- Reset Button -------------- #
+    reset:
+      what: ceoloide/reset_switch_smd_side
+      where: reset
+      params:
+        from: GND
+        to: RST
+        reversible: true
+        include_bosses: true
+        include_silkscreen: true
+        include_courtyard: false
+    reset_rst_route: &reset_route
+      what: ceoloide/utility_router
+      where: reset
+      params:
+        net: RST
+        routes:
+          [
+            "f(-2.5, 0.8)(-0.75, 0.8)(0, 0.45)v",
+            "b(0, 0.45)(0.75, 0.8)(2.5, 0.8)",
+          ]
+    reset_gnd_route:
+      <<: *reset_route
+      params:
+        net: GND
+        routes:
+          [
+            "b(-2.5, -0.8)(-0.75, -0.8)(0, -0.45)v",
+            "f(0, -0.45)(0.75, -0.8)(2.5, -0.8)",
+          ]
+
+    # --------- JST Battery Connector ---------- #
+    bat_connector:
+      what: ceoloide/battery_connector_jst_ph_2
+      where: bat_main
+      params:
+        reversible: true
+        include_traces: true
+        trace_width: 0.250
+        include_silkscreen: true
+        include_fabrication: true
+        include_courtyard: false
+        BAT_P: pos
+        BAT_N: GND
+    bat_pos_route: &bat_route
+      what: ceoloide/utility_router
+      where: bat_main
+      params:
+        net: pos
+        route: "f(-1.0, 2.82)(0, 3.7)v(1.0, 2.82)"
+    bat_gnd_route:
+      <<: *bat_route
+      params:
+        net: GND
+        routes:
+          ["b(-1.0, 2.82)(0, 1.5)(0, -1.25)v", "f(0, -1.25)(0, 1.5)(1.0, 2.82)"]
+
+    # -------------- Scrollwheel --------------- #
+    scrollwheel:
+      what: kb_footprints/ergogen/encoder_roller
+      where: encoder
+      params:
+        # reversible: true
+        side: F
+        S1: "{{from_net}}" # push switch: from net
+        S2: "{{colrow}}" # push switch: diode anode net
+        A: RE_A # encoder channels: MCU D14 / D15
+        B: RE_B
+        C: GND # common
+
+    encoder_diode:
+      what: ceoloide/diode_tht_sod123
+      where: encoder
+      adjust.shift: [enc_diode_shift_x, enc_diode_shift_y]
+      params:
+        from: "{{colrow}}"
+        to: "{{to_net}}"
+        side: "B"
+        reversible: false
+        include_tht: false
+
+    # --------------- Trackpoint --------------- #
+    tp_stick:
+      what: kb_footprints/ergogen/trackpoint_mount # trackpoint_stick
+      where:
+        ref: trackpoint
+        rotate: 180
+      params:
+        side: F
+        model: t460s
+        # reversible: false
+        # include_mounting_holes: false
+        # include_pads: false # the FFC connector carries the signals now
+
+    tp_ffc:
+      what: kb_footprints/ergogen/conn_ffc_molex_12p
+      where: trackpoint_ffc
+      params:
+        # side: F # fingers face the PCB (bottom contact)
+        # Check this against the ribbon.
+        reversible: true
+        include_traces_vias: true
+        pin_1: VCC
+        pin_2: TPD
+        pin_3: TPR
+        pin_7: GND
+        pin_8: TPC
+
+    tp_reset:
+      what: kb_footprints/ergogen/trackpoint_reset
+      where: trackpoint_reset
+      params:
+        side: F
+        reversible: true
+        components: 4
+        p_1: GND
+        p_2: TPR
+        p_3: VCC
+        p_4: TPR
+        p_5: VCC
+        p_6: TPD
+        p_7: VCC
+        p_8: TPC
+
+    # tp_reset_circuit:
+    #   what: infused-kim/smd_0805
+    #   where: trackpoint_reset
+    #   params:
+    #     reverse: false
+    #     space: 1
+    #     mirror: true
+    #     label_at_bottom: true
+    #     swap_pad_direction: true
+    #     components: 4
+
+    #     # TP clock pull up resistor 4.7k
+    #     net_1_from: TPC
+    #     net_1_to: VCC
+    #     label_1: TCR
+
+    #     # TP Reset circuit resistor 100k
+    #     net_2_from: TPR
+    #     net_2_to: GND
+    #     label_2: TRR
+
+    #     # TP Reset circuit capacitor 2.2uF
+    #     net_3_from: TPR
+    #     net_3_to: VCC
+    #     label_3: TRC
+
+    #     # TP data pull up resistor 4.7k
+    #     net_4_from: TPD
+    #     net_4_to: VCC
+    #     label_4: TDR
+
+    # tp_pads:
+    #   what: infused-kim/pads
+    #   where: trackpoint_pads
+    #   params:
+    #     reverse: false
+    #     width: 1
+    #     height: 2
+    #     space: 1
+    #     pads: 5
+
+    #     net_1: TPC
+    #     net_2: GND
+    #     net_3: TPR
+    #     net_4: TPD
+    #     net_5: VCC
+
+    #     label_1: SCL
+    #     label_2: GND
+    #     label_3: RST
+    #     label_4: SDA
+    #     label_5: VCC
+    #     label_at_bottom: true
+
+    # -------------- Key Switches -------------- #
+    key_switch:
+      what: ceoloide/switch_choc_v1_v2
+      where:
+        - /matrix_/
+        - /thumb_(in|out)/
+      adjust.rotate: key_rotate
+      params:
+        include_stabilizer_pad: false
+        from: "{{from_net}}"
+        to: "{{colrow}}"
+    key_from_net_r1_r2_route:
+      what: ceoloide/utility_router
+      where: /r1/
+      params:
+        net: "{{from_net}}"
+        route: "b(3.375, 5.875)(4.0, 6.5)(4.0, 22.25)(3.375, 22.875)"
+    key_from_net_matrix_r2_r3_start_route:
+      what: ceoloide/utility_router
+      where: /^matrix_c[2-4]_r2/
+      params:
+        net: "{{from_net}}"
+        routes:
+          [
+            "b(3.375, 5.875)(3.875, 5.0)",
+            "b(3.875, 5.0)(3.875, 18.0)",
+            "b(3.875, 18.0)(5.25, 19.5)",
+          ]
+    key_from_net_mirror_r2_r3_start_route:
+      what: ceoloide/utility_router
+      where: /mirror.*_c[1-3]_r2/
+      params:
+        net: "{{from_net}}"
+        routes:
+          [
+            "b(3.375, 5.875)(1.5, 8.5)",
+            "b(1.5, 8.5)(-6.5, 8.5)",
+            "b(-6.5, 8.5)(-10.0, 12.0)",
+          ]
+    key_from_net_matrix_c1_r2_r3_route:
+      what: ceoloide/utility_router
+      where: /^matrix_c1_r2/
+      params:
+        net: "{{from_net}}"
+        routes:
+          [
+            "b(3.375, 5.875)(8.25, 9.75)",
+            "b(8.25, 9.75)(8.25, 11.75)",
+            "b(8.25, 11.75)(11.25, 14.25)",
+            "b(11.25, 14.25)(20.0, 15.125)",
+            "b(20.0, 15.125)(21.75, 13.25)",
+          ]
+    key_from_net_mirror_c1_r2_r3_route:
+      what: ceoloide/utility_router
+      where: /mirror.*_c1_r2/
+      params:
+        net: "{{from_net}}"
+        route: "b(-10.0, 12.0)(-14.5, 12.5)"
+    key_from_net_matrix_c2_r2_r3_route:
+      what: ceoloide/utility_router
+      where: /^matrix_c2_r2/
+      params:
+        net: "{{from_net}}"
+        route: "b(5.25, 19.5)(20.25, 20.0)(22.0, 17.875)"
+    key_from_net_mirror_c2_r2_r3_route:
+      what: ceoloide/utility_router
+      where: /mirror.*_c2_r2/
+      params:
+        net: "{{from_net}}"
+        routes:
+          [
+            "b(-10.0, 12.0)(-10.0, 15.0)",
+            "b(-10.0, 15.0)(-12.0, 17.0)",
+            "b(-12.0, 17.0)(-14.5, 17.2)",
+          ]
+    key_from_net_matrix_c3_r2_r3_route:
+      what: ceoloide/utility_router
+      where: /^matrix_c3_r2/
+      params:
+        net: "{{from_net}}"
+        routes:
+          [
+            "b(5.25, 19.5)(21.0, 19.75)",
+            "b(21.0, 19.75)(21.875, 20.875)",
+            "b(21.875, 20.875)(21.875, 30.75)",
+          ]
+    key_from_net_mirror_c3_r2_r3_route:
+      what: ceoloide/utility_router
+      where: /mirror.*_c3_r2/
+      params:
+        net: "{{from_net}}"
+        routes:
+          [
+            "b(-10.0, 12.0)(-10.25, 12.25)",
+            "b(-10.25, 12.25)(-10.25, 28.5)",
+            "b(-10.25, 28.5)(-12.5, 30.5)",
+            "b(-12.5, 30.5)(-15.25, 30.55)",
+          ]
+    key_from_net_matrix_c4_r2_thumb_route:
+      what: ceoloide/utility_router
+      where: /^matrix_c4_r2/
+      params:
+        net: "{{from_net}}"
+        route: "b(5.25, 19.5)(5.25, 32.25)(2, 46.25)"
+    key_from_net_mirror_c4_r2_thumb_route:
+      what: ceoloide/utility_router
+      where: /mirror.*_c4_r2/
+      params:
+        net: "{{from_net}}"
+        routes:
+          [
+            "b(3.375, 5.875)(3.875, 5.0)",
+            "b(3.875, 5.0)(3.875, 18.5)",
+            "b(3.875, 18.5)(1.875, 21.0)",
+            "b(1.875, 21.0)(-1.0, 21.0)",
+            "b(-1.0, 21.0)(-2.5, 22.5)",
+            "b(-2.5, 22.5)(-2.5, 24.5)",
+            "b(-2.5, 24.5)(-1.0, 26.0)",
+            "b(-1.0, 26.0)(0.5, 26.0)",
+            "b(0.5, 26.0)(1.25, 26.75)",
+            "b(1.25, 26.75)(4.875, 45.75)",
+          ]
+    key_from_net_matrix_c5_thumb_route:
+      what: ceoloide/utility_router
+      where: /^matrix_c5_r2/
+      params:
+        net: "{{from_net}}"
+        route: "b(3.25, 5.875)(5.25, 33.0)(0.5, 42.0)"
+    key_from_net_mirror_c5_thumb_route:
+      what: ceoloide/utility_router
+      where: /mirror.*_c5_r2/
+      params:
+        net: "{{from_net}}"
+        route: "b(3.25, 5.875)(2.5, 33.0)(4.5, 38.0)"
+
+    # Row routes from the old R1..R6 layout.
+    # A (?!...) in a where skips a key. A link there would join two nodes.
+    # The two mid-row deviant keys get a hop block below instead.
+    key_to_net_diode_top_route:
+      what: ceoloide/utility_router
+      where:
+        - /^(?!(?:mirror_matrix_c2_r1|mirror_matrix_c3_r2)$)matrix.*c2_r[12]/
+        - /^(?!(?:mirror_matrix_c2_r1|mirror_matrix_c3_r2)$)matrix.*c[3-5]/
+        - /^(?!(?:mirror_matrix_c2_r1|mirror_matrix_c3_r2)$)thumb_in/
+        - /^(?!(?:mirror_matrix_c2_r1|mirror_matrix_c3_r2)$).*mirror.*c[1-3]/
+        - /^(?!(?:mirror_matrix_c2_r1|mirror_matrix_c3_r2)$).*mirror.*c4_r[12]/
+        - /^(?!(?:mirror_matrix_c2_r1|mirror_matrix_c3_r2)$).*mirror_thumb_out/
+      params:
+        net: "{{to_net}}"
+        route: "f(2.875, -3.5)(2.0, -4.625)(-2.625, -4.625)"
+    key_to_net_diode_left_start_route:
+      what: ceoloide/utility_router
+      where:
+        - /^(?!(?:matrix_c3_r3|mirror_matrix_c3_r2)$).*c3/
+        - /^(?!(?:matrix_c3_r3|mirror_matrix_c3_r2)$)matrix.*c2_r[12]/
+        - /^(?!(?:matrix_c3_r3|mirror_matrix_c3_r2)$).*mirror.*c4_r[12]$/
+      params:
+        net: "{{to_net}}"
+        routes:
+          [
+            "f(-2.625, -4.625)(-3.5, -3.5)(-3.5, 0.625)",
+            "f(-3.5, 0.625)(-4.25, 1.375)",
+            "f(-4.25, 1.375)(-6.5, 1.375)",
+            "f(-6.5, 1.375)(-7.375, 2.125)",
+            "f(-7.375, 2.125)(-9.75, 2.125)",
+            "f(-9.75, 2.125)(-10.375, 3.0)",
+          ]
+    key_to_net_diode_left_mid_route:
+      what: ceoloide/utility_router
+      where:
+        - /^(?!(?:mirror_matrix_c3_r2)$)matrix.*c2_r[12]/
+        - /^(?!(?:mirror_matrix_c3_r2)$).*mirror.*c3/
+        - /^(?!(?:mirror_matrix_c3_r2)$).*mirror.*c4_r[12]/
+      params:
+        net: "{{to_net}}"
+        route: "f(-10.375, 3.0)(-11.0, 3.75)"
+    key_to_net_diode_right_start_route:
+      what: ceoloide/utility_router
+      where:
+        - /^(?!(?:mirror_matrix_c2_r1|mirror_matrix_c3_r2)$).*c3/
+        - /^(?!(?:mirror_matrix_c2_r1|mirror_matrix_c3_r2)$)matrix_c4_r[12]$/
+        - /^(?!(?:mirror_matrix_c2_r1|mirror_matrix_c3_r2)$).*mirror.*_c2_r[12]$/
+      params:
+        net: "{{to_net}}"
+        routes:
+          [
+            "f(2.75, -3.5)(3.625, -2.5)",
+            "f(3.625, -2.5)(3.625, 0.625)",
+            "f(3.625, 0.625)(5.25, 2.25)",
+          ]
+    key_to_net_diode_right_mid_route:
+      what: ceoloide/utility_router
+      where:
+        - /^(?!(?:mirror_matrix_c2_r1)$)matrix_c4_r[12]$/
+        - /^(?!(?:mirror_matrix_c2_r1)$).*mirror.*_c2_r[12]$/
+      params:
+        net: "{{to_net}}"
+        route: "f(5.25, 2.25)(5.25, 4.75)(7.0, 6.175)"
+    key_to_net_matrix_c1_c2_start_route:
+      what: ceoloide/utility_router
+      where:
+        - /^matrix.*_c1/
+      params:
+        net: "{{to_net}}"
+        route: "f(2.875, -3.5)(7.5, -3.5)"
+    key_to_net_mirror_c1_c2_start_route:
+      what: ceoloide/utility_router
+      where:
+        - /mirror.*_c1/
+      params:
+        net: "{{to_net}}"
+        route: "f(-2.625, -4.625)(-11.875, -4.625)"
+    key_to_net_matrix_c1_c2_r1_route:
+      what: ceoloide/utility_router
+      where:
+        - /^matrix.*_c1_r1/
+      params:
+        net: "{{to_net}}"
+        routes:
+          [
+            "f(7.5, -3.5)(8.5, -3.5)",
+            "f(8.5, -3.5)(10.25, -5.25)",
+            "f(10.25, -5.25)(10.5, -7.8)",
+          ]
+    key_to_net_mirror_c1_c2_r1_route:
+      what: ceoloide/utility_router
+      where:
+        - /mirror.*_c1_r1/
+      params:
+        net: "{{to_net}}"
+        route: "f(-11.875, -4.625)(-13.625, -4.625)(-14.25, -5.075)"
+    key_to_net_matrix_c1_c2_r2_route:
+      what: ceoloide/utility_router
+      where:
+        - /^matrix.*_c1_r2/
+      params:
+        net: "{{to_net}}"
+        route: "f(7.5, -3.5)(9.0, -5.25)(9.0, -7.9)"
+    key_to_net_mirror_c1_c2_r2_route:
+      what: ceoloide/utility_router
+      where:
+        - /mirror.*_c1_r2/
+      params:
+        net: "{{to_net}}"
+        route: "f(-11.875, -4.625)(-12.75, -5.17)"
+    key_to_net_matrix_c2_c3_start_route:
+      what: ceoloide/utility_router
+      where:
+        - /^matrix.*_c2/
+      params:
+        net: "{{to_net}}"
+        route: "f(2.875, -3.5)(8.375, -3.5)"
+    key_to_net_mirror_c2_c3_start_route:
+      what: ceoloide/utility_router
+      where:
+        - /^(?!(?:mirror_matrix_c2_r1)$).*mirror.*_c2/
+      params:
+        net: "{{to_net}}"
+        route: "f(-2.625, -4.625)(-13.5, -4.0)"
+    key_to_net_matrix_c2_c3_r1_route:
+      what: ceoloide/utility_router
+      where:
+        - /^matrix.*_c2_r1/
+      params:
+        net: "{{to_net}}"
+        route: "f(8.375, -3.5)(10.25, -3.5)"
+    key_to_net_mirror_c2_c3_r1_route:
+      what: ceoloide/utility_router
+      where:
+        - /^(?!(?:mirror_matrix_c2_r1)$).*mirror.*_c2_r1/
+      params:
+        net: "{{to_net}}"
+        route: "f(-13.5, -4.0)(-15.5, -4.0)"
+    key_to_net_matrix_c2_c3_r2_route:
+      what: ceoloide/utility_router
+      where:
+        - /^matrix.*_c2_r2/
+      params:
+        net: "{{to_net}}"
+        route: "f(8.375, -3.5)(9.25, -3.5)"
+    key_to_net_mirror_c2_c3_r2_route:
+      what: ceoloide/utility_router
+      where:
+        - /mirror.*_c2_r2/
+      params:
+        net: "{{to_net}}"
+        route: "f(-13.5, -4.0)(-14.5, -4.0)"
+    key_to_net_matrix_c3_c4_route:
+      what: ceoloide/utility_router
+      where:
+        - /^matrix_c3/
+      params:
+        net: "{{to_net}}"
+        route: "f(5.25, 2.25)(15.9, 2.575)"
+    key_to_net_mirror_c3_c4_route:
+      what: ceoloide/utility_router
+      where:
+        - /^(?!(?:mirror_matrix_c3_r2)$).*mirror.*_c3/
+      params:
+        net: "{{to_net}}"
+        route: "f(-11.0, 3.75)(-15.875, 3.75)"
+    key_to_net_matrix_c4_c5_route:
+      what: ceoloide/utility_router
+      where:
+        - /^matrix_c4_r[12]/
+      params:
+        net: "{{to_net}}"
+        routes:
+          [
+            "f(5.25, 2.25)(5.25, 4.75)",
+            "f(5.25, 4.75)(7.0, 6.175)",
+            "f(7.0, 6.175)(15.8, 6.175)",
+          ]
+    key_to_net_mirror_c4_c5_route:
+      what: ceoloide/utility_router
+      where:
+        - /mirror.*_c4_r[12]/
+      params:
+        net: "{{to_net}}"
+        route: "f(-11.0, 3.75)(-11.0, 5.75)(-12.5, 7.25)(-15.875, 7.25)"
+    key_to_net_thumb_start_route:
+      what: ceoloide/utility_router
+      where:
+        - /^(?!(?:mirror_thumb_out)$)thumb_in/
+        - /^(?!(?:mirror_thumb_out)$).*mirror_thumb_out/
+      params:
+        net: "{{to_net}}"
+        routes:
+          [
+            "f(-2.625, -4.625)(-7.5, -4.625)",
+            "f(-7.5, -4.625)(-10.0, -6.0)",
+            "f(-10.0, -6.0)(-11.75, -5.625)",
+            "f(-11.75, -5.625)(-14.0, -2.75)",
+            "f(-14.0, -2.75)(-17.75, -1.75)",
+          ]
+    # Hops: the row net passes a deviant key on the front layer. The key's own
+    # diode (K4) stays on its via. Coordinates are in the key's frame.
+    key_hop_mirror_c2_r1:
+      what: ceoloide/utility_router
+      where: /^mirror_matrix_c2_r1$/
+      params:
+        net: K2
+        routes:
+          [
+            "f(7.0, 6.175)(5.25, 4.75)(5.25, 2.25)",
+            "f(5.25, 2.25)(3.625, 0.625)(3.625, -4.625)(-2.625, -4.625)",
+            "f(-2.625, -4.625)(-13.5, -4.0)",
+            "f(-13.5, -4.0)(-15.5, -4.0)",
+          ]
+    key_hop_mirror_c3_r2:
+      what: ceoloide/utility_router
+      where: /^mirror_matrix_c3_r2$/
+      params:
+        net: K3
+        routes:
+          [
+            "f(5.25, 2.25)(3.625, 0.625)(3.625, -4.625)(-2.625, -4.625)",
+            "f(-2.625, -4.625)(-3.5, -3.5)(-3.5, 0.625)",
+            "f(-3.5, 0.625)(-4.25, 1.375)",
+            "f(-4.25, 1.375)(-6.5, 1.375)",
+            "f(-6.5, 1.375)(-7.375, 2.125)",
+            "f(-7.375, 2.125)(-9.75, 2.125)",
+            "f(-9.75, 2.125)(-10.375, 3.0)",
+            "f(-10.375, 3.0)(-11.0, 3.75)",
+            "f(-11.0, 3.75)(-15.875, 3.75)",
+          ]
+
+    # Node buses: each row chain to its array column. The front-layer run ends
+    # on a via beside the column. A short back-layer stub joins the anode.
+    key_bus_k6:
+      what: ceoloide/utility_router
+      where: /^matrix_c5_r1$/
+      params:
+        net: "{{to_net}}"
+        route: "f(2.750, -3.500)(2.704, -3.323)(8.885, 11.976)(36.548, 23.718)(37.006, 23.884)v(37.647, 25.469)"
+    key_bus_k7:
+      what: ceoloide/utility_router
+      where: /^matrix_c5_r2$/
+      params:
+        net: "{{to_net}}"
+        route: "f(2.750, -3.500)(2.997, -3.415)(30.660, 8.327)(30.754, 8.559)(30.887, 8.856)v(31.527, 10.442)"
+    key_bus_k2:
+      what: ceoloide/utility_router
+      where: /^mirror_matrix_c5_r1$/
+      params:
+        net: "{{to_net}}"
+        route: "f(2.750, -3.500)(2.474, -3.657)(0.847, -2.967)(0.151, -3.248)(-2.452, -2.143)(-3.576, 0.639)(-6.505, 1.882)(-8.940, 7.909)(-40.183, 21.171)(-40.558, 22.098)(-40.715, 22.385)v(-41.355, 23.971)"
+    key_bus_k3:
+      what: ceoloide/utility_router
+      where: /^mirror_matrix_c5_r2$/
+      params:
+        net: "{{to_net}}"
+        route: "f(2.750, -3.500)(2.413, -3.656)(2.181, -3.749)(0.554, -3.059)(-0.605, -3.527)(-24.037, 6.419)(-24.786, 8.274)(-28.041, 9.655)(-28.476, 9.830)v(-29.116, 11.416)"
+    key_bus_k1:
+      what: ceoloide/utility_router
+      where: /^thumb_in$/
+      params:
+        net: "{{to_net}}"
+        route: "f(2.750, -3.500)(2.672, -3.793)(2.067, -21.107)(11.956, -31.712)(12.122, -31.779)v(13.372, -30.613)"
+    key_bus_k5:
+      what: ceoloide/utility_router
+      where: /^mirror_thumb_out$/
+      params:
+        net: "{{to_net}}"
+        route: "f(2.750, -3.500)(2.472, -3.729)(-18.669, -17.988)(-24.916, -16.774)(-36.315, -24.463)(-36.554, -24.534)v(-37.511, -23.116)"
+
+    # ----------------- Diodes ----------------- #
+    diode:
+      what: ceoloide/diode_tht_sod123
+      where:
+        - /matrix/
+        - /thumb_(in|out)/
+      adjust:
+        rotate: diode_matrix_rotate
+        shift: [-diode_shift_x, diode_shift_y]
+      params:
+        from: "{{colrow}}"
+        to: "{{to_net}}"
+        side: "B"
+        reversible: false
+        include_tht: false
+    diode_charlie:
+      what: ceoloide/diode_tht_sod123
+      where: /^diode_array_.*_charlie$/
+      adjust.rotate: 90
+      params:
+        from: "{{from_net}}"
+        to: "{{to_net}}"
+        side: "B"
+        reversible: false
+        include_tht: false
+    diode_interrupt:
+      what: ceoloide/diode_tht_sod123
+      where: /^diode_array_.*_interrupt$/
+      adjust.rotate: -90
+      params:
+        from: "{{from_net}}"
+        to: "{{to_net}}"
+        side: "B"
+        reversible: false
+        include_tht: false
+    # Diode array routes, in point coordinates. The pads are 3.3 apart.
+    array_anode_route:
+      what: ceoloide/utility_router
+      where: /^diode_array_.*_charlie$/
+      params:
+        net: "{{from_net}}"
+        route: "b(0, -1.65)(-2.6, -1.65)"
+    array_int_bus_route:
+      what: ceoloide/utility_router
+      where: /^diode_array_k[1-467]_interrupt$/ # k5 is the last column
+      params:
+        net: "{{to_net}}"
+        route: "b(0, -1.65)(6.6, -1.65)" # 6.6 is diode_array_pitch_x
+    array_int_tap_route:
+      what: ceoloide/utility_router
+      where: /^diode_array_k2_interrupt$/
+      params:
+        net: "{{to_net}}"
+        route: "b(0, -1.65)(0, -9.05)" # ends on the MCU INT trace
+    key_diode_colrow_route: &diode_route
+      what: ceoloide/utility_router
+      where: [key]
+      params:
+        net: "{{colrow}}"
+        routes: [
+            # Hotswap diagonal to stabilizer hole
+            "b(-8.275, 3.75)(-6.421, 1.875)",
+            # Horizontal line above stabilizer hole
+            "b(-6.421, 1.875)(-4.0, 1.875)",
+            "b(-4.0, 1.875)(-3.0, 0.875)",
+            "b(-3.0, 0.875)(-3.0, -1.75)",
+            "b(-3.0, -1.75)(-1.5, -3.5)",
+          ]
+    diode_via_to_net_route:
+      <<: *diode_route
+      params:
+        net: "{{to_net}}"
+        route: "b(1.5, -3.5)(2.75, -3.5)v"
+    diode_via_colrow_route:
+      <<: *diode_route
+      params:
+        net: "{{colrow}}"
+        route: "b(-1.5, -3.5)(-2.75, -3.5)v"
+
+    # ------------- M2 Screw Holes ------------- #
+    holes_mount:
+      what: ceoloide/mounting_hole_plated
+      where: [hole]
+      #include_courtyard: false
+
+# ---------------------------------------------- #
+#                     CASES                      #
+# ---------------------------------------------- #
+cases:
+  switchplate:
+    - name: switchplate
+      extrude: 1
+
+  _bottom:
+    - name: panel
+      extrude: 1
+  _bottom_dp:
+    - name: panel_dp
+      extrude: 1
+  _bottom_tp:
+    - name: panel_tp
+      extrude: 1
+
+  _inner_wall_case:
+    - name: panel
+      extrude: 6
+  _outer_wall_case:
+    - name: panel_dp
+      extrude: 6
+  _wall_case:
+    - what: case
+      name: _outer_wall_case
+      operation: add
+    - what: case
+      name: _inner_wall_case
+      operation: subtract
+
+  case:
+    - what: case
+      name: _bottom_dp
+    - what: case
+      name: _wall_case
+      operation: add
+
+  _inner_wall_cover:
+    - name: panel_dp
+      extrude: 8
+  _outer_wall_cover:
+    - name: panel_tp
+      extrude: 8
+  _wall_cover:
+    - what: case
+      name: _outer_wall_cover
+      operation: add
+    - what: case
+      name: _inner_wall_cover
+      operation: subtract
+  cover:
+    - what: case
+      name: _bottom_tp
+    - what: case
+      name: _wall_cover
+      operation: add
