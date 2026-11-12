@@ -20,6 +20,7 @@ meta:
       - settings.power
       - settings.reset
       - settings.battery_connector
+      - settings.screw_mount
       - settings.ffc_connector
       - settings.trackpoint
 
@@ -217,19 +218,24 @@ presets:
       oled_screen_offset_bot_y: 4.03
 
   power:
-    smd_side: # 3.0 ± 0.05 x 8.3
-      power_size_x: 4.55 # Footprint size
-      power_size_y: 8.8 # Footprint size; switch side
+    smd_side: # Actual (h x w): 3.0 ± 0.05 x 8.3
+      # Footprint Dimensions
+      power_size_x: 4.55
+      power_size_y: 8.8
       power_switch_size_x: 1.25
       power_switch_size_y: 1.5
       power_body_size_x: power_size_x - power_switch_size_x
       power_body_size_y: power_size_y - power_switch_size_y
+      power_rotate_up: 90 # Switch facing up
+      power_rotate_down: -90 # Switch facing down
 
   reset:
     smd_side: # Actual (h x w): 4.7 x 2.9
       # Footprint Dimensions
       reset_size_x: 5.5
       reset_size_y: 3.4
+      reset_rotate_up: 0
+      reset_rotate_down: 180
     tht_top: # Actual (h x w): 4.7 x 2.9
       # Footprint Dimensions
       reset_size_x: 6.5
@@ -339,6 +345,7 @@ units:
 
   # --------------- Board Mirror --------------- #
   mirror_shift: 16
+  mirror_shift_o: 0.5(mirror_shift)
   mirror_angle: 22
   mirror_distance: 2.25(key_size_x) # 40.5 for Choc (first design: 23)
 
@@ -394,8 +401,8 @@ units:
   #   thumb_x = a cos m - b sin m + h cos o - u sin o
   #   thumb_y = a sin m + b cos m + h sin o + u cos o
   # The axis_x value excludes mirror_distance/2. arc_half_chord adds it.
-  arc_axis_x: (key_col_spread + 0.5(mirror_shift)) arc_matrix_cos
-    - (inner_col_stagger + 2(key_row_padding) + 0.5(mirror_shift))
+  arc_axis_x: (key_col_spread + mirror_shift_o) arc_matrix_cos
+    - (inner_col_stagger + 2(key_row_padding) + mirror_shift_o)
     arc_matrix_sin
   arc_c5_r1_y: key_col_spread arc_matrix_sin
     + (inner_col_stagger + 2(key_row_padding)) arc_matrix_cos
@@ -464,15 +471,11 @@ units:
   # --------------- Power Switch --------------- #
   power_shift_x: 0 #0.9
   power_shift_y: ref_bottom_drop + power_body_size_x + 0.5
-  power_rotate_up: 90
-  power_rotate_down: -90
   power_rotate: power_rotate_down
 
   # --------------- Reset Switch --------------- #
   reset_shift_x: 0 # power_size_y
   reset_shift_y: mcu_size_yo - mcu_usb_conn_overhang - reset_size_y - 1
-  reset_rotate_up: 0
-  reset_rotate_down: 180
   reset_rotate: reset_rotate_up
 
   # ---------- JST Battery Connector ----------- #
@@ -514,7 +517,6 @@ units:
   diode_array_shift_y: -22 # MCU frame; under the pad rows
 
   # ------------- PCB & Case Holes ------------- #
-  # Hole Positions
   # hole_key_shift: key_size_yo + hole_radius_mount
   hole_thumb_shift: 18.5/4 #9.25
   hole_tp_shift_x: 0
@@ -545,14 +547,13 @@ points.zones:
     rotate: -mirror_angle + pinky_splay + ring_splay
     mirror:
       ref: matrix_c5_r1
-      shift: [0.5(mirror_shift), 0.5(mirror_shift)]
+      shift: [mirror_shift_o, mirror_shift_o]
       distance: mirror_distance
     key:
       width: key_cap_x
       height: key_cap_y
       padding: key_row_padding
       spread: key_col_spread
-      # mirror.colrow: "mirror_{{col.name}}_{{row}}"
       # autobind: false
       # bind: [top, right, bottom, left]
     rows:
@@ -644,6 +645,7 @@ points.zones:
             from_net: P5
           r1:
             from_net: P5
+
   thumb:
     mirror.$extends: points.zones.matrix.mirror
     key:
