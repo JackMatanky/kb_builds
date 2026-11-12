@@ -88,6 +88,10 @@ settings:
     # $extends: presets.battery_connector.jst_2p_straight
     bat_size_xo: 0.5(bat_size_x)
     bat_size_yo: 0.5(bat_size_y)
+  screw_mount:
+    $extends: presets.screw_mount.m2
+    # $extends: presets.screw_mount.m2_5
+    # $extends: presets.screw_mount.m3
   ffc_connector:
     $extends: presets.ffc_connector.molex_12p
   trackpoint:
@@ -256,6 +260,24 @@ presets:
       # Actual (h x w): 3.5 ± 0.1 x 4.5 ± 0.1
       bat_size_x: 6.5
       bat_size_y: 7.25
+
+  # Mounting hole radii by screw size (mm).
+  screw_mount:
+    m2:
+      hole_size: 0.1
+      hole_radius_screw: 1
+      hole_radius_standoff: 1.5
+      hole_radius_mount: 2.1
+    m2_5:
+      hole_size: 0.1
+      hole_radius_screw: 1.25
+      hole_radius_standoff: 1.75
+      hole_radius_mount: 2.35
+    m3:
+      hole_size: 0.1
+      hole_radius_screw: 1.5
+      hole_radius_standoff: 2
+      hole_radius_mount: 2.6
 
   ffc_connector:
     molex_12p: # Molex 2005280120
@@ -496,12 +518,6 @@ units:
   diode_array_shift_y: -22 # MCU frame; under the pad rows
 
   # ------------- PCB & Case Holes ------------- #
-  # Points height and width
-  hole_size: 0.1
-  hole_radius_screw: 1
-  hole_radius_standoff: 1.5
-  hole_radius_mount: 2.1
-
   # Hole Positions
   # hole_key_shift: key_size_yo + hole_radius_mount
   hole_thumb_shift: 18.5/4 #9.25
