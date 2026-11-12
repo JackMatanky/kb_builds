@@ -536,10 +536,10 @@ units:
 # Each key: switch from_net (P1..P7) -> diode -> to_net (K1..K7).
 # A charlie diode (Kn -> Pn) joins each node to its pin.
 # Each (from_net, to_net) pair is unique, with different indexes.
-#   - A column uses one pin in both halves, so no mirror.from_net.
-#   - Each half has one node per row, so mirror.to_net is set.
+#   - Rotated rows: a row on node K_j drives from pins after j (P_{j+1}..),
+#     so no key pairs with its own node and K4 stays free.
+#   - Each half has one node per row, so to_net is set per row.
 #     Left: r1=K6, r2=K7, r3=K1. Right: r1=K2, r2=K3, r3=K5.
-#   - Four keys use K4: a pin cannot pair with its own node.
 points.zones:
   # ----------- Base Keyboard Matrix ----------- #
   matrix:
@@ -575,8 +575,12 @@ points.zones:
             - non_tp
         rows:
           r3.skip: true
-          r2.from_net: P1
-          r1.from_net: P1
+          r2:
+            from_net: P1
+            mirror.from_net: P4
+          r1:
+            from_net: P1
+            mirror.from_net: P3
       c2:
         key:
           tags:
@@ -588,13 +592,14 @@ points.zones:
           origin: [0, pinky_adj]
         rows:
           r3:
-            from_net: P1
-            to_net: K4
+            from_net: P2
+            mirror.from_net: P6
           r2:
             from_net: P2
+            mirror.from_net: P5
           r1:
             from_net: P2
-            mirror.to_net: K4
+            mirror.from_net: P4
       c3:
         key:
           tags:
@@ -607,14 +612,16 @@ points.zones:
         rows:
           r3:
             bind: [key_size_yo, key_size_xo, 0, key_size_xo]
-            from_net: P2
+            from_net: P3
+            mirror.from_net: P7
           r2:
             bind: [0, key_size_xo, 0, 0]
             from_net: P3
-            mirror.to_net: K4
+            mirror.from_net: P6
           r1:
             bind: [0, 0, key_size_yo, 0]
             from_net: P3
+            mirror.from_net: P5
       c4:
         key:
           tags:
@@ -627,11 +634,14 @@ points.zones:
         rows:
           r3:
             bind: [0, 0, key_size_y, 0]
-            from_net: P3
+            from_net: P4
+            mirror.from_net: P1
           r2:
             from_net: P4
+            mirror.from_net: P7
           r1:
             from_net: P4
+            mirror.from_net: P6
       c5:
         key:
           tags:
@@ -643,8 +653,10 @@ points.zones:
           r2:
             bind: [key_size_yo, 0, key_size_yo, key_size_xo]
             from_net: P5
+            mirror.from_net: P1
           r1:
             from_net: P5
+            mirror.from_net: P7
 
   thumb:
     mirror.$extends: points.zones.matrix.mirror
@@ -665,7 +677,8 @@ points.zones:
         name: thumb_out
         splay: thumb_out_splay
         bind: [key_size_yo, key_size_xo, 0, 0]
-        from_net: P4
+        from_net: P5
+        mirror.from_net: P2
       # Inner side (reachy)
       in.key:
         name: thumb_in
@@ -679,9 +692,8 @@ points.zones:
             thumb_in_bind_bot,
             thumb_in_bind_left,
           ]
-        from_net: P5
-      # Set here, not in the key: rows override column keys
-      in.rows.home.mirror.to_net: K4
+        from_net: P6
+        mirror.from_net: P3
 
   # ----- Unibody Bridge Center Reference ------ #
   ref_top_center:
@@ -699,7 +711,8 @@ points.zones:
       shift: [0, -ref_bottom_drop]
 
   # --------- Charlieplex Diode Array ---------- #
-  # Charlie diode array: one column per node Kn, ordered to avoid crossings.
+  # Charlie diode array: one column per node Kn (no K4: no key pairs with
+  # its own node), ordered to avoid crossings.
   # Charlie diode (Kn -> Pn). Interrupt diode (Kn -> INT) is above, to the left.
   diode_array:
     key:
@@ -728,9 +741,6 @@ points.zones:
       k2:
         key.from_net: K2
         rows.charlie.to_net: P2
-      k4:
-        key.from_net: K4
-        rows.charlie.to_net: P4
       k3:
         key.from_net: K3
         rows.charlie.to_net: P3
@@ -1267,14 +1277,15 @@ pcbs.jacked_rufous:
         include_battery_traces: true
         include_traces_vias: true
 
-        # Drive pins P1..P7 (no key drives P7), in array column order
+        # Drive pins P1..P7 (all 7 drive keys), in array column order.
+        # P4 keeps a drive pin (L c4) but no array land; P7 drives R c5 r1.
         D0: P1
         D1: P7
         D2: P6
         D3: P2
-        D4: P4
-        D5: P3
-        D6: P5
+        D4: P3
+        D5: P5
+        D6: P4
 
         # Interrupt: any key press wakes the MCU
         D7: INT
