@@ -2,8 +2,8 @@
 
 Reproducible Ergogen builds and a KiCad DRC gate for the keyboard boards.
 This repo holds only the tooling. The `kb_*` folders next to `mise.toml`
-(`kb_footprints`, `kb_jacked_rufous`, `kb_jacked_berryline`, `kb_snak`) are
-their own git repos and are ignored here.
+(`kb_jacked_rufous`, `kb_jacked_berryline`, `kb_snak`) are their own git
+repos and are ignored here. `kb_footprints` stays a sibling of this folder.
 
 ## Setup
 
@@ -32,7 +32,7 @@ Paths are relative to this folder, or absolute. Flags of `gate`, `build` and
 |---|---|---|
 | `--root <dir>` | the config's folder | Board folder copied into the Ergogen input. |
 | `--ref <ref>` | working tree | Take the whole board folder from this ref of its repo. |
-| `--footprints <dir>` | `kb_footprints` | `kb_footprints` repo; its `ergogen/*.js` are injected. |
+| `--footprints <dir>` | `../kb_footprints` | `kb_footprints` repo (a sibling of this folder); its `ergogen/*.js` are injected. |
 | `--ceoloide <dir>` | the mise tool | ceoloide footprints. |
 | `--base <ref>` | `HEAD` | (`gate`) baseline ref of `kb_footprints`. |
 

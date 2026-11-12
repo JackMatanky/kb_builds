@@ -4,7 +4,7 @@
 #USAGE arg "<dest>" help="Project dir to create"
 #USAGE flag "--root <dir>" default="" help="Board dir (default: config dir)"
 #USAGE flag "--ref <ref>" default="" help="Build the board dir at this ref"
-#USAGE flag "--footprints <dir>" default="kb_footprints"
+#USAGE flag "--footprints <dir>" default="../kb_footprints"
 #USAGE flag "--ceoloide <dir>" default="" help="ceoloide dir (default: mise)"
 #
 # Combine the board dir, the pinned ceoloide footprints and kb_footprints

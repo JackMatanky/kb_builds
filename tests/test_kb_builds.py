@@ -234,7 +234,7 @@ def test_gate_berryline_tp_runs():
 @needs_tools
 def test_gate_worse_footprint_exits_1(tmp_path):
     cfg = REPO / "kb_jacked_rufous/ergogen/config.yaml"
-    src = REPO / "kb_footprints"
+    src = REPO.parent / "kb_footprints"
     if not (cfg.is_file() and src.is_dir()):
         pytest.skip("kb_jacked_rufous or kb_footprints not present")
     copy = tmp_path / "kb_footprints"

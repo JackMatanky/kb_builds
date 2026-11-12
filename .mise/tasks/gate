@@ -4,7 +4,7 @@
 #USAGE flag "--base <ref>" default="HEAD" help="kb_footprints baseline ref"
 #USAGE flag "--root <dir>" default="" help="Board dir (default: config dir)"
 #USAGE flag "--ref <ref>" default="" help="Build the board dir at this ref"
-#USAGE flag "--footprints <dir>" default="kb_footprints"
+#USAGE flag "--footprints <dir>" default="../kb_footprints"
 #USAGE flag "--ceoloide <dir>" default="" help="ceoloide dir (default: mise)"
 #
 # Build the board with the kb_footprints at --base and at the working tree,
@@ -89,7 +89,7 @@ compare_reports() {
 main() {
   cd "${MISE_PROJECT_ROOT}"
   local root="${ROOT}"
-  local base_rev ceoloide top out name config_dir
+  local base_rev ceoloide out name config_dir
   config_dir="$(dirname "${CONFIG}")"
   if [[ -z "${root}" ]]; then
     root="${config_dir}"
@@ -100,10 +100,10 @@ main() {
     kb::err "kb_footprints has no ref ${BASE}"
     return 2
   fi
-  if ! top="$(git -C "${config_dir}" rev-parse --show-toplevel)"; then
-    return 2
-  fi
-  name="$(basename "${top}")_$(basename "${CONFIG%.*}")"
+  # Build name: the config path below kb_builds, with "/" turned into "_".
+  name="${CONFIG#"${MISE_PROJECT_ROOT}"/}"
+  name="${name//\//_}"
+  name="${name%.*}"
   out="${MISE_PROJECT_ROOT}/out/${name}"
   print_header "${name}" "${ceoloide}" "${base_rev}"
 
