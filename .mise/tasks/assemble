@@ -3,8 +3,8 @@
 #USAGE arg "<config>" help="Board config file"
 #USAGE arg "<dest>" help="Project dir to create"
 #USAGE flag "--root <dir>" default="" help="Board dir (default: config dir)"
-#USAGE flag "--ref <ref>" default="" help="Read the config from this git ref"
-#USAGE flag "--footprints <dir>" default="../kb_footprints"
+#USAGE flag "--ref <ref>" default="" help="Build the board dir at this ref"
+#USAGE flag "--footprints <dir>" default="kb_footprints"
 #USAGE flag "--ceoloide <dir>" default="" help="ceoloide dir (default: mise)"
 #
 # Combine the board dir, the pinned ceoloide footprints and kb_footprints
@@ -40,22 +40,15 @@ readonly CEOLOIDE="${usage_ceoloide:-}"
 main() {
   cd "${MISE_PROJECT_ROOT}"
   local root="${ROOT}"
-  local tmp layout ceoloide
+  local tmp ceoloide
   local rc=0
   if [[ -z "${root}" ]]; then
     root="$(dirname "${CONFIG}")"
   fi
   ceoloide="$(kb::resolve_ceoloide "${CEOLOIDE}")" || return 2
   tmp="$(mktemp -d)"
-  kb::config_text "${CONFIG}" "${REF}" "${tmp}/config" || rc=$?
-  if ((rc == 0)); then
-    layout="$(kb::detect_layout "${tmp}/config" "${FOOTPRINTS}/ergogen")" \
-      || rc=$?
-  fi
-  if ((rc == 0)); then
-    kb::assemble "${root}" "${tmp}/config" "${FOOTPRINTS}/ergogen" \
-      "${ceoloide}" "${layout}" "${DEST}" || rc=$?
-  fi
+  kb::stage "${CONFIG}" "${root}" "${REF}" "${FOOTPRINTS}/ergogen" \
+    "${ceoloide}" "${tmp}" "${DEST}" || rc=$?
   rm -rf "${tmp}"
   return "${rc}"
 }

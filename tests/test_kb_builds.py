@@ -178,17 +178,19 @@ def test_assemble_flat_name_without_js_fails(proj):
     assert r.returncode == 2
 
 
-def test_assemble_ref_uses_committed_config(proj):
+def test_assemble_ref_takes_whole_board_dir_from_ref(proj):
     repo = proj.tmp / "board"
     (proj.board / "config.yaml").write_text("- what: kb_footprints/ergogen/a\n")
     git(repo, "init", "-q")
     git(repo, "add", "-A")
     git(repo, "commit", "-q", "-m", "c")
-    # Working tree now says flat; the commit says nested.
+    # The working tree now differs from the commit in config and board file.
+    (proj.board / "own.js").write_text("// edited\n")
     r, dest = proj.assemble("- what: b\n", "--ref", "HEAD")
     assert r.returncode == 0, r.stderr
     assert "kb_footprints/ergogen/a" in (dest / "config.yaml").read_text()
     assert (dest / "footprints/kb_footprints/ergogen/a.js").is_file()
+    assert (dest / "own.js").read_text() == "// board file\n"
 
 
 def test_assemble_root_flag_copies_another_dir(proj):
@@ -207,17 +209,56 @@ def test_assemble_missing_ceoloide_dir_fails(proj):
     assert "no ceoloide footprints dir" in r.stderr
 
 
-# --- smoke -----------------------------------------------------------------
+# --- gate (real ergogen, kicad-cli and boards) -----------------------------
 
-
-@pytest.mark.skipif(
+needs_tools = pytest.mark.skipif(
     not (shutil.which("mise") and shutil.which("kicad-cli")),
     reason="needs mise and kicad-cli",
 )
-def test_smoke_gate_berryline_tp():
+
+
+def gate(*args):
+    return run(["mise", "run", "-q", "gate", *args], cwd=REPO, env=os.environ)
+
+
+@needs_tools
+def test_gate_berryline_tp_runs():
     cfg = REPO / "kb_jacked_berryline/ergogen/config_tp.yaml"
     if not cfg.is_file():
         pytest.skip("kb_jacked_berryline not present")
-    r = run(["mise", "run", "-q", "gate", str(cfg)], cwd=REPO, env=os.environ)
+    r = gate(str(cfg))
     assert r.returncode in (0, 1), r.stderr
     assert "GATE " in r.stdout
+
+
+@needs_tools
+def test_gate_worse_footprint_exits_1(tmp_path):
+    cfg = REPO / "kb_jacked_rufous/ergogen/config.yaml"
+    src = REPO / "kb_footprints"
+    if not (cfg.is_file() and src.is_dir()):
+        pytest.skip("kb_jacked_rufous or kb_footprints not present")
+    copy = tmp_path / "kb_footprints"
+    shutil.copytree(src, copy, ignore=shutil.ignore_patterns("node_modules", "output"))
+    mcu = copy / "ergogen/mcu_xiao_nrf52840_plus.js"
+    text = mcu.read_text()
+    assert "(width ${width})" in text
+    mcu.write_text(text.replace("(width ${width})", "(width 2)"))
+    r = gate(str(cfg), "--footprints", str(copy))
+    assert r.returncode == 1, r.stdout + r.stderr
+    assert "GATE FAIL" in r.stdout
+
+
+@needs_tools
+def test_gate_broken_config_exits_2(tmp_path):
+    cfg = REPO / "kb_jacked_berryline/ergogen/config_tp.yaml"
+    if not cfg.is_file():
+        pytest.skip("kb_jacked_berryline not present")
+    board = tmp_path / "board"
+    board.mkdir()
+    git(board, "init", "-q")
+    text = cfg.read_text()
+    assert "\nunits:\n" in text
+    (board / "config.yaml").write_text(text.replace("\nunits:\n", "\nunits:\n  bad: undefined_zzz\n", 1))
+    r = gate(str(board / "config.yaml"))
+    assert r.returncode == 2
+    assert "ergogen failed" in r.stderr

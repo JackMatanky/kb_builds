@@ -2,5 +2,5 @@ out/
 .cache/
 __pycache__/
 .pytest_cache/
-# Board repos that live here keep their own git history.
-/kb_jacked_berryline/
+# The kb_* board and footprint dirs are their own git repos.
+/kb_*/

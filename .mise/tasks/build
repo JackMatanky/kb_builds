@@ -3,8 +3,8 @@
 #USAGE arg "<config>" help="Board config file"
 #USAGE arg "<out>" help="Dir that receives the .kicad_pcb files"
 #USAGE flag "--root <dir>" default="" help="Board dir (default: config dir)"
-#USAGE flag "--ref <ref>" default="" help="Read the config from this git ref"
-#USAGE flag "--footprints <dir>" default="../kb_footprints"
+#USAGE flag "--ref <ref>" default="" help="Build the board dir at this ref"
+#USAGE flag "--footprints <dir>" default="kb_footprints"
 #USAGE flag "--ceoloide <dir>" default="" help="ceoloide dir (default: mise)"
 #
 # Assemble the project and run Ergogen on it.

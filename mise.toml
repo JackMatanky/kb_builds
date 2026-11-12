@@ -13,7 +13,7 @@ node = "26"
 [tasks.all]
 description = "Gate every build (use -c to keep going after a failure)"
 depends = [
-  { task = "gate", args = ["../kb_jacked_rufous/ergogen/config.yaml"] },
+  { task = "gate", args = ["kb_jacked_rufous/ergogen/config.yaml"] },
   { task = "gate", args = ["kb_jacked_berryline/ergogen/config_tp.yaml"] },
   { task = "gate", args = ["kb_jacked_berryline/ergogen/config_tb.yaml"] },
 ]

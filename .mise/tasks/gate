@@ -3,8 +3,8 @@
 #USAGE arg "<config>" help="Board config file"
 #USAGE flag "--base <ref>" default="HEAD" help="kb_footprints baseline ref"
 #USAGE flag "--root <dir>" default="" help="Board dir (default: config dir)"
-#USAGE flag "--ref <ref>" default="" help="Read the config from this git ref"
-#USAGE flag "--footprints <dir>" default="../kb_footprints"
+#USAGE flag "--ref <ref>" default="" help="Build the board dir at this ref"
+#USAGE flag "--footprints <dir>" default="kb_footprints"
 #USAGE flag "--ceoloide <dir>" default="" help="ceoloide dir (default: mise)"
 #
 # Build the board with the kb_footprints at --base and at the working tree,

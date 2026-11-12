@@ -101,36 +101,84 @@ kb::detect_layout() {
 }
 
 #######################################
-# Write a board config to a file, from the working tree or from a git ref.
+# Print the absolute, symlink-resolved path of a file or directory.
 # Arguments:
-#   Config file, ref ("" = working tree), output file.
+#   Path.
+# Outputs:
+#   Writes the path to STDOUT.
+# Returns:
+#   0 on success, 2 if the parent directory does not exist.
+#######################################
+kb::abspath() {
+  local -r path="$1"
+  if [[ -d "${path}" ]]; then
+    (cd "${path}" && pwd -P) || return 2
+  else
+    echo "$(cd "$(dirname "${path}")" && pwd -P)/$(basename "${path}")"
+  fi
+}
+
+#######################################
+# Export the tree of a git ref, for the board dir ROOT, into a directory.
+# Arguments:
+#   Board root dir, ref, destination dir.
 # Outputs:
 #   Writes an error to STDERR.
 # Returns:
-#   0 on success, 2 if the config cannot be read.
+#   0 on success, 2 if ROOT is not in a git repo or the ref has no such dir.
 #######################################
-kb::config_text() {
-  local -r config="$1" ref="$2" out="$3"
-  if [[ -z "${ref}" ]]; then
-    if ! cp "${config}" "${out}"; then
-      kb::err "cannot read ${config}"
+kb::export_board() {
+  local -r root="$1" ref="$2" dest="$3"
+  local top prefix
+  if ! top="$(git -C "${root}" rev-parse --show-toplevel)"; then
+    return 2
+  fi
+  if ! prefix="$(git -C "${root}" rev-parse --show-prefix)"; then
+    return 2
+  fi
+  mkdir -p "${dest}"
+  if ! git -C "${top}" archive "${ref}:${prefix}" | tar -x -C "${dest}"; then
+    kb::err "ref ${ref} has no ${prefix:-.} in ${top}"
+    return 2
+  fi
+}
+
+#######################################
+# Read the config and assemble the Ergogen project. With a ref, the whole
+# board dir is taken from that ref, not only the config.
+# Arguments:
+#   Config file, board root dir, ref ("" = working tree), kb_footprints
+#   source dir, ceoloide footprints dir, scratch dir, project dir to create.
+# Outputs:
+#   Writes errors to STDERR.
+# Returns:
+#   0 on success, 2 on failure.
+#######################################
+kb::stage() {
+  local -r config="$1" root="$2" ref="$3" kb_src="$4" ceoloide="$5"
+  local -r work="$6" dest="$7"
+  local src_root="${root}" src_config="${config}"
+  local abs_config abs_root layout
+  if [[ -n "${ref}" ]]; then
+    abs_config="$(kb::abspath "${config}")" || return 2
+    abs_root="$(kb::abspath "${root}")" || return 2
+    if [[ "${abs_config}" != "${abs_root}"/* ]]; then
+      kb::err "${config} is not inside ${root}"
       return 2
     fi
-    return 0
+    src_root="${work}/ref_src"
+    kb::export_board "${root}" "${ref}" "${src_root}" || return 2
+    src_config="${src_root}/${abs_config#"${abs_root}"/}"
   fi
-  local dir top prefix
-  dir="$(dirname "${config}")"
-  if ! top="$(git -C "${dir}" rev-parse --show-toplevel)"; then
+  if ! cp "${src_config}" "${work}/config.in"; then
+    kb::err "cannot read ${src_config}"
     return 2
   fi
-  if ! prefix="$(git -C "${dir}" rev-parse --show-prefix)"; then
+  if ! layout="$(kb::detect_layout "${work}/config.in" "${kb_src}")"; then
     return 2
   fi
-  if ! git -C "${top}" show "${ref}:${prefix}$(basename "${config}")" \
-    >"${out}"; then
-    kb::err "ref ${ref} has no ${config} in ${top}"
-    return 2
-  fi
+  kb::assemble "${src_root}" "${work}/config.in" "${kb_src}" "${ceoloide}" \
+    "${layout}" "${dest}"
 }
 
 #######################################
@@ -233,13 +281,8 @@ kb::build() {
 kb::build_in() {
   local -r work="$1" config="$2" root="$3" ref="$4" kb_src="$5"
   local -r ceoloide="$6" out="$7"
-  local layout
-  kb::config_text "${config}" "${ref}" "${work}/config.in" || return 2
-  if ! layout="$(kb::detect_layout "${work}/config.in" "${kb_src}")"; then
-    return 2
-  fi
-  kb::assemble "${root}" "${work}/config.in" "${kb_src}" "${ceoloide}" \
-    "${layout}" "${work}/proj" || return 2
+  kb::stage "${config}" "${root}" "${ref}" "${kb_src}" "${ceoloide}" \
+    "${work}" "${work}/proj" || return 2
   kb::run_ergogen "${work}/proj" "${work}/out" || return 2
   rm -rf "${out}"
   mkdir -p "$(dirname "${out}")"
