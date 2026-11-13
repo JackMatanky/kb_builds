@@ -216,7 +216,11 @@ In the as-built board, a key cannot use the drive pin of its own node. Four keys
 
 This figure uses the current names (SN1 to SN6). The hop keys are gone, and every label matches its rail color. The labels changed on the right half, on the left r3 keys, and on both thumb clusters.
 
-The rotation rule is this: **a row drives from the pins that come after the sense pin of its node.** The old K4 then has no keys. The design removes the K4 array column (the charlie diode and the interrupt diode). The 6 remaining nodes are SN1 to SN6.
+The rotation rule:
+
+> A row drives from the pins that come after the sense pin of its node.
+
+The old K4 then has no keys. The design removes the K4 array column (the charlie diode and the interrupt diode). The 6 remaining nodes are SN1 to SN6.
 
 Net DR1 now has two islands: the left c1 column, and the right c4 r3 and c5 r2 keys. The MCU joins them. The dotted grey lines in the figure show this.
 
