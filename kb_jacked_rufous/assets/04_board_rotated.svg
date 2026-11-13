@@ -59,8 +59,8 @@
 <text x="509.9" y="1185" text-anchor="middle" font-size="12" fill="#333">K6</text>
 <rect x="530.6" y="1139.3" width="10" height="26.9" fill="#dd6b20" fill-opacity="0.4" stroke="#dd6b20"/>
 <text x="535.6" y="1185" text-anchor="middle" font-size="12" fill="#333">K2</text>
-<rect x="556.4" y="1139.3" width="10" height="26.9" fill="none" stroke="#38a169" stroke-dasharray="2 2"/>
-<text x="561.4" y="1185" text-anchor="middle" font-size="12" fill="#333">idle</text>
+
+<text x="561.4" y="1185" text-anchor="middle" font-size="12" fill="#333"></text>
 <rect x="582.1" y="1139.3" width="10" height="26.9" fill="#d69e2e" fill-opacity="0.4" stroke="#d69e2e"/>
 <text x="587.1" y="1185" text-anchor="middle" font-size="12" fill="#333">K3</text>
 <rect x="607.8" y="1139.3" width="10" height="26.9" fill="#319795" fill-opacity="0.4" stroke="#319795"/>

@@ -4,6 +4,10 @@ This guide explains how the 31 switches (30 keys plus the encoder push) reach th
 
 The netlist lives in `ergogen/config.yaml`. The firmware side is `zmk/jacked_rufous.overlay`.
 
+![Keyboard overview: every key coloured by its node](assets/00_overview.svg)
+
+**The whole matrix on the board.** Each key is coloured by the node it connects to (the colour of its array pad at the bottom): K1 red, K7 purple, K6 blue on the left; K2 orange, K3 yellow, K5 teal on the right. The label gives its position and `drive pin - node`: `c3 r1 / P3-K6` means column 3, row 1, driven from P3 and received on node K6. Keys of one colour share a node, so one colour is one row of the matrix. The rest of this guide explains how that wiring works, and why it is built this way.
+
 **Summary**
 
 - 7 scan pins plus 1 wake pin: 8 pins, versus 12 for a plain row x column matrix.
@@ -56,10 +60,10 @@ In the as-built board, every key on node K_j must use a drive pin other than P_j
 
 ![Rotated board traces](assets/04_board_rotated.svg)
 
-**What changed from the previous figure.** The green dashed boxes are gone, so every label now matches its own rail colour. The K4 pad is dashed and idle. Labels changed on the right half (`P3-K2` instead of `P1-K2`, and so on), on the left r3 keys (`P2-K1`, `P3-K1`, `P4-K1`) and on both thumb clusters. The thin dotted grey lines join the two P1 islands.
+**What changed from the previous figure.** The green dashed boxes are gone, so every label now matches its own rail colour. There is no K4 pad at all. Labels changed on the right half (`P3-K2` instead of `P1-K2`, and so on), on the left r3 keys (`P2-K1`, `P3-K1`, `P4-K1`) and on both thumb clusters. The thin dotted grey lines join the two P1 islands.
 
 
-The fix is a rotation rule: **a row on node K_j drives from the pins that come after j.** That shifts the right-half rows and the left r3 and thumb rows by one or more pins. K4 then has no keys, so its array column is deleted and every rail ends at its own array pad.
+The fix is a rotation rule: **a row on node K_j drives from the pins that come after j.** That shifts the right-half rows and the left r3 and thumb rows by one or more pins. K4 then has no keys, so its array column (the charlie diode and the interrupt diode) is deleted, not left idle, and every rail ends at its own array pad.
 
 One side effect: net P1 now has two islands (the left c1 column, and the right c4 r3 and c5 r2 keys). They are joined at the MCU, so nothing is disconnected, but it shows as a dashed link in the figure.
 
@@ -83,7 +87,7 @@ The pin count does not change. The rotation saves diodes and trace detours, not 
 Read the grid as `RC(row, col)`: the row is the pin being driven, the column is the node that receives it. Colour shows the node.
 
 - The grey diagonal is impossible by construction.
-- The K4 column is empty, which is the whole point of the rotation.
+- The K4 column is empty, which is the whole point of the rotation. It is shown only to keep the 7x7 shape of the transform; there is no K4 diode or pad on the board.
 - 11 off-diagonal slots are free (42 - 31).
 - The encoder push shares node K7 with the left r2 keys and is driven from P6, slot `RC(5,6)`.
 
