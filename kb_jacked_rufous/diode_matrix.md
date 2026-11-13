@@ -1,40 +1,55 @@
 # Jacked Rufous: diode matrix
 
-How the 31 switches (30 keys + the encoder push) reach the XIAO nRF52840 Plus, and why the **rotated semi-charlieplex** was chosen. Everything here is a view of the same netlist in `ergogen/config.yaml`; the firmware side is `zmk/jacked_rufous.overlay`.
+This guide explains how the 31 switches (30 keys plus the encoder push) reach the XIAO nRF52840 Plus, and why the board uses the **rotated semi-charlieplex**. The figures only show structure and labels. The reasoning is in the text.
 
-**Short version:** 7 scan pins + 1 wake pin (8 total, versus 12 for a plain matrix), 43 diodes, straight rails with no hop keys, and it runs on stock ZMK (`zmk,kscan-gpio-charlieplex`).
+The netlist lives in `ergogen/config.yaml`. The firmware side is `zmk/jacked_rufous.overlay`.
+
+**Summary**
+
+- 7 scan pins plus 1 wake pin: 8 pins, versus 12 for a plain row x column matrix.
+- 43 diodes: 31 key diodes, 6 charlie diodes, 6 interrupt diodes.
+- Every rail runs straight through its keys. There are no hop keys.
+- It works with stock ZMK (`zmk,kscan-gpio-charlieplex`), so no custom scan driver is needed.
 
 ## 1. The options compared
 
-![Design comparison](diode_matrix/01_comparison.svg)
+![Design comparison: diodes per design](diode_matrix/01_comparison.svg)
+
+The bars show diode count. Fewer pins usually costs more diodes, so the question is what each design risks in exchange.
 
 | Design | Pins | Diodes | Sneak path | Wake | Stock ZMK | Verdict |
 |---|---|---|---|---|---|---|
-| Plain row x col | 12 | 31 | 2 drops | any pin | yes | most pins |
+| Plain row x col | 12 | 31 | 2 drops | any pin | yes | simplest, most pins |
 | Semi-charlieplex as built | 7+INT | 45 | 4 drops (array) | INT rail | yes | baseline |
-| **Rotated semi-charlieplex** | 7+INT | **43** | 4 drops (array) | INT rail | yes | **chosen: straight rails** |
-| Improved square + dual wake | 10 | 44 | 3-4 drops | INT bus | yes | alternative, on file |
-| JDM + choke diodes | 8 | ~35 | choked | none (poll) | no | rejected: wireless |
-| Round-robin | 7 | 31 | 1.3 V per diode needed | constant scan | yes | rejected: 3.3 V + battery |
+| **Rotated semi-charlieplex** | 7+INT | **43** | 4 drops (array) | INT rail | yes | **chosen** |
+| Improved square + dual wake | 10 | 44 | 3-4 drops | INT bus | yes | kept on file as an alternative |
+| JDM + choke diodes | 8 | about 35 | choked by an extra diode | none, must poll | no | rejected: bad for a wireless board |
+| Round-robin | 7 | 31 | needs 1.3 V per diode | constant scan | yes | rejected: no diode gives that at 3.3 V on battery |
+
+Plain matrix is the only option with fewer diodes, and it costs 4 more pins. The rotated design is the cheapest one that is still fully supported by stock ZMK and still wakes from sleep.
 
 ## 2. How a scan works
 
 ![Scan principle](diode_matrix/02_scan_principle.svg)
 
-- One pin P_a is driven HIGH. Every other pin is a floating input with a pull-down. **Nothing is ever driven LOW.**
-- A pressed key (a, j) passes current through its own diode onto node K_j. A second (charlie) diode K_j to P_j lifts pin P_j, so the MCU reports the slot `RC(a, j)`.
-- An interrupt diode K_j to INT lets any press wake the MCU from sleep.
-- A key (a, j) needs a different from j, so a 7-pin set has 42 usable slots. 31 are used.
+1. **Drive.** One pin, P_a, goes HIGH. Every other pin is a floating input with a pull-down. Nothing is ever driven LOW.
+2. **Press.** A pressed key k(a, j) passes current through its own diode onto the shared node K_j.
+3. **Sense.** The charlie diode from K_j to P_j lifts pin P_j. The MCU sees P_j high while P_a was driven, and reports the slot `RC(a, j)`.
+4. **Wake.** The interrupt diode from K_j to INT also goes high. While the MCU sleeps, all pins sit HIGH with a level interrupt on INT, so any press wakes it.
+
+**Where the pin saving comes from.** A plain matrix has separate row and column pins. Here the same 7 pins are both the driven rows and the sensed columns (one column per node). A key (a, j) cannot exist when a = j, so the diagonal is empty and 7 pins give 7 x 6 = 42 slots. This board uses 31 of them.
 
 ## 3. As built vs rotated
 
-In the as-built board, four keys (c2r3, R c2r1, R c3r2, R thumb-in) had no free slot on their node and hopped to the K4 node. Each hop dragged a trace across the bridge.
-
 ![As-built board traces](diode_matrix/03_board_as_built.svg)
 
-The rotation rule fixes that: **a row on node K_j drives from the pins that come after j.** The right half and the r3 / thumb rows shift one or more pins, K4 becomes unused, and every rail runs straight through its keys.
+In the as-built board, every key on node K_j must use a drive pin other than P_j. Four keys had no free pin left on their node: the left c2 r3 key, the right c2 r1 key, the right c3 r2 key and the right thumb-in key. Each one was moved to the K4 node, and each of those "hop" keys dragged a trace across the bridge to the K4 array pad. These are the green dashed lines in the figure.
 
 ![Rotated board traces](diode_matrix/04_board_rotated.svg)
+
+The fix is a rotation rule: **a row on node K_j drives from the pins that come after j.** That shifts the right-half rows and the left r3 and thumb rows by one or more pins. K4 then has no keys, so its array column is deleted and every rail ends at its own array pad.
+
+One side effect: net P1 now has two islands (the left c1 column, and the right c4 r3 and c5 r2 keys). They are joined at the MCU, so nothing is disconnected, but it shows as a dashed link in the figure.
 
 | | As built | Rotated |
 |---|---|---|
@@ -42,32 +57,64 @@ The rotation rule fixes that: **a row on node K_j drives from the pins that come
 | Array diodes | 14 | 12 |
 | Total diodes | 45 | 43 |
 | Hop keys | 4 | 0 |
+| Drive pins | 7 + INT | 7 + INT |
+
+The pin count does not change. The rotation saves diodes and trace detours, not MCU pins.
 
 ## 4. Which pin drives which node
 
 ![7x7 matrix grid](diode_matrix/05_matrix_grid.svg)
 
-Rows are driven pins, columns are receiving nodes. Colour = node. The diagonal is impossible, the K4 column is empty, and 11 slots stay free. This grid is exactly the 49-cell `zmk,matrix-transform` in the overlay.
+Read the grid as `RC(row, col)`: the row is the pin being driven, the column is the node that receives it. Colour shows the node.
+
+- The grey diagonal is impossible by construction.
+- The K4 column is empty, which is the whole point of the rotation.
+- 11 off-diagonal slots are free (42 - 31).
+- The encoder push shares node K7 with the left r2 keys and is driven from P6, slot `RC(5,6)`.
+
+This grid is the 49-cell `zmk,matrix-transform` in the overlay, cell for cell.
 
 ## 5. MCU pin map
 
 ![MCU pin map](diode_matrix/06_pin_map.svg)
 
-All seven drive pins stay on the MCU. P4 keeps a pad (D6) even though it has no array land.
+| Pad | Net | Drives |
+|---|---|---|
+| D0 | P1 | left c1 column; right c4 r3, c5 r2 |
+| D3 | P2 | left c2 column and r3; right thumb out |
+| D4 | P3 | left c3 column and r3; right c1 r1, thumb in |
+| D6 | P4 | left c4 column and r3; right c1 r2, c2 r1 |
+| D5 | P5 | left c5 column, thumb out; right c2 r2, c3 r1 |
+| D2 | P6 | left thumb in, encoder push; right c2 r3, c3 r2, c4 r1 |
+| D1 | P7 | right c3 r3, c4 r2, c5 r1 |
+| D7 | INT | wake line from all six array nodes |
+
+All seven drive pins keep an MCU pad. P4 has no array land, but D6 still carries it. The spare pads (D13, D17-D19) and the two encoder A/B pads are untouched.
 
 ## 6. Why the array diodes matter
 
 ![Sneak paths](diode_matrix/07_sneak_paths.svg)
 
-Pressing k(a,m) and k(m,b) while scanning (a,b) opens a path through the idle node m. With one diode per switch that path has two diode drops and looks exactly like a real press, giving a ghost key. The array diodes make it four drops.
+A **sneak path** happens when you press k(a, m) and k(m, b) together and scan (a, b). Current can leak through the idle node m and look like a press of k(a, b).
+
+- **One diode per switch:** the leak crosses 2 diode drops. The sense pin sits at 2.3-2.4 V, which is exactly where a real press lands. The firmware cannot tell them apart, so you get a ghost key.
+- **With the node array:** the leak also crosses the charlie diodes, which makes 4 drops. The sense pin only reaches 1.3-1.5 V.
 
 ![Voltage ladder](diode_matrix/08_voltage_ladder.svg)
 
-At 3.3 V a four-drop sneak lands at 1.3-1.5 V, well under VIH (2.31 V). A genuine press clears VIH by about 40 mV with 1N4148-class silicon diodes. Do not use Schottky diodes: they raise every sneak level and leakage.
+At 3.3 V the input thresholds are VIH = 2.31 V (0.7 VDD) and VIL = 0.99 V (0.3 VDD).
+
+- A real press with 2 drops clears VIH by only about 40 mV with 1N4148-class silicon diodes at scan currents.
+- A 3-drop sneak lands near 1.8 V, in the undefined band.
+- A 4-drop sneak lands at 1.3-1.5 V, well below VIH. This board relies on that gap.
+
+**Diode choice.** Use silicon, 1N4148 class. Schottky diodes raise every sneak level toward VIH and add leakage, which shrinks the gap from both ends.
+
+**Scan polarity matters.** The ladder assumes drive-HIGH, others float. If a pin were ever driven LOW it could sink a node and mid-rail a genuine two-key press. The stock driver reads inputs with pull-downs, matching this assumption.
 
 ## 7. State and risks
 
-- **Netlist:** audited (31 unique pairs, 43 diodes, no K4, no diagonals).
-- **Routes:** left half and mirror arms R4, R6, R8 are routed. Mirror arms R1, R2, R3, R5, R7 need hand-routing in KiCad.
-- **ZMK slot count:** zmk.dev says (n-1)(n-2) slots with INT; the code gives n(n-1) = 42. If your pinned release follows the docs, the encoder push at RC(5,6) is the only key affected.
-- **Unverified:** overlay property names and pad-to-GPIO constants (no ZMK checkout here).
+- **Netlist:** audited. 31 unique (drive, node) pairs, 43 diodes, no K4, no diagonal pairs.
+- **Routes:** the left half and the mirror arms R4, R6 and R8 are routed. Mirror arms R1, R2, R3, R5 and R7 need hand-routing in KiCad.
+- **ZMK slot count:** zmk.dev says (n-1)(n-2) slots when INT is set, but the code gives n(n-1) = 42. If your pinned release follows the docs, only the encoder push at `RC(5,6)` is affected.
+- **Unverified:** the overlay's property names and the pad-to-GPIO constants, because no ZMK checkout is available here.
