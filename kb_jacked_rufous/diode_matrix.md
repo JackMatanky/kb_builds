@@ -204,3 +204,33 @@ Other points:
 - Key positions keep `c#`/`r#`, which are physical, not electrical.
 - **Verified against the binding:** `gpios`, `interrupt-gpios`, `wakeup-source` and the flags in the overlay match ZMK main. The `&xiao_d` pad constants are still unverified.
 - **Slot count:** the kscan page says n pins give (n-1)(n-2) keys when `interrupt-gpios` is set. Main's source gave n(n-1) in the earlier read. Check the release you pin.
+
+## 10. Alternatives on file, pin budget and open measurements
+
+This section keeps what was in the old review drawings (`diode_options.svg`, `improved_square.svg`, `charlieplex_rotated.svg`) that the sections above do not cover.
+
+**Pin budget (XIAO nRF52840 Plus, 11 GPIOs).** 7 drive pins (DR1-DR7), 1 wake pin (INT) and 2 encoder channels (A, B) use 10. One GPIO is left over. The spare pads on the footprint are D13 and D17-D19.
+
+**Improved square matrix (kbd.news 1415) with dual wake (1810).** On this board it is the same diode network as the rotated semi-charlieplex, with each isolation diode moved from one end of its rail to the other:
+
+| | Rotated semi-charlieplex (chosen) | Improved square |
+|---|---|---|
+| Diode count | 31 key + 6 charlie + 6 INT = 43 | 31 key + 7 segment + 6 IRQ = 44 |
+| Genuine press | key + charlie = 2 drops | segment + key = 2 drops |
+| Sneak path | 4 drops, 1.3-1.5 V at the far pin | 4 drops, same residue |
+| Pins and slots | 10 pins, 42 slots | same |
+| Firmware | stock charlieplex driver | stock charlieplex driver, same slot map |
+
+It buys nothing here: same pins, same margins, one more diode. It stays on file as a fallback. If the rotated design ever shows margin trouble in measurement, mirror the six isolation diodes to the pin ends of the seven column rails (segment diodes, sense-to-pin direction), add the sixth IRQ diode, and land the sense rails directly on the pins. The firmware and slot map stay identical. Before ordering parts, check that the segment direction in the 1415 article matches this derivation. The reverse direction blocks sneaks even earlier and breaks nothing.
+
+**Wake options.**
+- **pete-dual wake (ZMK PR 1694):** idle with all seven pins HIGH and a level interrupt on INT. A press feeds INT through the key and its IRQ diode. This design already does this, so nothing is added.
+- **wolfwood wake (1810 original):** one extra wake-feed pin drives all seven drive rails through seven diodes, and the scan pins sleep as low inputs with per-pin edge interrupts. It costs 7 extra diodes and a custom driver, because the stock driver idles pins HIGH. Rejected for this board.
+- **Earlier counts:** an earlier 38-diode figure for the square variant was scan-only, and the wolfwood variant totals 45 diodes plus 1 pin.
+
+**Rejected designs, with the reason.** The JDM and choke-diode design (kbd.news 1391, 2906) needs about 35 diodes and gives no wake, so it must poll. The round-robin design (1400) needs 1.25-1.3 V per diode, which no diode gives at 3.3 V on battery. Sources for the comparison: kbd.news 1391, 1400, 1415, 1810 and 2906, ZMK PR 1694, and the `soymilkyway.yaml` and chuck `config.yaml` examples.
+
+**Driver behaviour confirmed in the source** (`kscan_gpio_charlieplex.c`, ZMK main): all pins are inputs and one pin is driven HIGH, nothing is ever driven LOW, inputs read with pull-downs, and with INT set the idle state is all pins HIGH with a level interrupt on INT.
+
+**Open measurement.** A genuine press lands at 2.2-2.4 V and the input threshold is 2.31 V, so the margin may be close to zero. This number is not yet backed by hardware. Measure one prototype chain press (the kbd.news 1391 method) before a parts order. It is the one claim in this guide that both designs depend on.
+
