@@ -533,13 +533,14 @@ units:
 #                     POINTS                     #
 # ---------------------------------------------- #
 # Charlieplex nets
-# Each key: switch from_net (DR1..DR7) -> diode -> to_net (SN1..SN7).
-# A charlie diode (SNn -> DRn) joins each node to its pin.
+# Each key: switch from_net (DR1..DR7) -> diode -> to_net (SN1..SN6).
+# A charlie diode joins each node to its sense pin: SN1->DR1, SN2->DR2, SN3->DR3,
+# SN4->DR5, SN5->DR6, SN6->DR7.
 # Each (from_net, to_net) pair is unique, with different indexes.
-#   - Rotated rows: a row on node SN_j drives from pins after j (DR_{j+1}..),
-#     so no key pairs with its own node and SN4 stays free.
+#   - Rotated rows: a row on a node whose sense pin is DR_j drives from the pins
+#     after j (DR_{j+1}..), so no key pairs with its own node. DR4 is not a sense pin.
 #   - Each half has one node per row, so to_net is set per row.
-#     Left: r1=SN6, r2=SN7, r3=SN1. Right: r1=SN2, r2=SN3, r3=SN5.
+#     Left: r1=SN5, r2=SN6, r3=SN1. Right: r1=SN2, r2=SN3, r3=SN4.
 points.zones:
   # ----------- Base Keyboard Matrix ----------- #
   matrix:
@@ -559,12 +560,12 @@ points.zones:
     rows:
       r3: # Bottom
         to_net: SN1
-        mirror.to_net: SN5
+        mirror.to_net: SN4
       r2: # Home
-        to_net: SN7
+        to_net: SN6
         mirror.to_net: SN3
       r1: # Top
-        to_net: SN6
+        to_net: SN5
         mirror.to_net: SN2
     columns:
       c1:
@@ -670,7 +671,7 @@ points.zones:
       shift: [thumb_offset_x, thumb_offset_y]
     rows.home:
       to_net: SN1
-      mirror.to_net: SN5
+      mirror.to_net: SN4
     columns:
       # Pinky side (tucky)
       out.key:
@@ -711,9 +712,9 @@ points.zones:
       shift: [0, -ref_bottom_drop]
 
   # --------- Charlieplex Diode Array ---------- #
-  # Charlie diode array: one column per node SNn (no SN4: no key pairs with
-  # its own node), ordered to avoid crossings.
-  # Charlie diode (SNn -> DRn). Interrupt diode (SNn -> INT) is above, to the left.
+  # Charlie diode array: one column per node SN1..SN6 (DR4 is not a sense pin), ordered
+  # to avoid crossings. Charlie diode: SNn -> its sense pin (see the nets header).
+  # Interrupt diode (SNn -> INT) is above, to the left.
   diode_array:
     key:
       width: diode_array_size_x
@@ -732,11 +733,11 @@ points.zones:
       sn1:
         key.from_net: SN1
         rows.charlie.to_net: DR1
-      sn7:
-        key.from_net: SN7
-        rows.charlie.to_net: DR7
       sn6:
         key.from_net: SN6
+        rows.charlie.to_net: DR7
+      sn5:
+        key.from_net: SN5
         rows.charlie.to_net: DR6
       sn2:
         key.from_net: SN2
@@ -744,8 +745,8 @@ points.zones:
       sn3:
         key.from_net: SN3
         rows.charlie.to_net: DR3
-      sn5:
-        key.from_net: SN5
+      sn4:
+        key.from_net: SN4
         rows.charlie.to_net: DR5
 
   # ---------------- Components ---------------- #
@@ -857,7 +858,7 @@ points.zones:
       name: encoder
       colrow: encoder
       from_net: DR6
-      to_net: SN7
+      to_net: SN6
     anchor:
       ref: thumb_in
       shift: [enc_shift_x, enc_shift_y]
@@ -1791,13 +1792,13 @@ pcbs.jacked_rufous:
           ]
     # Node buses: each row chain to its array column. The front-layer run ends
     # on a via beside the column. A short back-layer stub joins the anode.
-    key_bus_sn6:
+    key_bus_sn5:
       what: ceoloide/utility_router
       where: /^matrix_c5_r1$/
       params:
         net: "{{to_net}}"
         route: "f(2.750, -3.500)(2.704, -3.323)(8.885, 11.976)(36.548, 23.718)(37.006, 23.884)v(37.647, 25.469)"
-    key_bus_sn7:
+    key_bus_sn6:
       what: ceoloide/utility_router
       where: /^matrix_c5_r2$/
       params:
@@ -1821,7 +1822,7 @@ pcbs.jacked_rufous:
       params:
         net: "{{to_net}}"
         route: "f(2.750, -3.500)(2.672, -3.793)(2.067, -21.107)(11.956, -31.712)(12.122, -31.779)v(13.372, -30.613)"
-    key_bus_sn5:
+    key_bus_sn4:
       what: ceoloide/utility_router
       where: /^mirror_thumb_out$/
       params:
@@ -1872,7 +1873,7 @@ pcbs.jacked_rufous:
         route: "b(0, -1.65)(-2.6, -1.65)"
     array_int_bus_route:
       what: ceoloide/utility_router
-      where: /^diode_array_sn[123567]_interrupt$/ # sn5 is the last column
+      where: /^diode_array_sn[1-6]_interrupt$/ # sn4 is the last column
       params:
         net: "{{to_net}}"
         route: "b(0, -1.65)(6.6, -1.65)" # 6.6 is diode_array_pitch_x

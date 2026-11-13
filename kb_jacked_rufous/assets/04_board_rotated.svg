@@ -54,9 +54,9 @@
 <rect x="453.4" y="1139.3" width="10" height="26.9" fill="#e53e3e" fill-opacity="0.4" stroke="#e53e3e"/>
 <text x="458.4" y="1185" text-anchor="middle" font-size="10" fill="#333">SN1</text>
 <rect x="479.1" y="1139.3" width="10" height="26.9" fill="#805ad5" fill-opacity="0.4" stroke="#805ad5"/>
-<text x="484.1" y="1185" text-anchor="middle" font-size="10" fill="#333">SN7</text>
+<text x="484.1" y="1185" text-anchor="middle" font-size="10" fill="#333">SN6</text>
 <rect x="504.9" y="1139.3" width="10" height="26.9" fill="#3182ce" fill-opacity="0.4" stroke="#3182ce"/>
-<text x="509.9" y="1185" text-anchor="middle" font-size="10" fill="#333">SN6</text>
+<text x="509.9" y="1185" text-anchor="middle" font-size="10" fill="#333">SN5</text>
 <rect x="530.6" y="1139.3" width="10" height="26.9" fill="#dd6b20" fill-opacity="0.4" stroke="#dd6b20"/>
 <text x="535.6" y="1185" text-anchor="middle" font-size="10" fill="#333">SN2</text>
 
@@ -64,29 +64,29 @@
 <rect x="582.1" y="1139.3" width="10" height="26.9" fill="#d69e2e" fill-opacity="0.4" stroke="#d69e2e"/>
 <text x="587.1" y="1185" text-anchor="middle" font-size="10" fill="#333">SN3</text>
 <rect x="607.8" y="1139.3" width="10" height="26.9" fill="#319795" fill-opacity="0.4" stroke="#319795"/>
-<text x="612.8" y="1185" text-anchor="middle" font-size="10" fill="#333">SN5</text>
+<text x="612.8" y="1185" text-anchor="middle" font-size="10" fill="#333">SN4</text>
 <line x1="565.2" y1="1090" x2="618" y2="1142" stroke="#6b46c1" stroke-width="2" stroke-dasharray="4 3"/>
 <text x="622" y="1136" font-size="12" fill="#6b46c1">INT</text>
 <text x="126.8" y="894" text-anchor="middle" font-size="13" fill="#2d3748">c1 r1</text>
-<text x="126.8" y="910" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">DR1-SN6</text>
+<text x="126.8" y="910" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">DR1-SN5</text>
 <text x="219.4" y="874" text-anchor="middle" font-size="13" fill="#2d3748">c2 r1</text>
-<text x="219.4" y="890" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">DR2-SN6</text>
+<text x="219.4" y="890" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">DR2-SN5</text>
 <text x="303.5" y="878" text-anchor="middle" font-size="13" fill="#2d3748">c3 r1</text>
-<text x="303.5" y="894" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">DR3-SN6</text>
+<text x="303.5" y="894" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">DR3-SN5</text>
 <text x="359.8" y="931" text-anchor="middle" font-size="13" fill="#2d3748">c4 r1</text>
-<text x="359.8" y="947" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">DR4-SN6</text>
+<text x="359.8" y="947" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">DR4-SN5</text>
 <text x="410.9" y="997" text-anchor="middle" font-size="13" fill="#2d3748">c5 r1</text>
-<text x="410.9" y="1013" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">DR5-SN6</text>
+<text x="410.9" y="1013" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">DR5-SN5</text>
 <text x="110.3" y="960" text-anchor="middle" font-size="13" fill="#2d3748">c1 r2</text>
-<text x="110.3" y="976" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">DR1-SN7</text>
+<text x="110.3" y="976" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">DR1-SN6</text>
 <text x="197.2" y="938" text-anchor="middle" font-size="13" fill="#2d3748">c2 r2</text>
-<text x="197.2" y="954" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">DR2-SN7</text>
+<text x="197.2" y="954" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">DR2-SN6</text>
 <text x="277.9" y="941" text-anchor="middle" font-size="13" fill="#2d3748">c3 r2</text>
-<text x="277.9" y="957" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">DR3-SN7</text>
+<text x="277.9" y="957" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">DR3-SN6</text>
 <text x="334.3" y="994" text-anchor="middle" font-size="13" fill="#2d3748">c4 r2</text>
-<text x="334.3" y="1010" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">DR4-SN7</text>
+<text x="334.3" y="1010" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">DR4-SN6</text>
 <text x="385.4" y="1060" text-anchor="middle" font-size="13" fill="#2d3748">c5 r2</text>
-<text x="385.4" y="1076" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">DR5-SN7</text>
+<text x="385.4" y="1076" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">DR5-SN6</text>
 <text x="175.0" y="1002" text-anchor="middle" font-size="13" fill="#2d3748">c2 r3</text>
 <text x="175.0" y="1018" text-anchor="middle" font-size="14" font-weight="bold" fill="#e53e3e">DR2-SN1</text>
 <text x="252.3" y="1004" text-anchor="middle" font-size="13" fill="#2d3748">c3 r3</text>
@@ -118,17 +118,17 @@
 <text x="675.7" y="1060" text-anchor="middle" font-size="13" fill="#2d3748">c5 r2</text>
 <text x="675.7" y="1076" text-anchor="middle" font-size="14" font-weight="bold" fill="#d69e2e">DR1-SN3</text>
 <text x="886.1" y="1002" text-anchor="middle" font-size="13" fill="#2d3748">c2 r3</text>
-<text x="886.1" y="1018" text-anchor="middle" font-size="14" font-weight="bold" fill="#319795">DR6-SN5</text>
+<text x="886.1" y="1018" text-anchor="middle" font-size="14" font-weight="bold" fill="#319795">DR6-SN4</text>
 <text x="808.8" y="998" text-anchor="middle" font-size="13" fill="#2d3748">c3 r3</text>
-<text x="808.8" y="1014" text-anchor="middle" font-size="14" font-weight="bold" fill="#319795">DR7-SN5</text>
+<text x="808.8" y="1014" text-anchor="middle" font-size="14" font-weight="bold" fill="#319795">DR7-SN4</text>
 <text x="752.4" y="1051" text-anchor="middle" font-size="13" fill="#2d3748">c4 r3</text>
-<text x="752.4" y="1067" text-anchor="middle" font-size="14" font-weight="bold" fill="#319795">DR1-SN5</text>
+<text x="752.4" y="1067" text-anchor="middle" font-size="14" font-weight="bold" fill="#319795">DR1-SN4</text>
 <text x="784.5" y="1136" text-anchor="middle" font-size="13" fill="#2d3748">th out</text>
-<text x="784.5" y="1152" text-anchor="middle" font-size="14" font-weight="bold" fill="#319795">DR2-SN5</text>
+<text x="784.5" y="1152" text-anchor="middle" font-size="14" font-weight="bold" fill="#319795">DR2-SN4</text>
 <text x="725.6" y="1186" text-anchor="middle" font-size="13" fill="#2d3748">th in</text>
-<text x="725.6" y="1202" text-anchor="middle" font-size="14" font-weight="bold" fill="#319795">DR3-SN5</text>
+<text x="725.6" y="1202" text-anchor="middle" font-size="14" font-weight="bold" fill="#319795">DR3-SN4</text>
 <text x="431.9" y="1194" text-anchor="middle" font-size="13" fill="#2d3748">ENC push</text>
-<text x="431.9" y="1210" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">DR6-SN7</text>
+<text x="431.9" y="1210" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">DR6-SN6</text>
 </g>
 </g>
 </svg>
