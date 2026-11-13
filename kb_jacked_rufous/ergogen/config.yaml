@@ -1266,7 +1266,8 @@ pcbs.jacked_rufous:
       what: kb_footprints/ergogen/mcu_xiao_nrf52840_plus
       where: mcu
       params:
-        reversible: true
+        reversible: false
+        side: F
 
         # Required internal pad groups. SWD: only the RST pad is in use.
         include_swd_pads: [RST]
@@ -1880,7 +1881,7 @@ pcbs.jacked_rufous:
       where: /^diode_array_sn2_interrupt$/
       params:
         net: "{{to_net}}"
-        route: "b(0, -1.65)(0, -9.05)" # ends on the MCU INT trace
+        route: "b(0, -1.65)(0, -9.05)" # ends where the MCU INT trace was; MCU is front-only, so INT is hand-routed to pad 8
     key_diode_colrow_route: &diode_route
       what: ceoloide/utility_router
       where: [key]
