@@ -163,3 +163,20 @@ At 3.3 V the input thresholds are VIH = 2.31 V (0.7 VDD) and VIL = 0.99 V (0.3 V
 - You must use silicon diodes, not Schottky.
 - The routing is more complicated. That is why five mirror arms are still ratsnest.
 - If a future ZMK release follows the docs' slot count, the encoder push slot changes (section 7).
+
+## 9. Naming: what is convention and what is local
+
+Sources: ZMK kscan docs (zmk.dev/docs/config/kscan), the ZMK `zmk,kscan-gpio-charlieplex` binding, and the QMK "How a Keyboard Matrix Works" page.
+
+| This project | Standard term | Basis |
+|---|---|---|
+| P1-P7 (drive nets) | **rows** | ZMK charlieplex: "the row is always the driven pin" |
+| K1-K7 (node nets) | **columns** | ZMK: "the column always the receiving pin"; `RC(5,0)` is power flowing from the 6th pin in `gpios` to the 1st |
+| key diode, P to K | **row2col** | ZMK `diode-direction`: `"row2col"` means diodes point from rows to columns, cathodes on the columns |
+| charlie diode K_j to P_j, INT diode K_j to INT | no standard name | specific to this design; ZMK only has the `gpios` list and `interrupt-gpios` |
+
+- **`P` and `K` are not a convention.** Neither ZMK nor QMK uses them. They are names this project's config chose. QMK and ZMK say row and column, and the most common net names in keyboard schematics are `ROW0`/`COL0` style.
+- **The letter K is not for "cathode".** The cathodes do sit on the K nets, because the diodes point from P to K, but that is a result of the row2col direction, not the reason for the name.
+- **Pin order is the contract.** In ZMK a pin has no name. It is an index into the ordered `gpios` list, and the same index is the row number and the column number. That is why node K_j is sensed on pin P_j, and why the K4 gap cannot be closed by renumbering.
+- **Verified against the binding:** `gpios`, `interrupt-gpios`, `wakeup-source`, and the flags (`GPIO_ACTIVE_HIGH` for `gpios`, `GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN` for the interrupt pin) in the overlay match ZMK main. Still unverified: the `&xiao_d` pad constants.
+- **Slot count caveat is real in the docs.** The kscan page says n pins give (n-1)(n-2) keys when `interrupt-gpios` is set, and n(n-1) otherwise. The earlier source read gave n(n-1) for main. Check the release you pin.
