@@ -1,7 +1,7 @@
 /*
  * Rotated semi-charlieplex, stock zmk,kscan-gpio-charlieplex (PR 1694).
- * Pins P1..P7 in ascending order -> XIAO pads (config.yaml mcu D-map):
- *   P1=D0 P2=D3 P3=D4 P4=D6 P5=D5 P6=D2 P7=D1, INT=D7.
+ * Pins DR1..DR7 in ascending order -> XIAO pads (config.yaml mcu D-map):
+ *   DR1=D0 DR2=D3 DR3=D4 DR4=D6 DR5=D5 DR6=D2 DR7=D1, INT=D7.
  * UNVERIFIED here (no ZMK checkout): property names `gpios` / `interrupt-gpios`
  * and wake/pull flags. Confirm against the pinned release's
  * dts/bindings/kscan/zmk,kscan-gpio-charlieplex.yaml before building.
@@ -18,13 +18,13 @@
         compatible = "zmk,kscan-gpio-charlieplex";
         wakeup-source;
         interrupt-gpios = <&xiao_d 7 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
-        gpios = <&xiao_d 0 GPIO_ACTIVE_HIGH>, /* P1 */
-                <&xiao_d 3 GPIO_ACTIVE_HIGH>, /* P2 */
-                <&xiao_d 4 GPIO_ACTIVE_HIGH>, /* P3 */
-                <&xiao_d 6 GPIO_ACTIVE_HIGH>, /* P4 */
-                <&xiao_d 5 GPIO_ACTIVE_HIGH>, /* P5 */
-                <&xiao_d 2 GPIO_ACTIVE_HIGH>, /* P6 */
-                <&xiao_d 1 GPIO_ACTIVE_HIGH>; /* P7 */
+        gpios = <&xiao_d 0 GPIO_ACTIVE_HIGH>, /* DR1 */
+                <&xiao_d 3 GPIO_ACTIVE_HIGH>, /* DR2 */
+                <&xiao_d 4 GPIO_ACTIVE_HIGH>, /* DR3 */
+                <&xiao_d 6 GPIO_ACTIVE_HIGH>, /* DR4 */
+                <&xiao_d 5 GPIO_ACTIVE_HIGH>, /* DR5 */
+                <&xiao_d 2 GPIO_ACTIVE_HIGH>, /* DR6 */
+                <&xiao_d 1 GPIO_ACTIVE_HIGH>; /* DR7 */
     };
 
     default_transform: keymap_transform_0 {

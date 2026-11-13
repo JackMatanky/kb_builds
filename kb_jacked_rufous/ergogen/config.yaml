@@ -533,13 +533,13 @@ units:
 #                     POINTS                     #
 # ---------------------------------------------- #
 # Charlieplex nets
-# Each key: switch from_net (P1..P7) -> diode -> to_net (K1..K7).
-# A charlie diode (Kn -> Pn) joins each node to its pin.
+# Each key: switch from_net (DR1..DR7) -> diode -> to_net (SN1..SN7).
+# A charlie diode (SNn -> DRn) joins each node to its pin.
 # Each (from_net, to_net) pair is unique, with different indexes.
-#   - Rotated rows: a row on node K_j drives from pins after j (P_{j+1}..),
-#     so no key pairs with its own node and K4 stays free.
+#   - Rotated rows: a row on node SN_j drives from pins after j (DR_{j+1}..),
+#     so no key pairs with its own node and SN4 stays free.
 #   - Each half has one node per row, so to_net is set per row.
-#     Left: r1=K6, r2=K7, r3=K1. Right: r1=K2, r2=K3, r3=K5.
+#     Left: r1=SN6, r2=SN7, r3=SN1. Right: r1=SN2, r2=SN3, r3=SN5.
 points.zones:
   # ----------- Base Keyboard Matrix ----------- #
   matrix:
@@ -558,14 +558,14 @@ points.zones:
       # bind: [top, right, bottom, left]
     rows:
       r3: # Bottom
-        to_net: K1
-        mirror.to_net: K5
+        to_net: SN1
+        mirror.to_net: SN5
       r2: # Home
-        to_net: K7
-        mirror.to_net: K3
+        to_net: SN7
+        mirror.to_net: SN3
       r1: # Top
-        to_net: K6
-        mirror.to_net: K2
+        to_net: SN6
+        mirror.to_net: SN2
     columns:
       c1:
         key:
@@ -576,11 +576,11 @@ points.zones:
         rows:
           r3.skip: true
           r2:
-            from_net: P1
-            mirror.from_net: P4
+            from_net: DR1
+            mirror.from_net: DR4
           r1:
-            from_net: P1
-            mirror.from_net: P3
+            from_net: DR1
+            mirror.from_net: DR3
       c2:
         key:
           tags:
@@ -592,14 +592,14 @@ points.zones:
           origin: [0, pinky_adj]
         rows:
           r3:
-            from_net: P2
-            mirror.from_net: P6
+            from_net: DR2
+            mirror.from_net: DR6
           r2:
-            from_net: P2
-            mirror.from_net: P5
+            from_net: DR2
+            mirror.from_net: DR5
           r1:
-            from_net: P2
-            mirror.from_net: P4
+            from_net: DR2
+            mirror.from_net: DR4
       c3:
         key:
           tags:
@@ -612,16 +612,16 @@ points.zones:
         rows:
           r3:
             bind: [key_size_yo, key_size_xo, 0, key_size_xo]
-            from_net: P3
-            mirror.from_net: P7
+            from_net: DR3
+            mirror.from_net: DR7
           r2:
             bind: [0, key_size_xo, 0, 0]
-            from_net: P3
-            mirror.from_net: P6
+            from_net: DR3
+            mirror.from_net: DR6
           r1:
             bind: [0, 0, key_size_yo, 0]
-            from_net: P3
-            mirror.from_net: P5
+            from_net: DR3
+            mirror.from_net: DR5
       c4:
         key:
           tags:
@@ -634,14 +634,14 @@ points.zones:
         rows:
           r3:
             bind: [0, 0, key_size_y, 0]
-            from_net: P4
-            mirror.from_net: P1
+            from_net: DR4
+            mirror.from_net: DR1
           r2:
-            from_net: P4
-            mirror.from_net: P7
+            from_net: DR4
+            mirror.from_net: DR7
           r1:
-            from_net: P4
-            mirror.from_net: P6
+            from_net: DR4
+            mirror.from_net: DR6
       c5:
         key:
           tags:
@@ -652,11 +652,11 @@ points.zones:
           r3.skip: true
           r2:
             bind: [key_size_yo, 0, key_size_yo, key_size_xo]
-            from_net: P5
-            mirror.from_net: P1
+            from_net: DR5
+            mirror.from_net: DR1
           r1:
-            from_net: P5
-            mirror.from_net: P7
+            from_net: DR5
+            mirror.from_net: DR7
 
   thumb:
     mirror.$extends: points.zones.matrix.mirror
@@ -669,16 +669,16 @@ points.zones:
       ref: matrix_c4_r3
       shift: [thumb_offset_x, thumb_offset_y]
     rows.home:
-      to_net: K1
-      mirror.to_net: K5
+      to_net: SN1
+      mirror.to_net: SN5
     columns:
       # Pinky side (tucky)
       out.key:
         name: thumb_out
         splay: thumb_out_splay
         bind: [key_size_yo, key_size_xo, 0, 0]
-        from_net: P5
-        mirror.from_net: P2
+        from_net: DR5
+        mirror.from_net: DR2
       # Inner side (reachy)
       in.key:
         name: thumb_in
@@ -692,8 +692,8 @@ points.zones:
             thumb_in_bind_bot,
             thumb_in_bind_left,
           ]
-        from_net: P6
-        mirror.from_net: P3
+        from_net: DR6
+        mirror.from_net: DR3
 
   # ----- Unibody Bridge Center Reference ------ #
   ref_top_center:
@@ -711,9 +711,9 @@ points.zones:
       shift: [0, -ref_bottom_drop]
 
   # --------- Charlieplex Diode Array ---------- #
-  # Charlie diode array: one column per node Kn (no K4: no key pairs with
+  # Charlie diode array: one column per node SNn (no SN4: no key pairs with
   # its own node), ordered to avoid crossings.
-  # Charlie diode (Kn -> Pn). Interrupt diode (Kn -> INT) is above, to the left.
+  # Charlie diode (SNn -> DRn). Interrupt diode (SNn -> INT) is above, to the left.
   diode_array:
     key:
       width: diode_array_size_x
@@ -729,24 +729,24 @@ points.zones:
         shift: [diode_array_interrupt_shift_x, 0]
         to_net: INT
     columns:
-      k1:
-        key.from_net: K1
-        rows.charlie.to_net: P1
-      k7:
-        key.from_net: K7
-        rows.charlie.to_net: P7
-      k6:
-        key.from_net: K6
-        rows.charlie.to_net: P6
-      k2:
-        key.from_net: K2
-        rows.charlie.to_net: P2
-      k3:
-        key.from_net: K3
-        rows.charlie.to_net: P3
-      k5:
-        key.from_net: K5
-        rows.charlie.to_net: P5
+      sn1:
+        key.from_net: SN1
+        rows.charlie.to_net: DR1
+      sn7:
+        key.from_net: SN7
+        rows.charlie.to_net: DR7
+      sn6:
+        key.from_net: SN6
+        rows.charlie.to_net: DR6
+      sn2:
+        key.from_net: SN2
+        rows.charlie.to_net: DR2
+      sn3:
+        key.from_net: SN3
+        rows.charlie.to_net: DR3
+      sn5:
+        key.from_net: SN5
+        rows.charlie.to_net: DR5
 
   # ---------------- Components ---------------- #
   mcu:
@@ -856,8 +856,8 @@ points.zones:
     key:
       name: encoder
       colrow: encoder
-      from_net: P6
-      to_net: K7
+      from_net: DR6
+      to_net: SN7
     anchor:
       ref: thumb_in
       shift: [enc_shift_x, enc_shift_y]
@@ -1277,15 +1277,15 @@ pcbs.jacked_rufous:
         include_battery_traces: true
         include_traces_vias: true
 
-        # Drive pins P1..P7 (all 7 drive keys), in array column order.
-        # P4 keeps a drive pin (L c4) but no array land; P7 drives R c5 r1.
-        D0: P1
-        D1: P7
-        D2: P6
-        D3: P2
-        D4: P3
-        D5: P5
-        D6: P4
+        # Drive pins DR1..DR7 (all 7 drive keys), in array column order.
+        # DR4 keeps a drive pin (L c4) but no array land; DR7 drives R c5 r1.
+        D0: DR1
+        D1: DR7
+        D2: DR6
+        D3: DR2
+        D4: DR3
+        D5: DR5
+        D6: DR4
 
         # Interrupt: any key press wakes the MCU
         D7: INT
@@ -1545,7 +1545,7 @@ pcbs.jacked_rufous:
         from: "{{from_net}}"
         to: "{{colrow}}"
     # Rotated drive chains (B.Cu, pad1 to pad1). Left half and mirror r2/r3 arms R4,R6,R8
-    # are routed; mirror arms R1,R2,R3,R5,R7 (P3,P4,P5,P6,P7) are left as ratsnest for KiCad.
+    # are routed; mirror arms R1,R2,R3,R5,R7 (DR3,DR4,DR5,DR6,DR7) are left as ratsnest for KiCad.
     key_from_net_r1_r2_route:
       what: ceoloide/utility_router
       where: /^matrix_c[1-5]_r1/
@@ -1790,37 +1790,37 @@ pcbs.jacked_rufous:
           ]
     # Node buses: each row chain to its array column. The front-layer run ends
     # on a via beside the column. A short back-layer stub joins the anode.
-    key_bus_k6:
+    key_bus_sn6:
       what: ceoloide/utility_router
       where: /^matrix_c5_r1$/
       params:
         net: "{{to_net}}"
         route: "f(2.750, -3.500)(2.704, -3.323)(8.885, 11.976)(36.548, 23.718)(37.006, 23.884)v(37.647, 25.469)"
-    key_bus_k7:
+    key_bus_sn7:
       what: ceoloide/utility_router
       where: /^matrix_c5_r2$/
       params:
         net: "{{to_net}}"
         route: "f(2.750, -3.500)(2.997, -3.415)(30.660, 8.327)(30.754, 8.559)(30.887, 8.856)v(31.527, 10.442)"
-    key_bus_k2:
+    key_bus_sn2:
       what: ceoloide/utility_router
       where: /^mirror_matrix_c5_r1$/
       params:
         net: "{{to_net}}"
         route: "f(2.750, -3.500)(2.474, -3.657)(0.847, -2.967)(0.151, -3.248)(-2.452, -2.143)(-3.576, 0.639)(-6.505, 1.882)(-8.940, 7.909)(-40.183, 21.171)(-40.558, 22.098)(-40.715, 22.385)v(-41.355, 23.971)"
-    key_bus_k3:
+    key_bus_sn3:
       what: ceoloide/utility_router
       where: /^mirror_matrix_c5_r2$/
       params:
         net: "{{to_net}}"
         route: "f(2.750, -3.500)(2.413, -3.656)(2.181, -3.749)(0.554, -3.059)(-0.605, -3.527)(-24.037, 6.419)(-30.905, 5.802)(-34.160, 7.183)(-34.595, 7.358)v(-35.235, 8.944)"
-    key_bus_k1:
+    key_bus_sn1:
       what: ceoloide/utility_router
       where: /^thumb_in$/
       params:
         net: "{{to_net}}"
         route: "f(2.750, -3.500)(2.672, -3.793)(2.067, -21.107)(11.956, -31.712)(12.122, -31.779)v(13.372, -30.613)"
-    key_bus_k5:
+    key_bus_sn5:
       what: ceoloide/utility_router
       where: /^mirror_thumb_out$/
       params:
@@ -1871,13 +1871,13 @@ pcbs.jacked_rufous:
         route: "b(0, -1.65)(-2.6, -1.65)"
     array_int_bus_route:
       what: ceoloide/utility_router
-      where: /^diode_array_k[123567]_interrupt$/ # k5 is the last column
+      where: /^diode_array_sn[123567]_interrupt$/ # sn5 is the last column
       params:
         net: "{{to_net}}"
         route: "b(0, -1.65)(6.6, -1.65)" # 6.6 is diode_array_pitch_x
     array_int_tap_route:
       what: ceoloide/utility_router
-      where: /^diode_array_k2_interrupt$/
+      where: /^diode_array_sn2_interrupt$/
       params:
         net: "{{to_net}}"
         route: "b(0, -1.65)(0, -9.05)" # ends on the MCU INT trace
