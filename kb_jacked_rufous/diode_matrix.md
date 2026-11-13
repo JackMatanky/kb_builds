@@ -13,7 +13,10 @@ The netlist lives in `ergogen/config.yaml`. The firmware side is `zmk/jacked_ruf
 
 ## 1. The options compared
 
-![Design comparison: diodes per design](diode_matrix/01_comparison.svg)
+![Design comparison: diodes per design](assets/01_comparison.svg)
+
+**How to read it.** Each bar is the total diode count; the grey caption under each name is the pin count. Green is the chosen design, orange the on-file alternative, grey the rest. Pin count and diode count trade against each other, which is why neither bar alone ranks the designs.
+
 
 The bars show diode count. Fewer pins usually costs more diodes, so the question is what each design risks in exchange.
 
@@ -30,7 +33,10 @@ Plain matrix is the only option with fewer diodes, and it costs 4 more pins. The
 
 ## 2. How a scan works
 
-![Scan principle](diode_matrix/02_scan_principle.svg)
+![Scan principle](assets/02_scan_principle.svg)
+
+**Legend.** Red box: the pin being driven HIGH. Green box: the pin being sensed. Black arrows: diodes (current flows the way they point). Purple dot: the shared node K_j for one row of keys. Purple box and dashed line: the wake path. The diagram shows one key; the real board repeats it for each of the six array nodes.
+
 
 1. **Drive.** One pin, P_a, goes HIGH. Every other pin is a floating input with a pull-down. Nothing is ever driven LOW.
 2. **Press.** A pressed key k(a, j) passes current through its own diode onto the shared node K_j.
@@ -41,11 +47,17 @@ Plain matrix is the only option with fewer diodes, and it costs 4 more pins. The
 
 ## 3. As built vs rotated
 
-![As-built board traces](diode_matrix/03_board_as_built.svg)
+![As-built board traces](assets/03_board_as_built.svg)
+
+**Legend.** Each coloured line is one node rail: K6 blue, K7 purple, K1 red on the left; K2 orange, K3 yellow, K5 teal on the right. Labels read `drive pin - node` (for example `P2-K6`). Green dashed boxes and lines are the four hop keys, all landing on the K4 pad. The small boxes at the bottom are the array pads, K1 to K7, plus the INT line from the MCU.
+
 
 In the as-built board, every key on node K_j must use a drive pin other than P_j. Four keys had no free pin left on their node: the left c2 r3 key, the right c2 r1 key, the right c3 r2 key and the right thumb-in key. Each one was moved to the K4 node, and each of those "hop" keys dragged a trace across the bridge to the K4 array pad. These are the green dashed lines in the figure.
 
-![Rotated board traces](diode_matrix/04_board_rotated.svg)
+![Rotated board traces](assets/04_board_rotated.svg)
+
+**What changed from the previous figure.** The green dashed boxes are gone, so every label now matches its own rail colour. The K4 pad is dashed and idle. Labels changed on the right half (`P3-K2` instead of `P1-K2`, and so on), on the left r3 keys (`P2-K1`, `P3-K1`, `P4-K1`) and on both thumb clusters. The thin dotted grey lines join the two P1 islands.
+
 
 The fix is a rotation rule: **a row on node K_j drives from the pins that come after j.** That shifts the right-half rows and the left r3 and thumb rows by one or more pins. K4 then has no keys, so its array column is deleted and every rail ends at its own array pad.
 
@@ -63,7 +75,10 @@ The pin count does not change. The rotation saves diodes and trace detours, not 
 
 ## 4. Which pin drives which node
 
-![7x7 matrix grid](diode_matrix/05_matrix_grid.svg)
+![7x7 matrix grid](assets/05_matrix_grid.svg)
+
+**Legend.** Coloured cells are used slots. Each shows the key name and its logical position number (0-30) in the ZMK keymap. Grey is the diagonal, and white is a free slot. The K4 column is white throughout because no key uses that node.
+
 
 Read the grid as `RC(row, col)`: the row is the pin being driven, the column is the node that receives it. Colour shows the node.
 
@@ -76,7 +91,10 @@ This grid is the 49-cell `zmk,matrix-transform` in the overlay, cell for cell.
 
 ## 5. MCU pin map
 
-![MCU pin map](diode_matrix/06_pin_map.svg)
+![MCU pin map](assets/06_pin_map.svg)
+
+**Legend.** Blue lines link an MCU pad (left) to the drive net it carries (right). The purple line is the wake net.
+
 
 | Pad | Net | Drives |
 |---|---|---|
@@ -93,14 +111,20 @@ All seven drive pins keep an MCU pad. P4 has no array land, but D6 still carries
 
 ## 6. Why the array diodes matter
 
-![Sneak paths](diode_matrix/07_sneak_paths.svg)
+![Sneak paths](assets/07_sneak_paths.svg)
+
+**Legend.** Top path: the real board, 4 diode drops between the driven pin P_a and the sensed pin P_b. Bottom path: one diode per switch, 2 drops. Purple dots are nodes, black arrows are diodes. P_m is the pin of the idle node the leak passes through.
+
 
 A **sneak path** happens when you press k(a, m) and k(m, b) together and scan (a, b). Current can leak through the idle node m and look like a press of k(a, b).
 
 - **One diode per switch:** the leak crosses 2 diode drops. The sense pin sits at 2.3-2.4 V, which is exactly where a real press lands. The firmware cannot tell them apart, so you get a ghost key.
 - **With the node array:** the leak also crosses the charlie diodes, which makes 4 drops. The sense pin only reaches 1.3-1.5 V.
 
-![Voltage ladder](diode_matrix/08_voltage_ladder.svg)
+![Voltage ladder](assets/08_voltage_ladder.svg)
+
+**Legend.** Green band: reads HIGH (above 2.31 V). Yellow: undefined (between the thresholds). Blue: reads LOW (below 0.99 V). Each dot is where a path lands. The green and red dots overlap on purpose: a real press and a 2-drop sneak are electrically the same.
+
 
 At 3.3 V the input thresholds are VIH = 2.31 V (0.7 VDD) and VIL = 0.99 V (0.3 VDD).
 
@@ -118,3 +142,20 @@ At 3.3 V the input thresholds are VIH = 2.31 V (0.7 VDD) and VIL = 0.99 V (0.3 V
 - **Routes:** the left half and the mirror arms R4, R6 and R8 are routed. Mirror arms R1, R2, R3, R5 and R7 need hand-routing in KiCad.
 - **ZMK slot count:** zmk.dev says (n-1)(n-2) slots when INT is set, but the code gives n(n-1) = 42. If your pinned release follows the docs, only the encoder push at `RC(5,6)` is affected.
 - **Unverified:** the overlay's property names and the pad-to-GPIO constants, because no ZMK checkout is available here.
+
+## 8. Why this design, and is it good practice?
+
+**We did choose the rotated design.** The plain row x column matrix does use fewer diodes (31 versus 43), but it needs 12 pins against 8. The XIAO nRF52840 Plus has 11 usable GPIOs, so it cannot even fit a plain matrix plus the encoder pins. The rotated design is the only one in the table that fits, wakes from sleep, and works on stock ZMK.
+
+**Is it standard practice?** A diode matrix is the conventional choice, and it is the most robust one. A semi-charlieplex is less common. It is acceptable here because:
+
+- ZMK supports it natively, so no custom driver has to be maintained.
+- The extra array diodes turn the usual charlieplex ghost problem into a 4-drop path that stays below the input threshold (section 6).
+- The pin budget on this MCU leaves no other option.
+
+**What you give up.**
+
+- The noise margin between a real press (about 2.3 V) and a 3-drop sneak is smaller than a plain matrix has. Section 6 shows why the 4-drop version is safe.
+- You must use silicon diodes, not Schottky.
+- The routing is more complicated. That is why five mirror arms are still ratsnest.
+- If a future ZMK release follows the docs' slot count, the encoder push slot changes (section 7).
