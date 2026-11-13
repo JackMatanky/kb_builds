@@ -6,7 +6,13 @@ The netlist lives in `ergogen/config.yaml`. The firmware side is `zmk/jacked_ruf
 
 ![Keyboard overview: every key coloured by its node](assets/00_overview.svg)
 
-**The whole matrix on the board.** Each key is coloured by the node it connects to (the colour of its array pad at the bottom): SN1 red, SN7 purple, SN6 blue on the left; SN2 orange, SN3 yellow, SN5 teal on the right. The label gives its position and `drive net - node net`: `c3 r1 / DR3-SN6` means column 3, row 1, driven from DR3 and received on node SN6. Keys of one colour share a node, so one colour is one row of the matrix. The rest of this guide explains how that wiring works, and why it is built this way.
+**Top: the keys on the board. Bottom: the same keys in the matrix.** Each key has the same colour in both halves of the picture, and the colour is the sense node it connects to: SN1 red, SN7 purple, SN6 blue on the left; SN2 orange, SN3 yellow, SN5 teal on the right.
+
+- **Key label.** `DR3-SN6` means the key is driven from DR3 and read on SN6. The small text is the key's physical position, so `c3 r1` is column 3, row 1.
+- **Matrix grid.** Rows are the drive nets DR1-DR7 and columns are the sense nodes SN1-SN7. A coloured cell is a key. Grey cells are the diagonal (a pin cannot sense itself). White cells are free slots. SN4 is empty on purpose.
+- **Reading across.** Keys of one colour share a node, so a column of the grid is a group of keys on the board. Find a key on the board, then find its name in the grid to see which pin drives it.
+- **Encoder.** The rotary encoder's push switch is drawn at the bottom centre of the board. It sits on SN7 and is driven from DR6, which is the grid cell at DR6 and SN7.
+- **Drawing note.** The encoder position here is a schematic choice for readability. It is not taken from the board file, where the encoder is placed beside the left thumb cluster.
 
 **Summary**
 
