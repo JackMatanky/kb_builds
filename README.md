@@ -49,6 +49,119 @@ and `gate` take the same flags:
 
 `kb_snak` is not wired into the tasks yet; see "Adding a board".
 
+## Autorouting (separate from the footprint gate)
+
+`route` builds into a new retained directory, runs local Freerouting, and checks
+the candidate with KiCad. It never overwrites a previous run or gate output.
+`mise run all` still runs only the footprint gate.
+
+Install Podman, KiCad with its bundled `pcbnew` Python bindings, and the tools
+from `mise install`. Start your existing Podman machine and pull the pinned
+Freerouting **2.5.0** image explicitly:
+
+```sh
+podman machine start
+podman pull ghcr.io/freerouting/freerouting@sha256:6c195891c9b1d62620c140784ab91285b9350d12d905693defe0162eb128cf8e
+```
+
+The manifest includes Linux ARM64. Routing never pulls images, starts a VM,
+changes VM memory, uploads a board, or enables the image's API server.
+Containers run once, without networking, with only the DSN input mounted
+read-only and an isolated output directory mounted writable. Each invocation
+has a 600-second limit; timeout output is not imported.
+
+Set both paths when automatic discovery cannot find a matching installation:
+
+```sh
+export KICAD_CLI="/path/to/KiCad.app/Contents/MacOS/kicad-cli"
+export KICAD_PYTHON="/path/to/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3"
+mise run route kb_jacked_rufous/ergogen/config.yaml
+mise run -c route-all
+mise run route kb_jacked_berryline/ergogen/config_tp.yaml --rules-dir /path/to/rules
+```
+
+CLI and bindings must report the same major.minor.patch version. In particular,
+an 8.0.9 application cannot supply bindings for a 10.0.8 CLI. Discovery does not
+substitute an unverified system Python or presume a container has `pcbnew`.
+
+Before evaluating a router, check whether each real input survives KiCad's
+save/reload and zone-refill procedure:
+
+```sh
+mise run route kb_jacked_rufous/ergogen/config.yaml --check-only
+mise run route kb_jacked_berryline/ergogen/config_tp.yaml --check-only
+mise run route kb_jacked_berryline/ergogen/config_tb.yaml --check-only
+```
+
+This mode builds and checks preservation, retaining diagnostic DRC, but never
+starts a router or requires an available Podman image/VM. Exit 0 means the
+feasibility check passed, not that a routed board is complete; exit 2 means
+the check failed. Its summaries include `check_only` and `feasibility_verified`
+when successful and do not contain a routed candidate.
+
+The precision policy is **exact semantic geometry preservation**, in KiCad's
+integer coordinate units. UUID regeneration and zone fill-cache changes are
+allowed; a 1 nm change to protected geometry is not. No tolerance is applied.
+A different precision budget requires a deliberate contract change and new
+acceptance tests; passing DRC alone cannot authorize it.
+
+`route` accepts the same `--root`, `--ref`, `--footprints` and `--ceoloide`
+flags as `build`. `--rules-dir` defaults to the config's directory. Supply
+`<board-stem>.kicad_pro` and, when applicable, `<board-stem>.kicad_dru` there.
+An explicit missing directory, or custom rules without a matching project,
+is an input error. Missing rule files remain recorded, not synthesized.
+Ergogen defaults are not a confirmed manufacturer specification.
+
+Each run prints its `out/routes/<config-path-with-slashes-replaced>/<run-id>/`
+directory. It retains `generated/` and per-board `input/`, `work/`,
+`candidates/`, `reports/`, and `logs/`, plus `metadata.json`. Metadata records
+source revisions/dirty states, hashes, tools, image, arguments, and outcomes.
+Dirty sources and external ceoloide overrides do not imply reproducibility.
+Available tool versions and independent probe failures are recorded before
+building, including on build errors. The selected image must match the
+supported release pin and the locally inspected manifest identity. Changing
+the image requires updating both `mise.toml` and the supported release in
+`route.py`; an arbitrary digest cannot inherit the version label.
+
+The matching KiCad bindings refill baseline and candidate zones and check
+existing tracks/arcs/vias, original lock states, footprints/pads, nets, outline,
+zones/keepouts and settings. Preservation failures are errors. The original
+generated PCB remains untouched. DRC comparison uses occurrence multisets,
+including coordinates and all reported severities, not only violation counts.
+Changed coordinates or an extra occurrence count as new violations.
+
+| Outcome | Exit | Meaning |
+|---|---|---|
+| `complete` | 0 | All boards preserve data, verify rule coverage, have valid outlines, no opens and no new DRC instances. |
+| `incomplete` | 1 | A preserved candidate exists, but opens, outline/DRC problems or unverified rules remain. |
+| `error` | 2 | Inputs, tooling, router, exchange, preservation or report comparison failed. |
+
+Errors take precedence; other boards continue after a per-board failure.
+Invalid outlines disqualify completion but do not suppress DRC reports.
+DSN/SES exchange does **not** establish arbitrary `.kicad_pro`/`.kicad_dru`
+fidelity. Completion requires explicit rule-coverage evidence for the supported
+default-rule subset, plus preservation and original-project DRC. Custom or
+unrecognized constraints remain unverified drafts. Missing rules never become
+verified implicitly. These labels are routing checks, not manufacturing
+approval. Manually review power, USB, connectors and reversible footprints.
+The current verified subset is intentionally narrow: KiCad 10.0.8's default
+two-layer through-via width/clearance/dimensions, round through-hole pads,
+an explicitly default-only project, and an explicitly neutral `(version 1)`
+custom-rule file. DSN values must match the audited exporter defaults.
+SMD pads, zones/keepouts, nondefault netclasses, local overrides, unknown safety
+settings and nonneutral custom rules cannot enter `complete` through this proof.
+Other built-in manufacturing checks remain checked by original-project DRC;
+coverage evidence does not claim their semantics were all encoded in DSN.
+
+Freerouting is the default because its DSN/SES workflow runs unattended.
+OrthoRoute v1.0.0's ORP exporter omits existing copper, actual outlines,
+zones/keepouts and full rule information, so it cannot satisfy preservation
+for these boards. This is an exchange limitation, not a routing-quality ranking.
+
+KiCad 10.0.8 save/reload moves some rotated-footprint geometry by 1 nm on
+Rufous and Berryline TP. Exact preservation rejects those inputs before routing;
+no coordinate tolerance is applied.
+
 ## Checking a footprint change against the boards
 
 A change in `kb_footprints` must not make any board's KiCad design-rule check

@@ -1,0 +1,45 @@
+#!/bin/bash
+#MISE description="Build, autoroute and check PCBs in an isolated retained run"
+#USAGE arg "<config>" help="Board config file"
+#USAGE flag "--root <dir>" default="" help="Board dir (default: config dir)"
+#USAGE flag "--ref <ref>" default="" help="Build the board dir at this ref"
+#USAGE flag "--footprints <dir>" default="../kb_footprints"
+#USAGE flag "--ceoloide <dir>" default="" help="ceoloide dir (default: mise)"
+#USAGE flag "--rules-dir <dir>" default="" help="Matching project/rules (default: config dir)"
+#USAGE flag "--check-only" help="Check exact KiCad round-trip feasibility without routing"
+#
+# Bash 3.2 wrapper; Python owns artifact and structured report processing.
+
+# shellcheck disable=SC2154 # usage_* variables are set by mise.
+set -euo pipefail
+
+# shellcheck source=../lib/kb_builds.sh
+source "${MISE_PROJECT_ROOT}/.mise/lib/kb_builds.sh"
+
+#######################################
+# Resolve footprints and enter the isolated routing workflow.
+# Outputs:
+#   Prints summary paths; errors go to STDERR.
+# Returns:
+#   0 complete, 1 incomplete, 2 input/tooling/preservation error.
+#######################################
+main() {
+  cd "${MISE_PROJECT_ROOT}"
+  local ceoloide
+  ceoloide="$(kb::resolve_ceoloide "${usage_ceoloide:-}")" || return 2
+  local -a args=("${usage_config}" --root "${usage_root:-}"
+    --ref "${usage_ref:-}" --footprints "${usage_footprints}"
+    --ceoloide "${ceoloide}")
+  if [[ -n "${usage_ceoloide:-}" ]]; then
+    args+=(--ceoloide-override)
+  fi
+  if [[ -n "${usage_rules_dir:-}" ]]; then
+    args+=(--rules-dir "${usage_rules_dir}")
+  fi
+  if [[ "${usage_check_only:-false}" == "true" ]]; then
+    args+=(--check-only)
+  fi
+  python3 "${MISE_PROJECT_ROOT}/.mise/lib/route.py" "${args[@]}"
+}
+
+main "$@"

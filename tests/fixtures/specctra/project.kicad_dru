@@ -1,0 +1,4 @@
+(version 1)
+(rule "fixture track clearance"
+  (condition "(A.NetName == 'N' && B.NetName == 'PROBE') || (A.NetName == 'PROBE' && B.NetName == 'N')")
+  (constraint clearance (min 0.9mm)))

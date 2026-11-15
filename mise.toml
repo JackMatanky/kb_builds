@@ -7,6 +7,10 @@ node = "26"
 "http:ergogen" = { version = "37bcf42", url = "https://github.com/ceoloide/ergogen/archive/37bcf42b621d217a92aceb7e51a310fd898fb7b8.tar.gz", strip_components = 1, postinstall = "cd \"$MISE_TOOL_INSTALL_PATH\" && mise exec node@26 -- npm install --omit=dev --no-audit --no-fund --silent && mkdir -p bin && ln -sf ../src/cli.js bin/ergogen && chmod +x src/cli.js", bin_path = "bin" }
 "http:ceoloide" = { version = "36a24f5", url = "https://github.com/ceoloide/ergogen-footprints/archive/36a24f5d90f867e6a501a1e52b777bc3bb6942d1.tar.gz", strip_components = 1 }
 
+[env]
+# Freerouting v2.5.0 multi-platform manifest; includes linux/arm64.
+KB_ROUTE_IMAGE = "ghcr.io/freerouting/freerouting@sha256:6c195891c9b1d62620c140784ab91285b9350d12d905693defe0162eb128cf8e"
+
 # One line per build; see `mise run gate --help` for the per-build flags,
 # e.g. a board whose footprints sit beside its input dir:
 #   { task = "gate", args = ["kb_snak/28_nice_nano_view/01_input/config.yaml", "--root", "kb_snak/28_nice_nano_view"] }
@@ -18,6 +22,14 @@ depends = [
   { task = "gate", args = ["kb_jacked_berryline/ergogen/config_tb.yaml"] },
 ]
 
+[tasks.route-all]
+description = "Autoroute every build (use -c to keep going after a failure)"
+depends = [
+  { task = "route", args = ["kb_jacked_rufous/ergogen/config.yaml"] },
+  { task = "route", args = ["kb_jacked_berryline/ergogen/config_tp.yaml"] },
+  { task = "route", args = ["kb_jacked_berryline/ergogen/config_tb.yaml"] },
+]
+
 [tasks.test]
 description = "Run kb_builds tests"
 run = "uv run --with pytest pytest tests"
@@ -25,4 +37,4 @@ run = "uv run --with pytest pytest tests"
 [tasks.lint]
 description = "shellcheck + shfmt"
 tools = { shellcheck = "latest", shfmt = "latest" }
-run = "shellcheck -x -P SCRIPTDIR .mise/tasks/assemble .mise/tasks/build .mise/tasks/drc .mise/tasks/gate .mise/lib/kb_builds.sh && shfmt -d -i 2 -ci -bn .mise/tasks/assemble .mise/tasks/build .mise/tasks/drc .mise/tasks/gate .mise/lib/kb_builds.sh"
+run = "shellcheck -x -P SCRIPTDIR .mise/tasks/assemble .mise/tasks/build .mise/tasks/drc .mise/tasks/gate .mise/tasks/route .mise/lib/kb_builds.sh && shfmt -d -i 2 -ci -bn .mise/tasks/assemble .mise/tasks/build .mise/tasks/drc .mise/tasks/gate .mise/tasks/route .mise/lib/kb_builds.sh"
