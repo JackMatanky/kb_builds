@@ -2020,6 +2020,12 @@ pcbs.jacked_rufous:
       params:
         net: "{{from_net}}"
         route: "b(0, -1.65)(-2.6, -1.65)"
+    diode_array_anode_bottom_via_route:
+      what: ceoloide/utility_router
+      where: /^diode_array_.*_charlie$/
+      params:
+        net: "{{to_net}}"
+        route: "b(0, 1.65)(0, 2.75)v"
     diode_array_int_bus_route:
       what: ceoloide/utility_router
       where: /^diode_array_r[1256]_interrupt$/ # r3 and r4 are group ends
