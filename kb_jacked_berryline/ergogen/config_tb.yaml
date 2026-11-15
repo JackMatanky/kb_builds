@@ -12,8 +12,8 @@ meta:
   url: &kb_url https://github.com/JackMatanky/kb_jacked_berryline
   preset:
     $extends:
-      - settings.layout
       - settings.switch
+      - settings.layout
       - settings.key_diode
       - settings.mcu
       - settings.display
