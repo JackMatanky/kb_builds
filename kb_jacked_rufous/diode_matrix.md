@@ -15,16 +15,16 @@ The board uses a rotated semi-charlieplex matrix.
 
 ### Three views of the same 31 keys
 
-![Keyboard colored by sense node](assets/00a_keyboard_sn.svg)
+![Keyboard colored by sense node](assets/00a_keyboard_r.svg)
 
-![Keyboard colored by drive net](assets/00b_keyboard_dr.svg)
+![Keyboard colored by drive net](assets/00b_keyboard_p.svg)
 
 ![All keys: drive net by sense node](assets/00c_matrix_table.svg)
 
-Each key connects one drive net (DR) to one sense node (SN). The matrix position of the key is that pair.
+Each key connects one drive net (P) to one sense node (R). The matrix position of the key is that pair.
 
-- **First keyboard.** The color is the sense node (SN1 to SN6). Keys of one color form one row of the matrix. The legend under the board shows the pin that each node returns to.
-- **Second keyboard.** The color is the drive net (DR1 to DR7). Keys of one color have the same MCU pin as the drive pin. Most pins drive keys on both halves.
+- **First keyboard.** The color is the sense node (R1 to R6). Keys of one color form one row of the matrix. The legend under the board shows the pin that each node returns to.
+- **Second keyboard.** The color is the drive net (P1 to P7). Keys of one color have the same MCU pin as the drive pin. Most pins drive keys on both halves.
 - **Table.** Each row is a drive net and each column is a sense node. Each cell is a key. The cell color is the node. The row marker color is the drive net. A grey cell is not possible, because a pin cannot sense its own node. A white cell is a free slot.
 - **Key names.** `L r2 c3` is the left half, row 2, column 3. `th out` and `th in` are the thumb keys. `ENC` is the encoder push switch.
 - **Encoder position.** The figures show the encoder at the bottom center for clarity. In the board file, the encoder is next to the left thumb cluster. The bottom center does not have enough space for the encoder.
@@ -35,42 +35,46 @@ Each key connects one drive net (DR) to one sense node (SN). The matrix position
 
 | Term | Meaning |
 |---|---|
-| Drive net (DR1 to DR7) | A net from one MCU pin. The firmware sets one drive net HIGH at a time. ZMK calls it a row. |
-| Sense node (SN1 to SN6) | The net that joins the diode outputs of one row of keys. ZMK calls it a column. |
+| Drive net (P1 to P7) | A net from one MCU pin. The firmware sets one drive net HIGH at a time. ZMK calls it a row. |
+| Sense node (R1 to R6) | The net that joins the diode outputs of one row of keys. ZMK calls it a column. |
 | Sense pin | The MCU pin that a sense node returns to through its charlie diode. |
 | Charlie diode | The diode from a sense node to its sense pin. |
 | Interrupt diode | The diode from a sense node to INT. It wakes the MCU. |
 | Key diode | The diode in series with a switch. The anode is on the drive side. The cathode is on the sense node. |
 | Slot | One drive pin and sense pin pair. `RC(row, col)` is the slot in the ZMK transform. |
 
-A key has this circuit: `switch from DRa -> key diode -> SNn`.
+A key has this circuit: `switch from Pa -> key diode -> Rn`.
 
 ### 2.2 Sense nodes
 
-The sense nodes have the numbers 1 to 6. The numbers are in order. The node number is not always the same as the sense pin number.
+The sense nodes follow the rows. R1 to R3 are the left rows r1 to r3. R4 to R6 are the right rows r1 to r3.
+
+The node number is not the same as the sense pin number.
 
 | Node | Sense pin | Keys on the node |
 |---|---|---|
-| SN1 | DR1 | left r3 (c2 to c4, thumb out, thumb in) |
-| SN2 | DR2 | right r1 |
-| SN3 | DR3 | right r2 |
-| SN4 | DR5 | right r3 (c2 to c4, thumb out, thumb in) |
-| SN5 | DR6 | left r1 |
-| SN6 | DR7 | left r2 and the encoder push |
+| R1 | P6 | left r1 |
+| R2 | P7 | left r2 and the encoder push |
+| R3 | P1 | left r3 (c2 to c4, thumb out, thumb in) |
+| R4 | P2 | right r1 |
+| R5 | P3 | right r2 |
+| R6 | P5 | right r3 (c2 to c4, thumb out, thumb in) |
 
-DR4 drives keys, but it does not sense a node. For this reason, the board has 6 nodes and 7 pins.
+P4 drives keys, but it does not sense a node. For this reason, the board has 6 nodes and 7 pins.
+
+In the diode array, the order of the nodes is R1, R2, R3, R6, R5, R4. The thumb nodes R3 and R6 are in the middle.
 
 Use this table or the grid in section 4 to find the pin for a node. ZMK identifies a pin only by its index in the `gpios` list.
 
 ### 2.3 Naming rules
 
-The names `DR` and `SN` are local to this project. Neither ZMK nor QMK has a net-name convention for them.
+The names `P` and `R` are local to this project. Neither ZMK nor QMK has a net-name convention for them.
 
 | This project | ZMK and QMK term | Basis |
 |---|---|---|
-| DR1 to DR7 | row (driven pin) | ZMK charlieplex: "the row is always the driven pin" |
-| SN1 to SN6 | column (receiving pin) | ZMK: "the column always the receiving pin". `RC(5,0)` is the 6th pin that drives the 1st pin. |
-| Key diode, DR to SN | `row2col` | ZMK `diode-direction`: the cathodes are on the columns |
+| P1 to P7 | row (driven pin) | ZMK charlieplex: "the row is always the driven pin" |
+| R1 to R6 | column (receiving pin) | ZMK: "the column always the receiving pin". `RC(5,0)` is the 6th pin that drives the 1st pin. |
+| Key diode, P to R | `row2col` | ZMK `diode-direction`: the cathodes are on the columns |
 | Charlie diode and interrupt diode | no standard name | They are specific to this design |
 
 Key positions use `c#` and `r#`. These names are physical. They are not electrical.
@@ -78,10 +82,10 @@ Key positions use `c#` and `r#`. These names are physical. They are not electric
 ### 2.4 Why these names
 
 The names `D` and `S` did not work:
-- `D` is the name of the XIAO pad (`D0` to `D7`). The config already uses these pad names as keys. With `D`, the line `D4: DR3` becomes `D4: D3`.
+- `D` is the name of the XIAO pad (`D0` to `D7`). The config already uses these pad names as keys. With `D`, the line `D4: P3` becomes `D4: D3`.
 - `S` is the reference name of the switches (`S1` to `S30`).
 
-The example `soymilkyway.yaml` uses `P#` for the pin side and `D#` for the diode node. This name pair has the same `D` problem in this config. The names `DR` and `SN` do not conflict with other names.
+The example `soymilkyway.yaml` uses `P#` for the pin side and `D#` for the diode node. This project uses `P#` for the pin side too. The `D#` node name has the same `D` problem in this config, so the nodes use `R#`, named after the rows. `R` is also the KiCad prefix of resistors, but net names and references are separate. The names `P` and `R` do not conflict with other net names.
 
 Sources for the naming:
 - The ZMK kscan docs (zmk.dev/docs/config/kscan).
@@ -97,12 +101,12 @@ Sources for the naming:
 
 The red box is the pin that is driven HIGH. The green box is the sense pin. The black arrows are diodes. The purple dot is the sense node. The purple box and dashed line are the wake path. The figure shows one key. The real board has 6 nodes.
 
-1. One drive pin, DR_a, goes HIGH. All other pins are floating inputs with a pull-down. The firmware never drives a pin LOW.
-2. A pressed key on node SN_n passes current through its key diode to that node.
-3. The charlie diode of the node lifts its sense pin. The MCU reads that pin as HIGH while DR_a is driven. The MCU then reports `RC(a, sense pin)`.
+1. One drive pin, P_a, goes HIGH. All other pins are floating inputs with a pull-down. The firmware never drives a pin LOW.
+2. A pressed key on node R_n passes current through its key diode to that node.
+3. The charlie diode of the node lifts its sense pin. The MCU reads that pin as HIGH while P_a is driven. The MCU then reports `RC(a, sense pin)`.
 4. The interrupt diode of the node also lifts INT. While the MCU sleeps, all pins stay HIGH and INT has a level interrupt. Any key press wakes the MCU.
 
-The sense pins are SN1 to DR1, SN2 to DR2, SN3 to DR3, SN4 to DR5, SN5 to DR6, and SN6 to DR7.
+The sense pins are R1 to P6, R2 to P7, R3 to P1, R4 to P2, R5 to P3, and R6 to P5.
 
 The same 7 pins are the driven rows and the sensed columns. A key cannot pair a pin with its own node. The diagonal is empty, and 7 pins give 7 x 6 = 42 slots. The board uses 31 slots.
 
@@ -144,9 +148,10 @@ Two rules protect this gap:
 
 The grid is the ZMK `RC(row, col)` map. The row is the pin that is driven. The column is the pin that receives. The second header line shows the node that returns to that pin. Each used cell shows the key name and its logical position (0 to 30) in the ZMK keymap. The cell color is the node. A grey cell is the diagonal, and a white cell is a free slot.
 
-- The DR4 column is empty. DR4 is not a sense pin. This is the result of the rotation.
+- The P4 column is empty. P4 is not a sense pin. This is the result of the rotation.
 - 11 slots are free (42 - 31).
-- The encoder push is on SN6. It is driven from DR6 in slot `RC(5,6)`.
+- The ZMK kscan page gives (n-1)(n-2) slots with `interrupt-gpios`. In that formula, n counts the INT pin. Here n = 8, so the result is 42. The driver loops over all 7 x 6 pairs.
+- The encoder push is on R2. It is driven from P6 in slot `RC(5,6)`.
 - The grid is the 49-cell `zmk,matrix-transform` in the overlay, cell for cell.
 
 This grid is the one place where the node numbers and pin numbers differ. Use it when you write the keymap.
@@ -159,16 +164,16 @@ The blue lines connect an MCU pad (left) to the drive net it carries (right). Th
 
 | Pad | Net | Keys it drives |
 |---|---|---|
-| D0 | DR1 | left c1 column; right c4 r3, c5 r2 |
-| D3 | DR2 | left c2 column and r3; right thumb out |
-| D4 | DR3 | left c3 column and r3; right c1 r1, thumb in |
-| D6 | DR4 | left c4 column and r3; right c1 r2, c2 r1 |
-| D5 | DR5 | left c5 column, thumb out; right c2 r2, c3 r1 |
-| D2 | DR6 | left thumb in, encoder push; right c2 r3, c3 r2, c4 r1 |
-| D1 | DR7 | right c3 r3, c4 r2, c5 r1 |
-| D7 | INT | wake line from the 6 sense nodes (SN1 to SN6) |
+| D2 | P1 | left c1 column; right c4 r3, c5 r2 |
+| D5 | P2 | left c2 column and r3; right thumb out |
+| D4 | P3 | left c3 column and r3; right c1 r1, thumb in |
+| D6 | P4 | left c4 column and r3; right c1 r2, c2 r1 |
+| D3 | P5 | left c5 column, thumb out; right c2 r2, c3 r1 |
+| D0 | P6 | left thumb in, encoder push; right c2 r3, c3 r2, c4 r1 |
+| D1 | P7 | right c3 r3, c4 r2, c5 r1 |
+| D7 | INT | wake line from the 6 sense nodes (R1 to R6) |
 
-All 7 drive pins keep an MCU pad. DR4 has no node, but pad D6 still carries it.
+All 7 drive pins keep an MCU pad. P4 has no node, but pad D6 still carries it.
 
 **Pin budget.** The XIAO nRF52840 Plus has 11 GPIOs. The 7 drive pins, INT, and the 2 encoder channels (A and B) use 10 of them. One GPIO is free. The spare pads are D13 and D17 to D19.
 
@@ -201,28 +206,27 @@ A diode matrix is the conventional and most robust choice. A semi-charlieplex is
 The design has these costs:
 - The voltage margin of a real press is small (section 6.3).
 - You must use silicon diodes.
-- The routing is more complex. Five mirror arms are not yet routed (section 6.2).
-- A different ZMK release can change the encoder slot (section 6.2).
+- The routing is more complex. Five mirror chains (P3 to P7) are not yet routed (section 6.2).
 
 ### 5.3 As built and rotated
 
 ![As-built board traces](assets/03_board_as_built.svg)
 
-This figure uses the previous names. `K1` to `K7` are the 7 old sense nodes. The drive pins are `DR1` to `DR7`. Each colored line is one node rail. The green dashed lines are the 4 hop keys. They all land on the old K4 pad.
+This figure uses the previous names. `K1` to `K7` are the 7 old sense nodes. The drive pins are `P1` to `P7`. Each colored line is one node rail. The green dashed lines are the 4 hop keys. They all land on the old K4 pad.
 
 In the as-built board, a key cannot use the drive pin of its own node. Four keys had no free pin on their node. These keys are the left c2 r3, the right c2 r1, the right c3 r2, and the right thumb-in. The design moved each of them to the K4 node. Each hop key then needed a trace across the bridge to the K4 pad.
 
 ![Rotated board traces](assets/04_board_rotated.svg)
 
-This figure uses the current names (SN1 to SN6). The hop keys are gone, and every label matches its rail color. The labels changed on the right half, on the left r3 keys, and on both thumb clusters.
+This figure uses the current names (R1 to R6). The hop keys are gone, and every label matches its rail color. The labels changed on the right half, on the left r3 keys, and on both thumb clusters.
 
 The rotation rule:
 
-> A row drives from the pins that come after the sense pin of its node.
+> No key uses the sense pin of its own node.
 
-The old K4 then has no keys. The design removes the K4 array column (the charlie diode and the interrupt diode). The 6 remaining nodes are SN1 to SN6.
+The old K4 then has no keys. The design removes the K4 array column (the charlie diode and the interrupt diode). The 6 remaining nodes are R1 to R6.
 
-Net DR1 now has two islands: the left c1 column, and the right c4 r3 and c5 r2 keys. The MCU joins them. The dotted grey lines in the figure show this.
+Net P1 now has two islands: the left c1 column, and the right c4 r3 and c5 r2 keys. The MCU joins them. The dotted grey lines in the figure show this.
 
 | | As built | Rotated |
 |---|---|---|
@@ -275,15 +279,14 @@ This section records uncertain facts. The sentences are not in strict STE, becau
 
 ### 6.1 Verified
 
-- **Netlist.** An audit found 31 unique (drive, node) pairs, 43 diodes, and no diagonal pairs. This audit ran before the renumbering to SN1 to SN6. After the renumbering, the built PCB matched the previous build when the SN names were mapped back. The renumbering did not change the connections.
+- **Netlist.** An audit found 31 unique (drive, node) pairs, 43 diodes, and no diagonal pairs. This audit ran before the names changed to P1 to P7 and R1 to R6. After the rename and the array reorder, a hand check of all 31 keys against the overlay `RC()` map found no change in the connections.
 - **Driver behavior.** The source file `kscan_gpio_charlieplex.c` (ZMK main) shows these facts. All pins are inputs. One pin is driven HIGH. Nothing is driven LOW. The inputs read with pull-downs. With INT set, the idle state is all pins HIGH with a level interrupt on INT.
 - **Overlay properties.** `gpios`, `interrupt-gpios`, `wakeup-source`, and the GPIO flags in the overlay match ZMK main.
 
 ### 6.2 Open items
 
-- **Routes.** The left half and the mirror arms R4, R6, and R8 are routed. The mirror arms R1, R2, R3, R5, and R7 need hand-routing in KiCad.
+- **Routes.** The mirror chains for P3 to P7 need hand-routing in KiCad. The six node bus routes (`key_bus_r1` to `key_bus_r6`) still end at the old array column positions. Capture them again in KiCad after the array reorder.
 - **INT trace.** The MCU is front-only and not reversible. The INT bus on the back copper does not reach MCU pad 8. Route this connection by hand.
-- **Slot count.** The kscan page says that n pins give (n-1)(n-2) keys when `interrupt-gpios` is set. The ZMK main source gives n(n-1) = 42. If the pinned ZMK release follows the docs, only the encoder push at `RC(5,6)` is affected. Check the release before you build.
 - **Pad constants.** The `&xiao_d` pad-to-GPIO constants in the overlay are not verified. No ZMK checkout was available.
 - **Encoder position.** The encoder does not fit at the bottom center. The space is about 9 mm high at the center line, and the encoder needs 15 mm. The cause is the diode array and the notch edge. Options: move the diode array, lower the bottom edge, or use the free spot at about x = 229 mm. This item needs a decision.
 
@@ -291,18 +294,21 @@ This section records uncertain facts. The sentences are not in strict STE, becau
 
 A real press gives 2.2 V to 2.4 V at the sense pin. The threshold VIH is 2.31 V. The margin is 0 V to 0.1 V, and it can be zero. No hardware measurement supports these numbers. Measure one prototype chain press (the kbd.news 1391 method) before you order parts. Both the rotated design and the improved square depend on this value.
 
+Both limits cannot hold with the datasheet values. A real press crosses 2 diodes. To reach VIH (0.7 VDD), each diode can drop at most 0.50 V. A sneak path crosses 4 diodes. To reach VIL (0.3 VDD), each diode must drop at least 0.58 V. The board works only if the real input threshold is near the middle, about 0.5 VDD. This value is typical, not guaranteed. Then a 1N4148 drop of 0.5 V to 0.6 V fits.
+
 ## 7. Notes for maintainers
 
 - The figures in `assets/` are static SVG files. They are not generated from `config.yaml`. If the netlist changes, update the figures by hand.
-- Figure 03 uses the previous names (`K1` to `K7`). All other figures use `DR` and `SN`.
-- The nodes were renumbered from 1, 2, 3, 5, 6, 7 to 1 to 6. The old and new numbers are:
+- Figure 03 uses the previous names (`K1` to `K7`). All other figures use `P` and `R`.
+- `config.yaml` uses the same names: `P1` to `P7` for the pins and `R1` to `R6` for the sense nodes.
+- The nodes were renamed from `K1` to `K7` to `R1` to `R6`, in row order. The old and new names are:
 
 | Old node | New node |
 |---|---|
-| K1 | SN1 |
-| K2 | SN2 |
-| K3 | SN3 |
+| K1 | R3 |
+| K2 | R4 |
+| K3 | R5 |
 | K4 | (removed) |
-| K5 | SN4 |
-| K6 | SN5 |
-| K7 | SN6 |
+| K5 | R6 |
+| K6 | R1 |
+| K7 | R2 |

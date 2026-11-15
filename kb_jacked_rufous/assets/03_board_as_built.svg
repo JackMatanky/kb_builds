@@ -70,67 +70,67 @@
 <line x1="565.2" y1="1090" x2="618" y2="1142" stroke="#6b46c1" stroke-width="2" stroke-dasharray="4 3"/>
 <text x="622" y="1136" font-size="12" fill="#6b46c1">INT</text>
 <text x="126.8" y="894" text-anchor="middle" font-size="13" fill="#2d3748">c1 r1</text>
-<text x="126.8" y="910" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">DR1-K6</text>
+<text x="126.8" y="910" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">P1-K6</text>
 <text x="219.4" y="874" text-anchor="middle" font-size="13" fill="#2d3748">c2 r1</text>
-<text x="219.4" y="890" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">DR2-K6</text>
+<text x="219.4" y="890" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">P2-K6</text>
 <text x="303.5" y="878" text-anchor="middle" font-size="13" fill="#2d3748">c3 r1</text>
-<text x="303.5" y="894" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">DR3-K6</text>
+<text x="303.5" y="894" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">P3-K6</text>
 <text x="359.8" y="931" text-anchor="middle" font-size="13" fill="#2d3748">c4 r1</text>
-<text x="359.8" y="947" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">DR4-K6</text>
+<text x="359.8" y="947" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">P4-K6</text>
 <text x="410.9" y="997" text-anchor="middle" font-size="13" fill="#2d3748">c5 r1</text>
-<text x="410.9" y="1013" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">DR5-K6</text>
+<text x="410.9" y="1013" text-anchor="middle" font-size="14" font-weight="bold" fill="#3182ce">P5-K6</text>
 <text x="110.3" y="960" text-anchor="middle" font-size="13" fill="#2d3748">c1 r2</text>
-<text x="110.3" y="976" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">DR1-K7</text>
+<text x="110.3" y="976" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">P1-K7</text>
 <text x="197.2" y="938" text-anchor="middle" font-size="13" fill="#2d3748">c2 r2</text>
-<text x="197.2" y="954" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">DR2-K7</text>
+<text x="197.2" y="954" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">P2-K7</text>
 <text x="277.9" y="941" text-anchor="middle" font-size="13" fill="#2d3748">c3 r2</text>
-<text x="277.9" y="957" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">DR3-K7</text>
+<text x="277.9" y="957" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">P3-K7</text>
 <text x="334.3" y="994" text-anchor="middle" font-size="13" fill="#2d3748">c4 r2</text>
-<text x="334.3" y="1010" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">DR4-K7</text>
+<text x="334.3" y="1010" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">P4-K7</text>
 <text x="385.4" y="1060" text-anchor="middle" font-size="13" fill="#2d3748">c5 r2</text>
-<text x="385.4" y="1076" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">DR5-K7</text>
+<text x="385.4" y="1076" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">P5-K7</text>
 <text x="175.0" y="1002" text-anchor="middle" font-size="13" fill="#2d3748">c2 r3</text>
-<text x="175.0" y="1018" text-anchor="middle" font-size="14" font-weight="bold" fill="#38a169">DR1-K4 hop</text>
+<text x="175.0" y="1018" text-anchor="middle" font-size="14" font-weight="bold" fill="#38a169">P1-K4 hop</text>
 <text x="252.3" y="1004" text-anchor="middle" font-size="13" fill="#2d3748">c3 r3</text>
-<text x="252.3" y="1020" text-anchor="middle" font-size="14" font-weight="bold" fill="#e53e3e">DR2-K1</text>
+<text x="252.3" y="1020" text-anchor="middle" font-size="14" font-weight="bold" fill="#e53e3e">P2-K1</text>
 <text x="308.7" y="1057" text-anchor="middle" font-size="13" fill="#2d3748">c4 r3</text>
-<text x="308.7" y="1073" text-anchor="middle" font-size="14" font-weight="bold" fill="#e53e3e">DR3-K1</text>
+<text x="308.7" y="1073" text-anchor="middle" font-size="14" font-weight="bold" fill="#e53e3e">P3-K1</text>
 <text x="276.6" y="1136" text-anchor="middle" font-size="13" fill="#2d3748">th out</text>
-<text x="276.6" y="1152" text-anchor="middle" font-size="14" font-weight="bold" fill="#e53e3e">DR4-K1</text>
+<text x="276.6" y="1152" text-anchor="middle" font-size="14" font-weight="bold" fill="#e53e3e">P4-K1</text>
 <text x="335.5" y="1186" text-anchor="middle" font-size="13" fill="#2d3748">th in</text>
-<text x="335.5" y="1202" text-anchor="middle" font-size="14" font-weight="bold" fill="#e53e3e">DR5-K1</text>
+<text x="335.5" y="1202" text-anchor="middle" font-size="14" font-weight="bold" fill="#e53e3e">P5-K1</text>
 <text x="934.3" y="894" text-anchor="middle" font-size="13" fill="#2d3748">c1 r1</text>
-<text x="934.3" y="910" text-anchor="middle" font-size="14" font-weight="bold" fill="#dd6b20">DR1-K2</text>
+<text x="934.3" y="910" text-anchor="middle" font-size="14" font-weight="bold" fill="#dd6b20">P1-K2</text>
 <text x="841.7" y="874" text-anchor="middle" font-size="13" fill="#2d3748">c2 r1</text>
-<text x="841.7" y="890" text-anchor="middle" font-size="14" font-weight="bold" fill="#38a169">DR2-K4 hop</text>
+<text x="841.7" y="890" text-anchor="middle" font-size="14" font-weight="bold" fill="#38a169">P2-K4 hop</text>
 <text x="757.6" y="878" text-anchor="middle" font-size="13" fill="#2d3748">c3 r1</text>
-<text x="757.6" y="894" text-anchor="middle" font-size="14" font-weight="bold" fill="#dd6b20">DR3-K2</text>
+<text x="757.6" y="894" text-anchor="middle" font-size="14" font-weight="bold" fill="#dd6b20">P3-K2</text>
 <text x="701.2" y="931" text-anchor="middle" font-size="13" fill="#2d3748">c4 r1</text>
-<text x="701.2" y="947" text-anchor="middle" font-size="14" font-weight="bold" fill="#dd6b20">DR4-K2</text>
+<text x="701.2" y="947" text-anchor="middle" font-size="14" font-weight="bold" fill="#dd6b20">P4-K2</text>
 <text x="650.1" y="997" text-anchor="middle" font-size="13" fill="#2d3748">c5 r1</text>
-<text x="650.1" y="1013" text-anchor="middle" font-size="14" font-weight="bold" fill="#dd6b20">DR5-K2</text>
+<text x="650.1" y="1013" text-anchor="middle" font-size="14" font-weight="bold" fill="#dd6b20">P5-K2</text>
 <text x="950.8" y="960" text-anchor="middle" font-size="13" fill="#2d3748">c1 r2</text>
-<text x="950.8" y="976" text-anchor="middle" font-size="14" font-weight="bold" fill="#d69e2e">DR1-K3</text>
+<text x="950.8" y="976" text-anchor="middle" font-size="14" font-weight="bold" fill="#d69e2e">P1-K3</text>
 <text x="863.9" y="938" text-anchor="middle" font-size="13" fill="#2d3748">c2 r2</text>
-<text x="863.9" y="954" text-anchor="middle" font-size="14" font-weight="bold" fill="#d69e2e">DR2-K3</text>
+<text x="863.9" y="954" text-anchor="middle" font-size="14" font-weight="bold" fill="#d69e2e">P2-K3</text>
 <text x="783.2" y="941" text-anchor="middle" font-size="13" fill="#2d3748">c3 r2</text>
-<text x="783.2" y="957" text-anchor="middle" font-size="14" font-weight="bold" fill="#38a169">DR3-K4 hop</text>
+<text x="783.2" y="957" text-anchor="middle" font-size="14" font-weight="bold" fill="#38a169">P3-K4 hop</text>
 <text x="726.8" y="994" text-anchor="middle" font-size="13" fill="#2d3748">c4 r2</text>
-<text x="726.8" y="1010" text-anchor="middle" font-size="14" font-weight="bold" fill="#d69e2e">DR4-K3</text>
+<text x="726.8" y="1010" text-anchor="middle" font-size="14" font-weight="bold" fill="#d69e2e">P4-K3</text>
 <text x="675.7" y="1060" text-anchor="middle" font-size="13" fill="#2d3748">c5 r2</text>
-<text x="675.7" y="1076" text-anchor="middle" font-size="14" font-weight="bold" fill="#d69e2e">DR5-K3</text>
+<text x="675.7" y="1076" text-anchor="middle" font-size="14" font-weight="bold" fill="#d69e2e">P5-K3</text>
 <text x="886.1" y="1002" text-anchor="middle" font-size="13" fill="#2d3748">c2 r3</text>
-<text x="886.1" y="1018" text-anchor="middle" font-size="14" font-weight="bold" fill="#319795">DR1-K5</text>
+<text x="886.1" y="1018" text-anchor="middle" font-size="14" font-weight="bold" fill="#319795">P1-K5</text>
 <text x="808.8" y="998" text-anchor="middle" font-size="13" fill="#2d3748">c3 r3</text>
-<text x="808.8" y="1014" text-anchor="middle" font-size="14" font-weight="bold" fill="#319795">DR2-K5</text>
+<text x="808.8" y="1014" text-anchor="middle" font-size="14" font-weight="bold" fill="#319795">P2-K5</text>
 <text x="752.4" y="1051" text-anchor="middle" font-size="13" fill="#2d3748">c4 r3</text>
-<text x="752.4" y="1067" text-anchor="middle" font-size="14" font-weight="bold" fill="#319795">DR3-K5</text>
+<text x="752.4" y="1067" text-anchor="middle" font-size="14" font-weight="bold" fill="#319795">P3-K5</text>
 <text x="784.5" y="1136" text-anchor="middle" font-size="13" fill="#2d3748">th out</text>
-<text x="784.5" y="1152" text-anchor="middle" font-size="14" font-weight="bold" fill="#319795">DR4-K5</text>
+<text x="784.5" y="1152" text-anchor="middle" font-size="14" font-weight="bold" fill="#319795">P4-K5</text>
 <text x="725.6" y="1186" text-anchor="middle" font-size="13" fill="#2d3748">th in</text>
-<text x="725.6" y="1202" text-anchor="middle" font-size="14" font-weight="bold" fill="#38a169">DR5-K4 hop</text>
+<text x="725.6" y="1202" text-anchor="middle" font-size="14" font-weight="bold" fill="#38a169">P5-K4 hop</text>
 <text x="431.9" y="1194" text-anchor="middle" font-size="13" fill="#2d3748">ENC push</text>
-<text x="431.9" y="1210" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">DR6-K7</text>
+<text x="431.9" y="1210" text-anchor="middle" font-size="14" font-weight="bold" fill="#805ad5">P6-K7</text>
 </g>
 </g>
 </svg>

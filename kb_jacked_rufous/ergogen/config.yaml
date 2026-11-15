@@ -534,7 +534,7 @@ units:
 #                     POINTS                     #
 # ---------------------------------------------- #
 # Charlieplex Nets
-# Key: switch from_net (DR1..DR7) -> diode -> to_net (R1..R6)
+# Key: switch from_net (P1..P7, MCU pin nets) -> diode -> to_net (R1..R6)
 #   - R1..R3: left rows r1..r3
 #   - R4..R6: right rows r1..r3
 points.zones:
@@ -573,11 +573,11 @@ points.zones:
         rows:
           r3.skip: true
           r2:
-            from_net: DR1
-            mirror.from_net: DR4
+            from_net: P1
+            mirror.from_net: P4
           r1:
-            from_net: DR1
-            mirror.from_net: DR3
+            from_net: P1
+            mirror.from_net: P3
       c2:
         key:
           tags:
@@ -589,14 +589,14 @@ points.zones:
           origin: [0, pinky_adj]
         rows:
           r3:
-            from_net: DR2
-            mirror.from_net: DR6
+            from_net: P2
+            mirror.from_net: P6
           r2:
-            from_net: DR2
-            mirror.from_net: DR5
+            from_net: P2
+            mirror.from_net: P5
           r1:
-            from_net: DR2
-            mirror.from_net: DR4
+            from_net: P2
+            mirror.from_net: P4
       c3:
         key:
           tags:
@@ -609,16 +609,16 @@ points.zones:
         rows:
           r3:
             bind: [key_size_yo, key_size_xo, 0, key_size_xo]
-            from_net: DR3
-            mirror.from_net: DR7
+            from_net: P3
+            mirror.from_net: P7
           r2:
             bind: [0, key_size_xo, 0, 0]
-            from_net: DR3
-            mirror.from_net: DR6
+            from_net: P3
+            mirror.from_net: P6
           r1:
             bind: [0, 0, key_size_yo, 0]
-            from_net: DR3
-            mirror.from_net: DR5
+            from_net: P3
+            mirror.from_net: P5
       c4:
         key:
           tags:
@@ -631,14 +631,14 @@ points.zones:
         rows:
           r3:
             bind: [0, 0, key_size_y, 0]
-            from_net: DR4
-            mirror.from_net: DR1
+            from_net: P4
+            mirror.from_net: P1
           r2:
-            from_net: DR4
-            mirror.from_net: DR7
+            from_net: P4
+            mirror.from_net: P7
           r1:
-            from_net: DR4
-            mirror.from_net: DR6
+            from_net: P4
+            mirror.from_net: P6
       c5:
         key:
           tags:
@@ -649,11 +649,11 @@ points.zones:
           r3.skip: true
           r2:
             bind: [key_size_yo, 0, key_size_yo, key_size_xo]
-            from_net: DR5
-            mirror.from_net: DR1
+            from_net: P5
+            mirror.from_net: P1
           r1:
-            from_net: DR5
-            mirror.from_net: DR7
+            from_net: P5
+            mirror.from_net: P7
 
   thumb:
     mirror.$extends: points.zones.matrix.mirror
@@ -674,8 +674,8 @@ points.zones:
         name: thumb_out
         splay: thumb_out_splay
         bind: [key_size_yo, key_size_xo, 0, 0]
-        from_net: DR5
-        mirror.from_net: DR2
+        from_net: P5
+        mirror.from_net: P2
       # Inner side (reachy)
       in.key:
         name: thumb_in
@@ -689,8 +689,8 @@ points.zones:
             thumb_in_bind_bot,
             thumb_in_bind_left,
           ]
-        from_net: DR6
-        mirror.from_net: DR3
+        from_net: P6
+        mirror.from_net: P3
 
   # ----- Unibody Bridge Center Reference ------ #
   ref_top_center:
@@ -713,10 +713,10 @@ points.zones:
   #   - R6, R5, R4 (right rows)
   # The thumb nodes R3 and R6 are in the middle.
   # Each charlie diode joins a node to its sense pin:
-  #   - R1->DR6, R2->DR7, R3->DR1
-  #   - R4->DR2, R5->DR3, R6->DR5
+  #   - R1->P6, R2->P7, R3->P1
+  #   - R4->P2, R5->P3, R6->P5
   # Other rules:
-  #   - DR4 is not a sense pin
+  #   - P4 is not a sense pin
   #   - No key uses the sense pin of its own node
   #   - Each (from_net, to_net) pair is unique
   # Interrupt diode: Rn -> INT, above and to the left.
@@ -737,22 +737,22 @@ points.zones:
     columns:
       r1:
         key.from_net: R1
-        rows.charlie.to_net: DR6
+        rows.charlie.to_net: P6
       r2:
         key.from_net: R2
-        rows.charlie.to_net: DR7
+        rows.charlie.to_net: P7
       r3:
         key.from_net: R3
-        rows.charlie.to_net: DR1
+        rows.charlie.to_net: P1
       r6:
         key.from_net: R6
-        rows.charlie.to_net: DR5
+        rows.charlie.to_net: P5
       r5:
         key.from_net: R5
-        rows.charlie.to_net: DR3
+        rows.charlie.to_net: P3
       r4:
         key.from_net: R4
-        rows.charlie.to_net: DR2
+        rows.charlie.to_net: P2
 
   # ---------------- Components ---------------- #
   mcu:
@@ -862,7 +862,7 @@ points.zones:
     key:
       name: encoder
       colrow: encoder
-      from_net: DR6
+      from_net: P6
       to_net: R2
     anchor:
       ref: ref_bottom_center
@@ -1284,17 +1284,17 @@ pcbs.jacked_rufous:
         include_battery_traces: true
         include_traces_vias: true
 
-        # Drive pins follow the array column order:
+        # Pins follow the array column order:
         #   - R1 R2 R3 R6 R5 R4, so the sense traces do not cross
-        #   - DR4 has no array column (D6)
-        #   - DR7 drives right c5 r1
-        D0: DR6
-        D1: DR7
-        D2: DR1
-        D3: DR5
-        D4: DR3
-        D5: DR2
-        D6: DR4
+        #   - P4 has no array column (D6)
+        #   - P7 drives right c5 r1
+        D0: P6
+        D1: P7
+        D2: P1
+        D3: P5
+        D4: P3
+        D5: P2
+        D6: P4
 
         # Interrupt: any key press wakes the MCU
         D7: INT
@@ -1554,9 +1554,8 @@ pcbs.jacked_rufous:
         from: "{{from_net}}"
         to: "{{colrow}}"
     # Rotated drive chains (B.Cu, pad 1 to pad 1)
-    #   - Routed: the left half, mirror arms 4, 6, 8 (r2/r3)
-    #   - Ratsnest, route in KiCad: mirror arms 1, 2, 3, 5, 7
-    #     (DR3..DR7)
+    #   - Routed: every chain except the mirror chains for P3..P7
+    #   - Ratsnest, route in KiCad: the mirror chains for P3..P7
     key_from_net_matrix_route:
       what: ceoloide/utility_router
       where:
