@@ -129,10 +129,10 @@ At 3.3 V, the input thresholds are VIH = 2.31 V (0.7 VDD) and VIL = 0.99 V (0.3 
 
 | Case | Voltage at the sense pin | Result |
 |---|---|---|
-| Real press (2 drops) | 2.2 V to 2.4 V | Reads HIGH, with a small margin (see section 6.3) |
+| Real press (2 drops) | 2.25 V (model) | Reads HIGH only if the threshold is below this value (see section 6.3) |
 | 2-drop sneak | 2.2 V to 2.4 V | The same as a real press: a ghost key |
 | 3-drop sneak | about 1.8 V | In the undefined band |
-| 4-drop sneak (this board) | 1.3 V to 1.5 V | Well below VIH: reads LOW |
+| 4-drop sneak (this board) | up to 1.33 V (model) | Reads LOW only if the threshold is above this value (see section 6.3) |
 
 The board depends on the gap between a real press and a 4-drop sneak.
 
@@ -290,11 +290,39 @@ This section records uncertain facts. The sentences are not in strict STE, becau
 - **Pad constants.** The `&xiao_d` pad-to-GPIO constants in the overlay are not verified. No ZMK checkout was available.
 - **Encoder position.** The encoder does not fit at the bottom center. The space is about 9 mm high at the center line, and the encoder needs 15 mm. The cause is the diode array and the notch edge. Options: move the diode array, lower the bottom edge, or use the free spot at about x = 229 mm. This item needs a decision.
 
-### 6.3 Open measurement
+### 6.3 Voltage risk (not verified)
 
-A real press gives 2.2 V to 2.4 V at the sense pin. The threshold VIH is 2.31 V. The margin is 0 V to 0.1 V, and it can be zero. No hardware measurement supports these numbers. Measure one prototype chain press (the kbd.news 1391 method) before you order parts. Both the rotated design and the improved square depend on this value.
+The board is outside the nRF52840 guaranteed input limits. It works only if the real input threshold is in a narrow range.
 
-Both limits cannot hold with the datasheet values. A real press crosses 2 diodes. To reach VIH (0.7 VDD), each diode can drop at most 0.50 V. A sneak path crosses 4 diodes. To reach VIL (0.3 VDD), each diode must drop at least 0.58 V. The board works only if the real input threshold is near the middle, about 0.5 VDD. This value is typical, not guaranteed. Then a 1N4148 drop of 0.5 V to 0.6 V fits.
+The datasheet limits are VIH min = 0.7 VDD (2.31 V) and VIL max = 0.3 VDD (0.99 V). A real press crosses 2 diodes. A ghost press crosses 4 diodes. No diode can meet both limits. Each diode must drop at most 0.50 V for a real press and at least 0.58 V for a ghost.
+
+A circuit model of the 31-key netlist gives these values. The model uses SPICE 1N4148 parameters, 3.3 V, and 13 kOhm internal pull-downs. No hardware measurement supports them.
+
+| Case | Sense pin voltage | Datasheet limit |
+|---|---|---|
+| Real press, worst key | 2.25 V (0.68 VDD) | VIH min 2.31 V |
+| Ghost press, worst case | 1.33 V (0.40 VDD) | VIL max 0.99 V |
+
+The board works if the real threshold is between 1.33 V and 2.25 V (0.40 to 0.68 VDD). A threshold near 0.5 VDD is in this range. Nordic states that the threshold varies between chips and between pins. A warm board lowers the diode drops. This moves both voltages up, and the ghost voltage can approach the threshold.
+
+The diode drop is about 0.5 V at the pull-down current (about 100 to 200 uA). It is not the 0.7 V of the datasheet, which is for 10 mA.
+
+Ghost presses cannot be avoided by key placement. The netlist has 92 combinations of two held keys that make a third key appear. 63 of them use one key on each hand. A better placement of the drive pins reduces the number to 85 at best.
+
+### 6.4 Failure modes
+
+Firmware cannot fix either mode. ZMK has no ghost filter, and debounce does not help.
+
+| Symptom | Cause | Rework |
+|---|---|---|
+| A third key appears while two keys are held (often one key on each hand) | The threshold is too low for the ghost voltage | Add a 4.7 kOhm resistor from each of P1 to P7 to GND. This is not on the board. |
+| Keys do not register | The threshold is too high for the real press voltage | Replace the diodes with a lower-Vf part |
+
+Check the board in this order when it exists:
+
+1. Hold a key on P7 to P3 and a key on P3 to P5. The key on P7 to P5 must not appear. This is the worst ghost case.
+2. Type normal chords, for example Shift and a letter.
+3. If the board fails and neither rework helps, the matrix does not work with this MCU. A plain matrix needs 12 pins for 31 keys, and the board has 11.
 
 ## 7. Notes for maintainers
 
