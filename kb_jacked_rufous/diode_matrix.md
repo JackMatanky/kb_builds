@@ -62,7 +62,7 @@ The node number is not the same as the sense pin number.
 
 P4 drives keys, but it does not sense a node. For this reason, the board has 6 nodes and 7 pins.
 
-In the diode array, the order of the nodes is R1, R2, R3, R6, R5, R4. The thumb nodes R3 and R6 are in the middle.
+In the diode array, the order of the nodes is R1, R2, R3, R6, R5, R4. The array has two groups of three: R1 to R3 on the left, and R6 to R4 on the right. The thumb nodes R3 and R6 are next to the middle. The encoder is in the gap between the two groups.
 
 Use this table or the grid in section 4 to find the pin for a node. ZMK identifies a pin only by its index in the `gpios` list.
 
