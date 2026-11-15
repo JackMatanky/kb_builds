@@ -2024,7 +2024,7 @@ pcbs.jacked_rufous:
       what: ceoloide/utility_router
       where: /^diode_array_.*_charlie$/
       params:
-        net: "{{from_net}}"
+        net: "{{to_net}}"
         route: "b(0, 1.65)(0, 2.75)v"
     diode_array_int_bus_route:
       what: ceoloide/utility_router
