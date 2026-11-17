@@ -523,11 +523,11 @@ units:
   diode_array_pitch_x: diode_array_size_x + 5 # 6.6
   diode_array_pitch_y: diode_array_size_y - diode_array_size_x # 3.3
   diode_array_interrupt_shift_x: -(diode_array_size_x + 1) # -2.6
-  # The array is two groups of three (R1-R3, R6-R4) around the encoder.
-  # Encoder courtyard is x -8.75..10.05. Clearance is 1 mm per side.
-  # R3 is 10.55 left of center. R6 is 14.45 right (INT diode is 2.6 left).
-  diode_array_split_gap: 25 # R3 to R6 charlie columns: 10.55 + 14.45
-  diode_array_shift_x: -2(diode_array_pitch_x) - 10.55 # R1 column
+  # Left group R1-R3. The zone mirror makes the right group R6-R4.
+  # The encoder Edge.Cuts reaches x = 9.8, so the inner columns
+  # (R3, R6) are 11 from center. The charlie diode is 0.6 clear.
+  # The INT diodes are 2.6 outside the charlie diodes.
+  diode_array_shift_x: -2(diode_array_pitch_x) - 11 # R1 column
   diode_array_shift_y: -22 # Below ref_top_center, under the MCU pad rows
 
   # ------------- PCB & Case Holes ------------- #
@@ -721,9 +721,8 @@ points.zones:
       shift: [0, -ref_bottom_drop]
 
   # --------- Charlieplex Diode Array ---------- #
-  # One column per node. Order, left to right:
-  #   - R1, R2, R3 (left rows)
-  #   - R6, R5, R4 (right rows)
+  # The left group is R1, R2, R3. The zone mirror makes the right
+  # group. Mirror pairs: R1-R4, R2-R5, R3-R6 (names mirror_..._r1-3).
   # The thumb nodes R3 and R6 are in the middle.
   # Each charlie diode joins a node to its sense pin:
   #   - R1->P6, R2->P7, R3->P1
@@ -732,8 +731,10 @@ points.zones:
   #   - P4 is not a sense pin
   #   - No key uses the sense pin of its own node
   #   - Each (from_net, to_net) pair is unique
-  # Interrupt diode: Rn -> INT, above and to the left.
+  # Interrupt diode: Rn -> INT, outside its charlie diode.
   diode_array:
+    mirror:
+      ref: ref_top_center
     key:
       width: diode_array_size_x
       height: diode_array_size_y
@@ -750,23 +751,19 @@ points.zones:
     columns:
       r1:
         key.from_net: R1
+        key.mirror.from_net: R4
         rows.charlie.to_net: P6
+        rows.charlie.mirror.to_net: P2
       r2:
         key.from_net: R2
+        key.mirror.from_net: R5
         rows.charlie.to_net: P7
+        rows.charlie.mirror.to_net: P3
       r3:
         key.from_net: R3
+        key.mirror.from_net: R6
         rows.charlie.to_net: P1
-      r6:
-        key.spread: diode_array_split_gap
-        key.from_net: R6
-        rows.charlie.to_net: P5
-      r5:
-        key.from_net: R5
-        rows.charlie.to_net: P3
-      r4:
-        key.from_net: R4
-        rows.charlie.to_net: P2
+        rows.charlie.mirror.to_net: P5
 
   # ---------------- Components ---------------- #
   mcu:
@@ -1045,7 +1042,7 @@ outlines:
   _diode_array:
     - what: rectangle
       size: [diode_size_x, diode_size_y]
-      where: /^diode_array_/
+      where: /^(mirror_)?diode_array_/
 
   # JST Battery Connector
   _jst:
@@ -1994,10 +1991,22 @@ pcbs.jacked_rufous:
     #     net: "{{colrow}}"
     #     route: "b(-1.5, -3.5)(-2.75, -3.5)v"
 
+    # The mirror points flip the sign of adjust.rotate, so the
+    # mirror entries use the opposite angle to match the left side.
     diode_charlie:
       what: ceoloide/diode_tht_sod123
       where: /^diode_array_.*_charlie$/
       adjust.rotate: 90
+      params:
+        from: "{{from_net}}"
+        to: "{{to_net}}"
+        side: "B"
+        reversible: false
+        include_tht: false
+    diode_charlie_mirror:
+      what: ceoloide/diode_tht_sod123
+      where: /^mirror_diode_array_.*_charlie$/
+      adjust.rotate: -90
       params:
         from: "{{from_net}}"
         to: "{{to_net}}"
@@ -2014,24 +2023,44 @@ pcbs.jacked_rufous:
         side: "B"
         reversible: false
         include_tht: false
+    diode_interrupt_mirror:
+      what: ceoloide/diode_tht_sod123
+      where: /^mirror_diode_array_.*_interrupt$/
+      adjust.rotate: 90
+      params:
+        from: "{{from_net}}"
+        to: "{{to_net}}"
+        side: "B"
+        reversible: false
+        include_tht: false
     # Diode array routes, in point coordinates. The pads are 3.3 apart.
+    # The INT diode is 2.6 outside the charlie diode.
     diode_array_anode_route:
       what: ceoloide/utility_router
       where: /^diode_array_.*_charlie$/
       params:
         net: "{{from_net}}"
         route: "b(0, -1.65)(-2.6, -1.65)"
+    diode_array_anode_mirror_route:
+      what: ceoloide/utility_router
+      where: /^mirror_diode_array_.*_charlie$/
+      params:
+        net: "{{from_net}}"
+        route: "b(0, -1.65)(2.6, -1.65)"
     # R via below the INT diode R pad. The key bus routes (F.Cu)
     # arrive from below and end here.
     diode_array_int_via_route:
       what: ceoloide/utility_router
-      where: /^diode_array_.*_interrupt$/
+      where: /^(mirror_)?diode_array_.*_interrupt$/
       params:
         net: "{{from_net}}"
         route: "b(0, 1.65)(0, 3.3)v"
+    # INT bus: each INT diode joins its neighbor toward +x.
     diode_array_int_bus_route:
       what: ceoloide/utility_router
-      where: /^diode_array_r[1256]_interrupt$/ # r3 and r4 are group ends
+      where:
+        - /^diode_array_r[12]_interrupt$/
+        - /^mirror_diode_array_r[23]_interrupt$/
       params:
         net: "{{to_net}}"
         route: "b(0, -1.65)(6.6, -1.65)" # 6.6 is diode_array_pitch_x
@@ -2040,15 +2069,16 @@ pcbs.jacked_rufous:
       where: /^diode_array_r3_interrupt$/ # bridges the encoder gap
       params:
         net: "{{to_net}}"
-        route: "b(0, -1.65)(25, -1.65)" # 25 is diode_array_split_gap
+        # Runs 0.35 higher to clear the encoder diode pads. 27.2 = 2(11 + 2.6)
+        route: "b(0, -1.65)(0.35, -2.0)(26.85, -2.0)(27.2, -1.65)"
     # Ends at the old INT trace. The MCU is front-only, so
     # route INT to pad 8 by hand.
     diode_array_int_tap_route:
       what: ceoloide/utility_router
-      where: /^diode_array_r6_interrupt$/ # R6 starts the right group
+      where: /^mirror_diode_array_r3_interrupt$/ # R6, inner right
       params:
         net: "{{to_net}}"
-        route: "b(-5.15, -1.65)(-5.15, -6.0)v(-3.75, -6.0)"
+        route: "b(-6.9, -2.0)(-6.9, -6.0)v(-5.5, -6.0)"
 
     # ------------- M2 Screw Holes ------------- #
     holes_mount:
