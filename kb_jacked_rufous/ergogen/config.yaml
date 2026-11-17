@@ -495,8 +495,8 @@ units:
   bat_rotate: 270
 
   # ---------------- Trackpoint ---------------- #
-  tp_shift_x: -2.5
-  tp_shift_y: 1.5
+  tp_shift_x: -(key_size_xo - 0.25)
+  tp_shift_y: 0
   tp_rotate: 0
 
   # TP Reset Circuit
@@ -650,6 +650,7 @@ points.zones:
             from_net: P4
             mirror.from_net: P7
           r1:
+            bind: [0, 1, 0, 0]
             from_net: P4
             mirror.from_net: P6
       c5:
@@ -844,7 +845,6 @@ points.zones:
       height: tp_size_y
     anchor:
       aggregate.parts:
-        - ref: mirror_matrix_c5_r1
         - ref: mirror_matrix_c4_r1
         - ref: mirror_matrix_c4_r2
       shift: [tp_shift_x, tp_shift_y]
