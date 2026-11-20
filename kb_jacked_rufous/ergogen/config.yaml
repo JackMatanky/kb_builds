@@ -21,6 +21,7 @@ meta:
       - settings.reset
       - settings.battery_connector
       - settings.screw_mount
+      # - settings.vik_connector
       - settings.ffc_connector
       - settings.trackpoint
 
@@ -50,8 +51,6 @@ settings:
   key_diode:
     $extends: presets.key_diode.single
     # $extends: presets.key_diode.double
-    diode_size_x: 1.2 # Short Side
-    diode_size_y: 4.2 # Long Side
     diode_size_xo: diode_size_x/2
     diode_size_yo: diode_size_y/2
     diode_smd_size_x: diode_size_x
@@ -95,6 +94,10 @@ settings:
     $extends: presets.screw_mount.m2
     # $extends: presets.screw_mount.m2_5
     # $extends: presets.screw_mount.m3
+  vik_connector:
+    # $extends: presets.vik_connector.horizontal
+    # $extends: presets.vik_connector.horizonal_mini
+    # $extends: presets.vik_connector.vertical
   ffc_connector:
     $extends: presets.ffc_connector.molex_12p
   trackpoint:
@@ -103,8 +106,8 @@ settings:
     tp_size_yo: 0.5(tp_size_y)
     tp_mount_size_xo: 0.5(tp_mount_size_x)
     tp_mount_size_yo: 0.5(tp_mount_size_y)
-    tp_reset_size_x: 7.975
-    tp_reset_size_y: 3.36
+    tp_reset_size_x: 3.36
+    tp_reset_size_y: 7.975
   point_debugger:
     enabled: true
 
@@ -150,15 +153,20 @@ presets:
       key_col_spread: 19
       key_row_padding: 19
 
-  key_diode: # 1N4148W: 1.4 x 3.85
+  key_diode: # 1N4148W: 1.7 x 3.85
     # Footprint Dimensions:
     # Full: 0.9 x 4.3
     # Pad: 0.9 x 1.2
+    1N4148W:
+      diode_size_x: 4.3
+      diode_size_y: 1.2
     single:
+      $extends: presets.key_diode.1N4148W
       diode_shift_x: 0
       diode_shift_y: 3.5
       diode_matrix_rotate: 180
     double:
+      $extends: presets.key_diode.1N4148W
       diode_shift_x: 7.375
       diode_shift_y: 0.5
       diode_matrix_rotate: 270

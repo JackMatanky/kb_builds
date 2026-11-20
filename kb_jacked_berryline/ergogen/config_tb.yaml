@@ -21,8 +21,9 @@ meta:
       - settings.reset
       - settings.battery_connector
       - settings.screw_mount
-      - settings.ffc_connector
-      - settings.trackpoint
+      - settings.vik_connector
+      # - settings.ffc_connector
+      # - settings.trackpoint
 
 # ---------------------------------------------- #
 #                    SETTINGS                    #
@@ -48,10 +49,8 @@ settings:
     key_tpad_x: key_size_x + 3(key_pad)
     key_tpad_y: key_size_y + 3(key_pad)
   key_diode:
-    $extends: presets.key_diode.single
-    # $extends: presets.key_diode.double
-    diode_size_x: 1.2 # Short Side
-    diode_size_y: 4.2 # Long Side
+    # $extends: presets.key_diode.single
+    $extends: presets.key_diode.double
     diode_size_xo: diode_size_x/2
     diode_size_yo: diode_size_y/2
     diode_smd_size_x: diode_size_x
@@ -95,6 +94,10 @@ settings:
     $extends: presets.screw_mount.m2
     # $extends: presets.screw_mount.m2_5
     # $extends: presets.screw_mount.m3
+  vik_connector:
+    $extends: presets.vik_connector.horizontal
+    # $extends: presets.vik_connector.horizonal_mini
+    # $extends: presets.vik_connector.vertical
   ffc_connector:
     $extends: presets.ffc_connector.molex_12p
   trackpoint:
@@ -112,9 +115,8 @@ settings:
 #                    PRESETS                     #
 # ---------------------------------------------- #
 presets:
-  # These presets give layout options.
-  # Select a preset in the `units` section below.
-  # The `pcb` section must also use the matching switch footprint.
+  # Choose each preset in the `settings` section.
+  # Make sure the `pcbs` switch footprint matches the key preset.
 
   # ---------------- Key Switch ---------------- #
   # size: distance between key centers
@@ -151,14 +153,22 @@ presets:
       key_col_spread: 19
       key_row_padding: 19
 
-  key_diode:
+  key_diode: # 1N4148W: 1.7 x 3.85
+    # Footprint Dimensions:
+    # Full: 0.9 x 4.3
+    # Pad: 0.9 x 1.2
+    1N4148W:
+      diode_size_x: 4.3
+      diode_size_y: 1.2
     single:
+      $extends: presets.key_diode.1N4148W
       diode_shift_x: 0
       diode_shift_y: 3.5
       diode_matrix_rotate: 180
     double:
-      diode_shift_x: 7.5
-      diode_shift_y: 1.0
+      $extends: presets.key_diode.1N4148W
+      diode_shift_x: 7.375
+      diode_shift_y: 0.5
       diode_matrix_rotate: 270
 
   mcu:
@@ -182,8 +192,14 @@ presets:
       oled_screen_size_y: 25.3 # 36 - (2.45 + 3.65) - (1.3 + 1.7 + 1.6)
       # Screen Offset From Center
       oled_screen_offset_x: 1.6
+      oled_screen_offset_xo: 0.5(oled_screen_offset_x)
       oled_screen_offset_top_y: 2.45 + 3.65 # = 6.1
       oled_screen_offset_bot_y: 1.3 + 1.7 + 1.6 # = 4.6
+      # Display Rotation Based on Pin Position
+      oled_rotate_bottom: 0
+      oled_rotate_top: 180
+      oled_rotate_left: 270
+      oled_rotate_right: 90
     ssd1306_091: # 0.91" 128x32 OLED: 38 x 12 x 2.6 (mm)
       oled_size_x: 12
       oled_size_y: 38
@@ -197,6 +213,7 @@ presets:
       oled_screen_size_y: 22.38 # 30.0 (full glass cutout)
       # Screen Offset From Center (Active Area margins on a 38x12 PCB)
       oled_screen_offset_x: 3.21 # (12 - 5.58) / 2
+      oled_screen_offset_xo: 0.5(oled_screen_offset_x)
       # Top: ~2.5 (mm) + 3.81 (mm) (PCB margin + glass bezel)
       oled_screen_offset_top_y: 6.31
       # Bottom: ~5.5 (mm) + 3.81 (mm) (PCB header area + glass bezel)
@@ -212,6 +229,7 @@ presets:
       oled_screen_size_y: 21.74 # 26.7 (full glass cutout)
       # Screen Offset From Center (Active Area margins on a 27.3x27.8 PCB)
       oled_screen_offset_x: 8.22 # (27.3 - 10.86) / 2
+      oled_screen_offset_xo: 0.5(oled_screen_offset_x)
       # Top: ~0.5mm (PCB margin) + ~1.53mm (glass bezel)
       oled_screen_offset_top_y: 2.03
       # Bottom: ~0.5mm (PCB margin) + ~3.53mm (ribbon bezel)
