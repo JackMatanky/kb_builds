@@ -23,7 +23,7 @@ meta:
       - settings.screw_mount
       - settings.vik_connector
       # - settings.ffc_connector
-      # - settings.trackpoint
+      - settings.trackpoint
 
 # ---------------------------------------------- #
 #                    SETTINGS                    #
@@ -836,7 +836,7 @@ outlines:
   _tp_key_hole:
     - what: circle
       where: [trackpoint]
-      radius: tp_hole_radius_stick
+      radius: tp_stick_hole_radius
   _trackpoint:
     - what: rectangle # TP Length
       size: [tp_mount_size_x, tp_size_y]

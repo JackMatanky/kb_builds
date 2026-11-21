@@ -839,7 +839,7 @@ outlines:
   _tp_key_hole:
     - what: circle
       where: [trackpoint]
-      radius: tp_hole_radius_stick
+      radius: tp_stick_hole_radius
   _trackpoint:
     - what: rectangle # TP Length
       size: [tp_mount_size_x, tp_size_y]
