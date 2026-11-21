@@ -1311,6 +1311,8 @@ pcbs.jacked_berryline:
         include_stabilizer_pad: false
         from: "{{column_net}}"
         to: "{{colrow}}"
+    # ---------- Column Chains (from) ---------- #
+    # from = strobe side. column_net feeds these chains.
     key_column_c1_c5_r1_r2_link_route:
       what: ceoloide/utility_router
       where: /r1/
@@ -1382,6 +1384,8 @@ pcbs.jacked_berryline:
       params:
         net: "{{column_net}}"
         route: "b(3.25, 5.875)(3.5, 36.0)(0.375, 42.0)"
+    # ------------ Row Chains (to) ------------ #
+    # to = read side. The key diode joins colrow to row_net.
     key_row_c2_c3_r1_r3_exit_route:
       what: ceoloide/utility_router
       where:
