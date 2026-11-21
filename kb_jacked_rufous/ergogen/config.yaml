@@ -1593,6 +1593,10 @@ pcbs.jacked_rufous:
         include_stabilizer_pad: false
         from: "{{from_net}}"
         to: "{{colrow}}"
+    # ------------- Drive Chains (from) ------------- #
+    # from = strobe side. Left links first, then right
+    # exits and links per band. Mirror twins sit per
+    # band, not one to one.
     # Rotated drive chains (B.Cu, pad 1 to pad 1)
     #   - Routed: every chain except the mirror chains for P3..P7
     #   - Ratsnest, route in KiCad: the mirror chains for P3..P7
@@ -1712,6 +1716,10 @@ pcbs.jacked_rufous:
             "b(-15.5, 34.25)(-16.375, 35.125)",
           ]
 
+    # ------------ Sense Chains (to) ------------- #
+    # to = read side. Shared diode exits, then column
+    # chains with left and right twins adjacent, then
+    # thumb.
     # Row-net routes (R1..R6). Every key is a chain member.
     key_to_diode_top_exit_route:
       what: ceoloide/utility_router
@@ -1913,6 +1921,7 @@ pcbs.jacked_rufous:
             "f(-11.75, -5.625)(-14.0, -2.75)",
             "f(-14.0, -2.75)(-17.75, -1.75)",
           ]
+    # ---------------- Node Buses ---------------- #
     # Node buses: each node chain to its array column
     #   - Front layer: the run ends on a via beside the column
     #   - Back layer: a short stub joins the anode
@@ -1993,6 +2002,8 @@ pcbs.jacked_rufous:
             "f(-11.75, -8.0)(-21.75, -29.375)v(-14.375, -36.375)",
           ]
 
+    # ------------- Thumb Drive Routes ------------- #
+    # Drive chains continued: thumb left and right.
     key_from_right_thumb_exit_route:
       what: ceoloide/utility_router
       where: /^mirror_thumb/
