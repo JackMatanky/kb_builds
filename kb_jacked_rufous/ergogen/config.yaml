@@ -531,14 +531,18 @@ units:
   # --------- Charlieplex Diode Array ---------- #
   diode_array_size_x: 1.6
   diode_array_size_y: 4.9
-  diode_array_pitch_x: diode_array_size_x + 5 # 6.6
-  diode_array_pitch_y: diode_array_size_y - diode_array_size_x # 3.3
-  diode_array_interrupt_shift_x: -(diode_array_size_x + 1) # -2.6
+  diode_array_row_pitch: diode_array_size_x + 5 # 6.6, r1 to r3 spacing after the transpose
+  diode_array_col_gap: diode_array_size_y - diode_array_size_x # 3.3, cp to int gap after the transpose
+  diode_array_int_shift_y: -(diode_array_size_x + 1) # -2.6, int sits outside cp
+  diode_array_rotate: -90 # transpose, rows run along +x on the board
+  diode_array_key_rotate: -diode_array_rotate # +90, point r returns to 0
+  diode_array_spread: -diode_array_col_gap # int column at local x -3.3
+  diode_array_padding: diode_array_row_pitch # 6.6 between r1, r2, r3
   # Left group R1-R3. The zone mirror makes the right group R6-R4.
   # The scrollwheel Edge.Cuts reaches x = 9.8, so the inner columns
   # (R3, R6) are 11 from center. The charlie diode is 0.6 clear.
   # The INT diodes are 2.6 outside the charlie diodes.
-  diode_array_shift_x: -2(diode_array_pitch_x) - 11 # R1 column
+  diode_array_shift_x: -2(diode_array_row_pitch) - 11 # R1 column, -24.2
   diode_array_shift_y: -22
 
   # ------------- PCB & Case Holes ------------- #
@@ -745,37 +749,45 @@ points.zones:
   #   - Each (from_net, to_net) pair is unique
   # Interrupt diode: Rn -> INT, outside its charlie diode.
   diode_array:
-    mirror:
-      ref: ref_top_center
-    key:
-      width: diode_array_size_x
-      height: diode_array_size_y
-      spread: diode_array_pitch_x
-      padding: diode_array_pitch_y
     anchor:
       ref: ref_top_center
       shift: [diode_array_shift_x, diode_array_shift_y]
+      rotate: diode_array_rotate
+    mirror.ref: ref_top_center
+    key:
+      width: diode_array_size_x
+      height: diode_array_size_y
+      spread: diode_array_spread
+      padding: diode_array_padding
+      adjust.rotate: diode_array_key_rotate
     rows:
-      charlie: {}
-      interrupt:
-        shift: [diode_array_interrupt_shift_x, 0]
-        to_net: INT
-    columns:
       r1:
-        key.from_net: R1
-        key.mirror.from_net: R4
-        rows.charlie.to_net: P6
-        rows.charlie.mirror.to_net: P2
+        from_net: R1
+        mirror.from_net: R4
       r2:
-        key.from_net: R2
-        key.mirror.from_net: R5
-        rows.charlie.to_net: P7
-        rows.charlie.mirror.to_net: P3
+        from_net: R2
+        mirror.from_net: R5
       r3:
-        key.from_net: R3
-        key.mirror.from_net: R6
-        rows.charlie.to_net: P1
-        rows.charlie.mirror.to_net: P5
+        from_net: R3
+        mirror.from_net: R6
+    columns:
+      cp:
+        rows:
+          r1:
+            to_net: P6
+            mirror.to_net: P2
+          r2:
+            to_net: P7
+            mirror.to_net: P3
+          r3:
+            to_net: P1
+            mirror.to_net: P5
+      int:
+        key.to_net: INT
+        rows:
+          r1:
+            # The shift applies once. r2 and r3 inherit it.
+            shift: [0, diode_array_int_shift_y]
 
   # ---------------- Components ---------------- #
   mcu:
@@ -2051,9 +2063,9 @@ pcbs.jacked_rufous:
 
     # The mirror points flip the sign of adjust.rotate, so the
     # mirror entries use the opposite angle to match the left side.
-    diode_charlie:
+    diode_cp:
       what: ceoloide/diode_tht_sod123
-      where: /^diode_array_.*_charlie$/
+      where: /^diode_array_cp_r[123]$/
       adjust.rotate: 90
       params:
         from: "{{from_net}}"
@@ -2061,9 +2073,9 @@ pcbs.jacked_rufous:
         side: "B"
         reversible: false
         include_tht: false
-    diode_charlie_mirror:
+    diode_cp_mirror:
       what: ceoloide/diode_tht_sod123
-      where: /^mirror_diode_array_.*_charlie$/
+      where: /^mirror_diode_array_cp_r[123]$/
       adjust.rotate: -90
       params:
         from: "{{from_net}}"
@@ -2071,9 +2083,9 @@ pcbs.jacked_rufous:
         side: "B"
         reversible: false
         include_tht: false
-    diode_interrupt:
+    diode_int:
       what: ceoloide/diode_tht_sod123
-      where: /^diode_array_.*_interrupt$/
+      where: /^diode_array_int_r[123]$/
       adjust.rotate: -90
       params:
         from: "{{from_net}}"
@@ -2081,9 +2093,9 @@ pcbs.jacked_rufous:
         side: "B"
         reversible: false
         include_tht: false
-    diode_interrupt_mirror:
+    diode_int_mirror:
       what: ceoloide/diode_tht_sod123
-      where: /^mirror_diode_array_.*_interrupt$/
+      where: /^mirror_diode_array_int_r[123]$/
       adjust.rotate: 90
       params:
         from: "{{from_net}}"
@@ -2095,13 +2107,13 @@ pcbs.jacked_rufous:
     # The INT diode is 2.6 outside the charlie diode.
     diode_array_anode_route:
       what: ceoloide/utility_router
-      where: /^diode_array_.*_charlie$/
+      where: /^diode_array_cp_r[123]$/
       params:
         net: "{{from_net}}"
         route: "b(0, -1.65)(-2.6, -1.65)"
     diode_array_anode_mirror_route:
       what: ceoloide/utility_router
-      where: /^mirror_diode_array_.*_charlie$/
+      where: /^mirror_diode_array_cp_r[123]$/
       params:
         net: "{{from_net}}"
         route: "b(0, -1.65)(2.6, -1.65)"
@@ -2109,19 +2121,19 @@ pcbs.jacked_rufous:
     # arrive from below and end here.
     diode_array_from_net_int_via_route:
       what: ceoloide/utility_router
-      where: /^(mirror_)?diode_array_.*_interrupt$/
+      where: /^(mirror_)?diode_array_int_r[123]$/
       params:
         net: "{{from_net}}"
         route: "b(0, 1.65)(0, 2.65)v"
     diode_array_to_net_int_via_route:
       what: ceoloide/utility_router
-      where: /^diode_array_.*_interrupt$/
+      where: /^diode_array_int_r[123]$/
       params:
         net: "{{to_net}}"
         route: "b(2.6, 4.95)(2.6, 5.95)v"
     diode_array_to_net_int_via_mirror_route:
       what: ceoloide/utility_router
-      where: /^mirror_diode_array_.*_interrupt$/
+      where: /^mirror_diode_array_int_r[123]$/
       params:
         net: "{{to_net}}"
         route: "b(-2.6, 4.95)(-2.6, 5.95)v"
@@ -2129,14 +2141,14 @@ pcbs.jacked_rufous:
     diode_array_int_bus_route:
       what: ceoloide/utility_router
       where:
-        - /^diode_array_r[12]_interrupt$/
-        - /^mirror_diode_array_r[23]_interrupt$/
+        - /^diode_array_int_r[12]$/
+        - /^mirror_diode_array_int_r[23]$/
       params:
         net: "{{to_net}}"
-        route: "b(0, -1.65)(6.6, -1.65)" # 6.6 is diode_array_pitch_x
+        route: "b(0, -1.65)(6.6, -1.65)" # 6.6 is diode_array_row_pitch
     diode_array_int_gap_route:
       what: ceoloide/utility_router
-      where: /^diode_array_r3_interrupt$/ # bridges the scrollwheel gap
+      where: /^diode_array_int_r3$/ # bridges the scrollwheel gap
       params:
         net: "{{to_net}}"
         # Runs 0.35 higher to clear the scrollwheel diode pads. 27.2 = 2(11 + 2.6)
@@ -2145,7 +2157,7 @@ pcbs.jacked_rufous:
     # route INT to pad 8 by hand.
     diode_array_int_mcu_route:
       what: ceoloide/utility_router
-      where: /^mirror_diode_array_r3_interrupt$/ # R6, inner right
+      where: /^mirror_diode_array_int_r3$/ # R6, inner right
       params:
         net: "{{INT}}"
         route: "b(-6.9, -2.0)(-6.9, -6.0)v(-5.5, -6.0)"
