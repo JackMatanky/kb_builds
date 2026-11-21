@@ -1913,22 +1913,6 @@ pcbs.jacked_rufous:
             "f(-11.75, -5.625)(-14.0, -2.75)",
             "f(-14.0, -2.75)(-17.75, -1.75)",
           ]
-    key_to_right_thumb_out_link_route:
-      what: ceoloide/utility_router
-      where:
-        - /^thumb_out/
-        - /mirror_thumb_in/
-      params:
-        net: "{{to_net}}"
-        routes:
-          [
-            "f(2.625, -3.5)(7.5, -4.625)",
-            "f(7.5, -4.625)(10.0, -6.0)",
-            "f(10.0, -6.0)(11.75, -5.625)",
-            "f(11.75, -5.625)(14.0, -2.75)",
-            "f(14.0, -2.75)(17.75, -1.75)",
-          ]
-
     # Node buses: each node chain to its array column
     #   - Front layer: the run ends on a via beside the column
     #   - Back layer: a short stub joins the anode
