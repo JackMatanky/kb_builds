@@ -769,9 +769,9 @@ outlines:
 
   # -------------------- VIK ------------------- #
   _vik:
-    - what: rectangle
-      size: [vik_size_x, vik_size_y]
+    - what: conn_ffc_vik_kb_12p
       where: vik
+      model: hm
 
   # -------------- Mounting Holes -------------- #
   _holes_screw:
