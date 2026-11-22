@@ -23,7 +23,7 @@ meta:
       - settings.screw_mount
       - settings.vik_connector
       # - settings.ffc_connector
-      - settings.trackpoint
+      # - settings.trackpoint
 
 # ---------------------------------------------- #
 #                    SETTINGS                    #
@@ -51,8 +51,8 @@ settings:
   key_diode:
     # $extends: presets.key_diode.single
     $extends: presets.key_diode.double
-    diode_size_xo: diode_size_x/2
-    diode_size_yo: diode_size_y/2
+    diode_size_xo: 0.5(diode_size_x)
+    diode_size_yo: 0.5(diode_size_y)
     diode_smd_size_x: diode_size_x
     diode_smd_size_y: 0.9
   mcu:
@@ -98,6 +98,8 @@ settings:
     $extends: presets.vik_connector.horizontal
     # $extends: presets.vik_connector.horizonal_mini
     # $extends: presets.vik_connector.vertical
+    vik_size_xo: 0.5(vik_size_x)
+    vik_size_yo: 0.5(vik_size_y)
   ffc_connector:
     $extends: presets.ffc_connector.molex_12p
   trackpoint:
@@ -106,8 +108,8 @@ settings:
     tp_size_yo: 0.5(tp_size_y)
     tp_mount_size_xo: 0.5(tp_mount_size_x)
     tp_mount_size_yo: 0.5(tp_mount_size_y)
-    tp_reset_size_x: 7.975
-    tp_reset_size_y: 3.36
+    tp_reset_size_x: 3.36
+    tp_reset_size_y: 7.975
   point_debugger:
     enabled: true
 
@@ -119,9 +121,15 @@ presets:
   # Make sure the `pcbs` switch footprint matches the key preset.
 
   # ---------------- Key Switch ---------------- #
-  # size: distance between key centers
-  # column spread: horizontal distance between keys (default: 19)
-  # row padding: vertical distance between keys (default: 19)
+  # size:    Distance between key centers
+  # stagger: Cumulative vertical offset from the previous column.
+  #          Default: `0` (`$default_stagger`).
+  # spread:  Horizontal distance between adjacent columns.
+  #          Default: `u` = 19 (`$default_spread`).
+  # splay:   Column rotation around `origin`.
+  #          Default: `0` (`$default_splay`); origin: `[0, 0]`.
+  # padding: Vertical distance between adjacent rows.
+  #          Default: `u` = 19 (`$default_padding`).
   # switch cutout: size of the PCB hole for the switch
   #                (cherry, choc v2: 14, choc v1: 13.8)
   # keycap: size of the keycap (cherry: 18 x 18, choc: 17.5 x 16.5)
@@ -312,6 +320,7 @@ presets:
       tp_mount_size_y: 5
       tp_hex_diag_size: 3.5
       tp_hex_side_size: 6
+      tp_hex_side_size_o: 0.5(tp_hex_side_size)
       tp_hex_size_y: 2(tp_hex_diag_size) + tp_hex_side_size
       tp_hex_size_yo: 0.5(tp_hex_size_y)
       tp_stick_hole_radius: 2.1
@@ -415,8 +424,8 @@ units:
   power_rotate: power_rotate_down
 
   # --------------- Reset Switch --------------- #
-  reset_shift_x: reset_size_y - key_size_xo # power_size_y
-  reset_shift_y: key_size_yo # -(29 + reset_size_y)
+  reset_shift_x: 0
+  reset_shift_y: key_size_yo
   reset_rotate: reset_rotate_up
 
   # ---------- JST Battery Connector ----------- #
@@ -426,28 +435,14 @@ units:
   bat_sec_shift_y: -(bat_main_size_yo + bat_sec_size_yo)
   bat_rotate: 270
 
-  # ---------------- Trackpoint ---------------- #
-  tp_shift_x: 1.9 # mirrored from the unibody right-half value (-2.5)
-  tp_shift_y: 0.75
-  tp_rotate: 0
-
-  # TP Reset Circuit
-  tp_reset_shift_x: mcu_size_x
-  tp_reset_shift_y: mcu_size_y/3
-  tp_reset_rotate: 180
-
-  # TP FFC connector (Molex 2005280120)
-  tp_ffc_size_x: 18
-  tp_ffc_size_y: 5.3
-  tp_ffc_shift_x: 0
-  tp_ffc_shift_y: -mcu_size_y
-  tp_ffc_rotate: 0 # connector +y (ribbon side) must face the stick
+  # ------------------- VIK -------------------- #
+  vik_shift_x: 0
+  vik_shift_y: -(key_size_yo + vik_size_yo)
+  vik_rotate: 0
 
   # ------------- PCB & Case Holes ------------- #
   hole_key_shift: key_size_yo + hole_radius_mount
   hole_thumb_shift: 18.5/4 #9.25
-  hole_tp_shift_x: 0
-  hole_tp_shift_y: (tp_size_yo - hole_radius_mount)
 
   # -------------- Board Outline --------------- #
   # >>> Unibody Bridge <<<
@@ -650,36 +645,15 @@ points.zones:
       ref: bat_main
       shift: [bat_sec_shift_x, bat_sec_shift_y]
 
-  trackpoint:
+  vik:
     key:
       tags: part
-      width: tp_size_x
-      height: tp_size_y
+      width: vik_size_x
+      height: vik_size_y
     anchor:
-      aggregate.parts:
-        - ref: matrix_c5_r1
-        - ref: matrix_c4_r1
-        - ref: matrix_c4_r2
-      shift: [tp_shift_x, tp_shift_y]
-      rotate: tp_rotate
-  trackpoint_reset:
-    key:
-      tags: part
-      width: tp_reset_size_x
-      height: tp_reset_size_y
-    anchor:
-      ref: mcu
-      shift: [tp_reset_shift_x, tp_reset_shift_y]
-      rotate: tp_reset_rotate
-  trackpoint_ffc:
-    key:
-      tags: part
-      width: tp_ffc_size_x
-      height: tp_ffc_size_y
-    anchor:
-      ref: mcu
-      shift: [tp_ffc_shift_x, tp_ffc_shift_y]
-      rotate: tp_ffc_rotate
+      ref: matrix_c3_r3
+      shift: [vik_shift_x, vik_shift_y]
+      rotate: vik_rotate
 
   # -------------- Mounting Holes -------------- #
   hole_top_left:
@@ -703,25 +677,25 @@ points.zones:
         - ref: thumb_in
       shift: [0, hole_thumb_shift]
 
-  hole_tp_stick:
-    key: &tp_hole
-      tags: tp_hole
-      width: hole_size
-      height: hole_size
-    anchor:
-      ref: trackpoint
-  hole_tp_top:
-    key:
-      <<: *tp_hole
-    anchor:
-      ref: trackpoint
-      shift: [hole_tp_shift_x, hole_tp_shift_y]
-  hole_tp_bot:
-    key:
-      <<: *tp_hole
-    anchor:
-      ref: trackpoint
-      shift: [hole_tp_shift_x, -hole_tp_shift_y]
+  # hole_tp_stick:
+  #   key: &tp_hole
+  #     tags: tp_hole
+  #     width: hole_size
+  #     height: hole_size
+  #   anchor:
+  #     ref: trackpoint
+  # hole_tp_top:
+  #   key:
+  #     <<: *tp_hole
+  #   anchor:
+  #     ref: trackpoint
+  #     shift: [hole_tp_shift_x, hole_tp_shift_y]
+  # hole_tp_bot:
+  #   key:
+  #     <<: *tp_hole
+  #   anchor:
+  #     ref: trackpoint
+  #     shift: [hole_tp_shift_x, -hole_tp_shift_y]
 
 # ---------------------------------------------- #
 #                    OUTLINES                    #
@@ -755,32 +729,32 @@ outlines:
   # MCU
   _mcu:
     - what: rectangle
-      where: [mcu]
+      where: mcu
       size: [mcu_size_x, mcu_size_y]
       fillet: 1
     - what: rectangle # USB C Connector
-      where: [mcu]
+      where: mcu
       size: [mcu_usb_conn_size_x, mcu_usb_conn_size_y]
       fillet: 0.1
       operation: stack
       adjust:
-        shift: [0, mcu_size_yo - mcu_usb_conn_size_y/2 + 0.7]
+        shift: [0, mcu_size_yo - mcu_usb_conn_size_yo + 0.7]
 
   # OLED Display
   _oled:
     - what: rectangle
-      where: [oled]
+      where: oled
       size: [oled_size_x, oled_size_y]
       fillet: 0.5
     - what: rectangle
-      where: [oled]
+      where: oled
       size: [oled_jumper_x, oled_jumper_y]
       operation: stack
       fillet: 0.1
       adjust.shift: [0, oled_jumper_shift_y]
   _oled_screen:
     - what: rectangle
-      where: [oled_screen]
+      where: oled_screen
       size: [oled_screen_size_x, oled_screen_size_y]
 
   # MCU-OLED Cluster
@@ -799,9 +773,9 @@ outlines:
   _power:
     - what: rectangle
       size: [power_size_x, power_size_y]
-      where: [power]
+      where: power
     - what: rectangle # Toggle Switch
-      where: [power]
+      where: power
       size: [1.25, 1.5]
       adjust.shift: [power_size_xo, 0]
 
@@ -809,83 +783,35 @@ outlines:
   _reset:
     - what: rectangle
       size: [reset_size_x, reset_size_y]
-      where: [reset]
+      where: reset
 
   # JST Battery Connector
   _jst:
     - what: rectangle
       size: [bat_size_x, bat_main_size_y]
-      where: [bat_main]
+      where: bat_main
     - what: rectangle
       size: [bat_size_x, bat_sec_size_y]
-      where: [bat_sec]
+      where: bat_sec
 
-  # ---------------- Trackpoint ---------------- #
-  _tp_holes_mount:
-    - what: circle
-      where: /hole_tp_(top|bot)$/
-      radius: hole_radius_screw
-    - what: circle
-      where: /hole_tp_(top|bot)$/
-      radius: hole_radius_mount
-      operation: stack
-  _tp_stick_hole:
-    - what: circle
-      where: [trackpoint]
-      radius: hole_radius_mount
-  _tp_key_hole:
-    - what: circle
-      where: [trackpoint]
-      radius: tp_stick_hole_radius
-  _trackpoint:
-    - what: rectangle # TP Length
-      size: [tp_mount_size_x, tp_size_y]
-      where: [trackpoint]
-    - what: polygon
-      points:
-        - ref: trackpoint # Right of top mount
-          shift: [tp_mount_size_xo, tp_hex_size_yo]
-        - ref: trackpoint
-          shift: [tp_size_xo, (tp_hex_side_size)/2]
-        - ref: trackpoint # Right of tp hole
-          shift: [tp_size_xo, -(tp_hex_side_size)/2]
-        - ref: trackpoint
-          shift: [tp_mount_size_xo, -tp_hex_size_yo]
-        - ref: trackpoint # Left of bottom mount
-          shift: [-tp_mount_size_xo, -tp_hex_size_yo]
-        - ref: trackpoint
-          shift: [-(tp_size_xo), -(tp_hex_side_size)/2]
-        - ref: trackpoint # Left of tp hole
-          shift: [-(tp_size_xo), (tp_hex_side_size)/2]
-        - ref: trackpoint
-          shift: [-tp_mount_size_xo, tp_hex_size_yo]
-    - name: _tp_stick_hole
-      operation: stack
-    - name: _tp_key_hole
-      operation: stack
-    - name: _tp_holes_mount
-      operation: stack
-
-  _trackpoint_reset:
-    - what: rectangle # TP Length
-      size: [tp_reset_size_x, tp_reset_size_y]
-      where: [trackpoint_reset]
-    - what: rectangle # TP FFC connector
-      size: [tp_ffc_size_x, tp_ffc_size_y]
-      where: [trackpoint_ffc]
+  # -------------------- VIK ------------------- #
+  _vik:
+    - what: rectangle
+      size: [vik_size_x, vik_size_y]
+      where: vik
 
   # -------------- Mounting Holes -------------- #
   _holes_screw:
     - what: circle
-      where: [hole]
+      where: hole
       radius: hole_radius_screw
   _holes_standoff:
     - what: circle
-      where: [hole]
+      where: hole
       radius: hole_radius_standoff
   _holes_mount:
     - what: circle
-      where: [hole]
+      where: hole
       radius: hole_radius_mount
     - operation: stack
       name: _holes_screw
@@ -903,14 +829,14 @@ outlines:
   # _center_rect:
   #   - what: rectangle
   #     where:
-  #       ref: [mcu]
+  #       ref: mcu
   #       shift: [0, -top_rect_shift_y + 2.0]
   #     size: [3.25(key_size_x), mcu_size_y + 2(top_rect_shift_y)]
 
   # _center_rect_dp:
   #   - what: rectangle
   #     where:
-  #       ref: [mcu]
+  #       ref: mcu
   #       shift: [0, -top_rect_shift_y + 2.0]
   #     size: [3.25(key_size_x) + 2(key_pad), mcu_size_y + 2.25(top_rect_shift_y)]
 
@@ -968,15 +894,13 @@ outlines:
       operation: stack
     - name: _reset
       operation: stack
-    - name: _trackpoint
-      operation: stack
-    - name: _trackpoint_reset
+    - name: _vik
       operation: stack
   _mount_holes:
     - operation: stack
       name: _holes_mount
-    - operation: stack
-      name: _tp_stick_hole
+    # - operation: stack
+    #   name: _tp_stick_hole
 
   # Rufous
   demo_switches:
@@ -1003,8 +927,6 @@ outlines:
     - operation: subtract
       name: _holes_screw
     - operation: subtract
-      name: _tp_stick_hole
-    - operation: subtract
       name: _oled_screen
 
   plate_opening:
@@ -1027,11 +949,8 @@ pcbs.jacked_berryline:
   footprints:
     # ------------------ MCU ------------------- #
     mcu:
-      what: mcu_xiao_nrf52840_plus
+      what: kb_footprints/ergogen/mcu_xiao_nrf52840_plus
       where: mcu
-      # the footprint origin is the pad-row centre,
-      # 0.075 mm off the old xiao_plus origin
-      adjust.shift: [0, -0.075]
       params:
         reversible: true
 
@@ -1090,9 +1009,20 @@ pcbs.jacked_berryline:
         CS: CS # DPE
 
     # -------------- Power Switch -------------- #
+    power:
+      what: ceoloide/power_switch_smd_side
+      where: power
+      params:
+        from: pos
+        to: RAW
+        side: F
+        reversible: true
+        invert_behavior: false
+        include_silkscreen: true
+        include_courtyard: false
     power_pos_route: &power_route
       what: ceoloide/utility_router
-      where: [power]
+      where: power
       params:
         net: pos
         route: "f(-1.75, 2.25)(-0.65, 2.25)v(-1.75, 2.25)"
@@ -1105,7 +1035,7 @@ pcbs.jacked_berryline:
     # -------------- Reset Button -------------- #
     reset:
       what: ceoloide/reset_switch_smd_side #switch_reset
-      where: [reset]
+      where: reset
       params:
         from: GND
         to: RST
@@ -1115,7 +1045,7 @@ pcbs.jacked_berryline:
         include_courtyard: false
     reset_rst_route: &reset_route
       what: ceoloide/utility_router
-      where: [reset]
+      where: reset
       params:
         net: RST
         routes:
@@ -1136,7 +1066,7 @@ pcbs.jacked_berryline:
     # --------- JST Battery Connector ---------- #
     bat_connector:
       what: ceoloide/battery_connector_jst_ph_2
-      where: [bat_main]
+      where: bat_main
       params:
         reversible: true
         include_traces: true
@@ -1148,7 +1078,7 @@ pcbs.jacked_berryline:
         BAT_N: GND
     bat_pos_route: &bat_route
       what: ceoloide/utility_router
-      where: [bat_main]
+      where: bat_main
       params:
         net: pos
         route: "f(-1.0, 2.82)(0, 3.7)v(1.0, 2.82)"
@@ -1156,8 +1086,7 @@ pcbs.jacked_berryline:
       <<: *bat_route
       params:
         net: GND
-        routes:
-          ["b(-1.0, 2.82)(0, 1.5)(0, -1.25)v", "f(0, -1.25)(0, 1.5)(1.0, 2.82)"]
+        route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
 
     # -------------- Scrollwheel --------------- #
     # scrollwheel:
@@ -1175,100 +1104,28 @@ pcbs.jacked_berryline:
     #     C: SW2
     #     D: ''
 
-    # --------------- Trackpoint --------------- #
-    tp_stick:
-      what: trackpoint_mount # trackpoint_stick
-      where:
-        ref: trackpoint
-        rotate: 180
+    # ------------------- VIK -------------------- #
+    vik:
+      what: kb_footprints/ergogen/conn_ffc_vik_kb_12p
+      where: vik
       params:
         side: F
-        model: t460s
-        # reversible: false
-        include_mounting_holes: false
-        # include_pads: false # the FFC connector carries the signals now
-
-    tp_ffc:
-      what: conn_ffc_molex_12p
-      where: trackpoint_ffc
-      params:
-        side: F # fingers face the PCB (bottom contact); confirm with the ribbon
-        reversible: false
-        pin_1: VCC
-        pin_2: TPD
-        pin_3: TPR
-        pin_7: GND
-        pin_8: TPC
-
-    tp_reset:
-      what: trackpoint_reset
-      where: trackpoint_reset
-      params:
-        side: F
+        model: hm
         reversible: true
-        components: 4
-        p_1: GND
-        p_2: TPR
-        p_3: VCC
-        p_4: TPR
-        p_5: VCC
-        p_6: TPD
-        p_7: VCC
-        p_8: TPC
-
-    # tp_reset_circuit:
-    #   what: infused-kim/smd_0805
-    #   where: trackpoint_reset
-    #   params:
-    #     reverse: false
-    #     space: 1
-    #     mirror: true
-    #     label_at_bottom: true
-    #     swap_pad_direction: true
-    #     components: 4
-
-    #     # TP clock pull up resistor 4.7k
-    #     net_1_from: TPC
-    #     net_1_to: VCC
-    #     label_1: TCR
-
-    #     # TP Reset circuit resistor 100k
-    #     net_2_from: TPR
-    #     net_2_to: GND
-    #     label_2: TRR
-
-    #     # TP Reset circuit capacitor 2.2uF
-    #     net_3_from: TPR
-    #     net_3_to: VCC
-    #     label_3: TRC
-
-    #     # TP data pull up resistor 4.7k
-    #     net_4_from: TPD
-    #     net_4_to: VCC
-    #     label_4: TDR
-
-    # tp_pads:
-    #   what: infused-kim/pads
-    #   where: trackpoint_pads
-    #   params:
-    #     reverse: false
-    #     width: 1
-    #     height: 2
-    #     space: 1
-    #     pads: 5
-
-    #     net_1: TPC
-    #     net_2: GND
-    #     net_3: TPR
-    #     net_4: TPD
-    #     net_5: VCC
-
-    #     label_1: SCL
-    #     label_2: GND
-    #     label_3: RST
-    #     label_4: SDA
-    #     label_5: VCC
-    #     label_at_bottom: true
+        include_traces_vias: true
+        V3_3: VCC
+        GND: GND
+        SDA: SDA
+        SCL: SCL
+        RGB: ""
+        V5: RAW
+        GP_AD1: ""
+        MOSI: MOSI
+        GP_AD2: ""
+        CS: CS
+        MISO: MISO
+        SCLK: SCK
+        shield: GND
 
     # -------------- Key Switches -------------- #
     key_switch:
@@ -1465,7 +1322,7 @@ pcbs.jacked_berryline:
         side: B
     diode_f_tnet_via_route: &diode_route
       what: ceoloide/utility_router
-      where: [key]
+      where: key
       params:
         net: "{{to_net}}"
         route: "f(7.5, -3.0)(7.5, -4.0)v"
@@ -1493,7 +1350,7 @@ pcbs.jacked_berryline:
     # ------------- M2 Screw Holes ------------- #
     holes_mount:
       what: ceoloide/mounting_hole_plated
-      where: [hole]
+      where: hole
       #include_courtyard: false
 
     # -------------- Trace Routes -------------- #

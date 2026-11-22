@@ -98,6 +98,8 @@ settings:
     # $extends: presets.vik_connector.horizontal
     # $extends: presets.vik_connector.horizonal_mini
     # $extends: presets.vik_connector.vertical
+    vik_size_xo: 0.5(vik_size_x)
+    vik_size_yo: 0.5(vik_size_y)
   ffc_connector:
     $extends: presets.ffc_connector.molex_12p
   trackpoint:
@@ -318,6 +320,7 @@ presets:
       tp_mount_size_y: 5
       tp_hex_diag_size: 3.5
       tp_hex_side_size: 6
+      tp_hex_side_size_o: 0.5(tp_hex_side_size)
       tp_hex_size_y: 2(tp_hex_diag_size) + tp_hex_side_size
       tp_hex_size_yo: 0.5(tp_hex_size_y)
       tp_stick_hole_radius: 2.1
@@ -372,6 +375,7 @@ units:
   mirror_shift_o: 0.5(mirror_shift)
   mirror_angle: 22
   mirror_distance: 2.25(key_size_x) # 40.5 for Choc (first design: 23)
+  mirror_distance_o: 0.5(mirror_distance)
 
   # ----------- Key Switch Positions ----------- #
   key_rotate: 180
@@ -449,7 +453,7 @@ units:
   #   chord_y    = bottom_drop + dy
   arc_corner_dx: key_pad_xo arc_thumb_in_cos + key_pad_yo arc_thumb_in_sin
   arc_corner_dy: key_pad_xo arc_thumb_in_sin - key_pad_yo arc_thumb_in_cos
-  arc_half_chord: arc_axis_x - arc_thumb_in_x + mirror_distance/2 - arc_corner_dx
+  arc_half_chord: arc_axis_x - arc_thumb_in_x + mirror_distance_o - arc_corner_dx
   arc_chord_y: ref_bottom_drop + arc_corner_dy
 
   # Arch: a circle through both corners. The sagitta s is the height of the
@@ -477,7 +481,7 @@ units:
   bridge_top_y: arc_top_center_y + bridge_top_rise * key_size_y
   bridge_size_x: 2(arc_half_chord)
   bridge_size_y: bridge_top_y - arc_chord_y
-  bridge_shift_y: (arc_chord_y + bridge_top_y)/2
+  bridge_shift_y: 0.5(arc_chord_y + bridge_top_y)
 
   # -------------------------------------------- #
   #                  Components                  #
@@ -1102,17 +1106,17 @@ outlines:
         - ref: trackpoint # Right of top mount
           shift: [tp_mount_size_xo, tp_hex_size_yo]
         - ref: trackpoint
-          shift: [tp_size_xo, (tp_hex_side_size)/2]
+          shift: [tp_size_xo, tp_hex_side_size_o]
         - ref: trackpoint # Right of tp hole
-          shift: [tp_size_xo, -(tp_hex_side_size)/2]
+          shift: [tp_size_xo, -tp_hex_side_size_o]
         - ref: trackpoint
           shift: [tp_mount_size_xo, -tp_hex_size_yo]
         - ref: trackpoint # Left of bottom mount
           shift: [-tp_mount_size_xo, -tp_hex_size_yo]
         - ref: trackpoint
-          shift: [-(tp_size_xo), -(tp_hex_side_size)/2]
+          shift: [-(tp_size_xo), -tp_hex_side_size_o]
         - ref: trackpoint # Left of tp hole
-          shift: [-(tp_size_xo), (tp_hex_side_size)/2]
+          shift: [-(tp_size_xo), tp_hex_side_size_o]
         - ref: trackpoint
           shift: [-tp_mount_size_xo, tp_hex_size_yo]
     - name: _tp_stick_hole
@@ -1585,9 +1589,7 @@ pcbs.jacked_rufous:
     # Bottom Pad: (±3.275, -5.95)
     key_switch:
       what: ceoloide/switch_choc_v1_v2
-      where:
-        - /matrix_/
-        - /thumb_(in|out)/
+      where: key
       adjust.rotate: key_rotate
       params:
         include_stabilizer_pad: false
@@ -1600,15 +1602,11 @@ pcbs.jacked_rufous:
     # Rotated drive chains (B.Cu, pad 1 to pad 1)
     #   - Routed: every chain except the mirror chains for P3..P7
     #   - Ratsnest, route in KiCad: the mirror chains for P3..P7
-    key_fnet_src_r1_route:
+    key_fnet_src_route:
       what: ceoloide/utility_router
-      where: /^matrix_c[1-5]_r1/
-      params:
-        net: "{{from_net}}"
-        route: "b(3.275, 5.95)(3.275, 22.875)"
-    key_fnet_src_r2_route:
-      what: ceoloide/utility_router
-      where: /^matrix_c[2-4]_r2/
+      where:
+        - /^matrix_c[1-5]_r1/
+        - /^matrix_c[2-4]_r2/
       params:
         net: "{{from_net}}"
         route: "b(3.275, 5.95)(3.275, 22.875)"
