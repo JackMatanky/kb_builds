@@ -1049,7 +1049,7 @@ outlines:
 
   # JST Battery Connector
   _jst:
-    - what: battery_connector_jst_ph_2
+    - what: jstph
       where: bat_main
 
   # ---------------- Trackpoint ---------------- #
