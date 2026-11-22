@@ -4,7 +4,7 @@ node = "26"
 # ergogen v4.3.0 is a branch upstream (no tags, not on npm), so pin the SHA.
 # The upstream package has no bin dir; postinstall installs the runtime
 # dependencies and links src/cli.js as bin/ergogen.
-"http:ergogen" = { version = "37bcf42", url = "https://github.com/ceoloide/ergogen/archive/37bcf42b621d217a92aceb7e51a310fd898fb7b8.tar.gz", strip_components = 1, postinstall = "cd \"$MISE_TOOL_INSTALL_PATH\" && mise exec node@26 -- npm install --omit=dev --no-audit --no-fund --silent && mkdir -p bin && ln -sf ../src/cli.js bin/ergogen && chmod +x src/cli.js", bin_path = "bin" }
+"http:ergogen" = { version = "69ac799", url = "https://github.com/ceoloide/ergogen/archive/69ac799666db13ad0a95a13931066f1d779fc281.tar.gz", strip_components = 1, postinstall = "cd \"$MISE_TOOL_INSTALL_PATH\" && mise exec node@26 -- npm install --omit=dev --no-audit --no-fund --silent && mkdir -p bin && ln -sf ../src/cli.js bin/ergogen && chmod +x src/cli.js", bin_path = "bin" }
 "http:ceoloide" = { version = "36a24f5", url = "https://github.com/ceoloide/ergogen-footprints/archive/36a24f5d90f867e6a501a1e52b777bc3bb6942d1.tar.gz", strip_components = 1 }
 
 [env]
