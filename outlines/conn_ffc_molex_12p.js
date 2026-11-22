@@ -1,7 +1,28 @@
+"use strict";
+
 const m = require("makerjs");
 
-// Molex 200528-0120 12-pin 1.0 mm FFC/FPC connector outline (18 x 5.3 mm housing + mounting tabs + pin 1 marker).
-// Coordinates match conn_ffc_molex_12p.js with Y negated for Maker.js (+Y up).
+/**
+ * Molex 200528-0120 12-pin 1.0 mm FFC/FPC connector outline.
+ *
+ * Footprint: conn_ffc_molex_12p.js (Y negated for Maker.js +Y up)
+ * Origin:    Connector housing center; +Y toward the FFC ribbon entry
+ *
+ * Parameters (YAML):
+ * None. Any extra key throws an error.
+ *
+ * Output Geometry:
+ * - 18.0 x 5.3 mm housing rectangle, left/right 2.0 x 1.3 mm mounting tabs,
+ *   and pin 1 triangle marker
+ *
+ * Example:
+ * ```yaml
+ * outlines:
+ *   _trackpoint_ffc:
+ *     - what: conn_ffc_molex_12p
+ *       where: trackpoint_ffc
+ * ```
+ */
 module.exports = (config, name, points, outlines, units) => {
   for (const key of Object.keys(config)) {
     throw new Error(`Unexpected key "${key}" in ${name}!`);
@@ -26,13 +47,10 @@ module.exports = (config, name, points, outlines, units) => {
   ]);
 
   const shape = { models: { housing, tab_left, tab_right, pin1 } };
+  const bbox = m.measure.modelExtents(shape);
 
   return [
-    () => {
-      const placed = m.model.clone(shape);
-      const bbox = m.measure.modelExtents(placed);
-      return [placed, { low: bbox.low, high: bbox.high }];
-    },
+    () => [m.model.clone(shape), { low: [...bbox.low], high: [...bbox.high] }],
     units,
   ];
 };

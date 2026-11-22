@@ -1,17 +1,37 @@
+"use strict";
+
 const m = require("makerjs");
 
-// Lenovo ThinkPad TrackPoint controller PCB outline.
-// Coordinates match trackpoint_mount.js (t460s) with Y negated for Maker.js (+Y up).
+/**
+ * Lenovo ThinkPad TrackPoint controller PCB outline.
+ *
+ * Footprint: trackpoint_mount.js (t460s, Y negated for Maker.js +Y up)
+ * Origin:    TrackPoint stick center (controller PCB sits to +X)
+ *
+ * Parameters (YAML):
+ * None. Any extra key throws an error.
+ *
+ * Output Geometry:
+ * - Closed perimeter of the L-shaped `t460s` TrackPoint controller PCB
+ *
+ * Example:
+ * ```yaml
+ * outlines:
+ *   _tp_board:
+ *     - what: tp_board
+ *       where: trackpoint
+ * ```
+ */
 const BOARD_SEGMENTS = [
-  [38.25, 12.25, 22.25, 12.25],
-  [22.25, 2.75, 22.25, 12.25],
-  [22.25, -2.75, 22.25, 2.75],
-  [22.25, 2.75, 6.25, 2.75],
-  [22.25, -2.75, 6.25, -2.75],
-  [38.25, -22.25, 38.25, 12.25],
-  [38.25, -22.25, 22.25, -22.25],
-  [22.25, -22.25, 22.25, -2.75],
-  [6.25, -2.75, 6.25, 2.75],
+  { from: [38.25, 12.25], to: [22.25, 12.25] },
+  { from: [22.25, 2.75], to: [22.25, 12.25] },
+  { from: [22.25, -2.75], to: [22.25, 2.75] },
+  { from: [22.25, 2.75], to: [6.25, 2.75] },
+  { from: [22.25, -2.75], to: [6.25, -2.75] },
+  { from: [38.25, -22.25], to: [38.25, 12.25] },
+  { from: [38.25, -22.25], to: [22.25, -22.25] },
+  { from: [22.25, -22.25], to: [22.25, -2.75] },
+  { from: [6.25, -2.75], to: [6.25, 2.75] },
 ];
 
 module.exports = (config, name, points, outlines, units) => {
@@ -19,18 +39,17 @@ module.exports = (config, name, points, outlines, units) => {
     throw new Error(`Unexpected key "${key}" in ${name}!`);
   }
 
-  const paths = {};
-  BOARD_SEGMENTS.forEach((s, i) => {
-    paths[`s${i}`] = new m.paths.Line([s[0], -s[1]], [s[2], -s[3]]);
-  });
+  const paths = Object.fromEntries(
+    BOARD_SEGMENTS.map(({ from: [x1, y1], to: [x2, y2] }, i) => [
+      `s${i}`,
+      new m.paths.Line([x1, -y1], [x2, -y2]),
+    ]),
+  );
   const shape = { paths };
+  const bbox = m.measure.modelExtents(shape);
 
   return [
-    () => {
-      const placed = m.model.clone(shape);
-      const bbox = m.measure.modelExtents(placed);
-      return [placed, { low: bbox.low, high: bbox.high }];
-    },
+    () => [m.model.clone(shape), { low: [...bbox.low], high: [...bbox.high] }],
     units,
   ];
 };

@@ -1,7 +1,30 @@
+"use strict";
+
 const m = require("makerjs");
 
-// Side-actuated SMD power slide switch outline.
-// Coordinates match ceoloide/power_switch_smd_side.js with Y negated for Maker.js (+Y up).
+/**
+ * Side-actuated SMD power slide switch outline.
+ *
+ * Footprint: ceoloide/power_switch_smd_side.js (Y negated for Maker.js +Y up)
+ * Origin:    Footprint origin; +X toward the side-actuated toggle
+ *
+ * Parameters (YAML):
+ * @param {boolean} [cutout=true]  `true` for combined body + toggle clearance;
+ *   `false` for body + actuator.
+ *
+ * Output Geometry:
+ * - `cutout: true`  — 4.4 x 6.7 mm clearance rectangle
+ * - `cutout: false` — 2.6 x 6.7 mm switch body + side actuator polygon
+ *
+ * Example:
+ * ```yaml
+ * outlines:
+ *   _power:
+ *     - what: power_smd_side
+ *       where: power
+ *       cutout: false
+ * ```
+ */
 module.exports = (config, name, points, outlines, units) => {
   const allowed = new Set(["cutout"]);
   for (const key of Object.keys(config)) {
@@ -10,37 +33,32 @@ module.exports = (config, name, points, outlines, units) => {
     }
   }
 
-  const cutout = config.cutout === undefined ? true : Boolean(config.cutout);
+  const cutout = Boolean(config.cutout ?? true);
 
-  let shape;
-  if (cutout) {
-    shape = m.model.moveRelative(
-      new m.models.Rectangle(4.4, 6.7),
-      [-1.305, -3.35],
-    );
-  } else {
-    const body = m.model.moveRelative(
-      new m.models.Rectangle(2.6, 6.7),
-      [-1.305, -3.35],
-    );
-    const actuator = new m.models.ConnectTheDots(true, [
-      [1.295, -0.1],
-      [2.595, -0.1],
-      [2.645, -0.15],
-      [2.845, -0.35],
-      [2.845, -1.2],
-      [2.645, -1.4],
-      [1.295, -1.4],
-    ]);
-    shape = { models: { body, actuator } };
-  }
+  const shape = cutout
+    ? m.model.moveRelative(new m.models.Rectangle(4.4, 6.7), [-1.305, -3.35])
+    : {
+        models: {
+          body: m.model.moveRelative(
+            new m.models.Rectangle(2.6, 6.7),
+            [-1.305, -3.35],
+          ),
+          actuator: new m.models.ConnectTheDots(true, [
+            [1.295, -0.1],
+            [2.595, -0.1],
+            [2.645, -0.15],
+            [2.845, -0.35],
+            [2.845, -1.2],
+            [2.645, -1.4],
+            [1.295, -1.4],
+          ]),
+        },
+      };
+
+  const bbox = m.measure.modelExtents(shape);
 
   return [
-    () => {
-      const placed = m.model.clone(shape);
-      const bbox = m.measure.modelExtents(placed);
-      return [placed, { low: bbox.low, high: bbox.high }];
-    },
+    () => [m.model.clone(shape), { low: [...bbox.low], high: [...bbox.high] }],
     units,
   ];
 };

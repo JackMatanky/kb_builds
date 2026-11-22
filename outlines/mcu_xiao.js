@@ -1,7 +1,30 @@
+"use strict";
+
 const m = require("makerjs");
 
-// Seeed Studio XIAO / XIAO nRF52840 Plus outline (17.78 x 20.955 mm body + USB-C overhang).
-// Coordinates match mcu_xiao_nrf52840_plus.js with Y negated for Maker.js (+Y up).
+/**
+ * Seeed Studio XIAO / XIAO nRF52840 Plus outline.
+ *
+ * Footprint: mcu_xiao_nrf52840_plus.js (Y negated for Maker.js +Y up)
+ * Origin:    Module center; +Y toward the USB-C port
+ *
+ * Parameters (YAML):
+ * @param {boolean} [cutout=true]  `true` for USB-C port cutout;
+ *   `false` for body + USB-C port.
+ *
+ * Output Geometry:
+ * - `cutout: true`  — 9.0 x 7.35 mm rounded rectangle (R0.5) for the USB-C port
+ * - `cutout: false` — 17.78 x 20.955 mm PCB body (R1.905) + USB-C port
+ *
+ * Example:
+ * ```yaml
+ * outlines:
+ *   _mcu:
+ *     - what: mcu_xiao
+ *       where: mcu
+ *       cutout: false
+ * ```
+ */
 module.exports = (config, name, points, outlines, units) => {
   const allowed = new Set(["cutout"]);
   for (const key of Object.keys(config)) {
@@ -10,30 +33,29 @@ module.exports = (config, name, points, outlines, units) => {
     }
   }
 
-  const cutout = config.cutout === undefined ? true : Boolean(config.cutout);
+  const cutout = Boolean(config.cutout ?? true);
 
   const usb = m.model.moveRelative(
     new m.models.RoundRectangle(9, 7.35, 0.5),
     [-4.5, 4.701],
   );
 
-  let shape;
-  if (cutout) {
-    shape = usb;
-  } else {
-    const body = m.model.moveRelative(
-      new m.models.RoundRectangle(17.78, 20.955, 1.905),
-      [-8.89, -10.414],
-    );
-    shape = { models: { body, usb } };
-  }
+  const shape = cutout
+    ? usb
+    : {
+        models: {
+          body: m.model.moveRelative(
+            new m.models.RoundRectangle(17.78, 20.955, 1.905),
+            [-8.89, -10.414],
+          ),
+          usb,
+        },
+      };
+
+  const bbox = m.measure.modelExtents(shape);
 
   return [
-    () => {
-      const placed = m.model.clone(shape);
-      const bbox = m.measure.modelExtents(placed);
-      return [placed, { low: bbox.low, high: bbox.high }];
-    },
+    () => [m.model.clone(shape), { low: [...bbox.low], high: [...bbox.high] }],
     units,
   ];
 };

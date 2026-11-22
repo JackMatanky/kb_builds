@@ -1,7 +1,30 @@
+"use strict";
+
 const m = require("makerjs");
 
-// 12-pin 0.5 mm VIK FFC keyboard connector outline ('h', 'hm', or 'v').
-// Coordinates match conn_ffc_vik_kb_12p.js with Y negated for Maker.js (+Y up).
+/**
+ * 12-pin 0.5 mm VIK FFC keyboard connector outline (`h`, `hm`, or `v`).
+ *
+ * Footprint: conn_ffc_vik_kb_12p.js (Y negated for Maker.js +Y up)
+ * Origin:    Connector housing center
+ *
+ * Parameters (YAML):
+ * @param {string} [model="h"]  Connector variant (`'h'` | `'hm'` | `'v'`).
+ *
+ * Output Geometry:
+ * - `h`  — 11.0 x 6.5 mm housing + two 1.8 x 2.0 mm shield pads
+ * - `hm` — 7.7 x 3.35 mm housing + two 0.3 x 1.15 mm shield pads
+ * - `v`  — 11.6 x 3.0 mm housing + two 1.8 x 2.0 mm shield pads
+ *
+ * Example:
+ * ```yaml
+ * outlines:
+ *   _vik:
+ *     - what: conn_ffc_vik_kb_12p
+ *       where: vik
+ *       model: hm
+ * ```
+ */
 const MODELS = {
   h: {
     housing: { width: 11, height: 6.5 },
@@ -25,38 +48,32 @@ module.exports = (config, name, points, outlines, units) => {
     }
   }
 
-  const model = config.model === undefined ? "h" : config.model;
-  if (!Object.prototype.hasOwnProperty.call(MODELS, model)) {
+  const model = config.model ?? "h";
+  if (!Object.hasOwn(MODELS, model)) {
     throw new Error(
       `Unknown model '${model}' in ${name}; expected one of ${Object.keys(MODELS).join(", ")}!`,
     );
   }
 
-  const def = MODELS[model];
+  const { housing: hSpec, shield } = MODELS[model];
   const housing = m.model.moveRelative(
-    new m.models.Rectangle(def.housing.width, def.housing.height),
-    [-def.housing.width / 2, -def.housing.height / 2],
+    new m.models.Rectangle(hSpec.width, hSpec.height),
+    [-hSpec.width / 2, -hSpec.height / 2],
   );
   const shield_left = m.model.moveRelative(
-    new m.models.Rectangle(def.shield.width, def.shield.height),
-    [
-      -def.shield.x - def.shield.width / 2,
-      def.shield.y - def.shield.height / 2,
-    ],
+    new m.models.Rectangle(shield.width, shield.height),
+    [-shield.x - shield.width / 2, shield.y - shield.height / 2],
   );
   const shield_right = m.model.moveRelative(
-    new m.models.Rectangle(def.shield.width, def.shield.height),
-    [def.shield.x - def.shield.width / 2, def.shield.y - def.shield.height / 2],
+    new m.models.Rectangle(shield.width, shield.height),
+    [shield.x - shield.width / 2, shield.y - shield.height / 2],
   );
 
   const shape = { models: { housing, shield_left, shield_right } };
+  const bbox = m.measure.modelExtents(shape);
 
   return [
-    () => {
-      const placed = m.model.clone(shape);
-      const bbox = m.measure.modelExtents(placed);
-      return [placed, { low: bbox.low, high: bbox.high }];
-    },
+    () => [m.model.clone(shape), { low: [...bbox.low], high: [...bbox.high] }],
     units,
   ];
 };

@@ -1,7 +1,30 @@
+"use strict";
+
 const m = require("makerjs");
 
-// TrackPoint 0805 passive array outline matching kb_footprints/ergogen/trackpoint_reset.js.
-// Draws the courtyard boundary (3.36 x 7.975 mm at defaults) and stacked 0805 component bodies.
+/**
+ * TrackPoint 0805 passive array outline.
+ *
+ * Footprint: kb_footprints/ergogen/trackpoint_reset.js
+ * Origin:    Array center; components stacked vertically along Y
+ *
+ * Parameters (YAML):
+ * @param {number} [components=4]  Number of 0805 components (integer `1..6`).
+ * @param {number} [space=0.585]   Pad-to-pad spacing in mm (`>= 0.585`).
+ *
+ * Output Geometry:
+ * - Courtyard (`3.36 x ((components - 1) * (1.025 + space) + 3.145)` mm;
+ *   `3.36 x 7.975` mm at defaults)
+ * - Stacked `2.0 x 1.25` mm 0805 component bodies
+ *
+ * Example:
+ * ```yaml
+ * outlines:
+ *   _trackpoint_reset:
+ *     - what: tp_reset
+ *       where: trackpoint_reset
+ * ```
+ */
 module.exports = (config, name, points, outlines, units) => {
   const allowed = new Set(["components", "space"]);
   for (const key of Object.keys(config)) {
@@ -10,15 +33,14 @@ module.exports = (config, name, points, outlines, units) => {
     }
   }
 
-  const components =
-    config.components === undefined ? 4 : Number(config.components);
+  const components = Number(config.components ?? 4);
   if (!Number.isInteger(components) || components < 1 || components > 6) {
     throw new Error(
       `Invalid components "${config.components}" in ${name}; expected integer 1..6!`,
     );
   }
 
-  const space = config.space === undefined ? 0.585 : Number(config.space);
+  const space = Number(config.space ?? 0.585);
   if (!Number.isFinite(space) || space < 0.585) {
     throw new Error(
       `Invalid space "${config.space}" in ${name}; expected >= 0.585!`,
@@ -39,23 +61,24 @@ module.exports = (config, name, points, outlines, units) => {
     [-COURT_WIDTH / 2, -court_height / 2],
   );
 
-  const models = { courtyard };
-  for (let i = 0; i < components; i++) {
-    const y = ((components - 1) / 2 - i) * pitch;
-    models[`body_${i + 1}`] = m.model.moveRelative(
-      new m.models.Rectangle(BODY_WIDTH, BODY_HEIGHT),
-      [-BODY_WIDTH / 2, y - BODY_HEIGHT / 2],
-    );
-  }
+  const bodies = Object.fromEntries(
+    Array.from({ length: components }, (_, i) => {
+      const y = ((components - 1) / 2 - i) * pitch;
+      return [
+        `body_${i + 1}`,
+        m.model.moveRelative(new m.models.Rectangle(BODY_WIDTH, BODY_HEIGHT), [
+          -BODY_WIDTH / 2,
+          y - BODY_HEIGHT / 2,
+        ]),
+      ];
+    }),
+  );
 
-  const shape = { models };
+  const shape = { models: { courtyard, ...bodies } };
+  const bbox = m.measure.modelExtents(shape);
 
   return [
-    () => {
-      const placed = m.model.clone(shape);
-      const bbox = m.measure.modelExtents(placed);
-      return [placed, { low: bbox.low, high: bbox.high }];
-    },
+    () => [m.model.clone(shape), { low: [...bbox.low], high: [...bbox.high] }],
     units,
   ];
 };
