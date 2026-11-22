@@ -5,19 +5,20 @@ const m = require("makerjs");
 /**
  * Lenovo ThinkPad TrackPoint mounting outline (`t460s`, `x240`, or `t430`).
  *
- * Footprint: trackpoint_mount.js (Y negated for Maker.js +Y up)
- * Origin:    TrackPoint stick center; +Y toward top mounting ear
+ * - Footprint: `trackpoint_mount.js` (Y negated for Maker.js +Y up).
+ * - Origin: TrackPoint stick center. +Y points toward the top mounting ear.
  *
  * Parameters (YAML):
  * @param {string}  [model="t460s"]        Variant (`'t460s'`, `'x240'`,
  *   or `'t430'`).
- * @param {boolean} [include_mounts=true]  Include M2 mount & standoff holes.
- * @param {number}  [stick_radius]         Stick hole radius in mm.
- * @param {number}  [cap_radius]           Cap clearance radius in mm.
+ * @param {boolean} [include_mounts=true]  Include the M2 mount and standoff
+ *   holes.
+ * @param {number}  [stick_radius]         Set the stick hole radius in mm.
+ * @param {number}  [cap_radius]           Set the cap clearance radius in mm.
  *
  * Output Geometry:
- * - Body perimeter, stick hole, cap clearance circle, and (when enabled)
- *   mounting holes
+ * - Body perimeter, stick hole, cap clearance circle, and mounting holes
+ *   when enabled.
  *
  * Example:
  * ```yaml

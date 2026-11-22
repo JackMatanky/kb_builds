@@ -5,17 +5,17 @@ const m = require("makerjs");
 /**
  * nice!view OLED display outline.
  *
- * Footprint: ceoloide/display_nice_view.js (Y negated for Maker.js +Y up)
- * Origin:    Module PCB center; +Y away from the 5-pin header
+ * - Footprint: `ceoloide/display_nice_view.js` (Y negated for Maker.js +Y up).
+ * - Origin: Module PCB center. +Y points away from the 5-pin header.
  *
  * Parameters (YAML):
- * @param {boolean} [cutout=true]  `true` for active screen cutout;
- *   `false` for PCB + screen + header.
+ * @param {boolean} [cutout=true]  `true` draws the active screen cutout;
+ *   `false` draws the PCB, active screen, and header.
  *
  * Output Geometry:
- * - `cutout: true`  — 10.8 x 25.3 mm active screen rectangle
- * - `cutout: false` — 14 x 36 mm PCB (R0.5) + active screen +
- *   12.82 x 2.66 mm 5-pin header box
+ * - `cutout: true`: A 10.8 x 25.3 mm active screen rectangle.
+ * - `cutout: false`: A 14 x 36 mm PCB (R0.5), the active screen, and a
+ *   12.82 x 2.66 mm 5-pin header box.
  *
  * Example:
  * ```yaml

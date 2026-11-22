@@ -5,16 +5,18 @@ const m = require("makerjs");
 /**
  * Seeed Studio XIAO / XIAO nRF52840 Plus outline.
  *
- * Footprint: mcu_xiao_nrf52840_plus.js (Y negated for Maker.js +Y up)
- * Origin:    Module center; +Y toward the USB-C port
+ * - Footprint: `mcu_xiao_nrf52840_plus.js` (Y negated for Maker.js +Y up).
+ * - Origin: Module center. +Y points toward the USB-C port.
  *
  * Parameters (YAML):
- * @param {boolean} [cutout=true]  `true` for USB-C port cutout;
- *   `false` for body + USB-C port.
+ * @param {boolean} [cutout=true]  `true` draws the USB-C port cutout;
+ *   `false` draws the PCB body and the USB-C port.
  *
  * Output Geometry:
- * - `cutout: true`  — 9.0 x 7.35 mm rounded rectangle (R0.5) for the USB-C port
- * - `cutout: false` — 17.78 x 20.955 mm PCB body (R1.905) + USB-C port
+ * - `cutout: true`: A 9.0 x 7.35 mm rounded rectangle (R0.5) for the USB-C
+ *   port.
+ * - `cutout: false`: A 17.78 x 20.955 mm PCB body (R1.905) and the USB-C
+ *   port.
  *
  * Example:
  * ```yaml

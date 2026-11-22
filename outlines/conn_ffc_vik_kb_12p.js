@@ -5,16 +5,16 @@ const m = require("makerjs");
 /**
  * 12-pin 0.5 mm VIK FFC keyboard connector outline (`h`, `hm`, or `v`).
  *
- * Footprint: conn_ffc_vik_kb_12p.js (Y negated for Maker.js +Y up)
- * Origin:    Connector housing center
+ * - Footprint: `conn_ffc_vik_kb_12p.js` (Y negated for Maker.js +Y up).
+ * - Origin: Connector housing center.
  *
  * Parameters (YAML):
  * @param {string} [model="h"]  Connector variant (`'h'` | `'hm'` | `'v'`).
  *
  * Output Geometry:
- * - `h`  — 11.0 x 6.5 mm housing + two 1.8 x 2.0 mm shield pads
- * - `hm` — 7.7 x 3.35 mm housing + two 0.3 x 1.15 mm shield pads
- * - `v`  — 11.6 x 3.0 mm housing + two 1.8 x 2.0 mm shield pads
+ * - `h`: An 11.0 x 6.5 mm housing and two 1.8 x 2.0 mm shield pads.
+ * - `hm`: A 7.7 x 3.35 mm housing and two 0.3 x 1.15 mm shield pads.
+ * - `v`: An 11.6 x 3.0 mm housing and two 1.8 x 2.0 mm shield pads.
  *
  * Example:
  * ```yaml

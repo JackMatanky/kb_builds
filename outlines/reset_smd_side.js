@@ -5,16 +5,17 @@ const m = require("makerjs");
 /**
  * Side-actuated SMD tactile reset switch outline.
  *
- * Footprint: ceoloide/reset_switch_smd_side.js (Y negated for Maker.js +Y up)
- * Origin:    Switch body center; +Y toward the side-actuated button
+ * - Footprint: `ceoloide/reset_switch_smd_side.js` (Y negated for Maker.js +Y
+ *   up).
+ * - Origin: Switch body center. +Y points toward the side button.
  *
  * Parameters (YAML):
- * @param {boolean} [cutout=true]  `true` for combined body + button clearance;
- *   `false` for body + actuator.
+ * @param {boolean} [cutout=true]  `true` draws the combined clearance;
+ *   `false` draws the switch body and the actuator.
  *
  * Output Geometry:
- * - `cutout: true`  — 4.7 x 4.5 mm clearance rectangle
- * - `cutout: false` — 4.7 x 3.5 mm body + 2.6 x 1.0 mm actuator rectangle
+ * - `cutout: true`: A 4.7 x 4.5 mm clearance rectangle.
+ * - `cutout: false`: A 4.7 x 3.5 mm body and a 2.6 x 1.0 mm actuator.
  *
  * Example:
  * ```yaml

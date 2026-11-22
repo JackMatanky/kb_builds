@@ -5,16 +5,17 @@ const m = require("makerjs");
 /**
  * Side-actuated SMD power slide switch outline.
  *
- * Footprint: ceoloide/power_switch_smd_side.js (Y negated for Maker.js +Y up)
- * Origin:    Footprint origin; +X toward the side-actuated toggle
+ * - Footprint: `ceoloide/power_switch_smd_side.js` (Y negated for Maker.js +Y
+ *   up).
+ * - Origin: Footprint origin. +X points toward the side toggle.
  *
  * Parameters (YAML):
- * @param {boolean} [cutout=true]  `true` for combined body + toggle clearance;
- *   `false` for body + actuator.
+ * @param {boolean} [cutout=true]  `true` draws the combined clearance;
+ *   `false` draws the switch body and the actuator.
  *
  * Output Geometry:
- * - `cutout: true`  — 4.4 x 6.7 mm clearance rectangle
- * - `cutout: false` — 2.6 x 6.7 mm switch body + side actuator polygon
+ * - `cutout: true`: A 4.4 x 6.7 mm clearance rectangle.
+ * - `cutout: false`: A 2.6 x 6.7 mm switch body and an actuator polygon.
  *
  * Example:
  * ```yaml

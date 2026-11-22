@@ -5,15 +5,15 @@ const m = require("makerjs");
 /**
  * Molex 200528-0120 12-pin 1.0 mm FFC/FPC connector outline.
  *
- * Footprint: conn_ffc_molex_12p.js (Y negated for Maker.js +Y up)
- * Origin:    Connector housing center; +Y toward the FFC ribbon entry
+ * - Footprint: `conn_ffc_molex_12p.js` (Y negated for Maker.js +Y up).
+ * - Origin: Connector housing center. +Y points toward the FFC ribbon entry.
  *
  * Parameters (YAML):
- * None. Any extra key throws an error.
+ * None. An extra key throws an error.
  *
  * Output Geometry:
- * - 18.0 x 5.3 mm housing rectangle, left/right 2.0 x 1.3 mm mounting tabs,
- *   and pin 1 triangle marker
+ * - An 18.0 x 5.3 mm housing rectangle, two 2.0 x 1.3 mm mounting tabs,
+ *   and a pin 1 triangle marker.
  *
  * Example:
  * ```yaml
