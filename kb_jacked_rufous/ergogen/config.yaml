@@ -997,9 +997,8 @@ outlines:
         - /thumb_(in|out)/
 
   _switches:
-    - what: rectangle
+    - what: switch_choc
       bound: false
-      size: [key_switch_cutout_x, key_switch_cutout_y]
       where:
         - /matrix_.*/
         - /thumb_(in|out)/
@@ -1064,8 +1063,7 @@ outlines:
       cap_radius: tp_cap_hole_radius
 
   _trackpoint_reset:
-    - what: rectangle # TP reset circuit
-      size: [tp_reset_size_x, tp_reset_size_y]
+    - what: tp_reset
       where: trackpoint_reset
     - what: conn_ffc_molex_12p
       where: trackpoint_ffc

@@ -720,10 +720,11 @@ outlines:
       size: [key_cap_x, key_cap_y]
       <<: *raw_outline
   _switches:
-    - what: rectangle
+    - what: switch_choc
       bound: false
-      size: [key_switch_cutout_x, key_switch_cutout_y]
-      <<: *raw_outline
+      where:
+        - /matrix_.*/
+        - /thumb_(in|out)/
 
   # ------------- Board Components ------------- #
   # MCU
