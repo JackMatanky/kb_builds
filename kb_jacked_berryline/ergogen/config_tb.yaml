@@ -1284,19 +1284,19 @@ pcbs.jacked_berryline:
         to: "{{colrow}}"
     # ---------- Column Chains (from) ---------- #
     # from = strobe side. from_net feeds these chains.
-    key_column_c1_c5_r1_r2_link_route:
+    key_fnet_c1_c5_r1_r2_route:
       what: ceoloide/utility_router
       where: /r1/
       params:
         net: "{{from_net}}"
         route: "b(3.25, 5.875)(3.125, 23.5)"
-    key_column_c1_c4_r2_r3_exit_route:
+    key_fnet_c1_c4_r2_r3_start_route:
       what: ceoloide/utility_router
       where: /c[1-4]_r2/
       params:
         net: "{{from_net}}"
         route: "b(3.25, 5.875)(8.25, 9.75)"
-    key_column_c2_c4_r2_r3_link_route:
+    key_fnet_c2_c4_r2_r3_route:
       what: ceoloide/utility_router
       where: /c[2-4]_r2/
       params:
@@ -1308,7 +1308,7 @@ pcbs.jacked_berryline:
             "b(8.5, 14.0)(8.5, 17.75)",
             "b(8.5, 17.75)(10.5, 19.5)",
           ]
-    key_column_c1_r2_r3_link_route:
+    key_fnet_c1_r2_r3_route:
       what: ceoloide/utility_router
       where: /c1_r2/
       params:
@@ -1320,13 +1320,13 @@ pcbs.jacked_berryline:
             "b(11.25, 14.25)(20.0, 15.125)",
             "b(20.0, 15.125)(21.75, 13.25)",
           ]
-    key_column_c2_r2_r3_link_route:
+    key_fnet_c2_r2_r3_route:
       what: ceoloide/utility_router
       where: /c2_r2/
       params:
         net: "{{from_net}}"
         route: "b(10.5, 19.5)(20.25, 20.0)(22.0, 17.875)"
-    key_column_c3_r2_r3_link_route:
+    key_fnet_c3_r2_r3_route:
       what: ceoloide/utility_router
       where: /c3_r2/
       params:
@@ -1338,7 +1338,7 @@ pcbs.jacked_berryline:
             "b(20.25, 20.0)(21.5, 21.75)",
             "b(21.5, 21.75)(21.75, 30.75)",
           ]
-    key_column_c4_r2_thumb_link_route:
+    key_fnet_c4_thumb_r2_route:
       what: ceoloide/utility_router
       where: /c4_r2/
       params:
@@ -1349,7 +1349,7 @@ pcbs.jacked_berryline:
             "b(10.5, 23.25)(2.75, 41.75)",
             "b(2.75, 41.75)(1.5, 46.75)",
           ]
-    key_column_c5_r2_thumb_link_route:
+    key_fnet_c5_thumb_r2_route:
       what: ceoloide/utility_router
       where: /c5_r2/
       params:
@@ -1357,7 +1357,7 @@ pcbs.jacked_berryline:
         route: "b(3.25, 5.875)(3.5, 36.0)(0.375, 42.0)"
     # ------------ Row Chains (to) ------------ #
     # to = read side. The key diode joins colrow to to_net.
-    key_row_c2_c3_r1_r3_exit_route:
+    key_tnet_c2_c3_r1_r3_start_route:
       what: ceoloide/utility_router
       where:
         - /c[2,3]_r[1,2]/
@@ -1370,7 +1370,7 @@ pcbs.jacked_berryline:
             "f(-8.5, -3.25)(-8.5, 0.75)",
             "f(-8.5, 0.75)(-10.25, 2.25)",
           ]
-    key_row_c3_c4_exit_route:
+    key_tnet_c3_c4_start_route:
       what: ceoloide/utility_router
       where: /c[3,4]/
       params:
@@ -1381,55 +1381,55 @@ pcbs.jacked_berryline:
             "f(8.5, -3.25)(8.5, 0.75)",
             "f(8.5, 0.75)(10.25, 2.25)",
           ]
-    key_row_c1_c2_r1_r2_link_route:
+    key_tnet_c1_c2_r1_r2_route:
       what: ceoloide/utility_router
       where: /c2_r[1,2]/
       params:
         net: "{{to_net}}"
         route: "f(-10.25, 2.25)(-10.25, 5.25)(-12.25, 7.75)"
-    key_row_c1_c2_r1_link_route:
+    key_tnet_c1_c2_r1_route:
       what: ceoloide/utility_router
       where: /c2_r1/
       params:
         net: "{{to_net}}"
         route: "f(-12.25, 7.75)(-13.75, 7.875)"
-    key_row_c2_c3_r1_link_route:
+    key_tnet_c2_c3_r1_route:
       what: ceoloide/utility_router
       where: /c3_r1/
       params:
         net: "{{to_net}}"
         route: "f(-10.25, 2.25)(-13, 2.65)"
-    key_row_c2_c3_r2_link_route:
+    key_tnet_c2_c3_r2_route:
       what: ceoloide/utility_router
       where: /c3_r2/
       params:
         net: "{{to_net}}"
         route: "f(-10.25, 2.25)(-11.85, 2.55)"
-    key_row_c2_c3_r3_link_route:
+    key_tnet_c2_c3_r3_route:
       what: ceoloide/utility_router
       where: /c3_r3/
       params:
         net: "{{to_net}}"
         route: "f(-10.25, 2.25)(-11.0, 2.5)"
-    key_row_c3_c4_r1_r3_link_route:
+    key_tnet_c3_c4_r1_r3_route:
       what: ceoloide/utility_router
       where: /c3_r[1-3]$/
       params:
         net: "{{to_net}}"
         route: "f(10.25, 2.25)(11, 3.2)"
-    key_row_c4_c5_r1_r2_link_route:
+    key_tnet_c4_c5_r1_r2_route:
       what: ceoloide/utility_router
       where: /c4_r[1,2]$/
       params:
         net: "{{to_net}}"
         route: "f(10.25, 2.25)(10.25, 5.25)(11.0, 6.75)"
-    key_row_c4_r3_thumb_link_route:
+    key_tnet_c4_thumb_r3_route:
       what: ceoloide/utility_router
       where: /c4_r3/
       params:
         net: "{{to_net}}"
         route: "f(10.25, 2.25)(10.25, 18.075)"
-    key_row_thumb_out_link_route:
+    key_tnet_thumb_out_route:
       what: ceoloide/utility_router
       where: /thumb_out/
       params:
@@ -1463,7 +1463,7 @@ pcbs.jacked_berryline:
       params:
         <<: *diode_params
         side: B
-    diode_f_row_route: &diode_route
+    diode_f_tnet_via_route: &diode_route
       what: ceoloide/utility_router
       where: [key]
       params:
@@ -1474,7 +1474,7 @@ pcbs.jacked_berryline:
       params:
         net: "{{colrow}}"
         route: "f(8.275, 3.75)(7.5, 0.5)"
-    diode_b_row_route:
+    diode_b_tnet_via_route:
       <<: *diode_route
       params:
         net: "{{to_net}}"
@@ -1484,7 +1484,7 @@ pcbs.jacked_berryline:
       params:
         net: "{{colrow}}"
         route: "b(-8.275, 3.75)(-7.5, 0.5)"
-    diode_row_link_route:
+    diode_tnet_row_link_route:
       <<: *diode_route
       params:
         net: "{{to_net}}"
