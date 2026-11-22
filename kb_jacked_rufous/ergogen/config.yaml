@@ -997,8 +997,9 @@ outlines:
         - /thumb_(in|out)/
 
   _switches:
-    - what: switch_choc
+    - what: rectangle
       bound: false
+      size: [key_switch_cutout_x, key_switch_cutout_y]
       where:
         - /matrix_.*/
         - /thumb_(in|out)/

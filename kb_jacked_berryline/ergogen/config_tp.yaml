@@ -758,11 +758,10 @@ outlines:
       size: [key_cap_x, key_cap_y]
       <<: *raw_outline
   _switches:
-    - what: switch_choc
+    - what: rectangle
       bound: false
-      where:
-        - /matrix_.*/
-        - /thumb_(in|out)/
+      size: [key_switch_cutout_x, key_switch_cutout_y]
+      <<: *raw_outline
 
   # ------------- Board Components ------------- #
   # MCU
