@@ -252,8 +252,10 @@ presets:
       power_switch_size_y: 1.5
       power_body_size_x: power_size_x - power_switch_size_x
       power_body_size_y: power_size_y - power_switch_size_y
-      power_rotate_up: 90 # Switch facing up
-      power_rotate_down: -90 # Switch facing down
+      power_rotate_up: 90
+      power_rotate_down: -90
+      power_rotate_right: 0
+      power_rotate_left: 180
 
   reset:
     smd_side: # Actual (h x w): 4.7 x 2.9
@@ -262,6 +264,8 @@ presets:
       reset_size_y: 3.4
       reset_rotate_up: 0
       reset_rotate_down: 180
+      reset_rotate_right: 90
+      reset_rotate_left: -90
     tht_top: # Actual (h x w): 4.7 x 2.9
       # Footprint Dimensions
       reset_size_x: 6.5
@@ -927,14 +931,12 @@ pcbs.jacked_berryline:
       params:
         reversible: true
 
-        # Required internal pad groups
-        include_swd_pads: true
-        include_swd_traces: true
-        swd_cutout: side_slots
-        include_battery_pads: true
-        include_battery_cutout: true
-        include_battery_traces: true
         include_traces_vias: true
+        include_rst: true
+        include_swd_traces: true
+        swd_cutout: center
+        include_battery_pads: true
+        include_battery_traces: true
 
         # VIK I2C
         D0: SDA

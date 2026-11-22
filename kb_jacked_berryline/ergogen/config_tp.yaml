@@ -252,8 +252,10 @@ presets:
       power_switch_size_y: 1.5
       power_body_size_x: power_size_x - power_switch_size_x
       power_body_size_y: power_size_y - power_switch_size_y
-      power_rotate_up: 90 # Switch facing up
-      power_rotate_down: -90 # Switch facing down
+      power_rotate_up: 90
+      power_rotate_down: -90
+      power_rotate_right: 0
+      power_rotate_left: 180
 
   reset:
     smd_side: # Actual (h x w): 4.7 x 2.9
@@ -262,6 +264,8 @@ presets:
       reset_size_y: 3.4
       reset_rotate_up: 0
       reset_rotate_down: 180
+      reset_rotate_right: 90
+      reset_rotate_left: -90
     tht_top: # Actual (h x w): 4.7 x 2.9
       # Footprint Dimensions
       reset_size_x: 6.5
@@ -417,7 +421,12 @@ units:
   # --------------- Power Switch --------------- #
   power_shift_x: 0 #0.9
   power_shift_y: -(28.5 + power_size_x - 0.5)
-  power_rotate: -90
+  power_rotate: power_rotate_right
+
+  # --------------- Reset Switch --------------- #
+  reset_shift_x: 0
+  reset_shift_y: key_size_yo # -(29 + reset_size_y)
+  reset_rotate: reset_rotate_up
 
   # ---------- JST Battery Connector ----------- #
   bat_main_shift_x: bat_size_x # -(bat_size_x + mcu_size_xo)
@@ -425,11 +434,6 @@ units:
   bat_sec_shift_x: 0
   bat_sec_shift_y: -(bat_main_size_yo + bat_sec_size_yo)
   bat_rotate: 270
-
-  # --------------- Reset Switch --------------- #
-  reset_shift_x: reset_size_y - key_size_xo # power_size_y
-  reset_shift_y: key_size_yo # -(29 + reset_size_y)
-  reset_rotate: 0 # 270 + 52
 
   # ---------------- Trackpoint ---------------- #
   tp_shift_x: 1.9 # mirrored from the unibody right-half value (-2.5)
@@ -977,20 +981,15 @@ pcbs.jacked_berryline:
     mcu:
       what: kb_footprints/ergogen/mcu_xiao_nrf52840_plus
       where: mcu
-      # the footprint origin is the pad-row centre,
-      # 0.075 mm off the old xiao_plus origin
-      adjust.shift: [0, -0.075]
       params:
         reversible: true
 
-        # Required internal pad groups
-        include_swd_pads: true
-        include_swd_traces: true
-        swd_cutout: side_slots
-        include_battery_pads: true
-        include_battery_cutout: true
-        include_battery_traces: true
         include_traces_vias: true
+        include_rst: true
+        include_swd_traces: true
+        swd_cutout: center
+        include_battery_pads: true
+        include_battery_traces: true
 
         # TrackPoint PS/2
         D0: TPD
