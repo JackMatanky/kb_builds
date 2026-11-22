@@ -60,22 +60,14 @@ settings:
     $extends: presets.mcu.xiao
     mcu_size_xo: 0.5(mcu_size_x)
     mcu_size_yo: 0.5(mcu_size_y)
-    mcu_usb_conn_size_x: 8.94
-    mcu_usb_conn_size_y: 7.35
-    mcu_usb_conn_size_xo: 0.5(mcu_usb_conn_size_x)
-    mcu_usb_conn_size_yo: 0.5(mcu_usb_conn_size_y)
   display:
     $extends: presets.display.nice_view
     # $extends: presets.display.ssd1306_091
     # $extends: presets.display.ssd1306_096
     oled_size_xo: 0.5(oled_size_x)
     oled_size_yo: 0.5(oled_size_y)
-    oled_screen_size_xo: 0.5(oled_screen_size_x)
-    oled_screen_size_yo: 0.5(oled_screen_size_y)
     oled_jumper_y: 2.66
     oled_jumper_yo: 0.5(oled_jumper_y)
-    oled_screen_shift_x: 0
-    oled_screen_shift_y: oled_size_yo - (oled_screen_size_yo + oled_screen_offset_top_y)
   power:
     $extends: presets.power.smd_side
     power_size_xo: 0.5(power_size_x)
@@ -106,8 +98,6 @@ settings:
     $extends: presets.trackpoint.t460s
     tp_size_xo: 0.5(tp_size_x)
     tp_size_yo: 0.5(tp_size_y)
-    tp_mount_size_xo: 0.5(tp_mount_size_x)
-    tp_mount_size_yo: 0.5(tp_mount_size_y)
     tp_reset_size_x: 3.36
     tp_reset_size_y: 7.975
   point_debugger:
@@ -193,16 +183,9 @@ presets:
     nice_view: # nice!view: 36 x 14 x 2.9 (mm)
       oled_size_x: 14
       oled_size_y: 36
-      oled_jumper_x: 12.82
-      oled_jumper_shift_y: -16.7
-      # nice!view Screen Size: 25.3 x 10.8 (mm)
-      oled_screen_size_x: 10.8 # 14 - 1.6 - 1.6
-      oled_screen_size_y: 25.3 # 36 - (2.45 + 3.65) - (1.3 + 1.7 + 1.6)
       # Screen Offset From Center
       oled_screen_offset_x: 1.6
       oled_screen_offset_xo: 0.5(oled_screen_offset_x)
-      oled_screen_offset_top_y: 2.45 + 3.65 # = 6.1
-      oled_screen_offset_bot_y: 1.3 + 1.7 + 1.6 # = 4.6
       # Display Rotation Based on Pin Position
       oled_rotate_bottom: 0
       oled_rotate_top: 180
@@ -211,47 +194,22 @@ presets:
     ssd1306_091: # 0.91" 128x32 OLED: 38 x 12 x 2.6 (mm)
       oled_size_x: 12
       oled_size_y: 38
-      # Narrower for the 12mm width (4 pins at 2.54mm pitch span 10.16mm)
-      oled_jumper_x: 10.82
       oled_jumper_y: 2.66
-      oled_jumper_shift_y: -17.7 # For 38mm length: -38/2 + 1.3
-      # Active screen: 22.38 x 5.58 (mm)
-      # Glass panel: 30.0 x 11.5 (mm)
-      oled_screen_size_x: 5.58 # 11.5 (full glass cutout)
-      oled_screen_size_y: 22.38 # 30.0 (full glass cutout)
       # Screen Offset From Center (Active Area margins on a 38x12 PCB)
       oled_screen_offset_x: 3.21 # (12 - 5.58) / 2
       oled_screen_offset_xo: 0.5(oled_screen_offset_x)
-      # Top: ~2.5 (mm) + 3.81 (mm) (PCB margin + glass bezel)
-      oled_screen_offset_top_y: 6.31
-      # Bottom: ~5.5 (mm) + 3.81 (mm) (PCB header area + glass bezel)
-      oled_screen_offset_bot_y: 9.31
     ssd1306_096: # 0.96" 128x64 OLED: 27.3 x 27.8 x 4.1 (mm)
       oled_size_x: 27.3
       oled_size_y: 27.8
-      oled_jumper_x: 12.82
-      oled_jumper_shift_y: -12.6 # For 27.8mm length: -27.8/2 + 1.3
-      # Active Screen Size (Rotated Vertical): 10.86 x 21.74 (mm)
-      # Glass Panel: 19.26 x 26.7 (mm)
-      oled_screen_size_x: 10.86 # 19.26 (full glass cutout)
-      oled_screen_size_y: 21.74 # 26.7 (full glass cutout)
       # Screen Offset From Center (Active Area margins on a 27.3x27.8 PCB)
       oled_screen_offset_x: 8.22 # (27.3 - 10.86) / 2
       oled_screen_offset_xo: 0.5(oled_screen_offset_x)
-      # Top: ~0.5mm (PCB margin) + ~1.53mm (glass bezel)
-      oled_screen_offset_top_y: 2.03
-      # Bottom: ~0.5mm (PCB margin) + ~3.53mm (ribbon bezel)
-      oled_screen_offset_bot_y: 4.03
 
   power:
     smd_side: # Actual (h x w): 3.0 ± 0.05 x 8.3
       # Footprint Dimensions
       power_size_x: 4.55
       power_size_y: 8.8
-      power_switch_size_x: 1.25
-      power_switch_size_y: 1.5
-      power_body_size_x: power_size_x - power_switch_size_x
-      power_body_size_y: power_size_y - power_switch_size_y
       power_rotate_up: 90
       power_rotate_down: -90
       power_rotate_right: 0
@@ -279,9 +237,6 @@ presets:
       bat_size_x: 6.9
       bat_size_y: 10.35
       bat_main_size_y: 3.7
-      bat_sec_size_y: bat_size_y - bat_main_size_y
-      bat_main_size_yo: 0.5(bat_main_size_y)
-      bat_sec_size_yo: 0.5(bat_sec_size_y)
     jst_2p_straight: # JST 2P Straight Needle
       # Dimensions:
       # Actual (h x w): 4.5 ± 0.1 x 4.5 ± 0.2
@@ -320,13 +275,6 @@ presets:
     t460s:
       tp_size_x: 12.5
       tp_size_y: 23.3
-      tp_mount_size_x: 5.5
-      tp_mount_size_y: 5
-      tp_hex_diag_size: 3.5
-      tp_hex_side_size: 6
-      tp_hex_side_size_o: 0.5(tp_hex_side_size)
-      tp_hex_size_y: 2(tp_hex_diag_size) + tp_hex_side_size
-      tp_hex_size_yo: 0.5(tp_hex_size_y)
       tp_stick_hole_radius: 2.1
       tp_cap_hole_radius: 3.7
 
@@ -431,8 +379,6 @@ units:
   # ---------- JST Battery Connector ----------- #
   bat_main_shift_x: bat_size_x # -(bat_size_x + mcu_size_xo)
   bat_main_shift_y: -mcu_size_y #-(mcu_size_yo + oled_jumper_y + bat_size_x)
-  bat_sec_shift_x: 0
-  bat_sec_shift_y: -(bat_main_size_yo + bat_sec_size_yo)
   bat_rotate: 270
 
   # ---------------- Trackpoint ---------------- #
@@ -462,8 +408,6 @@ units:
   # Hole Positions
   hole_key_shift: key_size_yo + hole_radius_mount
   hole_thumb_shift: 18.5/4 #9.25
-  hole_tp_shift_x: 0
-  hole_tp_shift_y: (tp_size_yo - hole_radius_mount)
 
   # -------------- Board Outline --------------- #
   # >>> Unibody Bridge <<<
@@ -617,14 +561,6 @@ points.zones:
       ref: mcu
       shift: [oled_shift_x, oled_shift_y]
       rotate: oled_rotate
-  oled_screen:
-    key:
-      tags: part
-      width: oled_screen_size_x
-      height: oled_screen_size_y
-    anchor:
-      ref: oled
-      shift: [oled_screen_shift_x, oled_screen_shift_y]
 
   power:
     key:
@@ -656,15 +592,6 @@ points.zones:
       ref: mcu
       shift: [bat_main_shift_x, bat_main_shift_y]
       rotate: bat_rotate
-  bat_sec:
-    key:
-      tags: part
-      name: bat_sec
-      width: bat_size_x
-      height: bat_sec_size_y
-    anchor:
-      ref: bat_main
-      shift: [bat_sec_shift_x, bat_sec_shift_y]
 
   trackpoint:
     key:
@@ -718,26 +645,6 @@ points.zones:
         - ref: thumb_out
         - ref: thumb_in
       shift: [0, hole_thumb_shift]
-
-  hole_tp_stick:
-    key: &tp_hole
-      tags: tp_hole
-      width: hole_size
-      height: hole_size
-    anchor:
-      ref: trackpoint
-  hole_tp_top:
-    key:
-      <<: *tp_hole
-    anchor:
-      ref: trackpoint
-      shift: [hole_tp_shift_x, hole_tp_shift_y]
-  hole_tp_bot:
-    key:
-      <<: *tp_hole
-    anchor:
-      ref: trackpoint
-      shift: [hole_tp_shift_x, -hole_tp_shift_y]
 
 # ---------------------------------------------- #
 #                    OUTLINES                    #
@@ -987,7 +894,6 @@ pcbs.jacked_berryline:
         include_traces_vias: true
         include_rst: true
         include_swd_traces: true
-        swd_cutout: center
         include_battery_pads: true
         include_battery_traces: true
 
