@@ -93,6 +93,29 @@ Sources for the naming:
 - The QMK page "How a Keyboard Matrix Works".
 - The `soymilkyway.yaml` example in `refs/examples`.
 
+### 2.5 Route entry names
+
+Route entries follow one grammar in all three configs.
+
+| Part | Meaning | Examples |
+|---|---|---|
+| family | What the chain carries | `key_from`, `key_to`, `key_column`, `key_row` |
+| side | Board side. Drive and sense chains only | `left`, `right` |
+| span | Columns and rows the chain touches | `c1_c5_r1_r3` |
+| role | `exit` starts a chain, `link` joins it, `drop` ends at a node | `exit`, `link`, `drop` |
+| suffix | Fixed ending | `_route` |
+
+Node buses use `key_bus_rN_drop_route`. Diode routes use `diode_colrow_route`, `diode_via_route`, and the `array_*` family.
+
+Anchors stay on the first entry of each chain.
+
+| Anchor | First entry |
+|---|---|
+| `&power_route` | `power_pos_route` |
+| `&reset_route` | `reset_rst_route` |
+| `&bat_route` | `bat_pos_route` |
+| `&diode_route` | `diode_colrow_route` (rufous), `diode_f_row_route` (berryline) |
+
 ## 3. How the circuit works
 
 ### 3.1 One scan step
@@ -176,6 +199,17 @@ The blue lines connect an MCU pad (left) to the drive net it carries (right). Th
 All 7 drive pins keep an MCU pad. P4 has no node, but pad D6 still carries it.
 
 **Pin budget.** The XIAO nRF52840 Plus has 11 GPIOs. The 7 drive pins, INT, and the 2 encoder channels (A and B) use 10 of them. One GPIO is free. The spare pads are D13 and D17 to D19.
+
+### 4.3 Diode array declaration
+
+The `diode_array` zone in `ergogen/config.yaml` uses a rows-by-columns declaration.
+
+- Rows are the sense nodes: `r1` maps R1 with mirror R4, `r2` maps R2 with mirror R5, `r3` maps R3 with mirror R6.
+- Columns are `cp` (charlie diode) and `int` (interrupt diode).
+- Point names are `diode_array_cp_r1` to `diode_array_cp_r3` and `diode_array_int_r1` to `diode_array_int_r3`. Mirrored points get a `mirror_` prefix.
+- The `int` column sits outside `cp`. Its shift `[0, -2.6]` sits on `r1`, and `r2` and `r3` inherit it.
+
+The zone anchor rotates -90 degrees. `adjust.rotate: 90` returns every point to rotation 0. Route strings stay in board coordinates.
 
 ## 5. Design record
 
@@ -285,7 +319,7 @@ This section records uncertain facts. The sentences are not in strict STE, becau
 
 ### 6.2 Open items
 
-- **Routes.** The mirror chains for P3 to P7 need hand-routing in KiCad. The six node bus routes (`key_bus_r1` to `key_bus_r6`) still end at the old array column positions. Capture them again in KiCad after the array reorder.
+- **Routes.** The mirror chains for P3 to P7 need hand-routing in KiCad. The six node bus routes (`key_bus_r1_drop_route` to `key_bus_r6_drop_route`) still end at the old array column positions. Capture them again in KiCad after the array reorder.
 - **INT trace.** The MCU is front-only and not reversible. The INT bus on the back copper does not reach MCU pad 8. Route this connection by hand.
 - **Pad constants.** The `&xiao_d` pad-to-GPIO constants in the overlay are not verified. No ZMK checkout was available.
 - **Encoder position.** The encoder does not fit at the bottom center. The space is about 9 mm high at the center line, and the encoder needs 15 mm. The cause is the diode array and the notch edge. Options: move the diode array, lower the bottom edge, or use the free spot at about x = 229 mm. This item needs a decision.
