@@ -130,6 +130,8 @@ with the route.
 |---|---|
 | `key` | Keyboard switch |
 | `diode` | Individual diode |
+| `diode_f` | Front-side individual diode |
+| `diode_b` | Back-side individual diode |
 | `diode_arr` | Diode array |
 | `mcu` | Microcontroller |
 | `reset` | Reset switch or reset circuit |
@@ -143,8 +145,9 @@ Rules:
 1. Use the shortest clear component name.
 2. Use the same component token throughout the configuration.
 3. Do not use a generic token when a specific component name is available.
-4. Use `diode_arr`, not `array`, for diode-array routing.
-5. Use `net_` for standalone routes that do not belong to one component.
+4. Use `diode_f` and `diode_b` when the front-side and back-side diodes have separate routes.
+5. Use `diode_arr`, not `array`, for diode-array routing.
+6. Use `net_` for standalone routes that do not belong to one component.
 
 The component token describes the associated hardware. It does not identify the
 electrical net.
@@ -195,6 +198,7 @@ Rules:
 4. Do not interpret `src` and `mir` as fixed physical left and right positions.
 5. Omit the side token when one route definition applies to both geometries.
 6. Use identical remaining tokens for corresponding source and mirrored routes.
+7. Do not use the side token for front or back copper. Use `diode_f` or `diode_b` for that purpose.
 
 Examples:
 
@@ -541,6 +545,21 @@ diode_mir_start_route:
 ```
 
 Use one form consistently for equivalent diode routes.
+
+When the front-side and back-side diodes have separate routes, keep `f` and `b`
+in the component token:
+
+```yaml
+diode_f_tnet_via_route:
+diode_b_tnet_via_route:
+diode_f_colrow_route:
+diode_b_colrow_route:
+diode_tnet_row_link_route:
+```
+
+These routes serve the same nets on two copper sides. The `f` and `b` tokens
+name the placement of each diode footprint. Do not use `src` or `mir` for
+front or back copper.
 
 ### 7.3. Diode-array routing
 
