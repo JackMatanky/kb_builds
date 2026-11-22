@@ -195,6 +195,16 @@ kb::assemble() {
   local -r root="$1" config="$2" kb_src="$3" ceoloide="$4" layout="$5"
   local -r dest="$6"
   mkdir -p "${dest}/footprints/ceoloide"
+  local shared_outlines="${MISE_PROJECT_ROOT}/outlines"
+  if [[ -d "${shared_outlines}" ]]; then
+    local f
+    for f in "${shared_outlines}"/*.js "${shared_outlines}"/*.svg; do
+      if [[ -e "${f}" ]]; then
+        mkdir -p "${dest}/outlines"
+        cp "${f}" "${dest}/outlines/" || return 2
+      fi
+    done
+  fi
   tar -C "${root}" \
     --exclude=./footprints/kb_footprints --exclude=./footprints/ceoloide \
     --exclude=./node_modules --exclude=./output --exclude=./out \

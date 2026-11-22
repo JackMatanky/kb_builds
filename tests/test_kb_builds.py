@@ -125,6 +125,7 @@ def proj(tmp_path):
 
     p = P()
     p.tmp, p.board = tmp_path, board
+    p.root = root
 
     def assemble(config_text, *extra):
         config = board / "config.yaml"
@@ -207,6 +208,17 @@ def test_assemble_missing_ceoloide_dir_fails(proj):
     r, _ = proj.assemble("- what: a\n", "--ceoloide", str(proj.tmp / "nope"))
     assert r.returncode == 2
     assert "no ceoloide footprints dir" in r.stderr
+
+
+def test_assemble_copies_shared_outlines(proj):
+    outlines = proj.root / "outlines"
+    outlines.mkdir()
+    (outlines / "mcu_xiao.js").write_text("// xiao\n")
+    (outlines / "tp_t460s.svg").write_text("<svg></svg>\n")
+    r, dest = proj.assemble("- what: a\n")
+    assert r.returncode == 0, r.stderr
+    assert (dest / "outlines/mcu_xiao.js").read_text() == "// xiao\n"
+    assert (dest / "outlines/tp_t460s.svg").read_text() == "<svg></svg>\n"
 
 
 # --- gate (real ergogen, kicad-cli and boards) -----------------------------

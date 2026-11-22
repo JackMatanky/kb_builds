@@ -728,34 +728,18 @@ outlines:
   # ------------- Board Components ------------- #
   # MCU
   _mcu:
-    - what: rectangle
+    - what: mcu_xiao
       where: mcu
-      size: [mcu_size_x, mcu_size_y]
-      fillet: 1
-    - what: rectangle # USB C Connector
-      where: mcu
-      size: [mcu_usb_conn_size_x, mcu_usb_conn_size_y]
-      fillet: 0.1
-      operation: stack
-      adjust:
-        shift: [0, mcu_size_yo - mcu_usb_conn_size_yo + 0.7]
+      cutout: false
 
   # OLED Display
   _oled:
-    - what: rectangle
+    - what: display_nice_view
       where: oled
-      size: [oled_size_x, oled_size_y]
-      fillet: 0.5
-    - what: rectangle
-      where: oled
-      size: [oled_jumper_x, oled_jumper_y]
-      operation: stack
-      fillet: 0.1
-      adjust.shift: [0, oled_jumper_shift_y]
+      cutout: false
   _oled_screen:
-    - what: rectangle
-      where: oled_screen
-      size: [oled_screen_size_x, oled_screen_size_y]
+    - what: display_nice_view
+      where: oled
 
   # MCU-OLED Cluster
   _mcu_cluster:
@@ -765,34 +749,23 @@ outlines:
     - what: outline
       name: _oled
       operation: stack
-    - what: outline
-      name: _oled_screen
-      operation: stack
 
   # Power Switch
   _power:
-    - what: rectangle
-      size: [power_size_x, power_size_y]
+    - what: power_smd_side
       where: power
-    - what: rectangle # Toggle Switch
-      where: power
-      size: [1.25, 1.5]
-      adjust.shift: [power_size_xo, 0]
+      cutout: false
 
   # Reset Switch
   _reset:
-    - what: rectangle
-      size: [reset_size_x, reset_size_y]
+    - what: reset_smd_side
       where: reset
+      cutout: false
 
   # JST Battery Connector
   _jst:
-    - what: rectangle
-      size: [bat_size_x, bat_main_size_y]
+    - what: battery_connector_jst_ph_2
       where: bat_main
-    - what: rectangle
-      size: [bat_size_x, bat_sec_size_y]
-      where: bat_sec
 
   # -------------------- VIK ------------------- #
   _vik:
