@@ -13,7 +13,9 @@ meta:
   name: your_keyboard
   ref: &kb_ref "Your Keyboard v0.1.0"
   full_name: &kb_full_name "Your Keyboard: Description"
-  url: &kb_url https://github.com/JackMatanky/kb_your_keyboard
+  kb_repo: https://codeberg.org/JackMatanky/kb_builds
+  kb_dir: your_keyboard
+  url: &kb_url "$concat(meta.kb_repo, '/src/branch/main/', meta.kb_dir)"
   preset:
     $extends:
       - settings.layout

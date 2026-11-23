@@ -9,7 +9,9 @@ meta:
   name: jacked_berryline
   ref: &kb_ref "Jacked Berryline v0.1.0"
   full_name: &kb_full_name "Jacked Berryline: A Berryline Style Keyboard, on Steroids"
-  url: &kb_url https://github.com/JackMatanky/kb_jacked_berryline
+  kb_repo: https://codeberg.org/JackMatanky/kb_builds
+  kb_dir: kb_jacked_berryline
+  url: &kb_url "$concat(meta.kb_repo, '/src/branch/main/', meta.kb_dir)"
   preset:
     $extends:
       - settings.switch

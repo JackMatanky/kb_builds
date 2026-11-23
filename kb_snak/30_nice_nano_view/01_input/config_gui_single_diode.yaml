@@ -9,7 +9,7 @@ meta:
     name: snak
     ref: &kb_ref "SNAK v0.2.1"
     full_name: &kb_full_name "SNAK: Sisyphus Needed a Keyboard, v0.2.1"
-    url: &kb_url https://github.com/JackMatanky/kb_snak
+    url: &kb_url https://codeberg.org/JackMatanky/kb_builds/src/branch/main/kb_snak
 
 # ------------------------------------------------------------ #
 #                             UNITS                            #
