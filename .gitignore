@@ -1,6 +1,44 @@
-out/
-.worktrees/
+# -----------------------------------------------------------------------------
+# Filename:     keyboard/kb_builds/.gitignore
+# Docs:         https://git-scm.com/docs/gitignore
+# Description:  Prevents Git from tracking system, environment, editor,
+#               build, and cache files
+# -----------------------------------------------------------------------------
+
+# -------------------- Macos System Files --------------------- #
+DS_Store
+.DS_Store
+__MACOSX/
+._*
+.Spotlight-V100
+.Trashes
+
+# ------------------------------------------------------------ #
+#                 Temporary, Backup & Log Files                #
+# ------------------------------------------------------------ #
+*.sw?
+*.bak
+*.tmp
+~*
+
+# --------------------------- Logs --------------------------- #
+*.log
+
+# ------------------------------------------------------------ #
+#                Language / Tool Caches & State                #
+# ------------------------------------------------------------ #
 .cache/
+
+# Python
 __pycache__/
-.pytest_cache/
-# kb_* board repos are tracked here, with their history.
+*.py[cod]
+.ruff_cache
+.mypy_cache
+.pytest_cache
+out/
+
+# Markdown
+.rumdl_cache
+
+# ----------------------- Git Worktrees ----------------------- #
+.worktrees/
