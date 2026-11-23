@@ -420,16 +420,20 @@ units:
 # ---------------------------------------------- #
 #                     POINTS                     #
 # ---------------------------------------------- #
+# Defaults for every zone. Part and hole zones override the size.
+points.key:
+  width: key_cap_x
+  height: key_cap_y
+  padding: key_row_padding
+  spread: key_col_spread
+
 points.zones:
   # ----------- Base Keyboard Matrix ----------- #
   matrix:
     anchor.shift: [150, -150] # KiCad workspace
     # rotate: -matrix_angle + pinky_splay + ring_splay
     key:
-      width: key_cap_x
-      height: key_cap_y
-      padding: key_row_padding
-      spread: key_col_spread
+      tags.key: true
       # autobind: false
       # bind: [top, right, bottom, left]
     rows:
@@ -440,73 +444,60 @@ points.zones:
       c1:
         key:
           tags:
-            - key
-            - pinky
-            - non_tp
+            pinky: true
+            non_tp: true
+          from_net: C1
         rows:
           r3.skip: true
-          r2.from_net: C1
-          r1.from_net: C1
       c2:
         key:
           tags:
-            - key
-            - ring
-            - non_tp
+            ring: true
+            non_tp: true
+          from_net: C2
           stagger: ring_col_stagger
           splay: -pinky_splay
           origin: [0, pinky_adj]
         rows:
           r3.from_net: C1
-          r2.from_net: C2
-          r1.from_net: C2
       c3:
         key:
           tags:
-            - key
-            - middle
-            - non_tp
+            middle: true
+            non_tp: true
+          from_net: C3
           stagger: middle_col_stagger
           splay: -ring_splay
           origin: [0, ring_adj]
         rows:
           r3.from_net: C2
-          r2.from_net: C3
-          r1.from_net: C3
       c4:
         key:
           tags:
-            - key
-            - index
-            - non_tp
+            index: true
+            non_tp: true
+          from_net: C4
           stagger: index_col_stagger
         rows:
           r3:
             bind: [0, key_size_xo, key_size_y, 0]
             from_net: C3
-          r2.from_net: C4
-          r1.from_net: C4
       c5:
         key:
-          tags:
-            - key
-            - inner
+          tags.inner: true
+          from_net: C5
           stagger: inner_col_stagger
         rows:
           r3.skip: true
-          r2:
-            bind: [0, 1.3(key_size_x), 0, 0]
-            from_net: C5
-          r1:
-            bind: [0, 1.3(key_size_x), 0, 0]
-            from_net: C5
+          r2.bind: [0, 1.3(key_size_x), 0, 0]
+          r1.bind: [0, 1.3(key_size_x), 0, 0]
 
   thumb:
     key:
       tags:
-        - key
-        - thumb
-        - non_tp
+        key: true
+        thumb: true
+        non_tp: true
     anchor:
       ref: matrix_c4_r3
       shift: [thumb_offset_x, thumb_offset_y]
@@ -597,8 +588,8 @@ points.zones:
 
   # -------------- Mounting Holes -------------- #
   hole_top_left:
-    key: &hole
-      tags: hole
+    key:
+      tags.hole: true
       width: hole_size
       height: hole_size
     anchor:
@@ -609,8 +600,7 @@ points.zones:
         - ref: matrix_c2_r2
 
   hole_thumb_left:
-    key:
-      <<: *hole
+    key.$extends: points.zones.hole_top_left.key
     anchor:
       aggregate.parts:
         - ref: thumb_out
