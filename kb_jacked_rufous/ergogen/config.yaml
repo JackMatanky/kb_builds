@@ -798,7 +798,6 @@ points.zones:
   bat:
     $extends: templates.part
     $args: [bat]
-    key.height: bat_main_size_y
     anchor:
       aggregate.parts:
         # - ref: mirror_matrix_c5_r2

@@ -569,7 +569,6 @@ points.zones:
   bat:
     $extends: templates.part
     $args: [bat]
-    key.height: bat_main_size_y
     anchor:
       ref: mcu
 
