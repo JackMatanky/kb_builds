@@ -840,7 +840,7 @@ pcbs.jacked_berryline:
   footprints:
     # ------------------ MCU ------------------- #
     mcu:
-      what: kb_footprints/ergogen/mcu_xiao_nrf52840_plus
+      what: mcu_xiao_nrf52840_plus
       where: mcu
       params:
         reversible: true
@@ -994,7 +994,7 @@ pcbs.jacked_berryline:
 
     # ------------------- VIK -------------------- #
     vik:
-      what: kb_footprints/ergogen/conn_ffc_vik_kb_12p
+      what: conn_ffc_vik_kb_12p
       where: vik
       params:
         side: F

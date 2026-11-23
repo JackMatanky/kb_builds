@@ -882,7 +882,7 @@ pcbs.jacked_berryline:
   footprints:
     # ------------------ MCU ------------------- #
     mcu:
-      what: kb_footprints/ergogen/mcu_xiao_nrf52840_plus
+      what: mcu_xiao_nrf52840_plus
       where: mcu
       params:
         reversible: true
@@ -1042,7 +1042,7 @@ pcbs.jacked_berryline:
 
     # --------------- Trackpoint --------------- #
     tp_stick:
-      what: kb_footprints/ergogen/trackpoint_mount
+      what: trackpoint_mount
       where:
         ref: trackpoint
         rotate: 180
@@ -1054,7 +1054,7 @@ pcbs.jacked_berryline:
         # include_pads: false # the FFC connector carries the signals now
 
     tp_ffc:
-      what: kb_footprints/ergogen/conn_ffc_molex_12p
+      what: conn_ffc_molex_12p
       where: trackpoint_ffc
       params:
         side: F # fingers face the PCB (bottom contact); confirm with the ribbon
@@ -1066,7 +1066,7 @@ pcbs.jacked_berryline:
         pin_8: TPC
 
     tp_reset:
-      what: kb_footprints/ergogen/trackpoint_reset
+      what: trackpoint_reset
       where: trackpoint_reset
       params:
         side: F

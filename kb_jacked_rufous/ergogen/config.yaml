@@ -1112,7 +1112,7 @@ pcbs.jacked_rufous:
   footprints:
     # ------------------ MCU ------------------- #
     mcu:
-      what: kb_footprints/ergogen/mcu_xiao_nrf52840_plus
+      what: mcu_xiao_nrf52840_plus
       where: mcu
       params:
         side: F
@@ -1262,7 +1262,7 @@ pcbs.jacked_rufous:
 
     # -------------- Scrollwheel --------------- #
     scrollwheel:
-      what: kb_footprints/ergogen/encoder_roller
+      what: encoder_roller
       where: scrollwheel
       params:
         # reversible: true
@@ -1286,7 +1286,7 @@ pcbs.jacked_rufous:
 
     # --------------- Trackpoint --------------- #
     tp_stick:
-      what: kb_footprints/ergogen/trackpoint_mount # trackpoint_stick
+      what: trackpoint_mount # trackpoint_stick
       where:
         ref: trackpoint
         rotate: 180
@@ -1298,7 +1298,7 @@ pcbs.jacked_rufous:
         # include_pads: false # the FFC connector carries the signals now
 
     tp_ffc:
-      what: kb_footprints/ergogen/conn_ffc_molex_12p
+      what: conn_ffc_molex_12p
       where: trackpoint_ffc
       params:
         # side: F # fingers face the PCB (bottom contact)
@@ -1313,7 +1313,7 @@ pcbs.jacked_rufous:
         pin_8: TPC
 
     tp_reset:
-      what: kb_footprints/ergogen/trackpoint_reset
+      what: trackpoint_reset
       where: trackpoint_reset
       params:
         reversible: true
