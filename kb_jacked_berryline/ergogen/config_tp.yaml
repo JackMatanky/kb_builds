@@ -928,7 +928,7 @@ pcbs.jacked_berryline:
         invert_behavior: false
         include_silkscreen: true
         include_courtyard: false
-    power_pos_route: &power_route
+    power_pos_route:
       what: ceoloide/utility_router
       where: power
       params:
@@ -939,7 +939,7 @@ pcbs.jacked_berryline:
             "b(-0.65, 2.25)(-1.75, 2.25)",
           ]
     power_raw_route:
-      <<: *power_route
+      $extends: pcbs.jacked_berryline.footprints.power_pos_route
       params:
         net: RAW
         routes:
@@ -956,7 +956,7 @@ pcbs.jacked_berryline:
         include_bosses: true
         include_silkscreen: true
         include_courtyard: false
-    reset_rst_route: &reset_route
+    reset_rst_route:
       what: ceoloide/utility_router
       where: reset
       params:
@@ -967,7 +967,7 @@ pcbs.jacked_berryline:
             "b(0, 0.45)(0.75, 0.8)(2.5, 0.8)",
           ]
     reset_gnd_route:
-      <<: *reset_route
+      $extends: pcbs.jacked_berryline.footprints.reset_rst_route
       params:
         net: GND
         routes:
@@ -989,14 +989,14 @@ pcbs.jacked_berryline:
         include_courtyard: false
         BAT_P: pos
         BAT_N: GND
-    bat_pos_route: &bat_route
+    bat_pos_route:
       what: ceoloide/utility_router
       where: bat
       params:
         net: pos
         route: "f(-1.0, 2.82)(0, 3.7)v(1.0, 2.82)"
     bat_gnd_route:
-      <<: *bat_route
+      $extends: pcbs.jacked_berryline.footprints.bat_pos_route
       params:
         net: GND
         route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
@@ -1282,7 +1282,7 @@ pcbs.jacked_berryline:
           ]
 
     # ----------------- Diodes ----------------- #
-    diode_f: &diode
+    diode_f:
       what: ceoloide/diode_tht_sod123
       where:
         - /matrix/
@@ -1290,44 +1290,42 @@ pcbs.jacked_berryline:
       adjust:
         rotate: diode_matrix_rotate
         shift: [diode_shift_x, diode_shift_y]
-      params: &diode_params
+      params:
         from: "{{colrow}}"
         to: "{{to_net}}"
         side: F
         reversible: false
         include_tht: false
     diode_b:
-      what: ceoloide/diode_tht_sod123
-      <<: *diode
+      $extends: pcbs.jacked_berryline.footprints.diode_f
       adjust.shift: [-diode_shift_x, diode_shift_y]
-      params:
-        <<: *diode_params
-        side: B
-    diode_f_tnet_via_route: &diode_route
+      params.side: B
+    diode_f_tnet_via_route:
       what: ceoloide/utility_router
       where: key
       params:
         net: "{{to_net}}"
         route: "f(7.5, -3.0)(7.5, -4.0)v(7.5, -4.0)"
     diode_f_colrow_route:
-      <<: *diode_route
+      $extends: pcbs.jacked_berryline.footprints.diode_f_tnet_via_route
       params:
         net: "{{colrow}}"
         route: "f(8.275, 3.75)(7.5, 0.5)"
     diode_b_tnet_via_route:
-      <<: *diode_route
+      $extends: pcbs.jacked_berryline.footprints.diode_f_tnet_via_route
       params:
         net: "{{to_net}}"
         route: "b(-7.5, -3.0)(-7.5, -4.0)v(-7.5, -4.0)"
     diode_b_colrow_route:
-      <<: *diode_route
+      $extends: pcbs.jacked_berryline.footprints.diode_f_tnet_via_route
       params:
         net: "{{colrow}}"
         route: "b(-8.275, 3.75)(-7.5, 0.5)"
     diode_tnet_row_link_route:
-      <<: *diode_route
+      $extends: pcbs.jacked_berryline.footprints.diode_f_tnet_via_route
       params:
         net: "{{to_net}}"
+        route: $unset
         routes: ["b(-7.5, -4.0)(0, -4.0)v(0, -4.0)", "f(0, -4.0)(7.5, -4.0)"]
 
     # ------------- M2 Screw Holes ------------- #

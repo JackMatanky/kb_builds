@@ -1172,14 +1172,14 @@ pcbs.jacked_rufous:
         invert_behavior: false
         include_silkscreen: true
         include_courtyard: false
-    power_pos_route: &power_route
+    power_pos_route:
       what: ceoloide/utility_router
       where: power
       params:
         net: pos
         route: "b(-1.75, 2.25)(-0.65, 2.25)v"
     power_raw_route:
-      <<: *power_route
+      $extends: pcbs.jacked_rufous.footprints.power_pos_route
       params:
         net: RAW
         route: "b(-1.75, 0.75)(-0.65, 0.75)v"
@@ -1195,7 +1195,7 @@ pcbs.jacked_rufous:
         include_bosses: true
         include_silkscreen: true
         include_courtyard: false
-    reset_rst_route: &reset_route
+    reset_rst_route:
       what: ceoloide/utility_router
       where: reset
       params:
@@ -1206,7 +1206,7 @@ pcbs.jacked_rufous:
             "b(0, 0.45)(0.75, 0.8)(2.5, 0.8)",
           ]
     reset_gnd_route:
-      <<: *reset_route
+      $extends: pcbs.jacked_rufous.footprints.reset_rst_route
       params:
         net: GND
         routes:
@@ -1228,14 +1228,14 @@ pcbs.jacked_rufous:
         include_courtyard: false
         BAT_P: pos
         BAT_N: GND
-    bat_pos_route: &bat_route
+    bat_pos_route:
       what: ceoloide/utility_router
       where: bat
       params:
         net: pos
         route: "f(-1.0, 2.82)(0, 3.7)v(1.0, 2.82)"
     bat_gnd_route:
-      <<: *bat_route
+      $extends: pcbs.jacked_rufous.footprints.bat_pos_route
       params:
         net: GND
         route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
@@ -1852,7 +1852,7 @@ pcbs.jacked_rufous:
         side: "B"
         reversible: false
         include_tht: false
-    diode_colrow_link_route: &diode_route
+    diode_colrow_link_route:
       what: ceoloide/utility_router
       where: key
       params:
@@ -1868,14 +1868,15 @@ pcbs.jacked_rufous:
             "b(-2.95, -1.125)(-1.5, -3.5)",
           ]
     diode_tnet_via_route:
-      <<: *diode_route
+      $extends: pcbs.jacked_rufous.footprints.diode_colrow_link_route
       params:
         net: "{{to_net}}"
+        routes: $unset
         route: "b(1.5, -3.5)(2.625, -3.5)v"
 
     # The mirror points flip the sign of adjust.rotate, so the
     # mirror entries use the opposite angle to match the left side.
-    diode_cp: &diode_array_cp
+    diode_cp:
       what: ceoloide/diode_tht_sod123
       where: /^diode_array_cp/
       adjust.rotate: 180
@@ -1886,10 +1887,10 @@ pcbs.jacked_rufous:
         reversible: false
         include_tht: false
     diode_cp_mirror:
-      <<: *diode_array_cp
+      $extends: pcbs.jacked_rufous.footprints.diode_cp
       where: /mirror_diode_array_cp/
       adjust.rotate: 0
-    diode_int: &diode_array_int
+    diode_int:
       what: ceoloide/diode_tht_sod123
       where: /^diode_array_int/
       params:
@@ -1899,7 +1900,7 @@ pcbs.jacked_rufous:
         reversible: false
         include_tht: false
     diode_int_mirror:
-      <<: *diode_array_int
+      $extends: pcbs.jacked_rufous.footprints.diode_int
       where: /mirror_diode_array_int/
       adjust.rotate: 180
 
