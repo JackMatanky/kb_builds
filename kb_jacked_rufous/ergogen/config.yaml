@@ -671,6 +671,31 @@ points.zones:
         - ref: mirror_thumb_in
       shift: [0, -ref_bottom_drop]
 
+  # Lowest padded corner of each thumb_in key, facing the center.
+  # The arch and the bridge hang from these corners.
+  arc_corner_left:
+    anchor:
+      - ref: thumb_in
+        shift: [key_pad_xo, -key_pad_yo]
+      - ref: ref_bottom_center
+        affect: r
+  arc_corner_right:
+    anchor:
+      - ref: mirror_thumb_in
+        shift: [key_pad_xo, -key_pad_yo]
+      - ref: ref_bottom_center
+        affect: r
+  arc_apex:
+    anchor:
+      aggregate.parts:
+        - ref: arc_corner_left
+        - ref: arc_corner_right
+      shift: [0, arc_sagitta]
+  bridge_top:
+    anchor:
+      ref: ref_top_center
+      shift: [0, bridge_top_rise * key_size_y]
+
   # --------- Charlieplex Diode Array ---------- #
   # The left group is R1, R2, R3. The zone mirror makes the right
   # group. Mirror pairs: R1-R4, R2-R5, R3-R6 (names mirror_..._r1-3).
@@ -971,18 +996,28 @@ outlines:
 
   # -------------- Unibody Bridge -------------- #
   _center_rect:
-    - what: rectangle
-      where: &center_rect
-        ref: ref_bottom_center
-        shift: [0, bridge_shift_y]
-      size: [bridge_size_x, bridge_size_y]
+    - what: polygon
+      points:
+        - ref: arc_corner_left
+        - ref: arc_corner_right
+        - [{ref: arc_corner_right}, {ref: bridge_top, affect: y}]
+        - [{ref: arc_corner_left}, {ref: bridge_top, affect: y}]
 
+  # The arch is the circle through both corners and arc_apex. The shape
+  # below the chord is open, so it extends down by four key heights.
   _bottom_arc:
-    - what: circle
-      radius: bottom_arc_radius
-      where: &bottom_arc
-        ref: ref_bottom_center
-        shift: [bottom_arc_shift_x, bottom_arc_shift_y]
+    - what: path
+      segments:
+        - type: arc
+          points:
+            - ref: arc_corner_left
+            - ref: arc_apex
+            - ref: arc_corner_right
+        - type: line
+          points:
+            - shift: [0, -4(key_size_y)]
+            - ref: arc_corner_left
+              shift: [0, -4(key_size_y)]
 
   _panel:
     - name: _center_rect
