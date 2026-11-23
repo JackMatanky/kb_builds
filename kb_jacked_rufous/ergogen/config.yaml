@@ -44,10 +44,6 @@ settings:
     key_pad_y: key_size_y + key_pad
     key_pad_xo: 0.5(key_pad_x)
     key_pad_yo: 0.5(key_pad_y)
-    key_dpad_x: key_size_x + 2(key_pad)
-    key_dpad_y: key_size_y + 2(key_pad)
-    key_tpad_x: key_size_x + 3(key_pad)
-    key_tpad_y: key_size_y + 3(key_pad)
   key_diode:
     $extends: presets.key_diode.single
     # $extends: presets.key_diode.double
@@ -408,13 +404,11 @@ units:
   #   radius   = (a^2 + s^2) / (2 s)
   #   apex_y   = chord_y + s
   #   center_y = apex_y - radius
-  # The panel_dp and panel_tp radii are smaller by 1 and 2 wall steps.
+  # The panel_dp and panel_tp outlines expand panel by 1 and 2 wall steps.
   arc_sagitta: key_size_y
   arc_apex_y: arc_chord_y + arc_sagitta
   bottom_arc_radius: (arc_half_chord^2 + arc_sagitta^2)/(2 arc_sagitta)
   bottom_arc_wall: 2 # panel_dp adds 1 wall; panel_tp adds 2 walls
-  bottom_arc_radius_dp: bottom_arc_radius - bottom_arc_wall
-  bottom_arc_radius_tp: bottom_arc_radius - 2(bottom_arc_wall)
   bottom_arc_shift_x: 0
   bottom_arc_shift_y: arc_apex_y - bottom_arc_radius
 
@@ -881,34 +875,20 @@ outlines:
     - what: rectangle
       bound: true
       size: [key_pad_x, key_pad_y]
-      where:
-        - /matrix_.*/
-        - /thumb_(in|out)/
-  _raw_dp:
-    - what: rectangle
-      <<: *raw_outline
-      size: [key_dpad_x, key_dpad_y]
-  _raw_tp:
-    - what: rectangle
-      <<: *raw_outline
-      size: [key_tpad_x, key_tpad_y]
+      where: key
 
   _keycaps:
     # Key outline minus .5mm to show overlapping keys.
     - what: rectangle
       bound: false
       size: [key_cap_x, key_cap_y]
-      where:
-        - /matrix_.*/
-        - /thumb_(in|out)/
+      where: key
 
   _switches:
     - what: rectangle
       bound: false
       size: [key_switch_cutout_x, key_switch_cutout_y]
-      where:
-        - /matrix_.*/
-        - /thumb_(in|out)/
+      where: key
 
   # ------------- Board Components ------------- #
   # MCU
@@ -1007,18 +987,6 @@ outlines:
         ref: ref_bottom_center
         shift: [0, bridge_shift_y]
       size: [bridge_size_x, bridge_size_y]
-  _center_rect_dp:
-    - what: rectangle
-      where:
-        <<: *center_rect
-      size:
-        [bridge_size_x + 2(bottom_arc_wall), bridge_size_y + 2(bottom_arc_wall)]
-  _center_rect_tp:
-    - what: rectangle
-      where:
-        <<: *center_rect
-      size:
-        [bridge_size_x + 4(bottom_arc_wall), bridge_size_y + 4(bottom_arc_wall)]
 
   _bottom_arc:
     - what: circle
@@ -1026,16 +994,6 @@ outlines:
       where: &bottom_arc
         ref: ref_bottom_center
         shift: [bottom_arc_shift_x, bottom_arc_shift_y]
-  _bottom_arc_dp:
-    - what: circle
-      radius: bottom_arc_radius_dp
-      where:
-        <<: *bottom_arc
-  _bottom_arc_tp:
-    - what: circle
-      radius: bottom_arc_radius_tp
-      where:
-        <<: *bottom_arc
 
   _panel:
     - name: _center_rect
@@ -1050,20 +1008,20 @@ outlines:
     # - name: _holes_standoff
 
   panel_dp:
-    - name: _center_rect_dp
-      fillet: 3 # Round the inner corner where the glue meets the top keys
-    - name: _raw_dp
-    - operation: subtract
-      name: _bottom_arc_dp
+    - name: panel
+      expand: bottom_arc_wall
+      joints: round
+      fillet: 1.5
+
+  _panel_tp:
+    - name: panel
+      expand: 2(bottom_arc_wall)
+      joints: round
       fillet: 1.5
 
   panel_tp:
-    - name: _center_rect_tp
-      fillet: 3 # Round the inner corner where the glue meets the top keys
-    - name: _raw_tp
-    - operation: subtract
-      name: _bottom_arc_tp
-      fillet: 1.5
+    - name: _panel_tp
+      fillet: 0.625
 
   panel_compare:
     - name: panel_tp
@@ -1116,6 +1074,12 @@ outlines:
     - ^_keycaps
     - ^_components
     - ^_mount_holes
+  demo_debug:
+    - panel
+    - ^_switches
+    - what: debug
+      where: true
+      operation: stack
   switchplate:
     - panel
     - operation: subtract
@@ -1961,58 +1925,42 @@ pcbs.jacked_rufous:
 
     # Diode array routes, in point coordinates. The pads are 3.3 apart.
     # The INT diode is 2.6 outside the charlie diode.
-    diode_arr_fnet_src_anode_route:
+    diode_arr_fnet_anode_route:
       what: ceoloide/utility_router
-      where: /^diode_array_int/
+      where: /^(mirror_)?diode_array_int/
       params:
         net: "{{from_net}}"
         route: "b(1.6, 0.0)(0.45, -2.15)"
-    diode_arr_fnet_mir_anode_route:
-      what: ceoloide/utility_router
-      where: /^mirror_diode_array_int/
-      params:
-        net: "{{from_net}}"
-        route: "b(-1.6, 0.0)(-0.45, -2.15)"
+        mirror:
+          route: "b(-1.6, 0.0)(-0.45, -2.15)"
 
     # R via below the INT diode R pad. The key bus routes (F.Cu)
     # arrive from below and end here.
-    diode_arr_fnet_src_cp_via_route:
+    diode_arr_fnet_cp_via_route:
       what: ceoloide/utility_router
-      where: /^diode_array_cp/
+      where: /^(mirror_)?diode_array_cp/
       params:
         net: "{{from_net}}"
         route: "b(1.6, 0.0)(2.6, 0.0)v"
-    diode_arr_fnet_mir_cp_via_route:
+        mirror:
+          route: "b(-1.6, 0.0)(-2.6, 0.0)v"
+    diode_arr_tnet_int_via_route:
       what: ceoloide/utility_router
-      where: /^mirror_diode_array_cp/
-      params:
-        net: "{{from_net}}"
-        route: "b(-1.6, 0.0)(-2.6, 0.0)v"
-    diode_arr_tnet_src_int_via_route:
-      what: ceoloide/utility_router
-      where: /^diode_array_int/
+      where: /^(mirror_)?diode_array_int/
       params:
         net: "{{to_net}}"
         route: "b(1.6, 0.0)(2.6, 0.0)v"
-    diode_arr_tnet_mir_int_via_route:
-      what: ceoloide/utility_router
-      where: /^mirror_diode_array_int/
-      params:
-        net: "{{to_net}}"
-        route: "b(-1.6, 0.0)(-2.6, 0.0)v"
+        mirror:
+          route: "b(-1.6, 0.0)(-2.6, 0.0)v"
     # INT bus: each INT diode joins its neighbor toward +x.
-    diode_arr_tnet_src_int_link_route:
+    diode_arr_tnet_int_link_route:
       what: ceoloide/utility_router
-      where: /^diode_array_int_r[12]$/
+      where: /^(mirror_)?diode_array_int_r[12]$/
       params:
         net: "{{to_net}}"
         route: "b(-1.6, 0.0)(-1.6, 5.375)"
-    diode_arr_tnet_mir_int_link_route:
-      what: ceoloide/utility_router
-      where: /mirror_diode_array_int_r[12]$/
-      params:
-        net: "{{to_net}}"
-        route: "b(1.6, 0.0)(1.6, 5.375)"
+        mirror:
+          route: "b(1.6, 0.0)(1.6, 5.375)"
     diode_arr_tnet_int_gap_route:
       what: ceoloide/utility_router
       where.aggregate.parts:
