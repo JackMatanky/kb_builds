@@ -69,10 +69,18 @@ kb::resolve_ceoloide() {
 kb::detect_layout() {
   local -r config="$1" kb_src="$2"
   local -r re='^[[:space:]]*(-[[:space:]]+)?what:[[:space:]]*(.*)$'
+  local -r top_re='^([a-zA-Z0-9_.-]+):'
   local line value
-  local nested=0 flat=0
+  local in_skip=0 nested=0 flat=0
   while IFS= read -r line || [[ -n "${line}" ]]; do
-    if [[ ! "${line}" =~ ${re} ]]; then
+    if [[ "${line}" =~ ${top_re} ]]; then
+      case "${BASH_REMATCH[1]}" in
+        outlines | outlines.* | cases | cases.*) in_skip=1 ;;
+        *) in_skip=0 ;;
+      esac
+      continue
+    fi
+    if ((in_skip)) || [[ ! "${line}" =~ ${re} ]]; then
       continue
     fi
     value="${BASH_REMATCH[2]}"
