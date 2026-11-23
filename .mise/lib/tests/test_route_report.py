@@ -1,17 +1,10 @@
 """Routing comparison tests do not require KiCad, Podman, or network access."""
 
 import copy
-import importlib.util
 import json
-from pathlib import Path
 
 import pytest
-
-
-MODULE_PATH = Path(__file__).resolve().parents[1] / ".mise/lib/route_report.py"
-SPEC = importlib.util.spec_from_file_location("route_report", MODULE_PATH)
-route_report = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(route_report)
+import route_report
 
 
 def violation(x=1.0, kind="clearance", severity="error", description=None):
@@ -64,7 +57,11 @@ def compare(tmp_path, baseline, candidate):
 def test_equal_counts_with_changed_position_are_new(tmp_path):
     result = compare(tmp_path, report([violation(1)]), report([violation(9)]))
     assert result["counts"] == {
-        "baseline": 1, "candidate": 1, "added": 1, "removed": 1, "unchanged": 0,
+        "baseline": 1,
+        "candidate": 1,
+        "added": 1,
+        "removed": 1,
+        "unchanged": 0,
     }
     assert result["added"][0]["items"][1]["pos"] == {"x": 9, "y": 2}
     assert result["added"][0]["coordinate_units"] == "mm"
@@ -97,27 +94,40 @@ def test_only_track_length_and_uuid_and_item_order_are_ignored(tmp_path):
     assert route_report.grade(result, True, True) == "complete"
 
 
-@pytest.mark.parametrize("description", [
-    "Track [GND] on B.Cu, length 1.0000 mm",
-    "Track [GND] on F.Cu, length 1.0000 mm, width 0.2 mm",
-    "Pad 1 [GND] of U1, length 2.0000 mm",
-])
+@pytest.mark.parametrize(
+    "description",
+    [
+        "Track [GND] on B.Cu, length 1.0000 mm",
+        "Track [GND] on F.Cu, length 1.0000 mm, width 0.2 mm",
+        "Pad 1 [GND] of U1, length 2.0000 mm",
+    ],
+)
 def test_non_length_description_changes_are_not_ignored(tmp_path, description):
     original = violation(description="Pad 1 [GND] of U1, length 1.0000 mm")
-    result = compare(tmp_path, report([original]), report([violation(description=description)]))
+    result = compare(
+        tmp_path,
+        report([original]),
+        report([violation(description=description)]),
+    )
     assert result["counts"]["added"] == 1
 
 
 @pytest.mark.parametrize("severity", ["error", "warning", "exclusion"])
 def test_every_type_and_severity_is_compared(tmp_path, severity):
-    result = compare(tmp_path, report(), report([violation(kind="future_check", severity=severity)]))
+    result = compare(
+        tmp_path,
+        report(),
+        report([violation(kind="future_check", severity=severity)]),
+    )
     assert result["added"][0]["type"] == "future_check"
     assert result["added"][0]["severity"] == severity
     assert route_report.grade(result, True, True) == "incomplete"
 
 
 def test_severity_change_is_a_new_instance(tmp_path):
-    result = compare(tmp_path, report([violation()]), report([violation(severity="warning")]))
+    result = compare(
+        tmp_path, report([violation()]), report([violation(severity="warning")])
+    )
     assert result["counts"]["added"] == result["counts"]["removed"] == 1
 
 
@@ -125,7 +135,9 @@ def test_unconnected_details_and_report_configuration_are_preserved(tmp_path):
     data = report(unconnected=[violation(kind="unconnected_items")])
     result = compare(tmp_path, data, data)
     assert result["unconnected"]["candidate"] == {
-        "count": 1, "items": data["unconnected_items"], "nets": ["GND"],
+        "count": 1,
+        "items": data["unconnected_items"],
+        "nets": ["GND"],
     }
     assert result["ignored_checks"]["baseline"] == data["ignored_checks"]
     assert result["severities"]["candidate"] == data["included_severities"]
@@ -156,9 +168,16 @@ def test_grade_preservation_and_rule_coverage(tmp_path):
     assert route_report.grade(result, True, True) == "complete"
 
 
-@pytest.mark.parametrize("field", [
-    "coordinate_units", "ignored_checks", "included_severities", "violations", "unconnected_items",
-])
+@pytest.mark.parametrize(
+    "field",
+    [
+        "coordinate_units",
+        "ignored_checks",
+        "included_severities",
+        "violations",
+        "unconnected_items",
+    ],
+)
 def test_missing_report_fields_are_errors(tmp_path, field):
     data = report()
     del data[field]
@@ -174,8 +193,17 @@ def test_missing_violation_fields_are_errors(tmp_path, field):
         route_report.load_report(save(tmp_path, "bad.json", report([entry])))
 
 
-@pytest.mark.parametrize("position", [None, {}, {"x": 1}, {"x": True, "y": 2},
-                                      {"x": "1", "y": 2}, {"x": float("inf"), "y": 2}])
+@pytest.mark.parametrize(
+    "position",
+    [
+        None,
+        {},
+        {"x": 1},
+        {"x": True, "y": 2},
+        {"x": "1", "y": 2},
+        {"x": float("inf"), "y": 2},
+    ],
+)
 def test_missing_or_invalid_positions_are_errors(tmp_path, position):
     entry = violation()
     entry["items"][0]["pos"] = position
@@ -190,7 +218,9 @@ def test_missing_position_is_not_a_uuid_fallback(tmp_path):
         route_report.load_report(save(tmp_path, "bad.json", report([entry])))
 
 
-@pytest.mark.parametrize("text", ["", "{", "[]", "null", '{"violations":[],"violations":[]}'])
+@pytest.mark.parametrize(
+    "text", ["", "{", "[]", "null", '{"violations":[],"violations":[]}']
+)
 def test_malformed_json_is_an_error(tmp_path, text):
     path = tmp_path / "bad.json"
     path.write_text(text)
@@ -203,11 +233,14 @@ def test_missing_file_is_a_value_error(tmp_path):
         route_report.load_report(tmp_path / "absent.json")
 
 
-@pytest.mark.parametrize("field,value", [
-    ("coordinate_units", "in"),
-    ("included_severities", ["error"]),
-    ("ignored_checks", []),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("coordinate_units", "in"),
+        ("included_severities", ["error"]),
+        ("ignored_checks", []),
+    ],
+)
 def test_different_report_coverage_or_units_is_indeterminate(tmp_path, field, value):
     candidate = report()
     candidate[field] = value
@@ -215,14 +248,17 @@ def test_different_report_coverage_or_units_is_indeterminate(tmp_path, field, va
         compare(tmp_path, report(), candidate)
 
 
-@pytest.mark.parametrize("field,value", [
-    ("violations", {}),
-    ("unconnected_items", None),
-    ("schematic_parity", "not an array"),
-    ("ignored_checks", [{}]),
-    ("included_severities", []),
-    ("included_severities", ["error", "error"]),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("violations", {}),
+        ("unconnected_items", None),
+        ("schematic_parity", "not an array"),
+        ("ignored_checks", [{}]),
+        ("included_severities", []),
+        ("included_severities", ["error", "error"]),
+    ],
+)
 def test_invalid_report_field_types_are_errors(tmp_path, field, value):
     data = report()
     data[field] = value

@@ -32,7 +32,7 @@ depends = [
 
 [tasks.test]
 description = "Run kb_builds tests"
-run = "uv run --with pytest pytest tests"
+run = "uv run --with pytest pytest .mise/lib/tests"
 
 [tasks.lint]
 description = "shellcheck + shfmt"

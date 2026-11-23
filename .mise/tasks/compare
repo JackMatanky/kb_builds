@@ -6,60 +6,75 @@
 # /// script
 # requires-python = ">=3.13"
 # dependencies = []
+# [tool.ruff]
+# line-length = 80
+# [tool.ruff.lint]
+# select = ["E", "F", "W", "I", "D"]
+# ignore = ["D203", "D213", "D400", "D415"]
+# [tool.ruff.lint.isort]
+# combine-as-imports = true
+# [tool.ruff.format]
+# quote-style = "double"
+# indent-style = "space"
 # ///
-"""Compare KiCad DRC reports; exit 0 pass, 1 worse or new signature, 2 bad input."""
+"""Compare KiCad DRC reports; exit 0 pass, 1 worse/new, 2 bad input."""
 
-import json
-import re
+from __future__ import annotations
+
 import sys
 from collections import Counter
+from pathlib import Path
+from typing import Any
 
-TRACKED = [
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
+
+from route_report import compare_reports, load_report  # noqa: E402
+
+TRACKED = (
     "copper_edge_clearance",
     "clearance",
     "shorting_items",
     "hole_clearance",
     "tracks_crossing",
     "unconnected",
-]
+)
 
 
-def sigs(path):
+def _counts(data: dict[str, Any]) -> Counter[str]:
+    """Count violations by type and total unconnected items."""
+    counts: Counter[str] = Counter({
+        "unconnected": len(data["unconnected_items"])
+    })
+    for violation in data["violations"]:
+        counts[violation["type"]] += 1
+    return counts
+
+
+def main(base: str, new: str) -> int:
+    """Compare baseline and candidate DRC reports and print a summary table."""
     try:
-        with open(path) as f:
-            data = json.load(f)
-        violations = data["violations"]
-        unconnected = data["unconnected_items"]
-        counts = Counter({"unconnected": len(unconnected)})
-        signatures = Counter()
-        for v in violations:
-            counts[v["type"]] += 1
-            items = sorted(
-                re.sub(r", length .*", "", i["description"])
-                for i in v.get("items", [])
-            )
-            signatures[(v["type"], tuple(items))] += 1
-    except (OSError, ValueError, KeyError, TypeError) as e:
-        print(f"cannot read DRC report {path}: {e!r}", file=sys.stderr)
-        sys.exit(2)
-    return counts, signatures
+        baseline = load_report(base)
+        candidate = load_report(new)
+        comparison = compare_reports(base, new)
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 2
 
-
-def main(base, new):
-    cb, sb = sigs(base)
-    cn, sn = sigs(new)
+    cb = _counts(baseline)
+    cn = _counts(candidate)
     ok = True
-    for t in TRACKED:
-        worse = cn[t] > cb[t]
+    for kind in TRACKED:
+        worse = cn[kind] > cb[kind]
         ok &= not worse
-        print(
-            f"{t:26s} base {cb[t]:4d} new {cn[t]:4d}{'  <-- WORSE' if worse else ''}"
-        )
-    new_sigs = [k for k in sn if k not in sb]
-    print("new signatures:", len(new_sigs))
-    for k in new_sigs[:15]:
-        print("  ", k)
-    ok &= not new_sigs
+        flag = "  <-- WORSE" if worse else ""
+        print(f"{kind:26s} base {cb[kind]:4d} new {cn[kind]:4d}{flag}")
+
+    added = comparison["added"]
+    print("new signatures:", len(added))
+    for entry in added[:15]:
+        items = tuple(item["description"] for item in entry["items"])
+        print("  ", (entry["type"], items))
+    ok &= not added
     print("GATE", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 

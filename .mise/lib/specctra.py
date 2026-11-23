@@ -1,188 +1,158 @@
-#!/usr/bin/env python3
-"""KiCad's installed Python bridge. Project/rules copies must share the board stem."""
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.13"
+# dependencies = []
+# [tool.ruff]
+# line-length = 80
+# [tool.ruff.lint]
+# select = ["E", "F", "W", "I", "D"]
+# ignore = ["D203", "D213", "D400", "D415"]
+# [tool.ruff.lint.isort]
+# combine-as-imports = true
+# [tool.ruff.format]
+# quote-style = "double"
+# indent-style = "space"
+# ///
+"""KiCad's installed Python bridge. Project/rules must share board stem."""
+
+from __future__ import annotations
 
 import argparse
-from collections import Counter, defaultdict, deque
-import hashlib
 import json
-from pathlib import Path
 import re
 import sys
 import tempfile
+from collections import Counter, defaultdict, deque
+from pathlib import Path
+from typing import Any
 
+_LIB_DIR = str(Path(__file__).resolve().parent)
+if _LIB_DIR not in sys.path:
+    sys.path.insert(0, _LIB_DIR)
 
-class BridgeError(Exception):
-    pass
-
+from common import (
+    require_file as _require_common_file,
+)
+from common import (
+    sha256 as _sha256_bytes,
+)
+from common import (
+    write_json,
+)
+from sexpr import BridgeError, normalize, parse_sexpr
+from sexpr import sexpr_key as key
 
 COPPER = {"segment", "arc", "via"}
-TOKEN = re.compile(r'\s*("(?:[^"\\]|\\.)*"|[()]|[^\s()"]+)')
-_APP = None
+_APP: Any = None
 
 
-def bindings():
+def bindings() -> Any:
+    """Import pcbnew and initialize a headless wx.App if needed."""
     global _APP
-    import pcbnew
-    import wx
+    import pcbnew  # ty: ignore[import-not-found]
+    import wx  # ty: ignore[import-not-found]
 
-    # KiCad's I/O and settings code requires wx application traits, even headlessly.
+    # KiCad's I/O and settings code requires wx app traits, even headlessly.
     if wx.GetApp() is None:
         _APP = wx.App(False)
     return pcbnew
 
 
-def require_file(path):
-    path = Path(path)
-    if not path.is_file() or not path.stat().st_size:
-        raise BridgeError("missing or empty artifact: {}".format(path))
-    with path.open("rb") as stream:
-        if not stream.read(1):
-            raise BridgeError("unreadable artifact: {}".format(path))
-    return path
+def require_file(path: str | Path) -> Path:
+    """Verify path exists, is non-empty, and is readable, raising BridgeError."""
+    try:
+        return _require_common_file(path)
+    except ValueError as error:
+        raise BridgeError(str(error)) from error
 
 
-def sha256(path):
-    return hashlib.sha256(require_file(path).read_bytes()).hexdigest()
+def sha256(path: str | Path) -> str:
+    """Return hex SHA-256 digest after verifying file readability."""
+    require_file(path)
+    return _sha256_bytes(path)
 
 
-def write_json(path, value):
-    Path(path).write_text(json.dumps(value, indent=2, sort_keys=True) + "\n")
-
-
-def parse_sexpr(text):
-    """Read API-produced S-expressions, retaining quoted versus unquoted atoms."""
-    stack, roots = [], []
-    offset = 0
-    while offset < len(text):
-        match = TOKEN.match(text, offset)
-        if not match:
-            if not text[offset:].strip():
-                break
-            raise BridgeError("unrepresentable KiCad serialization at offset {}".format(offset))
-        token = match.group(1)
-        offset = match.end()
-        if token == "(":
-            node = []
-            (stack[-1] if stack else roots).append(node)
-            stack.append(node)
-        elif token == ")":
-            if not stack or not stack[-1]:
-                raise BridgeError("invalid KiCad serialization")
-            stack.pop()
-        elif stack:
-            stack[-1].append(token)
-        else:
-            raise BridgeError("unexpected atom outside KiCad serialization")
-    if stack or len(roots) != 1:
-        raise BridgeError("incomplete KiCad serialization")
-    return roots[0]
-
-
-def key(value):
-    return json.dumps(value, separators=(",", ":"), ensure_ascii=True)
-
-
-def normalize(node, copper=False):
-    if not isinstance(node, list):
-        return node
-    if not node or not isinstance(node[0], str):
-        raise BridgeError("unrepresentable KiCad item")
-    if node[0] in {"group", "members", "generated"}:
-        raise BridgeError("UUID-linked groups/generators cannot be verified safely")
-    result = [node[0]]
-    for child in node[1:]:
-        if isinstance(child, list):
-            if child and child[0] in {"uuid", "tstamp"}:
-                continue
-            if node[0] == "zone" and child and child[0] in {"filled_polygon", "fill_segments"}:
-                continue
-            if copper and child and child[0] == "locked":
-                continue
-            result.append(normalize(child))
-        elif not (copper and child == "locked"):
-            result.append(child)
-    # Item ordering is not identity; point/vertex sequences remain ordered.
-    if node[0] == "footprint":
-        atoms = [child for child in result[1:] if not isinstance(child, list)]
-        children = sorted((child for child in result[1:] if isinstance(child, list)), key=key)
-        result = [result[0]] + atoms + children
-    return result
-
-
-def rules_state(board_path):
-    board_path = Path(board_path)
-    result = {}
+def rules_state(board_path: str | Path) -> dict[str, str | None]:
+    """Return SHA-256 digests of matching .kicad_pro and .kicad_dru files."""
+    board_file = Path(board_path)
+    result: dict[str, str | None] = {}
     for extension in (".kicad_pro", ".kicad_dru"):
-        path = board_path.with_suffix(extension)
+        path = board_file.with_suffix(extension)
         result[extension] = sha256(path) if path.exists() else None
     if result[".kicad_dru"] and not result[".kicad_pro"]:
-        raise BridgeError("custom rules require a matching .kicad_pro: {}".format(board_path))
+        raise BridgeError(f"custom rules require a matching .kicad_pro: {board_file}")
     return result
 
 
-def load_board(path, pcbnew):
-    path = require_file(path).resolve()
-    rules = rules_state(path)
+def load_board(path: str | Path, pcbnew: Any) -> Any:
+    """Load a KiCad board while verifying same-stem project association."""
+    resolved = require_file(path).resolve()
+    rules = rules_state(resolved)
     project = None
     if rules[".kicad_pro"]:
-        project_path = str(path.with_suffix(".kicad_pro"))
+        project_path = str(resolved.with_suffix(".kicad_pro"))
         manager = pcbnew.GetSettingsManager()
         if manager.LoadProject(project_path) is not True:
-            raise BridgeError("KiCad could not load project: {}".format(project_path))
+            raise BridgeError(f"KiCad could not load project: {project_path}")
         project = manager.GetProject(project_path)
         if not project:
-            raise BridgeError("KiCad project association is unavailable: {}".format(project_path))
-    board = pcbnew.LoadBoard(str(path))
+            raise BridgeError(
+                f"KiCad project association is unavailable: {project_path}"
+            )
+    board = pcbnew.LoadBoard(str(resolved))
     if not board:
-        raise BridgeError("KiCad could not load board: {}".format(path))
-    if project is not None:
-        # LoadBoard reads design settings from the preloaded same-stem project.
-        if board.GetProject() != project:
-            raise BridgeError("KiCad loaded a different project for {}".format(path))
-    if rules_state(path) != rules:
-        raise BridgeError("KiCad changed project/rules while loading {}".format(path))
+        raise BridgeError(f"KiCad could not load board: {resolved}")
+    # LoadBoard reads settings from the preloaded same-stem project.
+    if project is not None and board.GetProject() != project:
+        raise BridgeError(f"KiCad loaded a different project for {resolved}")
+    if rules_state(resolved) != rules:
+        raise BridgeError(f"KiCad changed project/rules while loading {resolved}")
     return board
 
 
-def save_board(board, path, pcbnew):
-    path = Path(path)
+def save_board(board: Any, path: str | Path, pcbnew: Any) -> None:
+    """Save a KiCad board without mutating its user project files."""
+    target = Path(path)
     original_name = board.GetFileName()
     try:
-        # SaveBoard returns bool; aSkipSettings prevents rewriting user project files.
-        if pcbnew.SaveBoard(str(path), board, True) is not True:
-            raise BridgeError("KiCad failed to save board: {}".format(path))
-        require_file(path)
+        # aSkipSettings=True prevents rewriting user project files.
+        if pcbnew.SaveBoard(str(target), board, True) is not True:
+            raise BridgeError(f"KiCad failed to save board: {target}")
+        require_file(target)
     finally:
         board.SetFileName(original_name)
 
 
-def serialized_board(board, pcbnew):
-    # Format(BOARD) is unsafe in the installed bindings; SaveBoard is the supported API.
+def serialized_board(board: Any, pcbnew: Any) -> list[Any]:
+    """Serialize a board via SaveBoard and parse its S-expression AST."""
+    # Format(BOARD) is unsafe in installed bindings; SaveBoard is supported.
     with tempfile.TemporaryDirectory(prefix="kb-snapshot-") as directory:
         path = Path(directory) / "snapshot.kicad_pcb"
         save_board(board, path, pcbnew)
-        root = parse_sexpr(path.read_text())
+        root = parse_sexpr(path.read_text(encoding="utf-8"))
     if root[0] != "kicad_pcb":
         raise BridgeError("KiCad did not serialize a complete board")
     return root
 
 
-def copper_items(board, pcbnew):
-    result = []
+def copper_items(board: Any, pcbnew: Any) -> list[tuple[Any, str]]:
+    """Return all copper tracks/vias paired with their normalized signatures."""
+    result: list[tuple[Any, str]] = []
     for item in board.GetTracks():
         formatter = pcbnew.PCB_IO_KICAD_SEXPR()
         formatter.Format(item)
         node = parse_sexpr(formatter.GetStringOutput(True))
         if node[0] not in COPPER:
-            raise BridgeError("unsupported copper item: {}".format(node[0]))
+            raise BridgeError(f"unsupported copper item: {node[0]}")
         result.append((item, key(normalize(node, copper=True))))
     return result
 
 
-def snapshot(board, board_path, pcbnew):
+def snapshot(board: Any, board_path: str | Path, pcbnew: Any) -> dict[str, Any]:
+    """Capture a canonical snapshot of board state, nets, pads, and copper."""
     root = serialized_board(board, pcbnew)
-    state = []
-    serialized_copper = []
+    state: list[Any] = []
+    serialized_copper: list[str] = []
     for node in root[1:]:
         if not isinstance(node, list) or not node:
             raise BridgeError("unrepresentable board-level item")
@@ -190,92 +160,152 @@ def snapshot(board, board_path, pcbnew):
             serialized_copper.append(key(normalize(node, copper=True)))
         else:
             state.append(normalize(node))
-    copper = [{"key": signature, "locked": bool(item.IsLocked())}
-              for item, signature in copper_items(board, pcbnew)]
+    copper = [
+        {"key": signature, "locked": bool(item.IsLocked())}
+        for item, signature in copper_items(board, pcbnew)
+    ]
     if Counter(serialized_copper) != Counter(item["key"] for item in copper):
         raise BridgeError("KiCad API did not expose every serialized copper item")
     nets = sorted(str(net.GetNetname()) for net in board.GetNetsByNetcode().values())
     pad_geometry = sorted(
-        ([str(footprint.GetReference()), str(pad.GetNumber()), str(pad.GetNetname()),
-          [pad.GetPosition().x, pad.GetPosition().y],
-          [pad.GetFPRelativePosition().x, pad.GetFPRelativePosition().y]]
-         for footprint in board.GetFootprints() for pad in footprint.Pads()), key=key)
-    return {"schema": 1, "version": str(pcbnew.Version()),
-            "board_state": sorted(state, key=key), "nets": nets, "pad_geometry": pad_geometry,
-            "rules": rules_state(board_path),
-            "copper": sorted(copper, key=key)}
+        (
+            [
+                str(footprint.GetReference()),
+                str(pad.GetNumber()),
+                str(pad.GetNetname()),
+                [pad.GetPosition().x, pad.GetPosition().y],
+                [
+                    pad.GetFPRelativePosition().x,
+                    pad.GetFPRelativePosition().y,
+                ],
+            ]
+            for footprint in board.GetFootprints()
+            for pad in footprint.Pads()
+        ),
+        key=key,
+    )
+    return {
+        "schema": 1,
+        "version": str(pcbnew.Version()),
+        "board_state": sorted(state, key=key),
+        "nets": nets,
+        "pad_geometry": pad_geometry,
+        "rules": rules_state(board_path),
+        "copper": sorted(copper, key=key),
+    }
 
 
-def check_preservation(original, candidate, check_locks=True):
-    for field in ("schema", "version", "board_state", "nets", "rules", "pad_geometry"):
+def check_preservation(
+    original: dict[str, Any],
+    candidate: dict[str, Any],
+    check_locks: bool = True,
+) -> None:
+    """Assert candidate retains all original state and copper items."""
+    fields = (
+        "schema",
+        "version",
+        "board_state",
+        "nets",
+        "rules",
+        "pad_geometry",
+    )
+    for field in fields:
         if original[field] != candidate[field]:
             detail = ""
             if field == "board_state":
                 missing = Counter(key(item) for item in original[field]) - Counter(
-                    key(item) for item in candidate[field])
-                labels = []
+                    key(item) for item in candidate[field]
+                )
+                labels: list[str] = []
                 for encoded in missing:
                     item = json.loads(encoded)
-                    reference = next((child[2] for child in item
-                                      if isinstance(child, list) and len(child) > 2
-                                      and child[:2] == ["property", '"Reference"']), None)
-                    labels.append("{}{}".format(item[0], " " + reference if reference else ""))
-                detail = " ({})".format(", ".join(labels[:8])) if labels else ""
-            raise BridgeError("preservation failed: {} changed{}".format(field, detail))
-    def signatures(state):
-        return Counter((item["key"], item["locked"]) if check_locks else item["key"]
-                       for item in state["copper"])
+                    reference = next(
+                        (
+                            child[2]
+                            for child in item
+                            if isinstance(child, list)
+                            and len(child) > 2
+                            and child[:2] == ["property", '"Reference"']
+                        ),
+                        None,
+                    )
+                    suffix = f" {reference}" if reference else ""
+                    labels.append(f"{item[0]}{suffix}")
+                detail = f" ({', '.join(labels[:8])})" if labels else ""
+            raise BridgeError(f"preservation failed: {field} changed{detail}")
+
+    def signatures(state: dict[str, Any]) -> Counter[Any]:
+        return Counter(
+            (item["key"], item["locked"]) if check_locks else item["key"]
+            for item in state["copper"]
+        )
+
     missing = signatures(original) - signatures(candidate)
     if missing:
-        raise BridgeError("preservation failed: {} original copper item(s) moved, changed or removed".format(
-            sum(missing.values())))
+        count = sum(missing.values())
+        raise BridgeError(
+            f"preservation failed: {count} original copper item(s) "
+            "moved, changed or removed"
+        )
 
 
-def refill(board, pcbnew):
+def refill(board: Any, pcbnew: Any) -> None:
+    """Rebuild connectivity and refill all copper zones."""
     board.BuildConnectivity()
     if pcbnew.ZONE_FILLER(board).Fill(board.Zones()) is not True:
         raise BridgeError("KiCad zone refill failed")
 
 
-def distinct_paths(*paths):
+def distinct_paths(*paths: str | Path) -> None:
+    """Verify all given paths resolve to distinct non-hardlinked files."""
     resolved = [Path(path).resolve() for path in paths]
     if len(set(resolved)) != len(resolved):
         raise BridgeError("source and output artifacts must be different paths")
     for left, path in enumerate(resolved):
-        for other in resolved[left + 1:]:
+        for other in resolved[left + 1 :]:
             if path.exists() and other.exists() and path.samefile(other):
                 raise BridgeError("source and output artifacts must not be hard links")
 
 
-def export_board(board_path, dsn, pcbnew):
+def export_board(board_path: str | Path, dsn: str | Path, pcbnew: Any) -> None:
+    """Export a KiCad board to a Specctra DSN file."""
     distinct_paths(board_path, dsn)
     if Path(dsn).exists():
-        raise BridgeError("refusing to overwrite existing DSN: {}".format(dsn))
+        raise BridgeError(f"refusing to overwrite existing DSN: {dsn}")
     board = load_board(board_path, pcbnew)
     if pcbnew.ExportSpecctraDSN(board, str(dsn)) is not True:
-        raise BridgeError("KiCad DSN export failed: {}".format(dsn))
+        raise BridgeError(f"KiCad DSN export failed: {dsn}")
     require_file(dsn)
-    if not re.match(r"\s*\(pcb\s", Path(dsn).read_text()):
-        raise BridgeError("KiCad produced an invalid DSN: {}".format(dsn))
+    if not re.match(r"\s*\(pcb\s", Path(dsn).read_text(encoding="utf-8")):
+        raise BridgeError(f"KiCad produced an invalid DSN: {dsn}")
 
 
-def import_session(board_path, ses, output, pcbnew):
+def import_session(
+    board_path: str | Path, ses: str | Path, output: str | Path, pcbnew: Any
+) -> None:
+    """Import a Specctra SES session into a board and save to output."""
     distinct_paths(board_path, ses, output)
     require_file(ses)
-    if not re.match(r"\s*\(session\s", Path(ses).read_text()):
-        raise BridgeError("invalid SES session: {}".format(ses))
+    if not re.match(r"\s*\(session\s", Path(ses).read_text(encoding="utf-8")):
+        raise BridgeError(f"invalid SES session: {ses}")
     if Path(output).exists():
-        raise BridgeError("refusing to overwrite existing candidate: {}".format(output))
+        raise BridgeError(f"refusing to overwrite existing candidate: {output}")
     board = load_board(board_path, pcbnew)
     if rules_state(board_path) != rules_state(output):
         raise BridgeError("candidate requires identical same-stem project/rules copies")
     if pcbnew.ImportSpecctraSES(board, str(ses)) is not True:
-        raise BridgeError("KiCad SES import failed: {}".format(ses))
+        raise BridgeError(f"KiCad SES import failed: {ses}")
     save_board(board, output, pcbnew)
     load_board(output, pcbnew)
 
 
-def prepare(source, working, snapshot_path, pcbnew):
+def prepare(
+    source: str | Path,
+    working: str | Path,
+    snapshot_path: str | Path,
+    pcbnew: Any,
+) -> None:
+    """Lock original tracks, verify round-trip preservation, write snapshot."""
     distinct_paths(source, working, snapshot_path)
     if Path(working).exists() or Path(snapshot_path).exists():
         raise BridgeError("prepare requires new working board and snapshot paths")
@@ -283,7 +313,9 @@ def prepare(source, working, snapshot_path, pcbnew):
     board = load_board(source, pcbnew)
     before = snapshot(board, source, pcbnew)
     if before["rules"] != rules_state(working):
-        raise BridgeError("working board requires identical same-stem project/rules copies")
+        raise BridgeError(
+            "working board requires identical same-stem project/rules copies"
+        )
     refill(board, pcbnew)
     check_preservation(before, snapshot(board, source, pcbnew))
     for item in board.GetTracks():
@@ -293,7 +325,9 @@ def prepare(source, working, snapshot_path, pcbnew):
     try:
         check_preservation(before, written, check_locks=False)
     except BridgeError as error:
-        raise BridgeError("KiCad save/reload changed protected input: {}".format(error)) from error
+        raise BridgeError(
+            f"KiCad save/reload changed protected input: {error}"
+        ) from error
     if sha256(source) != source_hash:
         raise BridgeError("source board changed during prepare")
     before["source_sha256"] = source_hash
@@ -302,38 +336,66 @@ def prepare(source, working, snapshot_path, pcbnew):
     write_json(snapshot_path, before)
 
 
-def board_metrics(board, pcbnew, original):
+def board_metrics(board: Any, pcbnew: Any, original: dict[str, Any]) -> dict[str, Any]:
+    """Compute copper, via, and connectivity metrics for a verified board."""
     vias = sum(isinstance(item, pcbnew.PCB_VIA) for item in board.GetTracks())
-    original_vias = sum(json.loads(item["key"])[0] == "via" for item in original["copper"])
-    length = sum(item.GetLength() for item in board.GetTracks()
-                 if not isinstance(item, pcbnew.PCB_VIA))
+    original_vias = sum(
+        json.loads(item["key"])[0] == "via" for item in original["copper"]
+    )
+    length = sum(
+        item.GetLength()
+        for item in board.GetTracks()
+        if not isinstance(item, pcbnew.PCB_VIA)
+    )
     references = [str(footprint.GetReference()) for footprint in board.GetFootprints()]
-    return {"preservation_verified": True, "refill_verified": True,
-            "project_association_verified": True,
-            "original_copper_count": len(original["copper"]),
-            "candidate_copper_count": len(list(board.GetTracks())),
-            "added_via_count": vias - original_vias, "via_count": vias,
-            "total_track_length_mm": float(pcbnew.ToMM(length)),
-            "unconnected_count": int(board.GetConnectivity().GetUnconnectedCount(False)),
-            "manual_review": ["power", "USB", "connectors", "reversible footprints"],
-            "footprint_references": references}
+    return {
+        "preservation_verified": True,
+        "refill_verified": True,
+        "project_association_verified": True,
+        "original_copper_count": len(original["copper"]),
+        "candidate_copper_count": len(list(board.GetTracks())),
+        "added_via_count": vias - original_vias,
+        "via_count": vias,
+        "total_track_length_mm": float(pcbnew.ToMM(length)),
+        "unconnected_count": int(board.GetConnectivity().GetUnconnectedCount(False)),
+        "manual_review": [
+            "power",
+            "USB",
+            "connectors",
+            "reversible footprints",
+        ],
+        "footprint_references": references,
+    }
 
 
-def verify(original_path, candidate_path, snapshot_path, metrics_path, pcbnew):
+def verify(
+    original_path: str | Path,
+    candidate_path: str | Path,
+    snapshot_path: str | Path,
+    metrics_path: str | Path,
+    pcbnew: Any,
+) -> None:
+    """Verify candidate board against snapshot, restore locks, save metrics."""
     distinct_paths(original_path, candidate_path, snapshot_path, metrics_path)
     original_hash = sha256(original_path)
-    original = json.loads(require_file(snapshot_path).read_text())
+    original = json.loads(require_file(snapshot_path).read_text(encoding="utf-8"))
     if original.get("schema") != 1 or original.get("source_sha256") != original_hash:
         raise BridgeError("snapshot does not belong to the original board")
-    if not original.get("refill_verified") or not original.get("project_association_verified"):
+    if not original.get("refill_verified") or not original.get(
+        "project_association_verified"
+    ):
         raise BridgeError("snapshot lacks verified baseline refill/project association")
     source = snapshot(load_board(original_path, pcbnew), original_path, pcbnew)
     check_preservation(original, source)
-    if Counter(key(item) for item in original["copper"]) != Counter(key(item) for item in source["copper"]):
+    if Counter(key(item) for item in original["copper"]) != Counter(
+        key(item) for item in source["copper"]
+    ):
         raise BridgeError("snapshot original copper multiset does not match source")
     candidate = load_board(candidate_path, pcbnew)
-    check_preservation(original, snapshot(candidate, candidate_path, pcbnew), check_locks=False)
-    locks = defaultdict(deque)
+    check_preservation(
+        original, snapshot(candidate, candidate_path, pcbnew), check_locks=False
+    )
+    locks: dict[str, deque[bool]] = defaultdict(deque)
     for item in original["copper"]:
         locks[item["key"]].append(item["locked"])
     for item, signature in copper_items(candidate, pcbnew):
@@ -350,17 +412,20 @@ def verify(original_path, candidate_path, snapshot_path, metrics_path, pcbnew):
     write_json(metrics_path, board_metrics(saved, pcbnew, original))
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> int:
+    """CLI entrypoint for KiCad probe, prepare, export, import, and verify."""
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("probe")
-    for name, arguments in (("export", ("board", "dsn")),
-                            ("import", ("board", "ses", "output")),
-                            ("prepare", ("source", "working", "snapshot")),
-                            ("verify", ("original", "candidate", "snapshot", "metrics"))):
-        command = commands.add_parser(name)
+    for name, arguments in (
+        ("export", ("board", "dsn")),
+        ("import", ("board", "ses", "output")),
+        ("prepare", ("source", "working", "snapshot")),
+        ("verify", ("original", "candidate", "snapshot", "metrics")),
+    ):
+        subparser = commands.add_parser(name)
         for argument in arguments:
-            command.add_argument(argument)
+            subparser.add_argument(argument)
     args = parser.parse_args(argv)
     try:
         pcbnew = bindings()
@@ -368,9 +433,17 @@ def main(argv=None):
             version = str(pcbnew.Version())
             match = re.search(r"\d+\.\d+\.\d+", version)
             if not match:
-                raise BridgeError("unrecognized KiCad version: {}".format(version))
-            print(json.dumps({"version": version, "version_triplet": match.group(0),
-                              "python": sys.executable, "pcbnew": pcbnew.__file__}))
+                raise BridgeError(f"unrecognized KiCad version: {version}")
+            print(
+                json.dumps(
+                    {
+                        "version": version,
+                        "version_triplet": match.group(0),
+                        "python": sys.executable,
+                        "pcbnew": pcbnew.__file__,
+                    }
+                )
+            )
         elif args.command == "export":
             export_board(args.board, args.dsn, pcbnew)
         elif args.command == "import":
@@ -378,9 +451,24 @@ def main(argv=None):
         elif args.command == "prepare":
             prepare(args.source, args.working, args.snapshot, pcbnew)
         else:
-            verify(args.original, args.candidate, args.snapshot, args.metrics, pcbnew)
-    except (BridgeError, OSError, ValueError, RuntimeError, ImportError, AttributeError, TypeError, KeyError) as error:
-        print("specctra: {}".format(error), file=sys.stderr)
+            verify(
+                args.original,
+                args.candidate,
+                args.snapshot,
+                args.metrics,
+                pcbnew,
+            )
+    except (
+        BridgeError,
+        OSError,
+        ValueError,
+        RuntimeError,
+        ImportError,
+        AttributeError,
+        TypeError,
+        KeyError,
+    ) as error:
+        print(f"specctra: {error}", file=sys.stderr)
         return 2
     return 0
 

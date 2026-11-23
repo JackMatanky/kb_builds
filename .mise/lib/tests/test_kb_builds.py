@@ -4,20 +4,32 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parents[3]
 COMPARE = REPO / ".mise/tasks/compare"
 
 
 def run(cmd, cwd=None, env=None):
-    return subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True)
+    return subprocess.run(
+        cmd, check=False, cwd=cwd, env=env, capture_output=True, text=True
+    )
 
 
 def git(cwd, *args):
     return subprocess.run(
-        ["git", "-C", str(cwd), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+        [
+            "git",
+            "-C",
+            str(cwd),
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            *args,
+        ],
         check=True,
         capture_output=True,
         text=True,
@@ -32,11 +44,29 @@ def report(tmp_path, name, violations=(), unconnected=0):
     path.write_text(
         json.dumps(
             {
+                "coordinate_units": "mm",
+                "included_severities": ["error", "warning", "exclusion"],
+                "ignored_checks": [],
                 "violations": [
-                    {"type": t, "items": [{"description": d} for d in items]}
+                    {
+                        "type": t,
+                        "severity": "error",
+                        "description": t,
+                        "items": [
+                            {"description": d, "pos": {"x": 0, "y": 0}} for d in items
+                        ],
+                    }
                     for t, items in violations
                 ],
-                "unconnected_items": [{}] * unconnected,
+                "unconnected_items": [
+                    {
+                        "type": "unconnected_items",
+                        "severity": "error",
+                        "description": "unconnected",
+                        "items": [{"description": "Pad 1", "pos": {"x": i, "y": 0}}],
+                    }
+                    for i in range(unconnected)
+                ],
             }
         )
     )
@@ -102,7 +132,12 @@ def proj(tmp_path):
     root = tmp_path / "kb_builds"
     root.mkdir()
     # No [tools]: assemble needs none, and the tests must not install any.
-    toml = re.sub(r"\[tools\].*?(?=\n\[)", "", (REPO / "mise.toml").read_text(), flags=re.S)
+    toml = re.sub(
+        r"\[tools\].*?(?=\n\[)",
+        "",
+        (REPO / "mise.toml").read_text(),
+        flags=re.DOTALL,
+    )
     (root / "mise.toml").write_text(toml)
     shutil.copytree(REPO / ".mise", root / ".mise")
     run(["mise", "trust", str(root)])
@@ -120,20 +155,26 @@ def proj(tmp_path):
     (board / "footprints/ceoloide/stale.js").write_text("")
     (board / "own.js").write_text("// board file\n")
 
-    class P:
-        pass
-
-    p = P()
-    p.tmp, p.board = tmp_path, board
-    p.root = root
+    p = SimpleNamespace(tmp=tmp_path, board=board, root=root)
 
     def assemble(config_text, *extra):
         config = board / "config.yaml"
         config.write_text(config_text)
         dest = tmp_path / "dest"
         r = run(
-            ["mise", "run", "-q", "assemble", str(config), str(dest),
-             "--footprints", str(footprints), "--ceoloide", str(ceoloide), *extra],
+            [
+                "mise",
+                "run",
+                "-q",
+                "assemble",
+                str(config),
+                str(dest),
+                "--footprints",
+                str(footprints),
+                "--ceoloide",
+                str(ceoloide),
+                *extra,
+            ],
             cwd=root,
         )
         return r, dest
@@ -250,7 +291,11 @@ def test_gate_worse_footprint_exits_1(tmp_path):
     if not (cfg.is_file() and src.is_dir()):
         pytest.skip("kb_jacked_rufous or kb_footprints not present")
     copy = tmp_path / "kb_footprints"
-    shutil.copytree(src, copy, ignore=shutil.ignore_patterns("node_modules", "output"))
+    shutil.copytree(
+        src,
+        copy,
+        ignore=shutil.ignore_patterns("node_modules", "output", ".venv", ".agents"),
+    )
     mcu = copy / "ergogen/mcu_xiao_nrf52840_plus.js"
     text = mcu.read_text()
     assert "(width ${width})" in text
@@ -270,7 +315,9 @@ def test_gate_broken_config_exits_2(tmp_path):
     git(board, "init", "-q")
     text = cfg.read_text()
     assert "\nunits:\n" in text
-    (board / "config.yaml").write_text(text.replace("\nunits:\n", "\nunits:\n  bad: undefined_zzz\n", 1))
+    (board / "config.yaml").write_text(
+        text.replace("\nunits:\n", "\nunits:\n  bad: undefined_zzz\n", 1)
+    )
     r = gate(str(board / "config.yaml"))
     assert r.returncode == 2
     assert "ergogen failed" in r.stderr
