@@ -612,24 +612,22 @@ points.zones:
 # ---------------------------------------------- #
 outlines:
   # ------------ Full Board Outline ------------ #
-  _raw: &raw_outline
+  _raw:
     - what: rectangle
       bound: true
       size: [key_pad_x, key_pad_y]
-      where:
-        - /matrix_.*/
-        - /thumb_(in|out)/
+      where: key
   _keycaps:
     # Key outline minus .5mm to show overlapping keys.
     - what: rectangle
       bound: false
       size: [key_cap_x, key_cap_y]
-      <<: *raw_outline
+      where: key
   _switches:
     - what: rectangle
       bound: false
       size: [key_switch_cutout_x, key_switch_cutout_y]
-      <<: *raw_outline
+      where: key
 
   # ------------- Board Components ------------- #
   # MCU
@@ -763,19 +761,13 @@ outlines:
     - operation: stack
       name: _keycaps
   _components:
-    - name: _mcu_cluster
-      operation: stack
-    - name: _power
-      operation: stack
-    - name: _jst
-      operation: stack
-    - name: _reset
-      operation: stack
-    - name: _vik
-      operation: stack
+    - ^_mcu_cluster
+    - ^_power
+    - ^_jst
+    - ^_reset
+    - ^_vik
   _mount_holes:
-    - operation: stack
-      name: _holes_mount
+    - ^_holes_mount
     # - operation: stack
     #   name: _tp_stick_hole
 
@@ -813,8 +805,8 @@ outlines:
       name: _oled_screen
 
   plate_opening:
-    - name: _power
-    - name: _reset
+    - _power
+    - _reset
 
 # ---------------------------------------------- #
 #                      PCB                       #

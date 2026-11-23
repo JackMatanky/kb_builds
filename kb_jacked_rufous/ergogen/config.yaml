@@ -860,7 +860,7 @@ points.zones:
 # ---------------------------------------------- #
 outlines:
   # ------------ Full Board Outline ------------ #
-  _raw: &raw_outline
+  _raw:
     - what: rectangle
       bound: true
       size: [key_pad_x, key_pad_y]
@@ -1026,25 +1026,16 @@ outlines:
     - operation: stack
       name: _keycaps
   _components:
-    - name: _mcu_cluster
-      operation: stack
-    - name: _power
-      operation: stack
-    - name: _jst
-      operation: stack
-    - name: _reset
-      operation: stack
-    - name: _trackpoint
-      operation: stack
-    - name: _trackpoint_reset
-      operation: stack
-    - name: _diode_array
-      operation: stack
+    - ^_mcu_cluster
+    - ^_power
+    - ^_jst
+    - ^_reset
+    - ^_trackpoint
+    - ^_trackpoint_reset
+    - ^_diode_array
   _mount_holes:
-    - operation: stack
-      name: _holes_mount
-    - operation: stack
-      name: _tp_stick_hole
+    - ^_holes_mount
+    - ^_tp_stick_hole
 
   # Rufous
   demo_switches:
@@ -1082,8 +1073,8 @@ outlines:
       name: _oled_screen
 
   plate_opening:
-    - name: _power
-    - name: _reset
+    - _power
+    - _reset
 
 # ---------------------------------------------- #
 #                      PCB                       #
