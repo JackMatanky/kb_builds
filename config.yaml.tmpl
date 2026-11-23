@@ -173,6 +173,8 @@ presets:
     1N4148W:
       diode_size_x: 4.3
       diode_size_y: 1.2
+    # Footprints always place both diodes (diode_f and diode_b), so only
+    # `double` builds correctly. `single` is kept for reference.
     single:
       $extends: presets.key_diode.1N4148W
       diode_shift_x: 0

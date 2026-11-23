@@ -8,7 +8,7 @@ meta:
   author: JackMatanky
   name: jacked_berryline
   ref: &kb_ref "Jacked Berryline v0.1.0"
-  full_name: &kb_full_name "Jacked Berryline: a Rufous Style Keyboard, on Steroids"
+  full_name: &kb_full_name "Jacked Berryline: A Berryline Style Keyboard, on Steroids"
   url: &kb_url https://github.com/JackMatanky/kb_jacked_berryline
   preset:
     $extends:
@@ -154,6 +154,8 @@ presets:
     1N4148W:
       diode_size_x: 4.3
       diode_size_y: 1.2
+    # Footprints always place both diodes (diode_f and diode_b), so only
+    # `double` builds correctly. `single` is kept for reference.
     single:
       $extends: presets.key_diode.1N4148W
       diode_shift_x: 0
@@ -395,12 +397,7 @@ units:
   tp_ffc_rotate: 0 # connector +y (ribbon side) must face the stick
 
   # ------------- PCB & Case Holes ------------- #
-  # Points height and width
-  hole_size: 0.1
-  hole_radius_screw: 1
-  hole_radius_standoff: 1.5
-  hole_radius_mount: 2.1
-
+  # Hole sizes come from settings.screw_mount.
   # Hole Positions
   hole_key_shift: key_size_yo + hole_radius_mount
   hole_thumb_shift: 18.5/4 #9.25
@@ -712,12 +709,12 @@ outlines:
   _tp_stick_hole:
     - what: circle
       where: trackpoint
-      radius: hole_radius_mount
+      radius: tp_stick_hole_radius
   _trackpoint:
     - what: tp_mount
       where: trackpoint
       stick_radius: tp_stick_hole_radius
-      cap_radius: hole_radius_mount
+      cap_radius: tp_cap_hole_radius
 
   _trackpoint_reset:
     - what: tp_reset
