@@ -3,12 +3,18 @@
 #                      META                      #
 # ---------------------------------------------- #
 meta:
+  # Ergogen reads engine, version and author. KiCad shows version as the
+  # board revision and author as the company.
   engine: 4.3.0
   version: 0.1.0
   author: JackMatanky
-  name: jacked_rufous
-  ref: &kb_ref "Jacked Rufous v0.1.0"
-  full_name: &kb_full_name "Jacked Rufous: a Rufous Style Keyboard, on Steroids"
+  # name is the PCB name. The pcbs section uses it as its key.
+  # The other fields below are documentation only. Ergogen ignores them.
+  name: &kb_name jacked_rufous
+  title: Jacked Rufous
+  tagline: a Rufous Style Keyboard, on Steroids
+  ref: &kb_ref "$concat(meta.title, ' v', meta.version)"
+  full_name: &kb_full_name "$concat(meta.title, ': ', meta.tagline)"
   kb_repo: https://codeberg.org/JackMatanky/kb_builds
   kb_dir: kb_jacked_rufous
   url: &kb_url "$concat(meta.kb_repo, '/src/branch/main/', meta.kb_dir)"
@@ -516,6 +522,63 @@ templates:
     anchor:
       shift: [PART_shift_x, PART_shift_y]
       rotate: PART_rotate
+
+  power_pos_route:
+    what: ceoloide/utility_router
+    where: power
+    params:
+      net: pos
+      route: "b(-1.75, 2.25)(-0.65, 2.25)v"
+  reset_rst_route:
+    what: ceoloide/utility_router
+    where: reset
+    params:
+      net: RST
+      routes:
+        [
+          "f(-2.5, 0.8)(-0.75, 0.8)(0, 0.45)v",
+          "b(0, 0.45)(0.75, 0.8)(2.5, 0.8)",
+        ]
+  bat_pos_route:
+    what: ceoloide/utility_router
+    where: bat
+    params:
+      net: pos
+      route: "f(-1.0, 2.82)(0, 3.7)v(1.0, 2.82)"
+  diode_colrow_link_route:
+    what: ceoloide/utility_router
+    where: key
+    params:
+      net: "{{colrow}}"
+      routes: [
+          # Hotswap diagonal to stabilizer hole
+          "b(-8.275, 3.75)(-6.421, 1.825)",
+          # Horizontal line above stabilizer hole
+          "b(-6.421, 1.825)(-3.75, 1.825)",
+          "b(-3.75, 1.825)(-2.95, 0.875)",
+          # Vertical line next to middle stabalizer
+          "b(-2.95, 0.875)(-2.95, -1.125)",
+          "b(-2.95, -1.125)(-1.5, -3.5)",
+        ]
+  diode_cp:
+    what: ceoloide/diode_tht_sod123
+    where: /^diode_array_cp/
+    adjust.rotate: 180
+    params:
+      from: "{{from_net}}"
+      to: "{{to_net}}"
+      side: "B"
+      reversible: false
+      include_tht: false
+  diode_int:
+    what: ceoloide/diode_tht_sod123
+    where: /^diode_array_int/
+    params:
+      from: "{{from_net}}"
+      to: "{{to_net}}"
+      side: "B"
+      reversible: false
+      include_tht: false
 
 # ---------------------------------------------- #
 #                     POINTS                     #
@@ -1107,894 +1170,851 @@ outlines:
 # ---------------------------------------------- #
 #                      PCB                       #
 # ---------------------------------------------- #
-pcbs.jacked_rufous:
-  template: kicad8
-  outlines:
-    main.outline: panel
-    plate_top:
-      outline: switchplate
-      layer: Eco1.User
-    plate_bottom:
-      outline: panel
-      layer: Eco2.User
-  footprints:
-    # ------------------ MCU ------------------- #
-    mcu:
-      what: mcu_xiao_nrf52840_plus
-      where: mcu
-      params:
-        side: F
-        reversible: false
+pcbs:
+  *kb_name :
+    template: kicad8
+    outlines:
+      main.outline: panel
+      plate_top:
+        outline: switchplate
+        layer: Eco1.User
+      plate_bottom:
+        outline: panel
+        layer: Eco2.User
+    footprints:
+      # ------------------ MCU ------------------- #
+      mcu:
+        what: mcu_xiao_nrf52840_plus
+        where: mcu
+        params:
+          side: F
+          reversible: false
 
-        include_traces_vias: false
-        include_rst: true
-        include_swd_traces: true
-        include_battery_pads: true
-        include_battery_traces: true
+          include_traces_vias: false
+          include_rst: true
+          include_swd_traces: true
+          include_battery_pads: true
+          include_battery_traces: true
 
-        # Pins follow the array column order:
-        #   - R1 R2 R3 R6 R5 R4, so the sense traces do not cross
-        #   - P4 has no array column (D6)
-        #   - P7 drives right c5 r1
-        D0: P6
-        D1: P7
-        D2: P1
-        D3: P5
-        D4: P3
-        D5: P2
-        D6: P4
+          # Pins follow the array column order:
+          #   - R1 R2 R3 R6 R5 R4, so the sense traces do not cross
+          #   - P4 has no array column (D6)
+          #   - P7 drives right c5 r1
+          D0: P6
+          D1: P7
+          D2: P1
+          D3: P5
+          D4: P3
+          D5: P2
+          D6: P4
 
-        # Interrupt: any key press wakes the MCU
-        D7: INT
+          # Interrupt: any key press wakes the MCU
+          D7: INT
 
-        # nice!view SPI
-        D8: SCK
-        D9: CS
-        D10: MOSI
+          # nice!view SPI
+          D8: SCK
+          D9: CS
+          D10: MOSI
 
-        # TrackPoint PS/2
-        D11: TPD
-        D12: TPC
+          # TrackPoint PS/2
+          D11: TPD
+          D12: TPC
 
-        # Scrollwheel channels
-        D14: RE_A
-        D15: RE_B
+          # Scrollwheel channels
+          D14: RE_A
+          D15: RE_B
 
-        # Spare pads: D13, D17, D18, D19
+          # Spare pads: D13, D17, D18, D19
 
-        # Reset
-        RST: RST
+          # Reset
+          RST: RST
 
-        # Power
-        V3_3: VCC
-        GND: GND
-        BAT_POS: RAW
-        BAT_NEG: GND
+          # Power
+          V3_3: VCC
+          GND: GND
+          BAT_POS: RAW
+          BAT_NEG: GND
 
-    # -------------- OLED Display -------------- #
-    oled:
-      what: ceoloide/display_nice_view
-      where: oled
-      params:
-        side: F
-        reversible: false
-        include_traces: true
-        gnd_trace_width: 0.25
-        signal_trace_width: 0.25
-        invert_jumpers_position: false
-        include_labels: true
-        invert_labels_position: true
-        MOSI: MOSI # DPD
-        SCK: SCK # DPC
-        CS: CS # DPE
+      # -------------- OLED Display -------------- #
+      oled:
+        what: ceoloide/display_nice_view
+        where: oled
+        params:
+          side: F
+          reversible: false
+          include_traces: true
+          gnd_trace_width: 0.25
+          signal_trace_width: 0.25
+          invert_jumpers_position: false
+          include_labels: true
+          invert_labels_position: true
+          MOSI: MOSI # DPD
+          SCK: SCK # DPC
+          CS: CS # DPE
 
-    # -------------- Power Switch -------------- #
-    power:
-      what: ceoloide/power_switch_smd_side
-      where: power
-      params:
-        from: pos
-        to: RAW
-        side: B
-        reversible: false
-        invert_behavior: false
-        include_silkscreen: true
-        include_courtyard: false
-    power_pos_route:
-      what: ceoloide/utility_router
-      where: power
-      params:
-        net: pos
-        route: "b(-1.75, 2.25)(-0.65, 2.25)v"
-    power_raw_route:
-      $extends: pcbs.jacked_rufous.footprints.power_pos_route
-      params:
-        net: RAW
-        route: "b(-1.75, 0.75)(-0.65, 0.75)v"
+      # -------------- Power Switch -------------- #
+      power:
+        what: ceoloide/power_switch_smd_side
+        where: power
+        params:
+          from: pos
+          to: RAW
+          side: B
+          reversible: false
+          invert_behavior: false
+          include_silkscreen: true
+          include_courtyard: false
+      power_pos_route:
+        $extends: templates.power_pos_route
+      power_raw_route:
+        $extends: templates.power_pos_route
+        params:
+          net: RAW
+          route: "b(-1.75, 0.75)(-0.65, 0.75)v"
 
-    # -------------- Reset Button -------------- #
-    reset:
-      what: ceoloide/reset_switch_smd_side
-      where: reset
-      params:
-        from: GND
-        to: RST
-        reversible: true
-        include_bosses: true
-        include_silkscreen: true
-        include_courtyard: false
-    reset_rst_route:
-      what: ceoloide/utility_router
-      where: reset
-      params:
-        net: RST
-        routes:
-          [
-            "f(-2.5, 0.8)(-0.75, 0.8)(0, 0.45)v",
-            "b(0, 0.45)(0.75, 0.8)(2.5, 0.8)",
-          ]
-    reset_gnd_route:
-      $extends: pcbs.jacked_rufous.footprints.reset_rst_route
-      params:
-        net: GND
-        routes:
-          [
-            "b(-2.5, -0.8)(-0.75, -0.8)(0, -0.45)v",
-            "f(0, -0.45)(0.75, -0.8)(2.5, -0.8)",
-          ]
+      # -------------- Reset Button -------------- #
+      reset:
+        what: ceoloide/reset_switch_smd_side
+        where: reset
+        params:
+          from: GND
+          to: RST
+          reversible: true
+          include_bosses: true
+          include_silkscreen: true
+          include_courtyard: false
+      reset_rst_route:
+        $extends: templates.reset_rst_route
+      reset_gnd_route:
+        $extends: templates.reset_rst_route
+        params:
+          net: GND
+          routes:
+            [
+              "b(-2.5, -0.8)(-0.75, -0.8)(0, -0.45)v",
+              "f(0, -0.45)(0.75, -0.8)(2.5, -0.8)",
+            ]
 
-    # --------- JST Battery Connector ---------- #
-    bat_connector:
-      what: ceoloide/battery_connector_jst_ph_2
-      where: bat
-      params:
-        reversible: true
-        include_traces: true
-        trace_width: 0.250
-        include_silkscreen: true
-        include_fabrication: true
-        include_courtyard: false
-        BAT_P: pos
-        BAT_N: GND
-    bat_pos_route:
-      what: ceoloide/utility_router
-      where: bat
-      params:
-        net: pos
-        route: "f(-1.0, 2.82)(0, 3.7)v(1.0, 2.82)"
-    bat_gnd_route:
-      $extends: pcbs.jacked_rufous.footprints.bat_pos_route
-      params:
-        net: GND
-        route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
+      # --------- JST Battery Connector ---------- #
+      bat_connector:
+        what: ceoloide/battery_connector_jst_ph_2
+        where: bat
+        params:
+          reversible: true
+          include_traces: true
+          trace_width: 0.250
+          include_silkscreen: true
+          include_fabrication: true
+          include_courtyard: false
+          BAT_P: pos
+          BAT_N: GND
+      bat_pos_route:
+        $extends: templates.bat_pos_route
+      bat_gnd_route:
+        $extends: templates.bat_pos_route
+        params:
+          net: GND
+          route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
 
-    # -------------- Scrollwheel --------------- #
-    scrollwheel:
-      what: encoder_roller
-      where: scrollwheel
-      params:
-        # reversible: true
-        side: F
-        S1: "{{from_net}}" # push switch: from net
-        S2: "{{colrow}}" # push switch: diode anode net
-        A: RE_A # scrollwheel channels: MCU D14 / D15
-        B: RE_B
-        C: GND # common
+      # -------------- Scrollwheel --------------- #
+      scrollwheel:
+        what: encoder_roller
+        where: scrollwheel
+        params:
+          # reversible: true
+          side: F
+          S1: "{{from_net}}" # push switch: from net
+          S2: "{{colrow}}" # push switch: diode anode net
+          A: RE_A # scrollwheel channels: MCU D14 / D15
+          B: RE_B
+          C: GND # common
 
-    scrollwheel_diode:
-      what: ceoloide/diode_tht_sod123
-      where: scrollwheel
-      adjust.shift: [sw_diode_shift_x, sw_diode_shift_y]
-      params:
-        from: "{{colrow}}"
-        to: "{{to_net}}"
-        side: "B"
-        reversible: false
-        include_tht: false
+      scrollwheel_diode:
+        what: ceoloide/diode_tht_sod123
+        where: scrollwheel
+        adjust.shift: [sw_diode_shift_x, sw_diode_shift_y]
+        params:
+          from: "{{colrow}}"
+          to: "{{to_net}}"
+          side: "B"
+          reversible: false
+          include_tht: false
 
-    # --------------- Trackpoint --------------- #
-    tp_stick:
-      what: trackpoint_mount # trackpoint_stick
-      where:
-        ref: trackpoint
-        rotate: 180
-      params:
-        side: F
-        model: t460s
-        # reversible: false
-        # include_mounting_holes: false
-        # include_pads: false # the FFC connector carries the signals now
+      # --------------- Trackpoint --------------- #
+      tp_stick:
+        what: trackpoint_mount # trackpoint_stick
+        where:
+          ref: trackpoint
+          rotate: 180
+        params:
+          side: F
+          model: t460s
+          # reversible: false
+          # include_mounting_holes: false
+          # include_pads: false # the FFC connector carries the signals now
 
-    tp_ffc:
-      what: conn_ffc_molex_12p
-      where: trackpoint_ffc
-      params:
-        # side: F # fingers face the PCB (bottom contact)
-        # Check this against the ribbon.
-        side: B
-        reversible: false # true
-        include_traces_vias: true
-        pin_1: VCC
-        pin_2: TPD
-        pin_3: TPR
-        pin_7: GND
-        pin_8: TPC
+      tp_ffc:
+        what: conn_ffc_molex_12p
+        where: trackpoint_ffc
+        params:
+          # side: F # fingers face the PCB (bottom contact)
+          # Check this against the ribbon.
+          side: B
+          reversible: false # true
+          include_traces_vias: true
+          pin_1: VCC
+          pin_2: TPD
+          pin_3: TPR
+          pin_7: GND
+          pin_8: TPC
 
-    tp_reset:
-      what: trackpoint_reset
-      where: trackpoint_reset
-      params:
-        reversible: true
-        include_traces_vias: true
-        # side: F
-        # reversible: true
-        # components: 4
-        # p_1: GND
-        # p_2: TPR
-        # p_3: VCC
-        # p_4: TPR
-        # p_5: VCC
-        # p_6: TPD
-        # p_7: VCC
-        # p_8: TPC
+      tp_reset:
+        what: trackpoint_reset
+        where: trackpoint_reset
+        params:
+          reversible: true
+          include_traces_vias: true
+          # side: F
+          # reversible: true
+          # components: 4
+          # p_1: GND
+          # p_2: TPR
+          # p_3: VCC
+          # p_4: TPR
+          # p_5: VCC
+          # p_6: TPD
+          # p_7: VCC
+          # p_8: TPC
 
-    # tp_reset_circuit:
-    #   what: infused-kim/smd_0805
-    #   where: trackpoint_reset
-    #   params:
-    #     reverse: false
-    #     space: 1
-    #     mirror: true
-    #     label_at_bottom: true
-    #     swap_pad_direction: true
-    #     components: 4
+      # tp_reset_circuit:
+      #   what: infused-kim/smd_0805
+      #   where: trackpoint_reset
+      #   params:
+      #     reverse: false
+      #     space: 1
+      #     mirror: true
+      #     label_at_bottom: true
+      #     swap_pad_direction: true
+      #     components: 4
 
-    #     # TP clock pull up resistor 4.7k
-    #     net_1_from: TPC
-    #     net_1_to: VCC
-    #     label_1: TCR
+      #     # TP clock pull up resistor 4.7k
+      #     net_1_from: TPC
+      #     net_1_to: VCC
+      #     label_1: TCR
 
-    #     # TP Reset circuit resistor 100k
-    #     net_2_from: TPR
-    #     net_2_to: GND
-    #     label_2: TRR
+      #     # TP Reset circuit resistor 100k
+      #     net_2_from: TPR
+      #     net_2_to: GND
+      #     label_2: TRR
 
-    #     # TP Reset circuit capacitor 2.2uF
-    #     net_3_from: TPR
-    #     net_3_to: VCC
-    #     label_3: TRC
+      #     # TP Reset circuit capacitor 2.2uF
+      #     net_3_from: TPR
+      #     net_3_to: VCC
+      #     label_3: TRC
 
-    #     # TP data pull up resistor 4.7k
-    #     net_4_from: TPD
-    #     net_4_to: VCC
-    #     label_4: TDR
+      #     # TP data pull up resistor 4.7k
+      #     net_4_from: TPD
+      #     net_4_to: VCC
+      #     label_4: TDR
 
-    # tp_pads:
-    #   what: infused-kim/pads
-    #   where: trackpoint_pads
-    #   params:
-    #     reverse: false
-    #     width: 1
-    #     height: 2
-    #     space: 1
-    #     pads: 5
+      # tp_pads:
+      #   what: infused-kim/pads
+      #   where: trackpoint_pads
+      #   params:
+      #     reverse: false
+      #     width: 1
+      #     height: 2
+      #     space: 1
+      #     pads: 5
 
-    #     net_1: TPC
-    #     net_2: GND
-    #     net_3: TPR
-    #     net_4: TPD
-    #     net_5: VCC
+      #     net_1: TPC
+      #     net_2: GND
+      #     net_3: TPR
+      #     net_4: TPD
+      #     net_5: VCC
 
-    #     label_1: SCL
-    #     label_2: GND
-    #     label_3: RST
-    #     label_4: SDA
-    #     label_5: VCC
-    #     label_at_bottom: true
+      #     label_1: SCL
+      #     label_2: GND
+      #     label_3: RST
+      #     label_4: SDA
+      #     label_5: VCC
+      #     label_at_bottom: true
 
-    # -------------- Key Switches -------------- #
-    # Hotswap Relative to Key Switch Center:
-    # Outer Pad: (±8.275, -3.75)
-    # Bottom Pad: (±3.275, -5.95)
-    key_switch:
-      what: ceoloide/switch_choc_v1_v2
-      where: key
-      adjust.rotate: key_rotate
-      params:
-        include_stabilizer_pad: false
-        from: "{{from_net}}"
-        to: "{{colrow}}"
-    # ------------- Drive Chains (from) ------------- #
-    # from = strobe side. Left links first, then right
-    # exits and links per band. Mirror twins sit per
-    # band, not one to one.
-    # Rotated drive chains (B.Cu, pad 1 to pad 1)
-    #   - Routed: every chain except the mirror chains for P3..P7
-    #   - Ratsnest, route in KiCad: the mirror chains for P3..P7
-    key_fnet_src_route:
-      what: ceoloide/utility_router
-      where:
-        - /^matrix_c[1-5]_r1/
-        - /^matrix_c[2-4]_r2/
-      params:
-        net: "{{from_net}}"
-        route: "b(3.275, 5.95)(3.275, 22.875)"
-    key_fnet_mir_c4_r2_r3_start_route:
-      what: ceoloide/utility_router
-      where: /^mirror.*_c4_r[23]$/
-      params:
-        net: "{{from_net}}"
-        routes:
-          [
-            "b(3.275, 5.95)(1.625, 7.875)(-1.625, 7.875)(-3.275, 5.95)",
-            "b(-3.375, 5.875)(-9.5, 5.875)",
-            "b(-9.5, 5.875)(-10.5, 4.75)(-10.5, 3.0)",
-          ]
-    key_fnet_mir_c3_r2_r3_start_route:
-      what: ceoloide/utility_router
-      where: /^mirror.*_c3_r[23]$/
-      params:
-        net: "{{from_net}}"
-        routes:
-          [
-            "b(3.275, 5.95)(1.625, 7.875)(-1.625, 7.875)(-3.275, 5.95)",
-            "b(-3.375, 5.875)(-9.5, 5.875)",
-            "b(-9.5, 5.875)(-10.5, 4.75)(-10.5, 3.0)",
-          ]
-    key_fnet_mir_c1_r2_start_route:
-      what: ceoloide/utility_router
-      where: /^mirror.*_c1_r2$/
-      params:
-        net: "{{from_net}}"
-        routes: ["b(3.275, 5.95)(3.25, -4.25)v", "f(3.25, -4.25)(-6.75, -4.25)"]
-    key_fnet_mir_c2_r2_r3_start_route:
-      what: ceoloide/utility_router
-      where: /^mirror.*_c2_r[23]$/
-      params:
-        net: "{{from_net}}"
-        routes: ["b(3.275, 5.95)(3.25, -4.25)v", "f(3.25, -4.25)(-6.75, -4.25)"]
-    key_fnet_mir_c1_c2_r2_route:
-      what: ceoloide/utility_router
-      where: /mirror.*_c1_r2/
-      params:
-        net: "{{from_net}}"
-        routes:
-          [
-            "f(-6.75, -4.25)(-12.25, -4.25)v",
-            "b(-12.25, -4.25)(-16.0, -7.6)",
-            "b(-16.0, -7.6)(-16.625, -15.5)",
-            "b(-16.625, -15.5)(-17.375, -16.125)",
-            "b(-17.375, -16.125)(-18.0, -22.5)",
-          ]
-    key_fnet_mir_c2_c3_start_route:
-      what: ceoloide/utility_router
-      where: /mirror.*_c2_r[23]/
-      params:
-        net: "{{from_net}}"
-        route: "f(-6.75, -4.25)(-11.75, -4.25)"
-    key_fnet_mir_c2_c3_r2_route:
-      what: ceoloide/utility_router
-      where: /mirror.*_c2_r2/
-      params:
-        net: "{{from_net}}"
-        routes:
-          [
-            "f(-11.75, -4.25)(-12.75, -4.25)v",
-            "b(-12.75, -4.25)(-13.75, -4.25)(-16.5, -5.5)",
-            "b(-16.5, -5.5)(-17.25, -17.75)",
-          ]
-    key_fnet_mir_c2_c3_r3_route:
-      what: ceoloide/utility_router
-      where: /mirror.*_c2_r3/
-      params:
-        net: "{{from_net}}"
-        routes:
-          [
-            "f(-11.75, -4.25)v(-12.75, -4.25)(-15.5, -5.5)",
-            "b(-15.5, -5.5)(-16.25, -17.75)",
-          ]
-    key_fnet_mir_c3_c4_r2_r3_route:
-      what: ceoloide/utility_router
-      where: /^mirror.*_c3_r[23]$/
-      params:
-        net: "{{from_net}}"
-        routes:
-          [
-            "b(-10.5, 3.0)(-10.5, -0.75)",
-            "b(-10.5, -0.75)(-14.0, -4.25)(-15.325, -4.25)",
-          ]
-    key_fnet_mir_c4_c5_r2_r3_route:
-      what: ceoloide/utility_router
-      where: /^mirror.*_c4_r[23]$/
-      params:
-        net: "{{from_net}}"
-        route: "b(-10.5, 3.0)(-14.0, -0.5)(-15.325, -0.5)"
-    key_fnet_src_c5_thumb_r2_route:
-      what: ceoloide/utility_router
-      where: /^matrix_c5_r2/
-      params:
-        net: "{{from_net}}"
-        routes:
-          [
-            "b(3.375, 5.875)(1.625, 8.0)(-7.0, 8.0)",
-            "b(-7.0, 8.0)(-13.5, 15.0)(-13.5, 22.5)",
-            "b(-13.5, 15.0)(-13.5, 22.5)",
-            "b(-13.5, 22.5)(-15.5, 34.25)",
-            "b(-15.5, 34.25)(-16.375, 35.125)",
-          ]
+      # ---------------- Board Text ---------------- #
+      text_ref:
+        what: ceoloide/utility_text
+        where:
+          ref: ref_bottom_center
+          shift: [-38.5, 12]
+        params:
+          side: B
+          mirrored: true
+          text: *kb_ref
 
-    # ------------ Sense Chains (to) ------------- #
-    # to = read side. Shared diode exits, then column
-    # chains with left and right twins adjacent, then
-    # thumb.
-    # Row-net routes (R1..R6). Every key is a chain member.
-    key_tnet_diode_top_start_route:
-      what: ceoloide/utility_router
-      where:
-        - /^matrix.*_c2_r[12]/
-        - /^matrix.*_c[3-5]/
-        - /mirror.*_c[1-3]/
-        - /mirror.*_c[45]_r[12]/
-      params:
-        net: "{{to_net}}"
-        route: "f(2.625, -3.5)(-1.5, -3.5)"
-    key_tnet_diode_top_left_mid_route:
-      what: ceoloide/utility_router
-      where:
-        - /^matrix.*_c4/
-        - /^matrix.*_c5_r[12]/
-        - /mirror.*_c[12]/
-      params:
-        net: "{{to_net}}"
-        route: "f(-1.5, -3.5)(-11.375, -3.5)"
-    key_tnet_diode_left_start_route:
-      what: ceoloide/utility_router
-      where:
-        - /c3/
-        - /^matrix.*_c2_r[12]/
-        - /mirror.*_c[45]_r[12]$/
-      params:
-        net: "{{to_net}}"
-        routes: [
-            "f(-1.5, -3.5)(-2.95, -1.125)",
-            # Vertical line next to middle stabalizer
-            "f(-2.95, -1.125)(-2.95, 0.875)",
-            "f(-2.95, 0.875)(-3.75, 1.825)",
-            # Horizontal line above stabilizer hole
-            "f(-3.75, 1.825)(-6.421, 1.825)",
-            # Hotswap diagonal to stabilizer hole
-            "f(-6.421, 1.825)(-7.125, 2.375)",
-            "f(-7.125, 2.375)(-9.5, 2.375)",
-            "f(-9.5, 2.375)(-10.25, 3.125)",
-          ]
-    key_tnet_diode_right_start_route:
-      what: ceoloide/utility_router
-      where:
-        - /c3/
-        - /^matrix_c4_r[12]/
-        - /^matrix_c5_r1$/
-        - /mirror.*_c2_r[12]$/
-      params:
-        net: "{{to_net}}"
-        route: "f(2.625, -3.5)(2.95, -1.125)(2.95, 0.875)"
-    key_tnet_diode_right_mid_route:
-      what: ceoloide/utility_router
-      where:
-        - /^matrix_c4_r[12]$/
-        - /^matrix_c5_r1$/
-        - /mirror.*_c2_r[12]$/
-      params:
-        net: "{{to_net}}"
-        route: "f(2.95, 0.875)(2.95, 3.5)"
-    key_tnet_src_c1_start_route:
-      what: ceoloide/utility_router
-      where: /^matrix.*_c1/
-      params:
-        net: "{{to_net}}"
-        route: "f(2.625, -3.5)(3.75, -3.5)"
-    key_tnet_mir_c1_start_route:
-      what: ceoloide/utility_router
-      where: /mirror.*_c1/
-      params:
-        net: "{{to_net}}"
-        route: "f(-11.375, -3.5)(-12.5, -3.5)"
-    key_tnet_src_c1_c2_r1_route:
-      what: ceoloide/utility_router
-      where: /^matrix.*_c1_r1/
-      params:
-        net: "{{to_net}}"
-        route: "f(3.75, -3.5)(5.5, -3.5)(11.375, -8.475)"
-    key_tnet_mir_c1_c2_r1_route:
-      what: ceoloide/utility_router
-      where: /mirror.*_c1_r1/
-      params:
-        net: "{{to_net}}"
-        routes: ["f(-12.5, -3.5)(-14.0, -3.5)", "f(-14.0, -3.5)(-18.575, -7.5)"]
-    key_tnet_src_c1_c2_r2_route:
-      what: ceoloide/utility_router
-      where: /^matrix.*_c1_r2/
-      params:
-        net: "{{to_net}}"
-        route: "f(3.75, -3.5)(9.75, -8.45)"
-    key_tnet_mir_c1_c2_r2_route:
-      what: ceoloide/utility_router
-      where: /mirror.*_c1_r2/
-      params:
-        net: "{{to_net}}"
-        routes:
-          ["f(-12.5, -3.5)(-17.05, -7.5)", "f(-17.05, -7.5)(-17.275, -10.125)"]
-    key_tnet_src_c2_start_route:
-      what: ceoloide/utility_router
-      where: /^matrix.*_c2/
-      params:
-        net: "{{to_net}}"
-        route: "f(2.625, -3.5)(8.5, -3.375)"
-    key_tnet_mir_c2_start_route:
-      what: ceoloide/utility_router
-      where: /mirror.*_c2/
-      params:
-        net: "{{to_net}}"
-        route: "f(-11.375, -3.5)(-12.0, -3.5)"
-    key_tnet_src_c2_c3_r1_route:
-      what: ceoloide/utility_router
-      where: /^matrix.*_c2_r1/
-      params:
-        net: "{{to_net}}"
-        route: "f(8.5, -3.375)(10.375, -3.375)"
-    key_tnet_mir_c2_c3_r1_route:
-      what: ceoloide/utility_router
-      where: /mirror.*_c2_r1/
-      params:
-        net: "{{to_net}}"
-        route: "f(-12.0, -3.5)(-13.75, -3.5)(-17.7, -5.2)"
-    key_tnet_src_c2_c3_r2_route:
-      what: ceoloide/utility_router
-      where: /^matrix.*_c2_r2/
-      params:
-        net: "{{to_net}}"
-        route: "f(8.5, -3.375)(9.375, -3.375)"
-    key_tnet_mir_c2_c3_r2_route:
-      what: ceoloide/utility_router
-      where: /mirror.*_c2_r2/
-      params:
-        net: "{{to_net}}"
-        route: "f(-12.0, -3.5)(-13.0, -3.5)(-16.85, -5.2)"
-    key_tnet_mir_c2_c3_r3_route:
-      what: ceoloide/utility_router
-      where: /mirror.*_c2_r3/
-      params:
-        net: "{{to_net}}"
-        route: "f(-12.0, -3.5)(-15.875, -5.25)"
-    key_tnet_src_c3_c4_route:
-      what: ceoloide/utility_router
-      where: /^matrix_c3/
-      params:
-        net: "{{to_net}}"
-        route: "f(2.95, 0.875)(7.125, 3.7)"
-    key_tnet_mir_c3_c4_route:
-      what: ceoloide/utility_router
-      where: /mirror.*_c3/
-      params:
-        net: "{{to_net}}"
-        route: "f(-10.25, 3.125)(-11.0, 3.75)(-15.875, 3.75)"
-    key_tnet_src_c4_c5_r1_r2_route:
-      what: ceoloide/utility_router
-      where: /^matrix_c4_r[12]/
-      params:
-        net: "{{to_net}}"
-        route: "f(2.95, 3.5)(7.125, 7.3)"
-    key_tnet_mir_c4_c5_r1_r2_route:
-      what: ceoloide/utility_router
-      where: /mirror.*_c4_r[12]/
-      params:
-        net: "{{to_net}}"
-        route: "f(-10.25, 3.125)(-14.5, 7.25)(-15.875, 7.25)"
-    key_tnet_src_c4_thumb_r3_start_route:
-      what: ceoloide/utility_router
-      where: /^matrix_c4_r3$/
-      params:
-        net: "{{to_net}}"
-        route: "f(2.625, -3.5)(2.95, -2.0)(2.95, 8.0)v(2.95, 16.5)"
-    key_tnet_mir_c4_thumb_r3_start_route:
-      what: ceoloide/utility_router
-      where: /^mirror_matrix_c4_r3$/
-      params:
-        net: "{{to_net}}"
-        route: "f(2.625, -3.5)(2.95, -2.0)(2.95, 8.0)v(2.95, 16.5)"
-    key_tnet_src_c4_thumb_r3_end_route:
-      what: ceoloide/utility_router
-      where: /^matrix_c4_r3$/
-      params:
-        net: "{{to_net}}"
-        route: "b(2.95, 16.5)(3.5, 19.25)"
-    key_tnet_mir_c4_thumb_r3_end_route:
-      what: ceoloide/utility_router
-      where: /mirror.*_c4_r3$/
-      params:
-        net: "{{to_net}}"
-        route: "b(2.95, 16.5)(2, 18.0)"
-    key_tnet_thumb_in_route:
-      what: ceoloide/utility_router
-      where:
-        - /^thumb_in/
-        - /mirror_thumb_out/
-      params:
-        net: "{{to_net}}"
-        routes:
-          [
-            "f(2.625, -3.5)(-7.5, -4.625)",
-            "f(-7.5, -4.625)(-10.0, -6.0)",
-            "f(-10.0, -6.0)(-11.75, -5.625)",
-            "f(-11.75, -5.625)(-14.0, -2.75)",
-            "f(-14.0, -2.75)(-17.75, -1.75)",
-          ]
-    # ---------------- Node Buses ---------------- #
-    # Node buses: each node chain to its array column
-    #   - Front layer: the run ends on a via beside the column
-    #   - Back layer: a short stub joins the anode
-    #   - The endpoints are hand-captured: redo them when a
-    #     column moves
-    key_tnet_src_diode_arr_r1_route:
-      what: ceoloide/utility_router
-      where: /^matrix_c5_r1$/
-      params:
-        net: "{{to_net}}"
-        routes:
-          [
-            "f(2.95, 3.5)(7.0, 6.175)v",
-            "b(7.0, 6.175)(16.125, 28.625)",
-            "b(16.125, 28.625)(17.0, 29.125)",
-            "b(17.0, 29.125)(17.75, 28.825)",
-          ]
-    key_tnet_src_diode_arr_r2_route:
-      what: ceoloide/utility_router
-      where: /^matrix_c5_r2$/
-      params:
-        net: "{{to_net}}"
-        routes:
-          [
-            "f(2.625, -3.5)(9.375, -3.5)v",
-            "b(9.375, -3.5)(15.45, 11.5)",
-            "b(15.45, 11.5)(16.925, 12.375)v",
-            "f(16.925, 12.375)(22.25, 10.25)",
-            "f(22.25, 10.25)(22.7, 9.25)",
-          ]
+      # -------------- Key Switches -------------- #
+      # Hotswap Relative to Key Switch Center:
+      # Outer Pad: (±8.275, -3.75)
+      # Bottom Pad: (±3.275, -5.95)
+      key_switch:
+        what: ceoloide/switch_choc_v1_v2
+        where: key
+        adjust.rotate: key_rotate
+        params:
+          include_stabilizer_pad: false
+          from: "{{from_net}}"
+          to: "{{colrow}}"
+      # ------------- Drive Chains (from) ------------- #
+      # from = strobe side. Left links first, then right
+      # exits and links per band. Mirror twins sit per
+      # band, not one to one.
+      # Rotated drive chains (B.Cu, pad 1 to pad 1)
+      #   - Routed: every chain except the mirror chains for P3..P7
+      #   - Ratsnest, route in KiCad: the mirror chains for P3..P7
+      key_fnet_src_route:
+        what: ceoloide/utility_router
+        where:
+          - /^matrix_c[1-5]_r1/
+          - /^matrix_c[2-4]_r2/
+        params:
+          net: "{{from_net}}"
+          route: "b(3.275, 5.95)(3.275, 22.875)"
+      key_fnet_mir_c3_c4_r2_r3_start_route:
+        what: ceoloide/utility_router
+        where: /^mirror.*_c[34]_r[23]$/
+        params:
+          net: "{{from_net}}"
+          routes:
+            [
+              "b(3.275, 5.95)(1.625, 7.875)(-1.625, 7.875)(-3.275, 5.95)",
+              "b(-3.375, 5.875)(-9.5, 5.875)",
+              "b(-9.5, 5.875)(-10.5, 4.75)(-10.5, 3.0)",
+            ]
+      key_fnet_mir_c1_r2_start_route:
+        what: ceoloide/utility_router
+        where: /^mirror.*_c1_r2$/
+        params:
+          net: "{{from_net}}"
+          routes: ["b(3.275, 5.95)(3.25, -4.25)v", "f(3.25, -4.25)(-6.75, -4.25)"]
+      key_fnet_mir_c2_r2_r3_start_route:
+        what: ceoloide/utility_router
+        where: /^mirror.*_c2_r[23]$/
+        params:
+          net: "{{from_net}}"
+          routes: ["b(3.275, 5.95)(3.25, -4.25)v", "f(3.25, -4.25)(-6.75, -4.25)"]
+      key_fnet_mir_c1_c2_r2_route:
+        what: ceoloide/utility_router
+        where: /mirror.*_c1_r2/
+        params:
+          net: "{{from_net}}"
+          routes:
+            [
+              "f(-6.75, -4.25)(-12.25, -4.25)v",
+              "b(-12.25, -4.25)(-16.0, -7.6)",
+              "b(-16.0, -7.6)(-16.625, -15.5)",
+              "b(-16.625, -15.5)(-17.375, -16.125)",
+              "b(-17.375, -16.125)(-18.0, -22.5)",
+            ]
+      key_fnet_mir_c2_c3_start_route:
+        what: ceoloide/utility_router
+        where: /mirror.*_c2_r[23]/
+        params:
+          net: "{{from_net}}"
+          route: "f(-6.75, -4.25)(-11.75, -4.25)"
+      key_fnet_mir_c2_c3_r2_route:
+        what: ceoloide/utility_router
+        where: /mirror.*_c2_r2/
+        params:
+          net: "{{from_net}}"
+          routes:
+            [
+              "f(-11.75, -4.25)(-12.75, -4.25)v",
+              "b(-12.75, -4.25)(-13.75, -4.25)(-16.5, -5.5)",
+              "b(-16.5, -5.5)(-17.25, -17.75)",
+            ]
+      key_fnet_mir_c2_c3_r3_route:
+        what: ceoloide/utility_router
+        where: /mirror.*_c2_r3/
+        params:
+          net: "{{from_net}}"
+          routes:
+            [
+              "f(-11.75, -4.25)v(-12.75, -4.25)(-15.5, -5.5)",
+              "b(-15.5, -5.5)(-16.25, -17.75)",
+            ]
+      key_fnet_mir_c3_c4_r2_r3_route:
+        what: ceoloide/utility_router
+        where: /^mirror.*_c3_r[23]$/
+        params:
+          net: "{{from_net}}"
+          routes:
+            [
+              "b(-10.5, 3.0)(-10.5, -0.75)",
+              "b(-10.5, -0.75)(-14.0, -4.25)(-15.325, -4.25)",
+            ]
+      key_fnet_mir_c4_c5_r2_r3_route:
+        what: ceoloide/utility_router
+        where: /^mirror.*_c4_r[23]$/
+        params:
+          net: "{{from_net}}"
+          route: "b(-10.5, 3.0)(-14.0, -0.5)(-15.325, -0.5)"
+      key_fnet_src_c5_thumb_r2_route:
+        what: ceoloide/utility_router
+        where: /^matrix_c5_r2/
+        params:
+          net: "{{from_net}}"
+          routes:
+            [
+              "b(3.375, 5.875)(1.625, 8.0)(-7.0, 8.0)",
+              "b(-7.0, 8.0)(-13.5, 15.0)(-13.5, 22.5)",
+              "b(-13.5, 15.0)(-13.5, 22.5)",
+              "b(-13.5, 22.5)(-15.5, 34.25)",
+              "b(-15.5, 34.25)(-16.375, 35.125)",
+            ]
 
-    key_tnet_mir_diode_arr_r1_route:
-      what: ceoloide/utility_router
-      where: /^mirror.*_c5_r1$/
-      params:
-        net: "{{to_net}}"
-        routes:
-          [
-            "f(-10.25, 3.125)v(-10.25, 13.75)",
-            "b(-10.25, 13.75)(-16.125, 28.625)",
-            "b(-16.125, 28.625)(-17.0, 29.125)",
-            "b(-17.0, 29.125)(-17.75, 28.825)",
-          ]
-    key_tnet_mir_diode_arr_r2_route:
-      what: ceoloide/utility_router
-      where: /^mirror.*_c5_r2$/
-      params:
-        net: "{{to_net}}"
-        routes: [
-            "f(-10.25, 3.125)v(-13.25, 6.0)",
-            "b(-13.25, 6.0)(-15.45, 11.5)",
-            "b(-15.45, 11.5)(-16.925, 12.375)v",
-            # "b(-14.25, 12.875)(-16.925, 12.375)v",
-            "f(-16.925, 12.375)(-22.25, 10.25)",
-            "f(-22.25, 10.25)(-22.7, 9.25)",
-          ]
+      # ------------ Sense Chains (to) ------------- #
+      # to = read side. Shared diode exits, then column
+      # chains with left and right twins adjacent, then
+      # thumb.
+      # Row-net routes (R1..R6). Every key is a chain member.
+      key_tnet_diode_top_start_route:
+        what: ceoloide/utility_router
+        where:
+          - /^matrix.*_c2_r[12]/
+          - /^matrix.*_c[3-5]/
+          - /mirror.*_c[1-3]/
+          - /mirror.*_c[45]_r[12]/
+        params:
+          net: "{{to_net}}"
+          route: "f(2.625, -3.5)(-1.5, -3.5)"
+      key_tnet_diode_top_left_mid_route:
+        what: ceoloide/utility_router
+        where:
+          - /^matrix.*_c4/
+          - /^matrix.*_c5_r[12]/
+          - /mirror.*_c[12]/
+        params:
+          net: "{{to_net}}"
+          route: "f(-1.5, -3.5)(-11.375, -3.5)"
+      key_tnet_diode_left_start_route:
+        what: ceoloide/utility_router
+        where:
+          - /c3/
+          - /^matrix.*_c2_r[12]/
+          - /mirror.*_c[45]_r[12]$/
+        params:
+          net: "{{to_net}}"
+          routes: [
+              "f(-1.5, -3.5)(-2.95, -1.125)",
+              # Vertical line next to middle stabalizer
+              "f(-2.95, -1.125)(-2.95, 0.875)",
+              "f(-2.95, 0.875)(-3.75, 1.825)",
+              # Horizontal line above stabilizer hole
+              "f(-3.75, 1.825)(-6.421, 1.825)",
+              # Hotswap diagonal to stabilizer hole
+              "f(-6.421, 1.825)(-7.125, 2.375)",
+              "f(-7.125, 2.375)(-9.5, 2.375)",
+              "f(-9.5, 2.375)(-10.25, 3.125)",
+            ]
+      key_tnet_diode_right_start_route:
+        what: ceoloide/utility_router
+        where:
+          - /c3/
+          - /^matrix_c4_r[12]/
+          - /^matrix_c5_r1$/
+          - /mirror.*_c2_r[12]$/
+        params:
+          net: "{{to_net}}"
+          route: "f(2.625, -3.5)(2.95, -1.125)(2.95, 0.875)"
+      key_tnet_diode_right_mid_route:
+        what: ceoloide/utility_router
+        where:
+          - /^matrix_c4_r[12]$/
+          - /^matrix_c5_r1$/
+          - /mirror.*_c2_r[12]$/
+        params:
+          net: "{{to_net}}"
+          route: "f(2.95, 0.875)(2.95, 3.5)"
+      key_tnet_src_c1_start_route:
+        what: ceoloide/utility_router
+        where: /^matrix.*_c1/
+        params:
+          net: "{{to_net}}"
+          route: "f(2.625, -3.5)(3.75, -3.5)"
+      key_tnet_mir_c1_start_route:
+        what: ceoloide/utility_router
+        where: /mirror.*_c1/
+        params:
+          net: "{{to_net}}"
+          route: "f(-11.375, -3.5)(-12.5, -3.5)"
+      key_tnet_src_c1_c2_r1_route:
+        what: ceoloide/utility_router
+        where: /^matrix.*_c1_r1/
+        params:
+          net: "{{to_net}}"
+          route: "f(3.75, -3.5)(5.5, -3.5)(11.375, -8.475)"
+      key_tnet_mir_c1_c2_r1_route:
+        what: ceoloide/utility_router
+        where: /mirror.*_c1_r1/
+        params:
+          net: "{{to_net}}"
+          routes: ["f(-12.5, -3.5)(-14.0, -3.5)", "f(-14.0, -3.5)(-18.575, -7.5)"]
+      key_tnet_src_c1_c2_r2_route:
+        what: ceoloide/utility_router
+        where: /^matrix.*_c1_r2/
+        params:
+          net: "{{to_net}}"
+          route: "f(3.75, -3.5)(9.75, -8.45)"
+      key_tnet_mir_c1_c2_r2_route:
+        what: ceoloide/utility_router
+        where: /mirror.*_c1_r2/
+        params:
+          net: "{{to_net}}"
+          routes:
+            ["f(-12.5, -3.5)(-17.05, -7.5)", "f(-17.05, -7.5)(-17.275, -10.125)"]
+      key_tnet_src_c2_start_route:
+        what: ceoloide/utility_router
+        where: /^matrix.*_c2/
+        params:
+          net: "{{to_net}}"
+          route: "f(2.625, -3.5)(8.5, -3.375)"
+      key_tnet_mir_c2_start_route:
+        what: ceoloide/utility_router
+        where: /mirror.*_c2/
+        params:
+          net: "{{to_net}}"
+          route: "f(-11.375, -3.5)(-12.0, -3.5)"
+      key_tnet_src_c2_c3_r1_route:
+        what: ceoloide/utility_router
+        where: /^matrix.*_c2_r1/
+        params:
+          net: "{{to_net}}"
+          route: "f(8.5, -3.375)(10.375, -3.375)"
+      key_tnet_mir_c2_c3_r1_route:
+        what: ceoloide/utility_router
+        where: /mirror.*_c2_r1/
+        params:
+          net: "{{to_net}}"
+          route: "f(-12.0, -3.5)(-13.75, -3.5)(-17.7, -5.2)"
+      key_tnet_src_c2_c3_r2_route:
+        what: ceoloide/utility_router
+        where: /^matrix.*_c2_r2/
+        params:
+          net: "{{to_net}}"
+          route: "f(8.5, -3.375)(9.375, -3.375)"
+      key_tnet_mir_c2_c3_r2_route:
+        what: ceoloide/utility_router
+        where: /mirror.*_c2_r2/
+        params:
+          net: "{{to_net}}"
+          route: "f(-12.0, -3.5)(-13.0, -3.5)(-16.85, -5.2)"
+      key_tnet_mir_c2_c3_r3_route:
+        what: ceoloide/utility_router
+        where: /mirror.*_c2_r3/
+        params:
+          net: "{{to_net}}"
+          route: "f(-12.0, -3.5)(-15.875, -5.25)"
+      key_tnet_src_c3_c4_route:
+        what: ceoloide/utility_router
+        where: /^matrix_c3/
+        params:
+          net: "{{to_net}}"
+          route: "f(2.95, 0.875)(7.125, 3.7)"
+      key_tnet_mir_c3_c4_route:
+        what: ceoloide/utility_router
+        where: /mirror.*_c3/
+        params:
+          net: "{{to_net}}"
+          route: "f(-10.25, 3.125)(-11.0, 3.75)(-15.875, 3.75)"
+      key_tnet_src_c4_c5_r1_r2_route:
+        what: ceoloide/utility_router
+        where: /^matrix_c4_r[12]/
+        params:
+          net: "{{to_net}}"
+          route: "f(2.95, 3.5)(7.125, 7.3)"
+      key_tnet_mir_c4_c5_r1_r2_route:
+        what: ceoloide/utility_router
+        where: /mirror.*_c4_r[12]/
+        params:
+          net: "{{to_net}}"
+          route: "f(-10.25, 3.125)(-14.5, 7.25)(-15.875, 7.25)"
+      key_tnet_src_c4_thumb_r3_start_route:
+        what: ceoloide/utility_router
+        where: /^matrix_c4_r3$/
+        params:
+          net: "{{to_net}}"
+          route: "f(2.625, -3.5)(2.95, -2.0)(2.95, 8.0)v(2.95, 16.5)"
+      key_tnet_mir_c4_thumb_r3_start_route:
+        what: ceoloide/utility_router
+        where: /^mirror_matrix_c4_r3$/
+        params:
+          net: "{{to_net}}"
+          route: "f(2.625, -3.5)(2.95, -2.0)(2.95, 8.0)v(2.95, 16.5)"
+      key_tnet_src_c4_thumb_r3_end_route:
+        what: ceoloide/utility_router
+        where: /^matrix_c4_r3$/
+        params:
+          net: "{{to_net}}"
+          route: "b(2.95, 16.5)(3.5, 19.25)"
+      key_tnet_mir_c4_thumb_r3_end_route:
+        what: ceoloide/utility_router
+        where: /mirror.*_c4_r3$/
+        params:
+          net: "{{to_net}}"
+          route: "b(2.95, 16.5)(2, 18.0)"
+      key_tnet_thumb_in_route:
+        what: ceoloide/utility_router
+        where:
+          - /^thumb_in/
+          - /mirror_thumb_out/
+        params:
+          net: "{{to_net}}"
+          routes:
+            [
+              "f(2.625, -3.5)(-7.5, -4.625)",
+              "f(-7.5, -4.625)(-10.0, -6.0)",
+              "f(-10.0, -6.0)(-11.75, -5.625)",
+              "f(-11.75, -5.625)(-14.0, -2.75)",
+              "f(-14.0, -2.75)(-17.75, -1.75)",
+            ]
+      # ---------------- Node Buses ---------------- #
+      # Node buses: each node chain to its array column
+      #   - Front layer: the run ends on a via beside the column
+      #   - Back layer: a short stub joins the anode
+      #   - The endpoints are hand-captured: redo them when a
+      #     column moves
+      key_tnet_src_diode_arr_r1_route:
+        what: ceoloide/utility_router
+        where: /^matrix_c5_r1$/
+        params:
+          net: "{{to_net}}"
+          routes:
+            [
+              "f(2.95, 3.5)(7.0, 6.175)v",
+              "b(7.0, 6.175)(16.125, 28.625)",
+              "b(16.125, 28.625)(17.0, 29.125)",
+              "b(17.0, 29.125)(17.75, 28.825)",
+            ]
+      key_tnet_src_diode_arr_r2_route:
+        what: ceoloide/utility_router
+        where: /^matrix_c5_r2$/
+        params:
+          net: "{{to_net}}"
+          routes:
+            [
+              "f(2.625, -3.5)(9.375, -3.5)v",
+              "b(9.375, -3.5)(15.45, 11.5)",
+              "b(15.45, 11.5)(16.925, 12.375)v",
+              "f(16.925, 12.375)(22.25, 10.25)",
+              "f(22.25, 10.25)(22.7, 9.25)",
+            ]
 
-    key_tnet_src_diode_arr_r3_route:
-      what: ceoloide/utility_router
-      where: /^thumb_in$/
-      params:
-        net: "{{to_net}}"
-        routes:
-          [
-            "f(2.625, -3.5)(7.5, -3.5)",
-            "f(7.5, -3.5)(11.75, -8.0)",
-            "f(11.75, -8.0)(21.4, -28.875)v(13.125, -36.5)",
-          ]
-    key_tnet_mir_diode_arr_r3_route:
-      what: ceoloide/utility_router
-      where: /mirror_thumb_in/
-      params:
-        net: "{{to_net}}"
-        routes:
-          [
-            "f(2.625, -3.5)(-7.5, -3.5)",
-            "f(-7.5, -3.5)(-11.75, -8.0)",
-            "f(-11.75, -8.0)(-21.4, -28.875)v(-13.125, -36.5)",
-          ]
+      key_tnet_mir_diode_arr_r1_route:
+        what: ceoloide/utility_router
+        where: /^mirror.*_c5_r1$/
+        params:
+          net: "{{to_net}}"
+          routes:
+            [
+              "f(-10.25, 3.125)v(-10.25, 13.75)",
+              "b(-10.25, 13.75)(-16.125, 28.625)",
+              "b(-16.125, 28.625)(-17.0, 29.125)",
+              "b(-17.0, 29.125)(-17.75, 28.825)",
+            ]
+      key_tnet_mir_diode_arr_r2_route:
+        what: ceoloide/utility_router
+        where: /^mirror.*_c5_r2$/
+        params:
+          net: "{{to_net}}"
+          routes: [
+              "f(-10.25, 3.125)v(-13.25, 6.0)",
+              "b(-13.25, 6.0)(-15.45, 11.5)",
+              "b(-15.45, 11.5)(-16.925, 12.375)v",
+              # "b(-14.25, 12.875)(-16.925, 12.375)v",
+              "f(-16.925, 12.375)(-22.25, 10.25)",
+              "f(-22.25, 10.25)(-22.7, 9.25)",
+            ]
 
-    # ------------- Thumb Drive Routes ------------- #
-    # Drive chains continued: thumb left and right.
-    key_fnet_mir_thumb_start_route:
-      what: ceoloide/utility_router
-      where: /^mirror_thumb/
-      params:
-        net: "{{from_net}}"
-        route: "b(3.275, 5.95)(1.625, 7.875)v(-1.625, 7.875)"
-    key_fnet_mir_thumb_out_p2_route:
-      what: ceoloide/utility_router
-      where: /^mirror_thumb_out/
-      params:
-        net: "{{from_net}}"
-        routes: [
-            "f(-1.625, 7.875)(-8.75, 8.5)(-19.75, 11.0)",
-            "f(-19.75, 11.0)(-21.75, 9.5)",
-            "f(-21.75, 9.5)(-25.375, 10.25)",
-            "f(-25.375, 10.25)(-26.5, 9.125)",
-            # Left of Key Switch
-            "f(-26.5, 9.125)(-28.25, 1.875)",
-            "f(-28.25, 1.875)(-33.75, -1.75)",
-            # Parallel line to FFC
-            "f(-33.75, -1.75)(-47.0, -19.0)v",
-            # Vertical up to diode array
-            "b(-47.0, -19.0)(-41.2, -27.325)v",
-            "f(-41.2, -27.325)(-35.9, -23.75)(-34.75, -23.95)",
-          ]
-    key_fnet_mir_thumb_in_p3_route:
-      what: ceoloide/utility_router
-      where: /^mirror_thumb_in/
-      params:
-        net: "{{from_net}}"
-        routes: [
-            "f(-1.625, 7.875)(-3.275, 5.95)",
-            "f(-3.275, 5.95)(-7.0, 5.875)",
-            "f(-7.0, 5.875)(-7.5, 5.125)",
-            # Left of Key Switch
-            "f(-7.5, 5.125)(-7.5, -2.625)",
-            "f(-7.5, -2.625)(-12.125, -7.5)",
-            # Parallel line to FFC
-            "f(-12.125, -7.5)(-21.6, -27.875)v",
-            "b(-21.6, -27.875)(-14.125, -34.625)v",
-            "f(-14.125, -34.625)(-12.5, -32.875)",
-          ]
-    key_fnet_src_thumb_in_p6_route:
-      what: ceoloide/utility_router
-      where: /^thumb_in/
-      params:
-        net: "{{from_net}}"
-        routes:
-          [
-            "b(3.275, 5.95)(3.275, -2.75)v(7.75, -2.75)",
-            "f(7.75, -2.75)(12.25, -7.5)",
-            "f(12.25, -7.5)(21.625, -27.75)v",
-            "b(21.625, -27.75)(14.95, -34.0)v(10.0, -28.7)",
-            "f(10.0, -28.7)(8.875, -28.8)",
-          ]
+      key_tnet_src_diode_arr_r3_route:
+        what: ceoloide/utility_router
+        where: /^thumb_in$/
+        params:
+          net: "{{to_net}}"
+          routes:
+            [
+              "f(2.625, -3.5)(7.5, -3.5)",
+              "f(7.5, -3.5)(11.75, -8.0)",
+              "f(11.75, -8.0)(21.4, -28.875)v(13.125, -36.5)",
+            ]
+      key_tnet_mir_diode_arr_r3_route:
+        what: ceoloide/utility_router
+        where: /mirror_thumb_in/
+        params:
+          net: "{{to_net}}"
+          routes:
+            [
+              "f(2.625, -3.5)(-7.5, -3.5)",
+              "f(-7.5, -3.5)(-11.75, -8.0)",
+              "f(-11.75, -8.0)(-21.4, -28.875)v(-13.125, -36.5)",
+            ]
 
-    # ----------------- Diodes ----------------- #
-    key_diode:
-      what: ceoloide/diode_tht_sod123
-      where: key
-      adjust:
-        rotate: diode_matrix_rotate
-        shift: [-diode_shift_x, diode_shift_y]
-      params:
-        from: "{{colrow}}"
-        to: "{{to_net}}"
-        side: "B"
-        reversible: false
-        include_tht: false
-    diode_colrow_link_route:
-      what: ceoloide/utility_router
-      where: key
-      params:
-        net: "{{colrow}}"
-        routes: [
-            # Hotswap diagonal to stabilizer hole
-            "b(-8.275, 3.75)(-6.421, 1.825)",
-            # Horizontal line above stabilizer hole
-            "b(-6.421, 1.825)(-3.75, 1.825)",
-            "b(-3.75, 1.825)(-2.95, 0.875)",
-            # Vertical line next to middle stabalizer
-            "b(-2.95, 0.875)(-2.95, -1.125)",
-            "b(-2.95, -1.125)(-1.5, -3.5)",
-          ]
-    diode_tnet_via_route:
-      $extends: pcbs.jacked_rufous.footprints.diode_colrow_link_route
-      params:
-        net: "{{to_net}}"
-        routes: $unset
-        route: "b(1.5, -3.5)(2.625, -3.5)v"
+      # ------------- Thumb Drive Routes ------------- #
+      # Drive chains continued: thumb left and right.
+      key_fnet_mir_thumb_start_route:
+        what: ceoloide/utility_router
+        where: /^mirror_thumb/
+        params:
+          net: "{{from_net}}"
+          route: "b(3.275, 5.95)(1.625, 7.875)v(-1.625, 7.875)"
+      key_fnet_mir_thumb_out_p2_route:
+        what: ceoloide/utility_router
+        where: /^mirror_thumb_out/
+        params:
+          net: "{{from_net}}"
+          routes: [
+              "f(-1.625, 7.875)(-8.75, 8.5)(-19.75, 11.0)",
+              "f(-19.75, 11.0)(-21.75, 9.5)",
+              "f(-21.75, 9.5)(-25.375, 10.25)",
+              "f(-25.375, 10.25)(-26.5, 9.125)",
+              # Left of Key Switch
+              "f(-26.5, 9.125)(-28.25, 1.875)",
+              "f(-28.25, 1.875)(-33.75, -1.75)",
+              # Parallel line to FFC
+              "f(-33.75, -1.75)(-47.0, -19.0)v",
+              # Vertical up to diode array
+              "b(-47.0, -19.0)(-41.2, -27.325)v",
+              "f(-41.2, -27.325)(-35.9, -23.75)(-34.75, -23.95)",
+            ]
+      key_fnet_mir_thumb_in_p3_route:
+        what: ceoloide/utility_router
+        where: /^mirror_thumb_in/
+        params:
+          net: "{{from_net}}"
+          routes: [
+              "f(-1.625, 7.875)(-3.275, 5.95)",
+              "f(-3.275, 5.95)(-7.0, 5.875)",
+              "f(-7.0, 5.875)(-7.5, 5.125)",
+              # Left of Key Switch
+              "f(-7.5, 5.125)(-7.5, -2.625)",
+              "f(-7.5, -2.625)(-12.125, -7.5)",
+              # Parallel line to FFC
+              "f(-12.125, -7.5)(-21.6, -27.875)v",
+              "b(-21.6, -27.875)(-14.125, -34.625)v",
+              "f(-14.125, -34.625)(-12.5, -32.875)",
+            ]
+      key_fnet_src_thumb_in_p6_route:
+        what: ceoloide/utility_router
+        where: /^thumb_in/
+        params:
+          net: "{{from_net}}"
+          routes:
+            [
+              "b(3.275, 5.95)(3.275, -2.75)v(7.75, -2.75)",
+              "f(7.75, -2.75)(12.25, -7.5)",
+              "f(12.25, -7.5)(21.625, -27.75)v",
+              "b(21.625, -27.75)(14.95, -34.0)v(10.0, -28.7)",
+              "f(10.0, -28.7)(8.875, -28.8)",
+            ]
 
-    # The mirror points flip the sign of adjust.rotate, so the
-    # mirror entries use the opposite angle to match the left side.
-    diode_cp:
-      what: ceoloide/diode_tht_sod123
-      where: /^diode_array_cp/
-      adjust.rotate: 180
-      params:
-        from: "{{from_net}}"
-        to: "{{to_net}}"
-        side: "B"
-        reversible: false
-        include_tht: false
-    diode_cp_mirror:
-      $extends: pcbs.jacked_rufous.footprints.diode_cp
-      where: /mirror_diode_array_cp/
-      adjust.rotate: 0
-    diode_int:
-      what: ceoloide/diode_tht_sod123
-      where: /^diode_array_int/
-      params:
-        from: "{{from_net}}"
-        to: "{{to_net}}"
-        side: "B"
-        reversible: false
-        include_tht: false
-    diode_int_mirror:
-      $extends: pcbs.jacked_rufous.footprints.diode_int
-      where: /mirror_diode_array_int/
-      adjust.rotate: 180
+      # ----------------- Diodes ----------------- #
+      key_diode:
+        what: ceoloide/diode_tht_sod123
+        where: key
+        adjust:
+          rotate: diode_matrix_rotate
+          shift: [-diode_shift_x, diode_shift_y]
+        params:
+          from: "{{colrow}}"
+          to: "{{to_net}}"
+          side: "B"
+          reversible: false
+          include_tht: false
+      diode_colrow_link_route:
+        $extends: templates.diode_colrow_link_route
+      diode_tnet_via_route:
+        $extends: templates.diode_colrow_link_route
+        params:
+          net: "{{to_net}}"
+          routes: $unset
+          route: "b(1.5, -3.5)(2.625, -3.5)v"
 
-    # Diode array routes, in point coordinates. The pads are 3.3 apart.
-    # The INT diode is 2.6 outside the charlie diode.
-    diode_arr_fnet_anode_route:
-      what: ceoloide/utility_router
-      where: /^(mirror_)?diode_array_int/
-      params:
-        net: "{{from_net}}"
-        route: "b(1.6, 0.0)(0.45, -2.15)"
-        mirror:
-          route: "b(-1.6, 0.0)(-0.45, -2.15)"
+      # The mirror points flip the sign of adjust.rotate, so the
+      # mirror entries use the opposite angle to match the left side.
+      diode_cp:
+        $extends: templates.diode_cp
+      diode_cp_mirror:
+        $extends: templates.diode_cp
+        where: /mirror_diode_array_cp/
+        adjust.rotate: 0
+      diode_int:
+        $extends: templates.diode_int
+      diode_int_mirror:
+        $extends: templates.diode_int
+        where: /mirror_diode_array_int/
+        adjust.rotate: 180
 
-    # R via below the INT diode R pad. The key bus routes (F.Cu)
-    # arrive from below and end here.
-    diode_arr_fnet_cp_via_route:
-      what: ceoloide/utility_router
-      where: /^(mirror_)?diode_array_cp/
-      params:
-        net: "{{from_net}}"
-        route: "b(1.6, 0.0)(2.6, 0.0)v"
-        mirror:
-          route: "b(-1.6, 0.0)(-2.6, 0.0)v"
-    diode_arr_tnet_int_via_route:
-      what: ceoloide/utility_router
-      where: /^(mirror_)?diode_array_int/
-      params:
-        net: "{{to_net}}"
-        route: "b(1.6, 0.0)(2.6, 0.0)v"
-        mirror:
-          route: "b(-1.6, 0.0)(-2.6, 0.0)v"
-    # INT bus: each INT diode joins its neighbor toward +x.
-    diode_arr_tnet_int_link_route:
-      what: ceoloide/utility_router
-      where: /^(mirror_)?diode_array_int_r[12]$/
-      params:
-        net: "{{to_net}}"
-        route: "b(-1.6, 0.0)(-1.6, 5.375)"
-        mirror:
-          route: "b(1.6, 0.0)(1.6, 5.375)"
-    diode_arr_tnet_int_gap_route:
-      what: ceoloide/utility_router
-      where.aggregate.parts:
-        - ref: ref_top_center
-        - ref: ref_bottom_center
-      params:
-        net: "{{to_net}}"
-        # Runs 0.35 higher to clear the scrollwheel diode pads. 27.2 = 2(11 + 2.6)
-        route: "b(-14.25, -5.9)(14.25, -5.9)"
-    # Ends at the old INT trace. The MCU is front-only, so
-    # route INT to pad 8 by hand.
-    diode_arr_int_mcu_route:
-      what: ceoloide/utility_router
-      where.aggregate.parts:
-        - ref: ref_top_center
-        - ref: ref_bottom_center
-      params:
-        net: "{{INT}}"
-        route: "b(6.75, -5.9)(6.75, -9.6)v(8.5, -9.6)"
+      # Diode array routes, in point coordinates. The pads are 3.3 apart.
+      # The INT diode is 2.6 outside the charlie diode.
+      diode_arr_fnet_anode_route:
+        what: ceoloide/utility_router
+        where: /^(mirror_)?diode_array_int/
+        params:
+          net: "{{from_net}}"
+          route: "b(1.6, 0.0)(0.45, -2.15)"
+          mirror:
+            route: "b(-1.6, 0.0)(-0.45, -2.15)"
 
-    # ------------- M2 Screw Holes ------------- #
-    holes_mount:
-      what: ceoloide/mounting_hole_plated
-      where: hole
-      #include_courtyard: false
+      # R via below the INT diode R pad. The key bus routes (F.Cu)
+      # arrive from below and end here.
+      diode_arr_fnet_cp_via_route:
+        what: ceoloide/utility_router
+        where: /^(mirror_)?diode_array_cp/
+        params:
+          net: "{{from_net}}"
+          route: "b(1.6, 0.0)(2.6, 0.0)v"
+          mirror:
+            route: "b(-1.6, 0.0)(-2.6, 0.0)v"
+      diode_arr_tnet_int_via_route:
+        what: ceoloide/utility_router
+        where: /^(mirror_)?diode_array_int/
+        params:
+          net: "{{to_net}}"
+          route: "b(1.6, 0.0)(2.6, 0.0)v"
+          mirror:
+            route: "b(-1.6, 0.0)(-2.6, 0.0)v"
+      # INT bus: each INT diode joins its neighbor toward +x.
+      diode_arr_tnet_int_link_route:
+        what: ceoloide/utility_router
+        where: /^(mirror_)?diode_array_int_r[12]$/
+        params:
+          net: "{{to_net}}"
+          route: "b(-1.6, 0.0)(-1.6, 5.375)"
+          mirror:
+            route: "b(1.6, 0.0)(1.6, 5.375)"
+      diode_arr_tnet_int_gap_route:
+        what: ceoloide/utility_router
+        where.aggregate.parts:
+          - ref: ref_top_center
+          - ref: ref_bottom_center
+        params:
+          net: "{{to_net}}"
+          # Runs 0.35 higher to clear the scrollwheel diode pads. 27.2 = 2(11 + 2.6)
+          route: "b(-14.25, -5.9)(14.25, -5.9)"
+      # Ends at the old INT trace. The MCU is front-only, so
+      # route INT to pad 8 by hand.
+      diode_arr_int_mcu_route:
+        what: ceoloide/utility_router
+        where.aggregate.parts:
+          - ref: ref_top_center
+          - ref: ref_bottom_center
+        params:
+          net: "{{INT}}"
+          route: "b(6.75, -5.9)(6.75, -9.6)v(8.5, -9.6)"
+
+      # ------------- M2 Screw Holes ------------- #
+      holes_mount:
+        what: ceoloide/mounting_hole_plated
+        where: hole
+        #include_courtyard: false
 
 # ---------------------------------------------- #
 #                     CASES                      #
