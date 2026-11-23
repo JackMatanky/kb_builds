@@ -417,6 +417,18 @@ units:
   bat_rect_shift_y: -6.75
   bat_rect_rotate: 0
 
+# Part zones share one shape: size, shift and rotate units named <part>_*.
+templates:
+  part:
+    $params: [PART]
+    key:
+      tags: part
+      width: PART_size_x
+      height: PART_size_y
+    anchor:
+      shift: [PART_shift_x, PART_shift_y]
+      rotate: PART_rotate
+
 # ---------------------------------------------- #
 #                     POINTS                     #
 # ---------------------------------------------- #
@@ -527,64 +539,42 @@ points.zones:
 
   # ---------------- Components ---------------- #
   mcu:
-    key:
-      tags: part
-      width: mcu_size_x
-      height: mcu_size_y
+    $extends: templates.part
+    $args: [mcu]
     anchor:
       ref: matrix_c5_r1
-      shift: [mcu_shift_x, mcu_shift_y]
+      rotate: $unset
 
   oled:
-    key:
-      tags: part
-      width: oled_size_x
-      height: oled_size_y
+    $extends: templates.part
+    $args: [oled]
     anchor:
       ref: mcu
-      shift: [oled_shift_x, oled_shift_y]
-      rotate: oled_rotate
 
   power:
-    key:
-      tags: part
-      width: power_size_x
-      height: power_size_y
+    $extends: templates.part
+    $args: [power]
     anchor:
       ref: mcu
-      shift: [power_shift_x, power_shift_y]
-      rotate: power_rotate
 
   reset:
-    key:
-      tags: part
-      width: reset_size_x
-      height: reset_size_y
+    $extends: templates.part
+    $args: [reset]
     anchor:
       ref: matrix_c1_r1
-      shift: [reset_shift_x, reset_shift_y]
-      rotate: reset_rotate
 
   bat:
-    key:
-      tags: part
-      name: bat
-      width: bat_size_x
-      height: bat_main_size_y
+    $extends: templates.part
+    $args: [bat]
+    key.height: bat_main_size_y
     anchor:
       ref: mcu
-      shift: [bat_shift_x, bat_shift_y]
-      rotate: bat_rotate
 
   vik:
-    key:
-      tags: part
-      width: vik_size_x
-      height: vik_size_y
+    $extends: templates.part
+    $args: [vik]
     anchor:
       ref: matrix_c3_r3
-      shift: [vik_shift_x, vik_shift_y]
-      rotate: vik_rotate
 
   # -------------- Mounting Holes -------------- #
   hole_top_left:

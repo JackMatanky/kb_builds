@@ -503,6 +503,18 @@ units:
   bat_rect_shift_y: -6.75
   bat_rect_rotate: 0
 
+# Part zones share one shape: size, shift and rotate units named <part>_*.
+templates:
+  part:
+    $params: [PART]
+    key:
+      tags: part
+      width: PART_size_x
+      height: PART_size_y
+    anchor:
+      shift: [PART_shift_x, PART_shift_y]
+      rotate: PART_rotate
+
 # ---------------------------------------------- #
 #                     POINTS                     #
 # ---------------------------------------------- #
@@ -749,88 +761,60 @@ points.zones:
 
   # ---------------- Components ---------------- #
   mcu:
-    key:
-      tags: part
-      width: mcu_size_x
-      height: mcu_size_y
+    $extends: templates.part
+    $args: [mcu]
     anchor:
       ref: ref_top_center
-      shift: [mcu_shift_x, mcu_shift_y]
+      rotate: $unset
 
   oled:
-    key:
-      tags: part
-      width: oled_size_x
-      height: oled_size_y
+    $extends: templates.part
+    $args: [oled]
     anchor:
       ref: mcu
-      shift: [oled_shift_x, oled_shift_y]
-      rotate: oled_rotate
 
   power:
-    key:
-      tags: part
-      width: power_size_x
-      height: power_size_y
+    $extends: templates.part
+    $args: [power]
     anchor:
       ref: ref_top_center # ref_bottom_center
-      shift: [power_shift_x, power_shift_y]
-      rotate: power_rotate
 
   reset:
-    key:
-      tags: part
-      width: reset_size_x
-      height: reset_size_y
+    $extends: templates.part
+    $args: [reset]
     anchor:
       ref: matrix_c1_r1 # ref_top_center
-      shift: [reset_shift_x, reset_shift_y]
-      rotate: reset_rotate
 
   bat:
-    key:
-      tags: part
-      name: bat
-      width: bat_size_x
-      height: bat_main_size_y
+    $extends: templates.part
+    $args: [bat]
+    key.height: bat_main_size_y
     anchor:
       aggregate.parts:
         # - ref: mirror_matrix_c5_r2
         - ref: mirror_matrix_c4_r3
         - ref: mirror_thumb_out
         # - ref: mirror_thumb_in
-      shift: [bat_shift_x, bat_shift_y]
-      rotate: bat_rotate
 
   trackpoint:
-    key:
-      tags: part
-      width: tp_size_x
-      height: tp_size_y
+    $extends: templates.part
+    $args: [tp]
     anchor:
       aggregate.parts:
         - ref: mirror_matrix_c4_r1
         - ref: mirror_matrix_c4_r2
-      shift: [tp_shift_x, tp_shift_y]
-      rotate: tp_rotate
   trackpoint_reset:
-    key:
-      tags: part
-      width: tp_reset_size_x
-      height: tp_reset_size_y
+    $extends: templates.part
+    $args: [tp_reset]
     anchor:
       ref: mirror_thumb_in
-      shift: [tp_reset_shift_x, tp_reset_shift_y]
-      rotate: tp_reset_rotate
   trackpoint_ffc:
-    key:
-      tags: part
-      width: ffc_size_x
-      height: ffc_size_y
+    $extends: templates.part
+    $args: [tp_ffc]
+    key.width: ffc_size_x
+    key.height: ffc_size_y
     anchor:
       ref: ref_bottom_center
-      shift: [tp_ffc_shift_x, tp_ffc_shift_y]
-      rotate: tp_ffc_rotate
 
   # --------------- Scrollwheel ---------------- #
   scrollwheel:
