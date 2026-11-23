@@ -236,7 +236,6 @@ presets:
       # Footprint: center at (3.45, 1.85)
       bat_size_x: 6.9
       bat_size_y: 10.35
-      bat_main_size_y: 3.7
     jst_2p_straight: # JST 2P Straight Needle
       # Dimensions:
       # Actual (h x w): 4.5 ± 0.1 x 4.5 ± 0.2
