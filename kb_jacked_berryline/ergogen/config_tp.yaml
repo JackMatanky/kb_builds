@@ -44,10 +44,6 @@ settings:
     key_pad_y: key_size_y + key_pad
     key_pad_xo: 0.5(key_pad_x)
     key_pad_yo: 0.5(key_pad_y)
-    key_dpad_x: key_size_x + 2(key_pad)
-    key_dpad_y: key_size_y + 2(key_pad)
-    key_tpad_x: key_size_x + 3(key_pad)
-    key_tpad_y: key_size_y + 3(key_pad)
   key_diode:
     # $extends: presets.key_diode.single
     $extends: presets.key_diode.double
@@ -658,10 +654,6 @@ outlines:
       where:
         - /matrix_.*/
         - /thumb_(in|out)/
-  _raw_dp:
-    - what: rectangle
-      size: [key_dpad_x, key_dpad_y]
-      <<: *raw_outline
   _keycaps:
     # Key outline minus .5mm to show overlapping keys.
     - what: rectangle
@@ -800,11 +792,9 @@ outlines:
     # - name: _holes_standoff
 
   panel_xl:
-    # - name: _center_rect_dp
-    #   fillet: 3 # The inner rounding where the glue meets the top center keys
-    - name: _raw_dp
-      # - operation: subtract
-      #   name: _bottom_arc_dp
+    - name: panel
+      expand: 0.5(key_pad)
+      joints: round
       fillet: 1.5
 
   panel_dp:
@@ -854,6 +844,12 @@ outlines:
     - ^_keycaps
     - ^_components
     - ^_mount_holes
+  demo_debug:
+    - panel
+    - ^_switches
+    - what: debug
+      where: true
+      operation: stack
   switchplate:
     - panel
     - operation: subtract
