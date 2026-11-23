@@ -756,7 +756,6 @@ outlines:
   panel:
     - name: _panel
       fillet: 1.5
-    # - name: _holes_standoff
 
   panel_xl:
     - name: panel
@@ -1356,9 +1355,15 @@ cases:
   bottom:
     - name: panel
       extrude: 1
+    - name: _holes_standoff
+      extrude: 1
+      operation: subtract
   bottom_xl:
     - name: panel_xl
       extrude: 1
+    - name: _holes_standoff
+      extrude: 1
+      operation: subtract
   _outerWall:
     - name: panel_xl
       extrude: 4
