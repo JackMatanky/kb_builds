@@ -173,8 +173,9 @@ presets:
     1N4148W:
       diode_size_x: 4.3
       diode_size_y: 1.2
-    # Footprints always place both diodes (diode_f and diode_b), so only
-    # `double` builds correctly. `single` is kept for reference.
+    # single: one diode per key.
+    # double: one diode on each side of the key.
+    # The `diode*` footprint entries must match the chosen preset.
     single:
       $extends: presets.key_diode.1N4148W
       diode_shift_x: 0
@@ -373,26 +374,89 @@ presets:
 # ---------------------------------------------- #
 units:
   $extends: meta.preset
+  # Do not set $default_spread, $default_padding, $default_width or
+  # $default_height here. Ergogen evaluates $default_* before the units
+  # below, so they cannot read key_col_spread and the other key units.
+  # Use `points.key` instead.
   $default_autobind: 0
+
+# Part zones (mcu, display, power, reset, ...) share one shape. A part named
+# `foo` needs the units foo_size_x, foo_size_y, foo_shift_x, foo_shift_y and
+# foo_rotate. Use it with `$extends: templates.part` and `$args: [foo]`.
+# Override one field with `key.height: <unit>` or remove it with `rotate: $unset`.
+templates:
+  part:
+    $params: [PART]
+    key:
+      tags: part
+      width: PART_size_x
+      height: PART_size_y
+    anchor:
+      shift: [PART_shift_x, PART_shift_y]
+      rotate: PART_rotate
 
 # ---------------------------------------------- #
 #                     POINTS                     #
 # ---------------------------------------------- #
+# Defaults for every zone. Part and hole zones override the size.
+points.key:
+  width: key_cap_x
+  height: key_cap_y
+  padding: key_row_padding
+  spread: key_col_spread
+
 points.zones:
   matrix:
+    key:
+      # Write tags as an object. Arrays merge by index, so a column tag
+      # list would replace the zone tag list.
+      tags.key: true
     columns:
       c1:
+        key:
+          tags.pinky: true
+          # Set the column net once. Override a row only when it differs.
+          from_net: C1
         rows:
           r1:
     rows:
+      r1.to_net: R1
+
+  # A part zone. The anchor can use `ref` or `aggregate.parts`.
+  # mcu:
+  #   $extends: templates.part
+  #   $args: [mcu]
+  #   anchor.ref: matrix_c5_r1
+
+  # Hole zones share one key block with `$extends`. A key-level `adjust`
+  # cannot reference points of other zones, so each hole keeps its own anchor.
+  # hole_top_left:
+  #   key:
+  #     tags.hole: true
+  #     width: hole_size
+  #     height: hole_size
+  #   anchor:
+  #     aggregate.parts:
+  #       - ref: matrix_c1_r1
+  #       - ref: matrix_c2_r1
+  # hole_thumb_left:
+  #   key.$extends: points.zones.hole_top_left.key
+  #   anchor:
+  #     ref: matrix_c1_r1
+
+  # A mirrored board needs the mirror on each zone that later zones anchor
+  # to. Define it once and share it with `$extends`:
+  #   matrix.mirror: {ref: <point>, shift: [x, y], distance: <mm>}
+  #   thumb.mirror.$extends: points.zones.matrix.mirror
 
 # ---------------------------------------------- #
 #                    OUTLINES                    #
 # ---------------------------------------------- #
 outlines:
+  # Every switch point carries the `key` tag, so `where: key` selects them.
   _switches:
     - what: rectangle
-      where: matrix
+      where: key
       size: [key_switch_cutout_x, key_switch_cutout_y]
 
 # ---------------------------------------------- #

@@ -154,8 +154,10 @@ presets:
     1N4148W:
       diode_size_x: 4.3
       diode_size_y: 1.2
-    # Footprints always place both diodes (diode_f and diode_b), so only
-    # `double` builds correctly. `single` is kept for reference.
+    # single: one diode per key. Rufous uses it.
+    # double: one diode on each side of the key. Berryline uses it.
+    # The footprints here place both diodes (diode_f and diode_b),
+    # so `single` does not build correctly in this file.
     single:
       $extends: presets.key_diode.1N4148W
       diode_shift_x: 0
@@ -717,44 +719,8 @@ outlines:
         shift: [bat_rect_shift_x, bat_rect_shift_y]
         rotate: bat_rect_rotate
 
-  # -------------- Unibody Bridge -------------- #
-  # _center_rect:
-  #   - what: rectangle
-  #     where:
-  #       ref: mcu
-  #       shift: [0, -top_rect_shift_y + 2.0]
-  #     size: [3.25(key_size_x), mcu_size_y + 2(top_rect_shift_y)]
-
-  # _center_rect_dp:
-  #   - what: rectangle
-  #     where:
-  #       ref: mcu
-  #       shift: [0, -top_rect_shift_y + 2.0]
-  #     size: [3.25(key_size_x) + 2(key_pad), mcu_size_y + 2.25(top_rect_shift_y)]
-
-  # _bottom_arc:
-  #   - what: circle
-  #     radius: bot_crcl_radius
-  #     where:
-  #       ref: ref_bottom_center
-  #       shift: [bot_crcl_shift_x, bot_crcl_shift_y]
-
-  # _bottom_arc_dp:
-  #   - what: circle
-  #     radius: bot_crcl_radius - 2
-  #     where:
-  #       ref: ref_bottom_center
-  #       shift: [bot_crcl_shift_x, bot_crcl_shift_y]
-
-  _panel:
-    # - name: _center_rect
-    #   fillet: 3 # The inner rounding where the glue meets the top center keys
-    - name: _raw
-      # - operation: subtract
-      #   name: _bottom_arc
-      fillet: 1.5
   panel:
-    - name: _panel
+    - name: _raw
       fillet: 1.5
 
   panel_xl:

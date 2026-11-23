@@ -193,6 +193,11 @@ Use `--root` when the board's `footprints/` folder is not next to the config.
 The config must use at least one `kb_footprints` footprint, or the gate stops
 with exit 2.
 
+## Config notes
+
+Read `docs/ergogen_config_notes.md` for the Ergogen 4.3.0 rules these configs follow.
+Read `config.yaml.tmpl` for a skeleton of a new board config.
+
 ## Repository layout
 
 One git repo. It holds the board folders, each imported with its full history,

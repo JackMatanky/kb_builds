@@ -152,8 +152,9 @@ presets:
     1N4148W:
       diode_size_x: 4.3
       diode_size_y: 1.2
-    # Footprints always place both diodes (diode_f and diode_b), so only
-    # `double` builds correctly. `single` is kept for reference.
+    # single: one diode per key. Rufous uses it.
+    # double: one diode on each side of the key. Berryline uses it.
+    # The `diode*` footprint entries must match the chosen preset.
     single:
       $extends: presets.key_diode.1N4148W
       diode_shift_x: 0
@@ -728,7 +729,7 @@ points.zones:
         - ref: ref_bottom_center
       shift: [diode_array_shift_x, diode_array_shift_y]
       rotate: diode_array_rotate
-    mirror.ref: [ref_top_center, ref_bottom_center]
+    mirror.$extends: points.zones.matrix.mirror
     key:
       width: diode_size_x
       height: diode_size_y
