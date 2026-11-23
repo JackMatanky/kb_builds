@@ -386,8 +386,8 @@ units:
   reset_rotate: reset_rotate_up
 
   # ---------- JST Battery Connector ----------- #
-  bat_main_shift_x: bat_size_x # -(bat_size_x + mcu_size_xo)
-  bat_main_shift_y: -mcu_size_y #-(mcu_size_yo + oled_jumper_y + bat_size_x)
+  bat_shift_x: bat_size_x # -(bat_size_x + mcu_size_xo)
+  bat_shift_y: -mcu_size_y #-(mcu_size_yo + oled_jumper_y + bat_size_x)
   bat_rotate: 270
 
   # ------------------- VIK -------------------- #
@@ -572,15 +572,15 @@ points.zones:
       shift: [reset_shift_x, reset_shift_y]
       rotate: reset_rotate
 
-  bat_main:
+  bat:
     key:
       tags: part
-      name: bat_main
+      name: bat
       width: bat_size_x
       height: bat_main_size_y
     anchor:
       ref: mcu
-      shift: [bat_main_shift_x, bat_main_shift_y]
+      shift: [bat_shift_x, bat_shift_y]
       rotate: bat_rotate
 
   vik:
@@ -679,7 +679,7 @@ outlines:
   # JST Battery Connector
   _jst:
     - what: jstph
-      where: bat_main
+      where: bat
 
   # -------------------- VIK ------------------- #
   _vik:
@@ -954,7 +954,7 @@ pcbs.jacked_berryline:
     # --------- JST Battery Connector ---------- #
     bat_connector:
       what: ceoloide/battery_connector_jst_ph_2
-      where: bat_main
+      where: bat
       params:
         reversible: true
         include_traces: true
@@ -966,7 +966,7 @@ pcbs.jacked_berryline:
         BAT_N: GND
     bat_pos_route: &bat_route
       what: ceoloide/utility_router
-      where: bat_main
+      where: bat
       params:
         net: pos
         route: "f(-1.0, 2.82)(0, 3.7)v(1.0, 2.82)"
