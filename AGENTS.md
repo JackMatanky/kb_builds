@@ -22,6 +22,5 @@ The sibling repository `../kb_footprints` supplies the custom footprints.
 ## Pointers
 
 - Read `docs/route_naming.md` before you add or rename a route entry.
-- Read `docs/ergogen_config_notes.md` before you change a config. It lists the engine limits and how to prove a refactor.
 - Read `kb_jacked_rufous/diode_matrix.md` before you change the diode array.
 - Read `README.md` for autorouting, the footprint-change check, and the pin tables.

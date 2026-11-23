@@ -195,8 +195,7 @@ with exit 2.
 
 ## Config notes
 
-Read `docs/ergogen_config_notes.md` for the Ergogen 4.3.0 rules these configs follow.
-Read `config.yaml.tmpl` for a skeleton of a new board config.
+Read `config.yaml.tmpl` for a skeleton of a new board config and the Ergogen 4.3.0 patterns these configs follow.
 
 ## Repository layout
 
