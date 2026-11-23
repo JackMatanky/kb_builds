@@ -671,6 +671,9 @@ points.zones:
 
   # ----- Unibody Bridge Center Reference ------ #
   ref_top_center:
+    key:
+      width: 0
+      height: 0
     anchor:
       aggregate.parts:
         - ref: matrix_c5_r1
@@ -678,6 +681,7 @@ points.zones:
       shift: [0, -ref_top_drop]
 
   ref_bottom_center:
+    key.$extends: points.zones.ref_top_center.key
     anchor:
       aggregate.parts:
         - ref: thumb_in
@@ -686,32 +690,30 @@ points.zones:
 
   # Lowest padded corner of each thumb_in key, facing the center.
   # The arch and the bridge hang from these corners. These points are
-  # helpers, so they use the dot size of the hole points in the demo.
+  # helpers, so they share the zero size of the reference points.
   arc_corner_left:
-    key:
-      width: hole_size
-      height: hole_size
+    key.$extends: points.zones.ref_top_center.key
     anchor:
       - ref: thumb_in
         shift: [key_pad_xo, -key_pad_yo]
       - ref: ref_bottom_center
         affect: r
   arc_corner_right:
-    key.$extends: points.zones.arc_corner_left.key
+    key.$extends: points.zones.ref_top_center.key
     anchor:
       - ref: mirror_thumb_in
         shift: [key_pad_xo, -key_pad_yo]
       - ref: ref_bottom_center
         affect: r
   arc_apex:
-    key.$extends: points.zones.arc_corner_left.key
+    key.$extends: points.zones.ref_top_center.key
     anchor:
       aggregate.parts:
         - ref: arc_corner_left
         - ref: arc_corner_right
       shift: [0, arc_sagitta]
   bridge_top:
-    key.$extends: points.zones.arc_corner_left.key
+    key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
       shift: [0, bridge_top_rise * key_size_y]
