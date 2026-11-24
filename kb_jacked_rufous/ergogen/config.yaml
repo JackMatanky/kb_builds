@@ -395,6 +395,8 @@ units:
   tp_reset_rotate: 180
 
   # TP FFC connector (Molex 2005280120)
+  tp_ffc_size_x: ffc_size_x
+  tp_ffc_size_y: ffc_size_y
   tp_ffc_shift_x: 1.5(ffc_size_x)
   tp_ffc_shift_y: 2.25(ffc_size_y)
   tp_ffc_rotate: -17.5 - 180
@@ -804,8 +806,6 @@ points.zones:
   trackpoint_ffc:
     $extends: templates.part
     $args: [tp_ffc]
-    key.width: ffc_size_x
-    key.height: ffc_size_y
     anchor:
       ref: ref_bottom_center
 

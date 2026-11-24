@@ -376,8 +376,8 @@ units:
   tp_reset_rotate: 180
 
   # TP FFC connector (Molex 2005280120)
-  tp_ffc_size_x: 18
-  tp_ffc_size_y: 5.3
+  tp_ffc_size_x: ffc_size_x
+  tp_ffc_size_y: ffc_size_y
   tp_ffc_shift_x: 0
   tp_ffc_shift_y: -mcu_size_y
   tp_ffc_rotate: 0 # connector +y (ribbon side) must face the stick
