@@ -27,6 +27,7 @@ meta:
 #                    SETTINGS                    #
 # ---------------------------------------------- #
 settings:
+  # ------------------- Layout ------------------- #
   layout:
     $extends: presets.layout.example.choc
     # $extends: presets.layout.example.mx
@@ -53,6 +54,7 @@ settings:
     diode_size_yo: 0.5(diode_size_y)
     diode_smd_size_x: diode_size_x
     diode_smd_size_y: 0.9
+  # ----------------- Components ----------------- #
   mcu:
     # $extends: presets.mcu.nice_nano
     $extends: presets.mcu.xiao
@@ -90,6 +92,7 @@ settings:
     # $extends: presets.battery_connector.molex_2p
     bat_size_xo: 0.5(bat_size_x)
     bat_size_yo: 0.5(bat_size_y)
+  # ------------------ Mounting ------------------ #
   screw_mount:
     $extends: presets.screw_mount.m2
     # $extends: presets.screw_mount.m2_5
@@ -111,8 +114,11 @@ settings:
     tp_reset_size_x: 3.36
     tp_reset_size_y: 7.975
   board:
-    # Title block lines for the kb_board PCB template (templates/kb_board.js).
-    # Optional keys: paper, thickness, date. Defaults match stock kicad8.
+    # Title block for templates/kb_board.js.
+    # Optional keys (defaults match stock kicad8):
+    # - paper
+    # - thickness
+    # - date
     comments:
       - "$concat(meta.url)"
       - "$concat(meta.full_name)"
@@ -123,10 +129,10 @@ settings:
 #                    PRESETS                     #
 # ---------------------------------------------- #
 presets:
-  # Choose each preset in the `settings` section.
-  # Make sure the `pcbs` switch footprint matches the key preset.
+  # Select presets in `settings`.
+  # Match `pcbs` switch footprints to `settings.switch`.
 
-  # ---------------- Key Switch ---------------- #
+  # ------------- Switches & Diodes -------------- #
   # size:    Distance between key centers
   # stagger: Cumulative vertical offset from the previous column.
   #          Default: `0` (`$default_stagger`).
@@ -250,7 +256,7 @@ presets:
       oled_screen_offset_bot_y: 4.03
 
   power:
-    smd_side: # Actual (h x w): 3.0 ± 0.05 x 8.3
+    smd_side: # Dimensions (mm): 8.3 x 3.0 ± 0.05
       # Footprint Dimensions
       power_size_x: 4.55
       power_size_y: 8.8
@@ -264,7 +270,7 @@ presets:
       power_rotate_left: 180
 
   reset:
-    smd_side: # Actual (h x w): 4.7 x 2.9
+    smd_side: # Dimensions (mm): 2.9 x 4.7
       # Footprint Dimensions
       reset_size_x: 5.5
       reset_size_y: 3.4
@@ -272,7 +278,7 @@ presets:
       reset_rotate_down: 180
       reset_rotate_right: 90
       reset_rotate_left: -90
-    tht_top: # Actual (h x w): 4.7 x 2.9
+    tht_top: # Dimensions (mm): 2.9 x 4.7
       # Footprint Dimensions
       reset_size_x: 6.5
       reset_size_y: 3.4
@@ -280,18 +286,18 @@ presets:
   battery_connector:
     jst_2p_curved: # JST 2P Curved Needle
       # Dimensions:
-      # Actual (h x w): 6.1 ± 0.1 x 4.5 ± 0.2
+      # Dimensions (mm): 4.5 ± 0.2 x 6.1 ± 0.1
       # Footprint: center at (3.45, 1.85)
       bat_size_x: 6.9
       bat_size_y: 10.35
     jst_2p_straight: # JST 2P Straight Needle
       # Dimensions:
-      # Actual (h x w): 4.5 ± 0.1 x 4.5 ± 0.2
+      # Dimensions (mm): 4.5 ± 0.2 x 4.5 ± 0.1
       # Footprint: center at (3.45, 1.85)
       bat_size_x: 6.9
       bat_size_y: 8.75
     molex_2p: # Molex PicoBlade 2P
-      # Actual (h x w): 3.5 ± 0.1 x 4.5 ± 0.1
+      # Dimensions (mm): 4.5 ± 0.1 x 3.5 ± 0.1
       bat_size_x: 6.5
       bat_size_y: 7.25
 

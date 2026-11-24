@@ -92,8 +92,11 @@ settings:
     tp_reset_size_x: 3.36
     tp_reset_size_y: 7.975
   board:
-    # Title block lines for the kb_board PCB template (templates/kb_board.js).
-    # Optional keys: paper, thickness, date. Defaults match stock kicad8.
+    # Title block for templates/kb_board.js.
+    # Optional keys (defaults match stock kicad8):
+    # - paper
+    # - thickness
+    # - date
     comments:
       - "$concat(meta.url)"
       - "$concat(meta.full_name)"
@@ -104,7 +107,8 @@ settings:
 #                    PRESETS                     #
 # ---------------------------------------------- #
 presets:
-  # Select presets in `settings`. Match `pcbs` switch footprints to `settings.switch`.
+  # Select presets in `settings`.
+  # Match `pcbs` switch footprints to `settings.switch`.
 
   # ------------ Switches & Diodes ------------- #
   # size:    Distance between key centers
@@ -148,10 +152,10 @@ presets:
       key_row_padding: 19
 
   key_diode:
-    # Footprint dimensions
+    # Footprint Dimensions
     # Full: 0.9 x 4.3
     # Pad: 0.9 x 1.2
-    1N4148W: # Actual (mm, max): 1.7 x 3.85
+    1N4148W: # Dimensions (mm, max): 1.7 x 3.85
       diode_size_x: 4.3
       diode_size_y: 1.2
     single: # One diode per key, placed above the center stabilizer
@@ -159,7 +163,7 @@ presets:
       diode_shift_x: 0
       diode_shift_y: 3.5
       diode_matrix_rotate: 180
-    double: # One diode per key side, placed next to the side stabilizers
+    double: # One diode per side, next to side stabilizers
       $extends: presets.key_diode.1N4148W
       diode_shift_x: 7.375
       diode_shift_y: 0.5
@@ -168,22 +172,22 @@ presets:
   # ---------------- Components ---------------- #
   mcu:
     nice_nano: # nice!nano
-      # Actual (mm): 18.3 x 33 x 3.3
+      # Dimensions (mm): 18.3 x 33 x 3.3
       mcu_size_x: 18.3
       mcu_size_y: 33
       mcu_usb_conn_overhang: 1.1
     xiao: # XIAO nRF52840
-      # Actual (mm): 17.8 x 21 x 5
+      # Dimensions (mm): 17.8 x 21 x 5
       mcu_size_x: 17.8
       mcu_size_y: 21
       mcu_usb_conn_overhang: 1.51
 
   display:
     nice_view: # nice!view
-      # Actual (mm): 14 x 36 x 2.9
+      # Dimensions (mm): 14 x 36 x 2.9
       oled_size_x: 14
       oled_size_y: 36
-      # Screen offset from center
+      # Screen Offset from Center
       oled_screen_offset_x: 1.6
       # Display rotation based on pin position
       oled_rotate_bottom: 0
@@ -191,22 +195,22 @@ presets:
       oled_rotate_left: 270
       oled_rotate_right: 90
     ssd1306_091: # 0.91" 128x32 OLED
-      # Actual (mm): 12 x 38 x 2.6
+      # Dimensions (mm): 12 x 38 x 2.6
       oled_size_x: 12
       oled_size_y: 38
       oled_jumper_y: 2.66
-      # Screen offset from center (active area margins on a 38x12 PCB)
+      # Screen Offset from Center (active area margins on a 38x12 PCB)
       oled_screen_offset_x: 3.21 # (12 - 5.58) / 2
     ssd1306_096: # 0.96" 128x64 OLED
-      # Actual (mm): 27.3 x 27.8 x 4.1
+      # Dimensions (mm): 27.3 x 27.8 x 4.1
       oled_size_x: 27.3
       oled_size_y: 27.8
-      # Screen offset from center (active area margins on a 27.3x27.8 PCB)
+      # Screen Offset from Center (27.3x27.8 PCB active area)
       oled_screen_offset_x: 8.22 # (27.3 - 10.86) / 2
 
   power:
-    smd_side: # Actual (mm): 8.3 x 3.0 ± 0.05
-      # Footprint dimensions
+    smd_side: # Dimensions (mm): 8.3 x 3.0 ± 0.05
+      # Footprint Dimensions
       power_size_x: 4.55
       power_size_y: 8.8
       power_rotate_up: 90
@@ -215,57 +219,72 @@ presets:
       power_rotate_left: 180
 
   reset:
-    smd_side: # Actual (mm): 2.9 x 4.7
-      # Footprint dimensions
+    smd_side: # Dimensions (mm): 2.9 x 4.7
+      # Footprint Dimensions
       reset_size_x: 5.5
       reset_size_y: 3.4
       reset_rotate_up: 0
       reset_rotate_down: 180
       reset_rotate_right: 90
       reset_rotate_left: -90
-    tht_top: # Actual (mm): 2.9 x 4.7
-      # Footprint dimensions
+    tht_top: # Dimensions (mm): 2.9 x 4.7
+      # Footprint Dimensions
       reset_size_x: 6.5
       reset_size_y: 3.4
 
   battery_connector:
     jst_2p_curved: # JST 2P Curved Needle
-      # Dimensions
-      # Actual (mm): 4.5 ± 0.2 x 6.1 ± 0.1
+      # Dimensions (mm): 4.5 ± 0.2 x 6.1 ± 0.1
       # Footprint: center at (3.45, 1.85)
       bat_size_x: 6.9
       bat_size_y: 10.35
     jst_2p_straight: # JST 2P Straight Needle
-      # Dimensions
-      # Actual (mm): 4.5 ± 0.2 x 4.5 ± 0.1
+      # Dimensions (mm): 4.5 ± 0.2 x 4.5 ± 0.1
       # Footprint: center at (3.45, 1.85)
       bat_size_x: 6.9
       bat_size_y: 8.75
     molex_2p: # Molex PicoBlade 2P
-      # Actual (mm): 4.5 ± 0.1 x 3.5 ± 0.1
+      # Dimensions (mm): 4.5 ± 0.1 x 3.5 ± 0.1
       bat_size_x: 6.5
       bat_size_y: 7.25
 
   ffc_connector:
-    molex_12p: # Molex 2005280120
+    molex_12p: # Molex 2005280120 (12-pin, 1.0 mm pitch)
+      # Dimensions (mm): 18.0 x 5.3
       ffc_size_x: 18
       ffc_size_y: 5.3
 
   trackpoint:
-    t460s:
+    t460s: # ThinkPad T460s trackpoint module
+      # Dimensions (mm): 12.5 x 23.0 (3.5 mm center hole)
       tp_size_x: 12.5
       tp_size_y: 23.3
       tp_stick_hole_radius: 2.1
       tp_cap_hole_radius: 3.7
+    x240: # ThinkPad X240 / T440 trackpoint module
+      # Dimensions (mm): 19.0 x 23.0 (5.5 mm center hole)
+      tp_size_x: 19.0
+      tp_size_y: 23.0
+      tp_stick_hole_radius: 3.0
+      tp_cap_hole_radius: 3.7
+    t430: # ThinkPad T430 trackpoint module
+      # Dimensions (mm): 19.0 x 25.5 (3.7 mm center hole)
+      tp_size_x: 19.0
+      tp_size_y: 25.5
+      tp_stick_hole_radius: 2.1
+      tp_cap_hole_radius: 3.7
 
-  vik_connector:
-    horizontal:
+  vik_connector: # VIK 12-pin FFC connector
+    horizontal: # Horizontal
+      # Dimensions (mm): 11.0 x 6.5
       vik_size_x: 11.0
       vik_size_y: 6.5
-    horizontal_mini:
+    horizontal_mini: # Horizontal mini
+      # Dimensions (mm): 7.7 x 3.35
       vik_size_x: 7.7
       vik_size_y: 3.35
-    vertical:
+    vertical: # Vertical
+      # Dimensions (mm): 11.6 x 3.0
       vik_size_x: 11.6
       vik_size_y: 3.0
 
@@ -314,8 +333,11 @@ presets:
 # ---------------------------------------------- #
 #                   TEMPLATES                    #
 # ---------------------------------------------- #
-# Part zones share one shape: size, shift and rotate units named <part>_*.
+# Reusable YAML blocks applied with `$extends`.
+# Pass parameters with `$params` to substitute values.
 templates:
+  # Part zone using <PART>_size_*, <PART>_shift_*, <PART>_rotate:
+  # - PART: unit prefix for the part
   part:
     $params: [PART]
     key:
@@ -326,6 +348,9 @@ templates:
       shift: [PART_shift_x, PART_shift_y]
       rotate: PART_rotate
 
+  # Key Switch Diode Footprint:
+  # - SIDE: F or B
+  # - SIGN: 1 or -1 for X shift
   key_diode:
     $params: [SIDE, SIGN]
     what: ceoloide/diode_tht_sod123
@@ -340,15 +365,20 @@ templates:
       reversible: false
       include_tht: false
 
+  # Route trace at a part zone:
+  # - PART: zone name
+  # - NET: net name
   component_route:
     $params: [PART, NET]
     what: ceoloide/utility_router
     where: PART
     params.net: NET
 
+  # Route trace using key `from_net`
   from_net_route:
     what: ceoloide/utility_router
     params.net: "{{from_net}}"
+  # Route trace using key `to_net`
   to_net_route:
     what: ceoloide/utility_router
     params.net: "{{to_net}}"
@@ -415,7 +445,8 @@ units:
 
   # ---------- JST Battery Connector ----------- #
   bat_shift_x: bat_size_x # -(bat_size_x + mcu_size_xo)
-  bat_shift_y: -mcu_size_y # -(mcu_size_yo + oled_jumper_y + bat_size_x)
+  # -(mcu_size_yo + oled_jumper_y + bat_size_x)
+  bat_shift_y: -mcu_size_y
   bat_rotate: 270
 
   # ---------------- Trackpoint ---------------- #
@@ -516,7 +547,7 @@ points.zones:
           r1.bind: [0, 1.3(key_size_x), 0, 0]
   thumb:
     key:
-      tags: [key, key, thumb, non_tp]
+      tags: [key, thumb, non_tp]
     anchor:
       ref: matrix_c4_r3
       shift: [thumb_offset_x, thumb_offset_y]
