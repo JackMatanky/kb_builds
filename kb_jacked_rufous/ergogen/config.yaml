@@ -1530,16 +1530,12 @@ pcbs:
           - /mirror.*_c2_r[12]$/
         params:
           route: "f(2.95, 0.875)(2.95, 3.5)"
-      key_tnet_src_c1_start_route:
+      key_tnet_c1_start_route:
         $extends: templates.tnet_route
-        where: /^matrix.*_c1/
+        where: /matrix.*_c1/
         params:
           route: "f(2.625, -3.5)(3.75, -3.5)"
-      key_tnet_mir_c1_start_route:
-        $extends: templates.tnet_route
-        where: /mirror.*_c1/
-        params:
-          route: "f(-11.375, -3.5)(-12.5, -3.5)"
+          mirror.route: "f(-11.375, -3.5)(-12.5, -3.5)"
       key_tnet_src_c1_c2_r1_route:
         $extends: templates.tnet_route
         where: /^matrix.*_c1_r1/
@@ -1596,16 +1592,12 @@ pcbs:
         where: /mirror.*_c2_r3/
         params:
           route: "f(-12.0, -3.5)(-15.875, -5.25)"
-      key_tnet_src_c3_c4_route:
+      key_tnet_c3_c4_route:
         $extends: templates.tnet_route
-        where: /^matrix_c3/
+        where: /matrix_c3/
         params:
           route: "f(2.95, 0.875)(7.125, 3.7)"
-      key_tnet_mir_c3_c4_route:
-        $extends: templates.tnet_route
-        where: /mirror.*_c3/
-        params:
-          route: "f(-10.25, 3.125)(-11.0, 3.75)(-15.875, 3.75)"
+          mirror.route: "f(-10.25, 3.125)(-11.0, 3.75)(-15.875, 3.75)"
       key_tnet_src_c4_c5_r1_r2_route:
         $extends: templates.tnet_route
         where: /^matrix_c4_r[12]/
