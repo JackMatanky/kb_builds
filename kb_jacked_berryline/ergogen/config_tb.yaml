@@ -93,6 +93,12 @@ settings:
     tp_mount_size_yo: 0.5(tp_mount_size_y)
     tp_reset_size_x: 3.36
     tp_reset_size_y: 7.975
+  board:
+    # Title block lines for the kb_board PCB template (templates/kb_board.js).
+    # Optional keys: paper, thickness, date. Defaults match stock kicad8.
+    comments:
+      - "$concat(meta.url)"
+      - "$concat(meta.full_name)"
   point_debugger:
     enabled: true
 
@@ -789,7 +795,9 @@ outlines:
 # ---------------------------------------------- #
 pcbs:
   *kb_name :
-    template: kicad8
+    template: kb_board
+    params:
+      $extends: settings.board
     outlines:
       main.outline: panel
       plate_top:

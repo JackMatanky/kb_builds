@@ -262,6 +262,23 @@ def test_assemble_copies_shared_outlines(proj):
     assert (dest / "outlines/tp_t460s.svg").read_text() == "<svg></svg>\n"
 
 
+def test_assemble_copies_shared_templates(proj):
+    templates = proj.root / "templates"
+    templates.mkdir()
+    (templates / "kb_board.js").write_text("// template\n")
+    (templates / "notes.txt").write_text("not a template\n")
+    r, dest = proj.assemble("- what: a\n")
+    assert r.returncode == 0, r.stderr
+    assert (dest / "templates/kb_board.js").read_text() == "// template\n"
+    assert not (dest / "templates/notes.txt").exists()
+
+
+def test_assemble_without_shared_templates_makes_no_templates_dir(proj):
+    r, dest = proj.assemble("- what: a\n")
+    assert r.returncode == 0, r.stderr
+    assert not (dest / "templates").exists()
+
+
 # --- gate (real ergogen, kicad-cli and boards) -----------------------------
 
 needs_tools = pytest.mark.skipif(

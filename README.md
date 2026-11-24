@@ -197,6 +197,23 @@ with exit 2.
 
 Read `config.yaml.tmpl` for a skeleton of a new board config and the Ergogen 4.3.0 patterns these configs follow.
 
+## PCB template
+
+The configs use the `kb_board` PCB template in `templates/kb_board.js`.
+It is the stock `kicad8` template with a checked header.
+With no `params`, it writes the stock output.
+The `settings.board` block sets title block comments from `meta`.
+Optional keys are `paper`, `thickness` and `date`.
+The file lists all keys and limits.
+
+The assemble step copies `templates/*.js` into each project.
+A missing file stops Ergogen with an error, because no config overrides `kicad8`.
+In the GUI, add `templates/kb_board.js` as a template and name it `kb_board`.
+
+A test compares the recorded hash in the file with the pinned `kicad8.js`.
+If you change the Ergogen pin and `kicad8.js` changes, that test fails.
+Port the change to `kb_board.js` and update the hash.
+
 ## Repository layout
 
 One git repo. It holds the board folders, each imported with its full history,

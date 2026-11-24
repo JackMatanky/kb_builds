@@ -23,4 +23,5 @@ The sibling repository `../kb_footprints` supplies the custom footprints.
 
 - Read `docs/route_naming.md` before you add or rename a route entry.
 - Read `kb_jacked_rufous/diode_matrix.md` before you change the diode array.
+- Read the header of `templates/kb_board.js` before you change the PCB template.
 - Read `README.md` for autorouting, the footprint-change check, and the pin tables.

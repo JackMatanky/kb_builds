@@ -213,6 +213,16 @@ kb::assemble() {
       fi
     done
   fi
+  local shared_templates="${MISE_PROJECT_ROOT}/templates"
+  if [[ -d "${shared_templates}" ]]; then
+    local t
+    for t in "${shared_templates}"/*.js; do
+      if [[ -e "${t}" ]]; then
+        mkdir -p "${dest}/templates"
+        cp "${t}" "${dest}/templates/" || return 2
+      fi
+    done
+  fi
   tar -C "${root}" \
     --exclude=./footprints/kb_footprints --exclude=./footprints/ceoloide \
     --exclude=./node_modules --exclude=./output --exclude=./out \
