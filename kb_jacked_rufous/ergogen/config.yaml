@@ -283,6 +283,24 @@ presets:
       vik_size_x: 11.6
       vik_size_y: 3.0
 
+  scrollwheel:
+    evqwgd001: # Panasonic EVQWGD001
+      # Dimensions (mm): 16.8 x 13.8
+      sw_size_x: 16.8
+      sw_size_y: 13.8
+    thqwgd001: # Taro Hayashi THQWGD001
+      # Dimensions (mm): 18.0 x 18.0
+      sw_size_x: 18.0
+      sw_size_y: 18.0
+    meh01: # Everyday Ergo MEH01
+      # Dimensions (mm): 16.75 x 13.9
+      sw_size_x: 16.75
+      sw_size_y: 13.9
+    ckw12: # kumamuk CKW12
+      # Dimensions (mm): 18.0 x 18.0
+      sw_size_x: 18.0
+      sw_size_y: 18.0
+
   # ----------------- Mounting ----------------- #
   # Mounting hole radii by screw size (mm)
   screw_mount:
@@ -499,6 +517,8 @@ units:
   # connector +y (ribbon side) must face the stick
 
   # --------------- Scrollwheel ---------------- #
+  sw_size_x: 0
+  sw_size_y: 0
   sw_shift_x: 0
   sw_shift_y: 1.1(key_size_y)
   sw_rotate: 0
@@ -825,6 +845,8 @@ points.zones:
 
   # --------------- Scrollwheel ---------------- #
   scrollwheel:
+    $extends: templates.part
+    $params: [sw]
     key:
       name: scrollwheel
       colrow: scrollwheel
@@ -832,8 +854,6 @@ points.zones:
       to_net: R2
     anchor:
       ref: ref_bottom_center
-      shift: [sw_shift_x, sw_shift_y]
-      rotate: sw_rotate
 
   # -------------- Mounting Holes -------------- #
   # Each hole zone mirrors itself: mirror_hole_top_left, mirror_hole_thumb_left.
