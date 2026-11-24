@@ -426,6 +426,7 @@ units:
     # - settings.vik_connector
     - settings.ffc_connector
     - settings.trackpoint
+    - settings.scrollwheel
   $default_autobind: 0
 
   # -------------------------------------------- #
@@ -517,8 +518,6 @@ units:
   # connector +y (ribbon side) must face the stick
 
   # --------------- Scrollwheel ---------------- #
-  sw_size_x: 0
-  sw_size_y: 0
   sw_shift_x: 0
   sw_shift_y: 1.1(key_size_y)
   sw_rotate: 0

@@ -418,6 +418,7 @@ units:
     # - settings.vik_connector
     - settings.ffc_connector
     - settings.trackpoint
+    - settings.scrollwheel
   $default_autobind: 0
 
   # ----------- Key Switch Positions ----------- #
