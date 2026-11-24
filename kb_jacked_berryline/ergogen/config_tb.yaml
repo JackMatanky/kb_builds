@@ -403,6 +403,15 @@ templates:
       shift: [PART_shift_x, PART_shift_y]
       rotate: PART_rotate
 
+  fnet_route:
+    what: ceoloide/utility_router
+    params:
+      net: "{{from_net}}"
+  tnet_route:
+    what: ceoloide/utility_router
+    params:
+      net: "{{to_net}}"
+
   power_pos_route:
     what: ceoloide/utility_router
     where: power
@@ -978,22 +987,19 @@ pcbs:
       # ---------- Column Chains (from) ---------- #
       # from = strobe side. from_net feeds these chains.
       key_fnet_c1_c5_r1_r2_route:
-        what: ceoloide/utility_router
+        $extends: templates.fnet_route
         where: /r1/
         params:
-          net: "{{from_net}}"
           route: "b(3.25, 5.875)(3.125, 23.5)"
       key_fnet_c1_c4_r2_r3_start_route:
-        what: ceoloide/utility_router
+        $extends: templates.fnet_route
         where: /c[1-4]_r2/
         params:
-          net: "{{from_net}}"
           route: "b(3.25, 5.875)(8.25, 9.75)"
       key_fnet_c2_c4_r2_r3_route:
-        what: ceoloide/utility_router
+        $extends: templates.fnet_route
         where: /c[2-4]_r2/
         params:
-          net: "{{from_net}}"
           routes:
             [
               "b(8.25, 9.75)(8.25, 13.75)",
@@ -1002,10 +1008,9 @@ pcbs:
               "b(8.5, 17.75)(10.5, 19.5)",
             ]
       key_fnet_c1_r2_r3_route:
-        what: ceoloide/utility_router
+        $extends: templates.fnet_route
         where: /c1_r2/
         params:
-          net: "{{from_net}}"
           routes:
             [
               "b(8.25, 9.75)(8.25, 11.75)",
@@ -1014,16 +1019,14 @@ pcbs:
               "b(20.0, 15.125)(21.75, 13.25)",
             ]
       key_fnet_c2_r2_r3_route:
-        what: ceoloide/utility_router
+        $extends: templates.fnet_route
         where: /c2_r2/
         params:
-          net: "{{from_net}}"
           route: "b(10.5, 19.5)(20.25, 20.0)(22.0, 17.875)"
       key_fnet_c3_r2_r3_route:
-        what: ceoloide/utility_router
+        $extends: templates.fnet_route
         where: /c3_r2/
         params:
-          net: "{{from_net}}"
           routes:
             [
               "b(10.5, 19.5)(11.0, 20.0)",
@@ -1032,10 +1035,9 @@ pcbs:
               "b(21.5, 21.75)(21.75, 30.75)",
             ]
       key_fnet_c4_thumb_r2_route:
-        what: ceoloide/utility_router
+        $extends: templates.fnet_route
         where: /c4_r2/
         params:
-          net: "{{from_net}}"
           routes:
             [
               "b(10.5, 19.5)(10.5, 23.25)",
@@ -1043,20 +1045,18 @@ pcbs:
               "b(2.75, 41.75)(1.5, 46.75)",
             ]
       key_fnet_c5_thumb_r2_route:
-        what: ceoloide/utility_router
+        $extends: templates.fnet_route
         where: /c5_r2/
         params:
-          net: "{{from_net}}"
           route: "b(3.25, 5.875)(3.5, 36.0)(0.375, 42.0)"
       # ------------ Row Chains (to) ------------ #
       # to = read side. The key diode joins colrow to to_net.
       key_tnet_c2_c3_r1_r3_start_route:
-        what: ceoloide/utility_router
+        $extends: templates.tnet_route
         where:
           - /c[23]_r[12]/
           - /c3_r3/
         params:
-          net: "{{to_net}}"
           routes:
             [
               "f(-7.5, -4.0)(-8.5, -3.25)",
@@ -1064,10 +1064,9 @@ pcbs:
               "f(-8.5, 0.75)(-10.25, 2.25)",
             ]
       key_tnet_c3_c4_start_route:
-        what: ceoloide/utility_router
+        $extends: templates.tnet_route
         where: /c[34]/
         params:
-          net: "{{to_net}}"
           routes:
             [
               "f(7.5, -4.0)(8.5, -3.25)",
@@ -1075,58 +1074,49 @@ pcbs:
               "f(8.5, 0.75)(10.25, 2.25)",
             ]
       key_tnet_c1_c2_r1_r2_route:
-        what: ceoloide/utility_router
+        $extends: templates.tnet_route
         where: /c2_r[12]/
         params:
-          net: "{{to_net}}"
           route: "f(-10.25, 2.25)(-10.25, 5.25)(-12.25, 7.75)"
       key_tnet_c1_c2_r1_route:
-        what: ceoloide/utility_router
+        $extends: templates.tnet_route
         where: /c2_r1/
         params:
-          net: "{{to_net}}"
           route: "f(-12.25, 7.75)(-13.75, 7.875)"
       key_tnet_c2_c3_r1_route:
-        what: ceoloide/utility_router
+        $extends: templates.tnet_route
         where: /c3_r1/
         params:
-          net: "{{to_net}}"
           route: "f(-10.25, 2.25)(-13, 2.65)"
       key_tnet_c2_c3_r2_route:
-        what: ceoloide/utility_router
+        $extends: templates.tnet_route
         where: /c3_r2/
         params:
-          net: "{{to_net}}"
           route: "f(-10.25, 2.25)(-11.85, 2.55)"
       key_tnet_c2_c3_r3_route:
-        what: ceoloide/utility_router
+        $extends: templates.tnet_route
         where: /c3_r3/
         params:
-          net: "{{to_net}}"
           route: "f(-10.25, 2.25)(-11.0, 2.5)"
       key_tnet_c3_c4_r1_r3_route:
-        what: ceoloide/utility_router
+        $extends: templates.tnet_route
         where: /c3_r[1-3]$/
         params:
-          net: "{{to_net}}"
           route: "f(10.25, 2.25)(11, 3.2)"
       key_tnet_c4_c5_r1_r2_route:
-        what: ceoloide/utility_router
+        $extends: templates.tnet_route
         where: /c4_r[12]$/
         params:
-          net: "{{to_net}}"
           route: "f(10.25, 2.25)(10.25, 5.25)(11.0, 6.75)"
       key_tnet_c4_thumb_r3_route:
-        what: ceoloide/utility_router
+        $extends: templates.tnet_route
         where: /c4_r3/
         params:
-          net: "{{to_net}}"
           route: "f(10.25, 2.25)(10.25, 18.075)"
       key_tnet_thumb_out_route:
-        what: ceoloide/utility_router
+        $extends: templates.tnet_route
         where: /thumb_out/
         params:
-          net: "{{to_net}}"
           routes:
             [
               "f(7.5, -4.0)(9.25, -6.0)",
