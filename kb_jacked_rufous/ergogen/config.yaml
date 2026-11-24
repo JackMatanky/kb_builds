@@ -351,88 +351,13 @@ units:
   thumb_in_bind_left: 0
 
   # ------------ Bottom Center Arc ------------- #
-  # Unibody bridge: a center rectangle joins the two halves. A circle,
-  # subtracted from below, leaves an arch over the thumb clusters.
-  # The arch depends only on keys and mirror_*. Components must fit under it.
-  # Heights are relative to ref_bottom_center unless a name says otherwise.
-
-  # Angles of the key frames, in degrees:
-  #   matrix_angle    = -mirror_angle - middle_splay
-  #   thumb_out_angle = matrix_angle + thumb_out_splay
-  #   thumb_in_angle  = thumb_out_angle + thumb_in_splay
-  # The pinky and ring splays cancel the matrix rotation.
-  arc_matrix_angle: -mirror_angle - middle_splay
-  arc_thumb_out_angle: arc_matrix_angle + thumb_out_splay
-  arc_thumb_in_angle: arc_thumb_out_angle + thumb_in_splay
-  # Units must be plain numbers. The web GUI cannot copy functions.
-  arc_matrix_cos: cos(arc_matrix_angle deg)
-  arc_matrix_sin: sin(arc_matrix_angle deg)
-  arc_thumb_out_cos: cos(arc_thumb_out_angle deg)
-  arc_thumb_out_sin: sin(arc_thumb_out_angle deg)
-  arc_thumb_in_cos: cos(arc_thumb_in_angle deg)
-  arc_thumb_in_sin: sin(arc_thumb_in_angle deg)
-
-  # Positions in the frame of matrix_c4_r3. Symbols:
-  #   m = matrix angle, o = thumb_out angle, S = mirror_shift
-  #   g = key_col_spread, p = key_row_padding, t = inner_col_stagger
-  #   (a, b) = (thumb_offset_x, thumb_offset_y)
-  #   h = thumb_in_spread, u = thumb_col_stagger
-  #   axis_x  = (g + S/2) cos m - (t + 2p + S/2) sin m
-  #   c5_r1_y = g sin m + (t + 2p) cos m
-  #   thumb_x = a cos m - b sin m + h cos o - u sin o
-  #   thumb_y = a sin m + b cos m + h sin o + u cos o
-  # The axis_x value excludes mirror_distance/2. arc_half_chord adds it.
-  arc_axis_x: (key_col_spread + mirror_shift_o) arc_matrix_cos
-    - (inner_col_stagger + 2(key_row_padding) + mirror_shift_o)
-    arc_matrix_sin
-  arc_c5_r1_y: key_col_spread arc_matrix_sin
-    + (inner_col_stagger + 2(key_row_padding)) arc_matrix_cos
-  arc_thumb_in_x: thumb_offset_x arc_matrix_cos - thumb_offset_y arc_matrix_sin
-    + thumb_in_spread arc_thumb_out_cos - thumb_col_stagger arc_thumb_out_sin
-  arc_thumb_in_y: thumb_offset_x arc_matrix_sin + thumb_offset_y arc_matrix_cos
-    + thumb_in_spread arc_thumb_out_sin + thumb_col_stagger arc_thumb_out_cos
-
-  # Reference lines. ref_top_center and ref_bottom_center use these drops.
+  # Unibody bridge: the points arc_corner_*, arc_apex and bridge_top build
+  # the arch and the center rectangle. These units tune those points.
   ref_top_drop: 0.75(key_size_y) # Below the c5_r1 centers
   ref_bottom_drop: key_size_yo # Below the thumb_in centers
-  # top_center_y = c5_r1_y - thumb_y - top_drop + bottom_drop
-  arc_top_center_y: arc_c5_r1_y - arc_thumb_in_y - ref_top_drop + ref_bottom_drop
-
-  # Lowest corner of the thumb_in padded square. i = thumb_in angle.
-  #   dx = (key_pad_x/2) cos i + (key_pad_y/2) sin i
-  #   dy = (key_pad_x/2) sin i - (key_pad_y/2) cos i
-  # Distance to the mirror axis and height, with D = mirror_distance:
-  #   half_chord = axis_x - thumb_x + D/2 - dx
-  #   chord_y    = bottom_drop + dy
-  arc_corner_dx: key_pad_xo arc_thumb_in_cos + key_pad_yo arc_thumb_in_sin
-  arc_corner_dy: key_pad_xo arc_thumb_in_sin - key_pad_yo arc_thumb_in_cos
-  arc_half_chord: arc_axis_x - arc_thumb_in_x + mirror_distance_o - arc_corner_dx
-  arc_chord_y: ref_bottom_drop + arc_corner_dy
-
-  # Arch: a circle through both corners. The sagitta s is the height of the
-  # apex above the corner chord. The half chord is a.
-  #   radius   = (a^2 + s^2) / (2 s)
-  #   apex_y   = chord_y + s
-  #   center_y = apex_y - radius
-  # The panel_dp and panel_tp outlines expand panel by 1 and 2 wall steps.
-  arc_sagitta: key_size_y
-  arc_apex_y: arc_chord_y + arc_sagitta
-  bottom_arc_radius: (arc_half_chord^2 + arc_sagitta^2)/(2 arc_sagitta)
+  arc_sagitta: key_size_y # Arch height above the corner chord
   bottom_arc_wall: 2 # panel_dp adds 1 wall; panel_tp adds 2 walls
-  bottom_arc_shift_x: 0
-  bottom_arc_shift_y: arc_apex_y - bottom_arc_radius
-
-  # --------- Center Bridge Rectangle ---------- #
-  # The rectangle goes from the corner chord up to the top edge.
-  #   top_y   = top_center_y + rise * key_size_y
-  #   size_x  = 2 half_chord
-  #   size_y  = top_y - chord_y
-  #   shift_y = (chord_y + top_y) / 2
   bridge_top_rise: 0.375 # In key heights above ref_top_center
-  bridge_top_y: arc_top_center_y + bridge_top_rise * key_size_y
-  bridge_size_x: 2(arc_half_chord)
-  bridge_size_y: bridge_top_y - arc_chord_y
-  bridge_shift_y: 0.5(arc_chord_y + bridge_top_y)
 
   # -------------------------------------------- #
   #                  Components                  #
