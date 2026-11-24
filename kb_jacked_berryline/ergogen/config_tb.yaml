@@ -300,12 +300,12 @@ presets:
         ring_adj: -8
         middle_splay: 3
         middle_adj: -5
-        thumb_offsetx: key_col_spread/3
+        thumb_offset_x: key_col_spread/3
       choc:
         $extends: presets.layout.rufous.base
         middle_splay: 0
         middle_adj: 0
-        thumb_offsetx: key_col_spread/4
+        thumb_offset_x: key_col_spread/4
       mx:
         $extends: presets.layout.rufous.choc
         pinky_adj: -4
@@ -338,7 +338,6 @@ units:
   inner_col_stagger: -3(key_size_x)/5
   thumb_col_stagger: -(key_size_x)/8
 
-  thumb_offset_x: 0 #(key_size_x)/7
   thumb_offset_y: -(key_size_y + 5)
   thumb_out_splay: -12
   thumb_in_splay: -13
