@@ -319,12 +319,19 @@ templates:
       shift: [PART_shift_x, PART_shift_y]
       rotate: PART_rotate
 
-  from_net_route:
-    what: ceoloide/utility_router
-    params.net: "{{from_net}}"
-  to_net_route:
-    what: ceoloide/utility_router
-    params.net: "{{to_net}}"
+  key_diode:
+    $params: [SIDE]
+    what: ceoloide/diode_tht_sod123
+    where: key
+    adjust:
+      rotate: diode_matrix_rotate
+      shift: [diode_shift_x, diode_shift_y]
+    params:
+      from: "{{colrow}}"
+      to: "{{to_net}}"
+      side: SIDE
+      reversible: false
+      include_tht: false
 
   component_route:
     $params: [PART, NET]
@@ -332,20 +339,12 @@ templates:
     where: PART
     params.net: NET
 
-  diode_f:
-    what: ceoloide/diode_tht_sod123
-    where:
-      - /matrix/
-      - /thumb_(in|out)/
-    adjust:
-      rotate: diode_matrix_rotate
-      shift: [diode_shift_x, diode_shift_y]
-    params:
-      from: "{{colrow}}"
-      to: "{{to_net}}"
-      side: F
-      reversible: false
-      include_tht: false
+  from_net_route:
+    what: ceoloide/utility_router
+    params.net: "{{from_net}}"
+  to_net_route:
+    what: ceoloide/utility_router
+    params.net: "{{to_net}}"
 
 # ---------------------------------------------- #
 #                     UNITS                      #
@@ -1236,11 +1235,12 @@ pcbs:
 
       # ---------------- Diodes ---------------- #
       diode_f:
-        $extends: templates.diode_f
+        $extends: templates.key_diode
+        $args: [F]
       diode_b:
-        $extends: templates.diode_f
+        $extends: templates.key_diode
+        $args: [B]
         adjust.shift: [-diode_shift_x, diode_shift_y]
-        params.side: B
       diode_tnet_route:
         $extends: templates.to_net_route
         where: key
