@@ -820,7 +820,9 @@ points.zones:
       rotate: sw_rotate
 
   # -------------- Mounting Holes -------------- #
+  # Each hole zone mirrors itself: mirror_hole_top_left, mirror_hole_thumb_left.
   hole_top_left:
+    mirror.$extends: points.zones.matrix.mirror
     key:
       tags.hole: true
       width: hole_size
@@ -831,28 +833,14 @@ points.zones:
         - ref: matrix_c1_r1
         - ref: matrix_c2_r1
         - ref: matrix_c2_r2
-  hole_top_right:
-    key.$extends: points.zones.hole_top_left.key
-    anchor:
-      aggregate.parts:
-        - ref: mirror_matrix_c1_r1
-        - ref: mirror_matrix_c1_r1
-        - ref: mirror_matrix_c2_r1
-        - ref: mirror_matrix_c2_r2
 
   hole_thumb_left:
+    mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
     anchor:
       aggregate.parts:
         - ref: thumb_out
         - ref: thumb_in
-      shift: [0, hole_thumb_shift]
-  hole_thumb_right:
-    key.$extends: points.zones.hole_top_left.key
-    anchor:
-      aggregate.parts:
-        - ref: mirror_thumb_out
-        - ref: mirror_thumb_in
       shift: [0, hole_thumb_shift]
 
 # ---------------------------------------------- #
