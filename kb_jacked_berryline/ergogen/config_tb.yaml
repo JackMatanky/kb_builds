@@ -3,14 +3,14 @@
 #                      META                      #
 # ---------------------------------------------- #
 meta:
-  # Ergogen reads engine, version and author. KiCad shows version as the
-  # board revision and author as the company.
+  # Ergogen reads engine, version and author. KiCad shows
+  # version as the board revision and author as the company.
   engine: 4.3.0
   version: 0.1.0
   author: JackMatanky
-  # name is the PCB name. The pcbs section uses it as its key.
-  # The other fields below are documentation only. Ergogen ignores them.
+  # PCB name, used by the `pcbs` section as its key.
   name: &kb_name jacked_berryline_tb
+  # Documentation Fields (ignored by Ergogen)
   title: Jacked Berryline TB
   tagline: A Berryline Style Keyboard, on Steroids
   ref: &kb_ref "$concat(meta.title, ' v', meta.version)"
@@ -107,7 +107,7 @@ settings:
 # ---------------------------------------------- #
 presets:
   # Choose each preset in the `settings` section.
-  # Make sure the `pcbs` switch footprint matches the key preset.
+  # `pcbs` switch footprint must matche the key preset.
 
   # ---------------- Key Switch ---------------- #
   # size:    Distance between key centers
@@ -150,23 +150,19 @@ presets:
       key_col_spread: 19
       key_row_padding: 19
 
-  key_diode: # 1N4148W: 1.7 x 3.85
+  key_diode:
     # Footprint Dimensions:
     # Full: 0.9 x 4.3
     # Pad: 0.9 x 1.2
-    1N4148W:
+    1N4148W: # Actual (max): 1.7 x 3.85 (mm)
       diode_size_x: 4.3
       diode_size_y: 1.2
-    # single: one diode per key. Rufous uses it.
-    # double: one diode on each side of the key. Berryline uses it.
-    # The footprints here place both diodes (diode_f and diode_b),
-    # so `single` does not build correctly in this file.
-    single:
+    single: # One diode per key, placed above the center stabilizer
       $extends: presets.key_diode.1N4148W
       diode_shift_x: 0
       diode_shift_y: 3.5
       diode_matrix_rotate: 180
-    double:
+    double: # One diode per key side, placed next to the side stabilizers
       $extends: presets.key_diode.1N4148W
       diode_shift_x: 7.375
       diode_shift_y: 0.5
@@ -318,6 +314,63 @@ presets:
         ring_adj: -10
 
 # ---------------------------------------------- #
+#                   Templates                    #
+# ---------------------------------------------- #
+# Part zones share one shape: size, shift and rotate units named <part>_*.
+templates:
+  part:
+    $params: [PART]
+    key:
+      tags: part
+      width: PART_size_x
+      height: PART_size_y
+    anchor:
+      shift: [PART_shift_x, PART_shift_y]
+      rotate: PART_rotate
+
+  from_net_route:
+    what: ceoloide/utility_router
+    params.net: "{{from_net}}"
+  to_net_route:
+    what: ceoloide/utility_router
+    params.net: "{{to_net}}"
+
+  power_pos_route:
+    what: ceoloide/utility_router
+    where: power
+    params:
+      net: pos
+      route: "f(-1.75, 2.25)(-0.65, 2.25)v(-1.75, 2.25)"
+  reset_rst_route:
+    what: ceoloide/utility_router
+    where: reset
+    params:
+      net: RST
+      routes:
+        [
+          "f(-2.5, 0.8)(-0.75, 0.8)(0, 0.45)v",
+          "b(0, 0.45)(0.75, 0.8)(2.5, 0.8)",
+        ]
+  bat_pos_route:
+    what: ceoloide/utility_router
+    where: bat
+    params:
+      net: pos
+      route: "f(-1.0, 2.82)(0, 3.7)v(1.0, 2.82)"
+  diode_f:
+    what: ceoloide/diode_tht_sod123
+    where: key
+    adjust:
+      rotate: diode_matrix_rotate
+      shift: [diode_shift_x, diode_shift_y]
+    params:
+      from: "{{colrow}}"
+      to: "{{to_net}}"
+      side: F
+      reversible: false
+      include_tht: false
+
+# ---------------------------------------------- #
 #                     UNITS                      #
 # ---------------------------------------------- #
 units:
@@ -396,61 +449,6 @@ units:
   bat_rect_shift_y: -6.75
   bat_rect_rotate: 0
 
-# Part zones share one shape: size, shift and rotate units named <part>_*.
-templates:
-  part:
-    $params: [PART]
-    key:
-      tags: part
-      width: PART_size_x
-      height: PART_size_y
-    anchor:
-      shift: [PART_shift_x, PART_shift_y]
-      rotate: PART_rotate
-
-  fnet_route:
-    what: ceoloide/utility_router
-    params:
-      net: "{{from_net}}"
-  tnet_route:
-    what: ceoloide/utility_router
-    params:
-      net: "{{to_net}}"
-
-  power_pos_route:
-    what: ceoloide/utility_router
-    where: power
-    params:
-      net: pos
-      route: "f(-1.75, 2.25)(-0.65, 2.25)v(-1.75, 2.25)"
-  reset_rst_route:
-    what: ceoloide/utility_router
-    where: reset
-    params:
-      net: RST
-      routes:
-        [
-          "f(-2.5, 0.8)(-0.75, 0.8)(0, 0.45)v",
-          "b(0, 0.45)(0.75, 0.8)(2.5, 0.8)",
-        ]
-  bat_pos_route:
-    what: ceoloide/utility_router
-    where: bat
-    params:
-      net: pos
-      route: "f(-1.0, 2.82)(0, 3.7)v(1.0, 2.82)"
-  diode_f:
-    what: ceoloide/diode_tht_sod123
-    where: key
-    adjust:
-      rotate: diode_matrix_rotate
-      shift: [diode_shift_x, diode_shift_y]
-    params:
-      from: "{{colrow}}"
-      to: "{{to_net}}"
-      side: F
-      reversible: false
-      include_tht: false
 # ---------------------------------------------- #
 #                     POINTS                     #
 # ---------------------------------------------- #
@@ -649,13 +647,11 @@ outlines:
       where: key
 
   # ------------- Board Components ------------- #
-  # MCU
   _mcu:
     - what: mcu_xiao
       where: mcu
       cutout: false
 
-  # OLED Display
   _oled:
     - what: display_nice_view
       where: oled
@@ -664,7 +660,6 @@ outlines:
     - what: display_nice_view
       where: oled
 
-  # MCU-OLED Cluster
   _mcu_cluster:
     - what: outline
       name: _mcu
@@ -673,24 +668,20 @@ outlines:
       name: _oled
       operation: stack
 
-  # Power Switch
   _power:
     - what: power_smd_side
       where: power
       cutout: false
 
-  # Reset Switch
   _reset:
     - what: reset_smd_side
       where: reset
       cutout: false
 
-  # JST Battery Connector
   _jst:
     - what: jstph
       where: bat
 
-  # -------------------- VIK ------------------- #
   _vik:
     - what: conn_ffc_vik_kb_12p
       where: vik
@@ -753,7 +744,6 @@ outlines:
     # - operation: stack
     #   name: _tp_stick_hole
 
-  # Rufous
   demo_switches:
     - panel
     - ^_switches
@@ -807,7 +797,7 @@ pcbs:
         outline: panel
         layer: Eco2.User
     footprints:
-      # ------------------ MCU ------------------- #
+      # ----------------- MCU ------------------ #
       mcu:
         what: mcu_xiao_nrf52840_plus
         where: mcu
@@ -849,7 +839,7 @@ pcbs:
           BAT_POS: RAW
           BAT_NEG: GND
 
-      # -------------- OLED Display -------------- #
+      # ------------- OLED Display ------------- #
       oled:
         what: ceoloide/display_nice_view
         where: oled
@@ -865,7 +855,7 @@ pcbs:
           SCK: SCK # DPC
           CS: CS # DPE
 
-      # -------------- Power Switch -------------- #
+      # ------------- Power Switch ------------- #
       power:
         what: ceoloide/power_switch_smd_side
         where: power
@@ -885,9 +875,9 @@ pcbs:
           net: RAW
           route: "f(-1.75, -0.75)(-1.75, 0)v(-1.75, 0.75)"
 
-      # -------------- Reset Button -------------- #
+      # ------------- Reset Button ------------- #
       reset:
-        what: ceoloide/reset_switch_smd_side #switch_reset
+        what: ceoloide/reset_switch_smd_side
         where: reset
         params:
           from: GND
@@ -908,7 +898,7 @@ pcbs:
               "f(0, -0.45)(0.75, -0.8)(2.5, -0.8)",
             ]
 
-      # --------- JST Battery Connector ---------- #
+      # -------- JST Battery Connector --------- #
       bat_connector:
         what: ceoloide/battery_connector_jst_ph_2
         where: bat
@@ -929,7 +919,7 @@ pcbs:
           net: GND
           route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
 
-      # -------------- Scrollwheel --------------- #
+      # ------------- Scrollwheel -------------- #
       # scrollwheel:
       #   what: scrollwheel #scrollwheel_minimal
       #   where:
@@ -945,7 +935,7 @@ pcbs:
       #     C: SW2
       #     D: ''
 
-      # ------------------- VIK -------------------- #
+      # ----------------- VIK ------------------ #
       vik:
         what: conn_ffc_vik_kb_12p
         where: vik
@@ -968,7 +958,7 @@ pcbs:
           SCLK: SCK
           shield: GND
 
-      # ---------------- Board Text ---------------- #
+      # -------------- Board Text -------------- #
       text_ref:
         what: ceoloide/utility_text
         where:
@@ -982,7 +972,7 @@ pcbs:
           width: 0.7
           text: *kb_ref
 
-      # -------------- Key Switches -------------- #
+      # ------------- Key Switches ------------- #
       key_switch:
         what: ceoloide/switch_choc_v1_v2
         where: key
@@ -992,20 +982,21 @@ pcbs:
           include_stabilizer_pad: false
           from: "{{from_net}}"
           to: "{{colrow}}"
-      # ---------- Column Chains (from) ---------- #
+
+      # --------- Column Chains (From) --------- #
       # from = strobe side. from_net feeds these chains.
       key_fnet_c1_c5_r1_r2_route:
-        $extends: templates.fnet_route
+        $extends: templates.from_net_route
         where: r1
         params:
           route: "b(3.25, 5.875)(3.125, 23.5)"
       key_fnet_c1_c4_r2_r3_start_route:
-        $extends: templates.fnet_route
+        $extends: templates.from_net_route
         where: /c[1-4]_r2/
         params:
           route: "b(3.25, 5.875)(8.25, 9.75)"
       key_fnet_c2_c4_r2_r3_route:
-        $extends: templates.fnet_route
+        $extends: templates.from_net_route
         where: /c[2-4]_r2/
         params:
           routes:
@@ -1016,7 +1007,7 @@ pcbs:
               "b(8.5, 17.75)(10.5, 19.5)",
             ]
       key_fnet_c1_r2_r3_route:
-        $extends: templates.fnet_route
+        $extends: templates.from_net_route
         where:
           - [c1, r2]
         params:
@@ -1028,13 +1019,13 @@ pcbs:
               "b(20.0, 15.125)(21.75, 13.25)",
             ]
       key_fnet_c2_r2_r3_route:
-        $extends: templates.fnet_route
+        $extends: templates.from_net_route
         where:
           - [c2, r2]
         params:
           route: "b(10.5, 19.5)(20.25, 20.0)(22.0, 17.875)"
       key_fnet_c3_r2_r3_route:
-        $extends: templates.fnet_route
+        $extends: templates.from_net_route
         where:
           - [c3, r2]
         params:
@@ -1046,7 +1037,7 @@ pcbs:
               "b(21.5, 21.75)(21.75, 30.75)",
             ]
       key_fnet_c4_thumb_r2_route:
-        $extends: templates.fnet_route
+        $extends: templates.from_net_route
         where:
           - [c4, r2]
         params:
@@ -1057,15 +1048,16 @@ pcbs:
               "b(2.75, 41.75)(1.5, 46.75)",
             ]
       key_fnet_c5_thumb_r2_route:
-        $extends: templates.fnet_route
+        $extends: templates.from_net_route
         where:
           - [c5, r2]
         params:
           route: "b(3.25, 5.875)(3.5, 36.0)(0.375, 42.0)"
-      # ------------ Row Chains (to) ------------ #
+
+      # ----------- Row Chains (to) ------------ #
       # to = read side. The key diode joins colrow to to_net.
       key_tnet_c2_c3_r1_r3_start_route:
-        $extends: templates.tnet_route
+        $extends: templates.to_net_route
         where:
           - /c[23]_r[12]/
           - [c3, r3]
@@ -1077,7 +1069,7 @@ pcbs:
               "f(-8.5, 0.75)(-10.25, 2.25)",
             ]
       key_tnet_c3_c4_start_route:
-        $extends: templates.tnet_route
+        $extends: templates.to_net_route
         where:
           - c3
           - c4
@@ -1089,52 +1081,52 @@ pcbs:
               "f(8.5, 0.75)(10.25, 2.25)",
             ]
       key_tnet_c1_c2_r1_r2_route:
-        $extends: templates.tnet_route
+        $extends: templates.to_net_route
         where: /c2_r[12]/
         params:
           route: "f(-10.25, 2.25)(-10.25, 5.25)(-12.25, 7.75)"
       key_tnet_c1_c2_r1_route:
-        $extends: templates.tnet_route
+        $extends: templates.to_net_route
         where:
           - [c2, r1]
         params:
           route: "f(-12.25, 7.75)(-13.75, 7.875)"
       key_tnet_c2_c3_r1_route:
-        $extends: templates.tnet_route
+        $extends: templates.to_net_route
         where:
           - [c3, r1]
         params:
           route: "f(-10.25, 2.25)(-13, 2.65)"
       key_tnet_c2_c3_r2_route:
-        $extends: templates.tnet_route
+        $extends: templates.to_net_route
         where:
           - [c3, r2]
         params:
           route: "f(-10.25, 2.25)(-11.85, 2.55)"
       key_tnet_c2_c3_r3_route:
-        $extends: templates.tnet_route
+        $extends: templates.to_net_route
         where:
           - [c3, r3]
         params:
           route: "f(-10.25, 2.25)(-11.0, 2.5)"
       key_tnet_c3_c4_r1_r3_route:
-        $extends: templates.tnet_route
+        $extends: templates.to_net_route
         where: c3
         params:
           route: "f(10.25, 2.25)(11, 3.2)"
       key_tnet_c4_c5_r1_r2_route:
-        $extends: templates.tnet_route
+        $extends: templates.to_net_route
         where: /c4_r[12]$/
         params:
           route: "f(10.25, 2.25)(10.25, 5.25)(11.0, 6.75)"
       key_tnet_c4_thumb_r3_route:
-        $extends: templates.tnet_route
+        $extends: templates.to_net_route
         where:
           - [c4, r3]
         params:
           route: "f(10.25, 2.25)(10.25, 18.075)"
       key_tnet_thumb_out_route:
-        $extends: templates.tnet_route
+        $extends: templates.to_net_route
         where: /thumb_out/
         params:
           routes:
@@ -1144,7 +1136,7 @@ pcbs:
               "f(12.125, -5.75)(13.5, -3.25)",
             ]
 
-      # ----------------- Diodes ----------------- #
+      # ---------------- Diodes ---------------- #
       diode_f:
         $extends: templates.diode_f
       diode_b:
@@ -1152,7 +1144,7 @@ pcbs:
         adjust.shift: [-diode_shift_x, diode_shift_y]
         params.side: B
       diode_tnet_route:
-        $extends: templates.tnet_route
+        $extends: templates.to_net_route
         where: key
         params:
           routes:
@@ -1160,7 +1152,7 @@ pcbs:
             - "b(-7.5, -3.0)(-7.5, -4.0)v"
             - "b(-7.5, -4.0)(0, -4.0)v(7.5, -4.0)"
       diode_colrow_route:
-        $extends: templates.tnet_route
+        $extends: templates.to_net_route
         where: key
         params:
           net: "{{colrow}}"
@@ -1168,41 +1160,11 @@ pcbs:
             - "f(8.275, 3.75)(7.5, 0.5)"
             - "b(-8.275, 3.75)(-7.5, 0.5)"
 
-      # ------------- M2 Screw Holes ------------- #
+      # ------------ M2 Screw Holes ------------ #
       holes_mount:
         what: ceoloide/mounting_hole_plated
         where: hole
         #include_courtyard: false
-
-      # -------------- Trace Routes -------------- #
-
-      # key_column_net_matrix_r3_route:
-      #   what: ceoloide/utility_router
-      #   where: /^matrix.*r3$/
-      #   params:
-      #     net: "{{column_net}}"
-      #     route: "b(4.1, 6.0)(2.1, 8)(-7.75, 8)(-9.5, 6.5)" # (-10.25,4.5)
-
-      # key_column_net_matrix_c2_r3_route:
-      #   what: ceoloide/utility_router
-      #   where: /^matrix_c2_r3/
-      #   params:
-      #     net: "{{column_net}}"
-      #     route: "b(-9.5, 6.5)(-10.5, 4.25)(-14.5, 1.5)"
-
-      # key_column_net_matrix_c3_r3_route:
-      #   what: ceoloide/utility_router
-      #   where: /^matrix_c3_r3/
-      #   params:
-      #     net: "{{column_net}}"
-      #     route: "b(-9.5, 6.5)(-15.75, -5)"
-
-      # key_column_net_matrix_c4_r3_route:
-      #   what: ceoloide/utility_router
-      #   where: /^matrix_c4_r3/
-      #   params:
-      #     net: "{{column_net}}"
-      #     route: "b(-9.5, 6.5)(-10, 5)(-10.5, 3.5)(-12.5, 0)(-14, -4.25)(-14.5, -7.25)(-14.5, -18)"
 
 # ---------------------------------------------- #
 #                     CASES                      #
