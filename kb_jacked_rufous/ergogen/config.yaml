@@ -298,7 +298,7 @@ presets:
         ring_adj: -10
 
 # ---------------------------------------------- #
-#                   Templates                    #
+#                   TEMPLATES                    #
 # ---------------------------------------------- #
 # Part zones share one shape: size, shift and rotate units named <part>_*.
 templates:
@@ -513,29 +513,22 @@ points.zones:
       shift: [mirror_shift_o, mirror_shift_o]
       distance: mirror_distance
     key:
-      tags.key: true
       # autobind: false
       # bind: [top, right, bottom, left]
     rows:
       r3: # Bottom
-        tags.r3: true
         to_net: R3
         mirror.to_net: R6
       r2: # Home
-        tags.r2: true
         to_net: R2
         mirror.to_net: R5
       r1: # Top
-        tags.r1: true
         to_net: R1
         mirror.to_net: R4
     columns:
       c1:
         key:
-          tags:
-            pinky: true
-            c1: true
-            non_tp: true
+          tags: [key, pinky, non_tp]
           from_net: P1
         rows:
           r3.skip: true
@@ -545,10 +538,7 @@ points.zones:
             mirror.from_net: P3
       c2:
         key:
-          tags:
-            ring: true
-            c2: true
-            non_tp: true
+          tags: [key, ring, non_tp]
           from_net: P2
           stagger: ring_col_stagger
           splay: -pinky_splay
@@ -562,10 +552,7 @@ points.zones:
             mirror.from_net: P4
       c3:
         key:
-          tags:
-            middle: true
-            c3: true
-            non_tp: true
+          tags: [key, middle, non_tp]
           from_net: P3
           stagger: middle_col_stagger
           splay: -ring_splay
@@ -582,10 +569,7 @@ points.zones:
             mirror.from_net: P5
       c4:
         key:
-          tags:
-            index: true
-            c4: true
-            non_tp: true
+          tags: [key, index, non_tp]
           from_net: P4
           stagger: index_col_stagger
           splay: -middle_splay
@@ -601,8 +585,7 @@ points.zones:
             mirror.from_net: P6
       c5:
         key:
-          tags.inner: true
-          tags.c5: true
+          tags: [key, inner]
           from_net: P5
           stagger: inner_col_stagger
         rows:
@@ -616,10 +599,7 @@ points.zones:
   thumb:
     mirror.$extends: points.zones.matrix.mirror
     key:
-      tags:
-        key: true
-        thumb: true
-        non_tp: true
+      tags: [key, key, thumb, non_tp]
     anchor:
       ref: matrix_c4_r3
       shift: [thumb_offset_x, thumb_offset_y]
@@ -721,7 +701,7 @@ points.zones:
       rotate: diode_array_rotate
     mirror.$extends: points.zones.matrix.mirror
     key:
-      tags.diode_array: true
+      tags: [diode_array]
       width: diode_size_x
       height: diode_size_y
       stagger: diode_array_stagger
@@ -740,8 +720,8 @@ points.zones:
         mirror.from_net: R4
     columns:
       int.key.to_net: INT
-      int.key.tags.diode_int: true
-      cp.key.tags.diode_cp: true
+      int.key.tags: [diode_array, diode_int]
+      cp.key.tags: [diode_array, diode_cp]
       cp.rows:
         r1:
           to_net: P1
@@ -824,7 +804,7 @@ points.zones:
   hole_top_left:
     mirror.$extends: points.zones.matrix.mirror
     key:
-      tags.hole: true
+      tags: [hole]
       width: hole_size
       height: hole_size
     anchor:
@@ -1490,7 +1470,7 @@ pcbs:
       key_tnet_diode_left_start_route:
         $extends: templates.to_net_route
         where:
-          - c3
+          - /c3/
           - /^matrix.*_c2_r[12]/
           - /mirror.*_c[45]_r[12]$/
         params:
@@ -1509,7 +1489,7 @@ pcbs:
       key_tnet_diode_right_start_route:
         $extends: templates.to_net_route
         where:
-          - c3
+          - /c3/
           - /^matrix_c4_r[12]/
           - /^matrix_c5_r1$/
           - /mirror.*_c2_r[12]$/
@@ -1525,14 +1505,14 @@ pcbs:
           route: "f(2.95, 0.875)(2.95, 3.5)"
       key_tnet_c1_start_route:
         $extends: templates.to_net_route
-        where: c1
+        where: /c1/
         params:
           route: "f(2.625, -3.5)(3.75, -3.5)"
           mirror.route: "f(-11.375, -3.5)(-12.5, -3.5)"
       key_tnet_c1_c2_r1_route:
         $extends: templates.to_net_route
         where:
-          - [c1, r1]
+          - [/c1/, /r1/]
         params:
           route: "f(3.75, -3.5)(5.5, -3.5)(11.375, -8.475)"
           mirror.route: $unset
@@ -1541,7 +1521,7 @@ pcbs:
       key_tnet_c1_c2_r2_route:
         $extends: templates.to_net_route
         where:
-          - [c1, r2]
+          - [/c1/, /r2/]
         params:
           route: "f(3.75, -3.5)(9.75, -8.45)"
           mirror.route: $unset
@@ -1552,21 +1532,21 @@ pcbs:
             ]
       key_tnet_c2_start_route:
         $extends: templates.to_net_route
-        where: c2
+        where: /c2/
         params:
           route: "f(2.625, -3.5)(8.5, -3.375)"
           mirror.route: "f(-11.375, -3.5)(-12.0, -3.5)"
       key_tnet_c2_c3_r1_route:
         $extends: templates.to_net_route
         where:
-          - [c2, r1]
+          - [/c2/, /r1/]
         params:
           route: "f(8.5, -3.375)(10.375, -3.375)"
           mirror.route: "f(-12.0, -3.5)(-13.75, -3.5)(-17.7, -5.2)"
       key_tnet_c2_c3_r2_route:
         $extends: templates.to_net_route
         where:
-          - [c2, r2]
+          - [/c2/, /r2/]
         params:
           route: "f(8.5, -3.375)(9.375, -3.375)"
           mirror.route: "f(-12.0, -3.5)(-13.0, -3.5)(-16.85, -5.2)"
@@ -1577,7 +1557,7 @@ pcbs:
           route: "f(-12.0, -3.5)(-15.875, -5.25)"
       key_tnet_c3_c4_route:
         $extends: templates.to_net_route
-        where: c3
+        where: /c3/
         params:
           route: "f(2.95, 0.875)(7.125, 3.7)"
           mirror.route: "f(-10.25, 3.125)(-11.0, 3.75)(-15.875, 3.75)"
@@ -1590,7 +1570,7 @@ pcbs:
       key_tnet_c4_thumb_r3_route:
         $extends: templates.to_net_route
         where:
-          - [c4, r3]
+          - [/c4/, /r3/]
         params:
           routes:
             - "f(2.625, -3.5)(2.95, -2.0)(2.95, 8.0)v(2.95, 16.5)"
@@ -1622,7 +1602,7 @@ pcbs:
       key_tnet_diode_arr_r1_route:
         $extends: templates.to_net_route
         where:
-          - [c5, r1]
+          - [/c5/, /r1/]
         params:
           routes:
             [
@@ -1641,7 +1621,7 @@ pcbs:
       key_tnet_diode_arr_r2_route:
         $extends: templates.to_net_route
         where:
-          - [c5, r2]
+          - [/c5/, /r2/]
         params:
           routes:
             [
