@@ -4,10 +4,10 @@
 ## 1. Stage-by-Stage Bisect
 
 Run `ergogen <input> -o <out> -d` and inspect outputs in order:
-1. `source/canonical.yaml`: Verify unnesting, `$extends`, `$params`, and `$concat` resolved as expected.
-2. `points/units.yaml` and `points/demo.svg`: Verify key positions, rotations, and mirror symmetry.
-3. `outlines/<name>.svg`: Verify 2D shapes, fillets, and cutouts.
-4. `pcbs/<name>.kicad_pcb` or `cases/<name>.jscad`: Verify footprint placement and 3D extrusions.
+1. `source/canonical.yaml`: Check that unnesting, `$extends`, `$params`, and `$concat` resolved as expected.
+2. `points/units.yaml` and `points/demo.svg`: Check key positions, rotations, and mirror symmetry.
+3. `outlines/<name>.svg`: Check 2D shapes, fillets, and cutouts.
+4. `pcbs/<name>.kicad_pcb` or `cases/<name>.jscad`: Check footprint placement and 3D extrusions.
 
 ## 2. Error-to-Cause Table
 

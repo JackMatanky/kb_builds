@@ -8,7 +8,7 @@
 
 ## 2. Minimal Tracer Config
 
-Use this minimal config to test a fresh Ergogen installation:
+Use this minimal config to make a test of a fresh Ergogen installation:
 
 ```yaml
 meta:

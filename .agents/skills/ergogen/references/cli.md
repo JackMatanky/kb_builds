@@ -1,8 +1,6 @@
 <!-- Source: ceoloide/ergogen v4.3.0 src/cli.js and kb_builds/mise.toml -->
 # Ergogen CLI
 
-Run `ergogen --help` for the full flag list.
-
 ## Common Commands
 
 ```sh

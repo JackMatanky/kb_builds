@@ -24,7 +24,6 @@ cases:
 - `rotate`: `[rx, ry, rz]` rotation in degrees.
 - `operation`: `add` (default), `subtract`, `intersect`, or `union`.
 
-## 3. Exporting and Previewing
+## 3. Output
 
-- Ergogen writes `.jscad` files to `output/cases/`.
-- Open `.jscad` files in OpenJSCAD or convert to STL/STEP with external CAD tools.
+Ergogen writes `.jscad` files to `output/cases/`.

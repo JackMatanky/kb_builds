@@ -1,6 +1,6 @@
 ---
 name: ergogen
-description: "Ergogen v4 keyboard configs: points, outlines, cases, PCBs, $extends, $concat, SVG outlines, CLI, bundles. Use to write, debug, or migrate config.yaml, or run ergogen. Footprint .js files go to ergogen-footprint-creator."
+description: "Ergogen v4 keyboard configs: write, debug, or migrate config.yaml (points, outlines, cases, PCBs, $extends, $concat, SVG outlines), or run CLI bundles. Footprint .js files go to ergogen-footprint-creator."
 ---
 # Ergogen
 
@@ -29,22 +29,22 @@ Load only the reference file needed for the current task:
 
 ## 3. Build by Stage
 
-Build and verify one stage at a time:
+Build and check one stage at a time:
 1. **Points:** Run `ergogen <input> -o <out> -d` and inspect `points/demo.svg`.
 2. **Outlines:** Inspect `outlines/<name>.svg`.
 3. **Cases or PCBs:** Inspect `cases/<name>.jscad` or `pcbs/<name>.kicad_pcb`.
 
 *Done when* the build exits 0 and each stage output matches the design intent.
 
-## 4. Verify
+## 4. Check
 
-Run `ergogen` or `mise run build` to verify changes.
+Run `ergogen` or `mise run build` to check changes.
 If you cannot run commands, label each claim `read-only, not executed`.
 
 ## 5. Gotchas
 
 - Quote math formulas that contain commas inside YAML flow arrays (such as `["triangle_asa(75, notch, 75)", 0]`).
-- Pass the input folder, not `config.yaml`, when custom footprints, templates, or outlines exist.
+- Pass the input folder when custom footprints, templates, or outlines exist. A standalone `config.yaml` loads only built-in assets.
 - Set `template: kicad8` and `meta.engine: 4.1.0` for `kb_footprints` and `ceoloide` footprints (`kicad5` is the default).
 - Set `asym: both` or `resist: true` when mirrored points should keep or resist mirror transforms.
 - Use `true` and `false` instead of `yes`/`no`/`on`/`off` (YAML 1.2 in `js-yaml` 4).

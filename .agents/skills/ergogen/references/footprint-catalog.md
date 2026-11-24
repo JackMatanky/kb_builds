@@ -11,5 +11,4 @@ For authoring, converting, or migrating footprint `.js` files, use `ergogen-foot
 ## Local Custom Footprints (`kb_footprints`)
 
 Boards in `kb_builds` load custom KiCad 8 footprints from `../kb_footprints/ergogen/*.js`.
-Always set `template: kicad8` and `meta.engine: 4.1.0` or higher when using them.
-Run `ergogen` on the input folder, not on `config.yaml` alone, so custom footprints are loaded.
+Set `template: kicad8` and `meta.engine: 4.1.0` or higher, and pass the input folder to `ergogen`.
