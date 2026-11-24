@@ -332,7 +332,6 @@ units:
 
   # ----------- Key Switch Positions ----------- #
   key_rotate: 180
-  inner_key_rotate: 270
 
   ring_col_stagger: 3(key_size_x)/5
   middle_col_stagger: (key_size_x)/3
