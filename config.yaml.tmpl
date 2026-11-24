@@ -22,20 +22,6 @@ meta:
   kb_repo: https://codeberg.org/JackMatanky/kb_builds
   kb_dir: your_keyboard
   url: &kb_url "$concat(meta.kb_repo, '/src/branch/main/', meta.kb_dir)"
-  preset:
-    $extends:
-      - settings.layout
-      - settings.switch
-      - settings.key_diode
-      - settings.mcu
-      - settings.display
-      - settings.power
-      - settings.reset
-      - settings.battery_connector
-      - settings.screw_mount
-      # - settings.vik_connector
-      # - settings.ffc_connector
-      # - settings.trackpoint
 
 # ---------------------------------------------- #
 #                    SETTINGS                    #
@@ -81,6 +67,7 @@ settings:
     # $extends: presets.display.ssd1306_091
     # $extends: presets.display.ssd1306_096
     oled_size_xo: 0.5(oled_size_x)
+    oled_screen_offset_xo: 0.5(oled_screen_offset_x)
     oled_size_yo: 0.5(oled_size_y)
     oled_screen_size_xo: 0.5(oled_screen_size_x)
     oled_screen_size_yo: 0.5(oled_screen_size_y)
@@ -216,7 +203,6 @@ presets:
       oled_screen_size_y: 25.3 # 36 - (2.45 + 3.65) - (1.3 + 1.7 + 1.6)
       # Screen Offset From Center
       oled_screen_offset_x: 1.6
-      oled_screen_offset_xo: 0.5(oled_screen_offset_x)
       oled_screen_offset_top_y: 2.45 + 3.65 # = 6.1
       oled_screen_offset_bot_y: 1.3 + 1.7 + 1.6 # = 4.6
       # Display Rotation Based on Pin Position
@@ -237,7 +223,6 @@ presets:
       oled_screen_size_y: 22.38 # 30.0 (full glass cutout)
       # Screen Offset From Center (Active Area margins on a 38x12 PCB)
       oled_screen_offset_x: 3.21 # (12 - 5.58) / 2
-      oled_screen_offset_xo: 0.5(oled_screen_offset_x)
       # Top: ~2.5 (mm) + 3.81 (mm) (PCB margin + glass bezel)
       oled_screen_offset_top_y: 6.31
       # Bottom: ~5.5 (mm) + 3.81 (mm) (PCB header area + glass bezel)
@@ -253,7 +238,6 @@ presets:
       oled_screen_size_y: 21.74 # 26.7 (full glass cutout)
       # Screen Offset From Center (Active Area margins on a 27.3x27.8 PCB)
       oled_screen_offset_x: 8.22 # (27.3 - 10.86) / 2
-      oled_screen_offset_xo: 0.5(oled_screen_offset_x)
       # Top: ~0.5mm (PCB margin) + ~1.53mm (glass bezel)
       oled_screen_offset_top_y: 2.03
       # Bottom: ~0.5mm (PCB margin) + ~3.53mm (ribbon bezel)
@@ -367,17 +351,27 @@ presets:
         middle_splay: 0
         middle_adj: 0
       mx:
-        $extends: presets.layout.example.base
+        $extends: presets.layout.example.choc
         pinky_adj: -4
         ring_adj: -10
-        middle_splay: 0
-        middle_adj: 0
 
 # ---------------------------------------------- #
 #                     UNITS                      #
 # ---------------------------------------------- #
 units:
-  $extends: meta.preset
+  $extends:
+    - settings.layout
+    - settings.switch
+    - settings.key_diode
+    - settings.mcu
+    - settings.display
+    - settings.power
+    - settings.reset
+    - settings.battery_connector
+    - settings.screw_mount
+    # - settings.vik_connector
+    # - settings.ffc_connector
+    # - settings.trackpoint
   # Do not set $default_spread, $default_padding, $default_width or
   # $default_height here. Ergogen evaluates $default_* before the units
   # below, so they cannot read key_col_spread and the other key units.

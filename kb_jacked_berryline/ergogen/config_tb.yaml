@@ -18,20 +18,6 @@ meta:
   kb_repo: https://codeberg.org/JackMatanky/kb_builds
   kb_dir: kb_jacked_berryline
   url: &kb_url "$concat(meta.kb_repo, '/src/branch/main/', meta.kb_dir)"
-  preset:
-    $extends:
-      - settings.switch
-      - settings.layout
-      - settings.key_diode
-      - settings.mcu
-      - settings.display
-      - settings.power
-      - settings.reset
-      - settings.battery_connector
-      - settings.screw_mount
-      - settings.vik_connector
-      # - settings.ffc_connector
-      # - settings.trackpoint
 
 # ---------------------------------------------- #
 #                    SETTINGS                    #
@@ -329,7 +315,19 @@ presets:
 #                     UNITS                      #
 # ---------------------------------------------- #
 units:
-  $extends: meta.preset
+  $extends:
+    - settings.switch
+    - settings.layout
+    - settings.key_diode
+    - settings.mcu
+    - settings.display
+    - settings.power
+    - settings.reset
+    - settings.battery_connector
+    - settings.screw_mount
+    - settings.vik_connector
+    # - settings.ffc_connector
+    # - settings.trackpoint
   $default_autobind: 0
 
   key_rotate: 180
