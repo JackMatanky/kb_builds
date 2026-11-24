@@ -446,13 +446,6 @@ templates:
       side: F
       reversible: false
       include_tht: false
-  diode_f_tnet_via_route:
-    what: ceoloide/utility_router
-    where: key
-    params:
-      net: "{{to_net}}"
-      route: "f(7.5, -3.0)(7.5, -4.0)v"
-
 # ---------------------------------------------- #
 #                     POINTS                     #
 # ---------------------------------------------- #
@@ -1131,28 +1124,22 @@ pcbs:
         $extends: templates.diode_f
         adjust.shift: [-diode_shift_x, diode_shift_y]
         params.side: B
-      diode_f_tnet_via_route:
-        $extends: templates.diode_f_tnet_via_route
-      diode_f_colrow_route:
-        $extends: templates.diode_f_tnet_via_route
+      diode_tnet_route:
+        $extends: templates.tnet_route
+        where: key
+        params:
+          routes:
+            - "f(7.5, -3.0)(7.5, -4.0)v"
+            - "b(-7.5, -3.0)(-7.5, -4.0)v"
+            - "b(-7.5, -4.0)(0, -4.0)v(7.5, -4.0)"
+      diode_colrow_route:
+        $extends: templates.tnet_route
+        where: key
         params:
           net: "{{colrow}}"
-          route: "f(8.275, 3.75)(7.5, 0.5)"
-      diode_b_tnet_via_route:
-        $extends: templates.diode_f_tnet_via_route
-        params:
-          net: "{{to_net}}"
-          route: "b(-7.5, -3.0)(-7.5, -4.0)v"
-      diode_b_colrow_route:
-        $extends: templates.diode_f_tnet_via_route
-        params:
-          net: "{{colrow}}"
-          route: "b(-8.275, 3.75)(-7.5, 0.5)"
-      diode_tnet_row_link_route:
-        $extends: templates.diode_f_tnet_via_route
-        params:
-          net: "{{to_net}}"
-          route: "b(-7.5, -4.0)(0, -4.0)v(7.5, -4.0)"
+          routes:
+            - "f(8.275, 3.75)(7.5, 0.5)"
+            - "b(-8.275, 3.75)(-7.5, 0.5)"
 
       # ------------- M2 Screw Holes ------------- #
       holes_mount:
