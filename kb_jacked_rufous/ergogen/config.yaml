@@ -1616,9 +1616,9 @@ pcbs:
       #   - Back layer: a short stub joins the anode
       #   - The endpoints are hand-captured: redo them when a
       #     column moves
-      key_tnet_src_diode_arr_r1_route:
+      key_tnet_diode_arr_r1_route:
         $extends: templates.tnet_route
-        where: /^matrix_c5_r1$/
+        where: /matrix_c5_r1$/
         params:
           routes:
             [
@@ -1627,9 +1627,16 @@ pcbs:
               "b(16.125, 28.625)(17.0, 29.125)",
               "b(17.0, 29.125)(17.75, 28.825)",
             ]
-      key_tnet_src_diode_arr_r2_route:
+          mirror.routes:
+            [
+              "f(-10.25, 3.125)v(-10.25, 13.75)",
+              "b(-10.25, 13.75)(-16.125, 28.625)",
+              "b(-16.125, 28.625)(-17.0, 29.125)",
+              "b(-17.0, 29.125)(-17.75, 28.825)",
+            ]
+      key_tnet_diode_arr_r2_route:
         $extends: templates.tnet_route
-        where: /^matrix_c5_r2$/
+        where: /matrix_c5_r2$/
         params:
           routes:
             [
@@ -1639,23 +1646,7 @@ pcbs:
               "f(16.925, 12.375)(22.25, 10.25)",
               "f(22.25, 10.25)(22.7, 9.25)",
             ]
-
-      key_tnet_mir_diode_arr_r1_route:
-        $extends: templates.tnet_route
-        where: /^mirror.*_c5_r1$/
-        params:
-          routes:
-            [
-              "f(-10.25, 3.125)v(-10.25, 13.75)",
-              "b(-10.25, 13.75)(-16.125, 28.625)",
-              "b(-16.125, 28.625)(-17.0, 29.125)",
-              "b(-17.0, 29.125)(-17.75, 28.825)",
-            ]
-      key_tnet_mir_diode_arr_r2_route:
-        $extends: templates.tnet_route
-        where: /^mirror.*_c5_r2$/
-        params:
-          routes: [
+          mirror.routes: [
               "f(-10.25, 3.125)v(-13.25, 6.0)",
               "b(-13.25, 6.0)(-15.45, 11.5)",
               "b(-15.45, 11.5)(-16.925, 12.375)v",
@@ -1664,9 +1655,9 @@ pcbs:
               "f(-22.25, 10.25)(-22.7, 9.25)",
             ]
 
-      key_tnet_src_diode_arr_r3_route:
+      key_tnet_diode_arr_r3_route:
         $extends: templates.tnet_route
-        where: /^thumb_in$/
+        where: /thumb_in$/
         params:
           routes:
             [
@@ -1674,11 +1665,7 @@ pcbs:
               "f(7.5, -3.5)(11.75, -8.0)",
               "f(11.75, -8.0)(21.4, -28.875)v(13.125, -36.5)",
             ]
-      key_tnet_mir_diode_arr_r3_route:
-        $extends: templates.tnet_route
-        where: /mirror_thumb_in/
-        params:
-          routes:
+          mirror.routes:
             [
               "f(2.625, -3.5)(-7.5, -3.5)",
               "f(-7.5, -3.5)(-11.75, -8.0)",
