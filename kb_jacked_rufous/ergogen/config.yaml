@@ -509,10 +509,6 @@ units:
   diode_array_stagger: -diode_size_xo # -2.15
   diode_array_spread: -(diode_size_xo) # -3.3
   diode_array_padding: 1.25(diode_size_x) # 5.375
-  # Left group R1-R3. The zone mirror makes the right group R6-R4.
-  # The scrollwheel Edge.Cuts reaches x = 9.8, so the inner columns
-  # (R3, R6) are 11 from center. The charlie diode is 0.6 clear.
-  # The INT diodes are 2.6 outside the charlie diodes.
   diode_array_shift_x: -(key_size_x - 1.5)
   diode_array_shift_y: 0.25(key_size_y)
   diode_array_rotate: 90
