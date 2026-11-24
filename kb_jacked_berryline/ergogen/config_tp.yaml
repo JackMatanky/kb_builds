@@ -365,6 +365,7 @@ units:
     - settings.trackpoint
   $default_autobind: 0
 
+  # ----------- Key Switch Positions ----------- #
   key_rotate: 180
 
   ring_col_stagger: 3(key_size_x)/5
