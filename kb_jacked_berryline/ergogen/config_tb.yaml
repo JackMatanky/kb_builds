@@ -335,28 +335,12 @@ templates:
     what: ceoloide/utility_router
     params.net: "{{to_net}}"
 
-  power_pos_route:
+  component_route:
+    $params: [PART, NET]
     what: ceoloide/utility_router
-    where: power
-    params:
-      net: pos
-      route: "f(-1.75, 2.25)(-0.65, 2.25)v(-1.75, 2.25)"
-  reset_rst_route:
-    what: ceoloide/utility_router
-    where: reset
-    params:
-      net: RST
-      routes:
-        [
-          "f(-2.5, 0.8)(-0.75, 0.8)(0, 0.45)v",
-          "b(0, 0.45)(0.75, 0.8)(2.5, 0.8)",
-        ]
-  bat_pos_route:
-    what: ceoloide/utility_router
-    where: bat
-    params:
-      net: pos
-      route: "f(-1.0, 2.82)(0, 3.7)v(1.0, 2.82)"
+    where: PART
+    params.net: NET
+
   diode_f:
     what: ceoloide/diode_tht_sod123
     where: key
@@ -868,12 +852,13 @@ pcbs:
           include_silkscreen: true
           include_courtyard: false
       power_pos_route:
-        $extends: templates.power_pos_route
+        $extends: templates.component_route
+        $args: [power, pos]
+        params.route: "f(-1.75, 2.25)(-0.65, 2.25)v(-1.75, 2.25)"
       power_raw_route:
-        $extends: templates.power_pos_route
-        params:
-          net: RAW
-          route: "f(-1.75, -0.75)(-1.75, 0)v(-1.75, 0.75)"
+        $extends: templates.component_route
+        $args: [power, RAW]
+        params.route: "f(-1.75, -0.75)(-1.75, 0)v(-1.75, 0.75)"
 
       # ------------- Reset Button ------------- #
       reset:
@@ -887,16 +872,21 @@ pcbs:
           include_silkscreen: true
           include_courtyard: false
       reset_rst_route:
-        $extends: templates.reset_rst_route
+        $extends: templates.component_route
+        $args: [reset, RST]
+        params.routes:
+          [
+            "f(-2.5, 0.8)(-0.75, 0.8)(0, 0.45)v",
+            "b(0, 0.45)(0.75, 0.8)(2.5, 0.8)",
+          ]
       reset_gnd_route:
-        $extends: templates.reset_rst_route
-        params:
-          net: GND
-          routes:
-            [
-              "b(-2.5, -0.8)(-0.75, -0.8)(0, -0.45)v",
-              "f(0, -0.45)(0.75, -0.8)(2.5, -0.8)",
-            ]
+        $extends: templates.component_route
+        $args: [reset, GND]
+        params.routes:
+          [
+            "b(-2.5, -0.8)(-0.75, -0.8)(0, -0.45)v",
+            "f(0, -0.45)(0.75, -0.8)(2.5, -0.8)",
+          ]
 
       # -------- JST Battery Connector --------- #
       bat_connector:
@@ -912,12 +902,13 @@ pcbs:
           BAT_P: pos
           BAT_N: GND
       bat_pos_route:
-        $extends: templates.bat_pos_route
+        $extends: templates.component_route
+        $args: [bat, pos]
+        params.route: "f(-1.0, 2.82)(0, 3.7)v(1.0, 2.82)"
       bat_gnd_route:
-        $extends: templates.bat_pos_route
-        params:
-          net: GND
-          route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
+        $extends: templates.component_route
+        $args: [bat, GND]
+        params.route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
 
       # ------------- Scrollwheel -------------- #
       # scrollwheel:

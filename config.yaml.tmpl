@@ -399,6 +399,18 @@ templates:
       shift: [PART_shift_x, PART_shift_y]
       rotate: PART_rotate
 
+  # One route entry for any part. `$args` sets the part (the `where` name) and
+  # the net. Add `params.route` or `params.routes` in the entry. Example:
+  #   power_pos_route:
+  #     $extends: templates.component_route
+  #     $args: [power, pos]
+  #     params.route: "b(-1.75, 2.25)(-0.65, 2.25)v"
+  component_route:
+    $params: [PART, NET]
+    what: ceoloide/utility_router
+    where: PART
+    params.net: NET
+
 # ---------------------------------------------- #
 #                     POINTS                     #
 # ---------------------------------------------- #
