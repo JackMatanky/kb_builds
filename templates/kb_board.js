@@ -21,92 +21,117 @@
 //
 // Loader limits: the CLI loader allows only makerjs and package.json in
 // require. The GUI runs this file in a worker. Do not use fs or process.
-const m = require('makerjs')
-const version = require('../../package.json').version
-
-const PAPER = ['A5', 'A4', 'A3', 'A2', 'A1', 'A0']
-const KEYS = ['paper', 'thickness', 'date', 'comments']
-const MAX_COMMENTS = 9
-
-const check_params = params => {
-    const where = `kb_board template, pcbs.${params.name}.params`
-    const fail = msg => { throw new Error(`${where}: ${msg}`) }
-    const custom = params.custom === undefined || params.custom === null ? {} : params.custom
-    if (typeof custom !== 'object' || Array.isArray(custom)) {
-        fail('must be an object')
-    }
-    for (const key of Object.keys(custom)) {
-        if (!KEYS.includes(key)) {
-            fail(`unexpected key "${key}", allowed keys: ${KEYS.join(', ')}`)
-        }
-    }
-    const paper = custom.paper ?? 'A3'
-    if (!PAPER.includes(paper)) {
-        fail(`paper must be one of ${PAPER.join(', ')}, got ${JSON.stringify(paper)}`)
-    }
-    const thickness = custom.thickness ?? 1.6
-    if (typeof thickness !== 'number' || !(thickness > 0 && thickness <= 10)) {
-        fail(`thickness must be a number above 0 and up to 10, got ${JSON.stringify(thickness)}`)
-    }
-    const date = custom.date ?? new Date().toISOString().slice(0, 10)
-    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-        fail(`date must be a quoted YYYY-MM-DD string, got ${JSON.stringify(date)}`)
-    }
-    const comments = custom.comments ?? []
-    if (!Array.isArray(comments) || comments.length > MAX_COMMENTS) {
-        fail(`comments must be an array of at most ${MAX_COMMENTS} strings`)
-    }
-    const comment_text = comments.map((text, i) => {
-        if (typeof text !== 'string' || text === '' || /[\r\n]/.test(text)) {
-            fail(`comments[${i}] must be a non-empty single-line string`)
-        }
-        const escaped = text.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
-        return `\n    (comment ${i + 1} "${escaped}")`
-    }).join('')
-    return {paper, thickness, date, comment_text}
-}
+const m = require("makerjs");
+const version = require("../../package.json").version;
 
 module.exports = {
+  convert_outline: (model, layer) => {
+    const grs = [];
+    const xy = (val) => `${val[0]} ${-val[1]}`;
+    m.model.walk(model, {
+      onPath: (wp) => {
+        const p = wp.pathContext;
+        switch (p.type) {
+          case "line":
+            grs.push(
+              `(gr_line (start ${xy(p.origin)}) (end ${xy(p.end)}) (layer ${layer}) (stroke (width 0.15) (type default)))`,
+            );
+            break;
+          case "arc":
+            const arc_center = p.origin;
+            const angle_start =
+              p.startAngle > p.endAngle ? p.startAngle - 360 : p.startAngle;
+            const angle_diff = Math.abs(p.endAngle - angle_start);
+            const arc_start = m.point.rotate(
+              m.point.add(arc_center, [p.radius, 0]),
+              angle_start,
+              arc_center,
+            );
+            const arc_mid = m.point.rotate(
+              arc_start,
+              angle_diff / 2,
+              arc_center,
+            );
+            const arc_end = m.point.rotate(arc_start, angle_diff, arc_center);
+            grs.push(
+              `(gr_arc (start ${xy(arc_start)}) (mid ${xy(arc_mid)}) (end ${xy(arc_end)}) (layer ${layer}) (stroke (width 0.15) (type default)))`,
+            );
+            break;
+          case "circle":
+            const circle_center = p.origin;
+            const circle_end = m.point.add(circle_center, [p.radius, 0]);
+            grs.push(
+              `(gr_circle (center ${xy(circle_center)}) (end ${xy(circle_end)}) (layer ${layer}) (stroke (width 0.15) (type default)) (fill none))`,
+            );
+            break;
+          default:
+            throw new Error(`Can't convert path type "${p.type}" to kicad!`);
+        }
+      },
+    });
+    return grs.join("\n");
+  },
 
-    convert_outline: (model, layer) => {
-        const grs = []
-        const xy = val => `${val[0]} ${-val[1]}`
-        m.model.walk(model, {
-            onPath: wp => {
-                const p = wp.pathContext
-                switch (p.type) {
-                    case 'line':
-                        grs.push(`(gr_line (start ${xy(p.origin)}) (end ${xy(p.end)}) (layer ${layer}) (stroke (width 0.15) (type default)))`)
-                        break
-                    case 'arc':
-                        const arc_center = p.origin
-                        const angle_start = p.startAngle > p.endAngle ? p.startAngle - 360 : p.startAngle
-                        const angle_diff = Math.abs(p.endAngle - angle_start)
-                        const arc_start = m.point.rotate(m.point.add(arc_center, [p.radius, 0]), angle_start, arc_center)
-                        const arc_mid = m.point.rotate(arc_start, angle_diff / 2, arc_center)
-                        const arc_end = m.point.rotate(arc_start, angle_diff, arc_center)
-                        grs.push(`(gr_arc (start ${xy(arc_start)}) (mid ${xy(arc_mid)}) (end ${xy(arc_end)}) (layer ${layer}) (stroke (width 0.15) (type default)))`)
-                        break
-                    case 'circle':
-                        const circle_center = p.origin
-                        const circle_end = m.point.add(circle_center, [p.radius, 0])
-                        grs.push(`(gr_circle (center ${xy(circle_center)}) (end ${xy(circle_end)}) (layer ${layer}) (stroke (width 0.15) (type default)) (fill none))`)
-                        break
-                    default:
-                        throw new Error(`Can't convert path type "${p.type}" to kicad!`)
-                }
-            }
+  body: (params) => {
+    const PAPER = ["A5", "A4", "A3", "A2", "A1", "A0"];
+    const KEYS = ["paper", "thickness", "date", "comments"];
+    const MAX_COMMENTS = 9;
+
+    const check_params = (params) => {
+      const where = `kb_board template, pcbs.${params.name}.params`;
+      const fail = (msg) => {
+        throw new Error(`${where}: ${msg}`);
+      };
+      const custom =
+        params.custom === undefined || params.custom === null ? {} : params.custom;
+      if (typeof custom !== "object" || Array.isArray(custom)) {
+        fail("must be an object");
+      }
+      for (const key of Object.keys(custom)) {
+        if (!KEYS.includes(key)) {
+          fail(`unexpected key "${key}", allowed keys: ${KEYS.join(", ")}`);
+        }
+      }
+      const paper = custom.paper ?? "A3";
+      if (!PAPER.includes(paper)) {
+        fail(
+          `paper must be one of ${PAPER.join(", ")}, got ${JSON.stringify(paper)}`,
+        );
+      }
+      const thickness = custom.thickness ?? 1.6;
+      if (typeof thickness !== "number" || !(thickness > 0 && thickness <= 10)) {
+        fail(
+          `thickness must be a number above 0 and up to 10, got ${JSON.stringify(thickness)}`,
+        );
+      }
+      const date = custom.date ?? new Date().toISOString().slice(0, 10);
+      if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        fail(
+          `date must be a quoted YYYY-MM-DD string, got ${JSON.stringify(date)}`,
+        );
+      }
+      const comments = custom.comments ?? [];
+      if (!Array.isArray(comments) || comments.length > MAX_COMMENTS) {
+        fail(`comments must be an array of at most ${MAX_COMMENTS} strings`);
+      }
+      const comment_text = comments
+        .map((text, i) => {
+          if (typeof text !== "string" || text === "" || /[\r\n]/.test(text)) {
+            fail(`comments[${i}] must be a non-empty single-line string`);
+          }
+          const escaped = text.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+          return `\n    (comment ${i + 1} "${escaped}")`;
         })
-        return grs.join('\n')
-    },
+        .join("");
+      return { paper, thickness, date, comment_text };
+    };
 
-    body: params => {
-        const custom = check_params(params)
-        const net_text = params.nets.join('\n')
-        const footprint_text = params.footprints.join('\n')
-        const outline_text = Object.values(params.outlines).join('\n')
+    const custom = check_params(params);
+    const net_text = params.nets.join("\n");
+    const footprint_text = params.footprints.join("\n");
+    const outline_text = Object.values(params.outlines).join("\n");
 
-        return `
+    return `
 
 (kicad_pcb
   (version 20240108)
@@ -196,7 +221,6 @@ module.exports = {
 
 )
 
-`
-
-}
-}
+`;
+  },
+};
