@@ -1402,14 +1402,11 @@ pcbs:
               "b(-3.375, 5.875)(-9.5, 5.875)",
               "b(-9.5, 5.875)(-10.5, 4.75)(-10.5, 3.0)",
             ]
-      key_fnet_mir_c1_r2_start_route:
+      key_fnet_mir_c1_c2_start_route:
         $extends: templates.fnet_route
-        where: /^mirror.*_c1_r2$/
-        params:
-          routes: ["b(3.275, 5.95)(3.25, -4.25)v", "f(3.25, -4.25)(-6.75, -4.25)"]
-      key_fnet_mir_c2_r2_r3_start_route:
-        $extends: templates.fnet_route
-        where: /^mirror.*_c2_r[23]$/
+        where:
+          - /^mirror.*_c1_r2$/
+          - /^mirror.*_c2_r[23]$/
         params:
           routes: ["b(3.275, 5.95)(3.25, -4.25)v", "f(3.25, -4.25)(-6.75, -4.25)"]
       key_fnet_mir_c1_c2_r2_route:
@@ -1619,26 +1616,16 @@ pcbs:
         where: /mirror.*_c4_r[12]/
         params:
           route: "f(-10.25, 3.125)(-14.5, 7.25)(-15.875, 7.25)"
-      key_tnet_src_c4_thumb_r3_start_route:
+      key_tnet_c4_thumb_r3_route:
         $extends: templates.tnet_route
-        where: /^matrix_c4_r3$/
+        where: /^(mirror_)?matrix_c4_r3$/
         params:
-          route: "f(2.625, -3.5)(2.95, -2.0)(2.95, 8.0)v(2.95, 16.5)"
-      key_tnet_mir_c4_thumb_r3_start_route:
-        $extends: templates.tnet_route
-        where: /^mirror_matrix_c4_r3$/
-        params:
-          route: "f(2.625, -3.5)(2.95, -2.0)(2.95, 8.0)v(2.95, 16.5)"
-      key_tnet_src_c4_thumb_r3_end_route:
-        $extends: templates.tnet_route
-        where: /^matrix_c4_r3$/
-        params:
-          route: "b(2.95, 16.5)(3.5, 19.25)"
-      key_tnet_mir_c4_thumb_r3_end_route:
-        $extends: templates.tnet_route
-        where: /mirror.*_c4_r3$/
-        params:
-          route: "b(2.95, 16.5)(2, 18.0)"
+          routes:
+            - "f(2.625, -3.5)(2.95, -2.0)(2.95, 8.0)v(2.95, 16.5)"
+            - "b(2.95, 16.5)(3.5, 19.25)"
+          mirror.routes:
+            - "f(2.625, -3.5)(2.95, -2.0)(2.95, 8.0)v(2.95, 16.5)"
+            - "b(2.95, 16.5)(2, 18.0)"
       key_tnet_thumb_in_route:
         $extends: templates.tnet_route
         where:
