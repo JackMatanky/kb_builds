@@ -312,12 +312,32 @@ templates:
       shift: [PART_shift_x, PART_shift_y]
       rotate: PART_rotate
 
-  from_net_route:
-    what: ceoloide/utility_router
-    params.net: "{{from_net}}"
-  to_net_route:
-    what: ceoloide/utility_router
-    params.net: "{{to_net}}"
+  key_diode:
+    $params: [SIDE, SIGN]
+    what: ceoloide/diode_tht_sod123
+    where: key
+    adjust:
+      rotate: diode_matrix_rotate
+      shift: [SIGN * diode_shift_x, diode_shift_y]
+    params:
+      from: "{{colrow}}"
+      to: "{{to_net}}"
+      side: SIDE
+      reversible: false
+      include_tht: false
+
+  # Charlieplex diode array. COL is cp or int. ROTATE is the diode rotation.
+  diode_arr:
+    $params: [COL, ROTATE]
+    what: ceoloide/diode_tht_sod123
+    where: /^diode_array_COL/
+    adjust.rotate: ROTATE
+    params:
+      from: "{{from_net}}"
+      to: "{{to_net}}"
+      side: B
+      reversible: false
+      include_tht: false
 
   component_route:
     $params: [PART, NET]
@@ -325,40 +345,12 @@ templates:
     where: PART
     params.net: NET
 
-  diode_colrow_link_route:
+  from_net_route:
     what: ceoloide/utility_router
-    where: key
-    params:
-      net: "{{colrow}}"
-      routes: [
-          # Hotswap diagonal to stabilizer hole
-          "b(-8.275, 3.75)(-6.421, 1.825)",
-          # Horizontal line above stabilizer hole
-          "b(-6.421, 1.825)(-3.75, 1.825)",
-          "b(-3.75, 1.825)(-2.95, 0.875)",
-          # Vertical line next to middle stabalizer
-          "b(-2.95, 0.875)(-2.95, -1.125)",
-          "b(-2.95, -1.125)(-1.5, -3.5)",
-        ]
-  diode_cp:
-    what: ceoloide/diode_tht_sod123
-    where: /^diode_array_cp/
-    adjust.rotate: 180
-    params:
-      from: "{{from_net}}"
-      to: "{{to_net}}"
-      side: "B"
-      reversible: false
-      include_tht: false
-  diode_int:
-    what: ceoloide/diode_tht_sod123
-    where: /^diode_array_int/
-    params:
-      from: "{{from_net}}"
-      to: "{{to_net}}"
-      side: "B"
-      reversible: false
-      include_tht: false
+    params.net: "{{from_net}}"
+  to_net_route:
+    what: ceoloide/utility_router
+    params.net: "{{to_net}}"
 
 # ---------------------------------------------- #
 #                     UNITS                      #
@@ -1741,40 +1733,44 @@ pcbs:
 
       # ---------------- Diodes ---------------- #
       key_diode:
-        what: ceoloide/diode_tht_sod123
-        where: key
-        adjust:
-          rotate: diode_matrix_rotate
-          shift: [-diode_shift_x, diode_shift_y]
-        params:
-          from: "{{colrow}}"
-          to: "{{to_net}}"
-          side: "B"
-          reversible: false
-          include_tht: false
+        $extends: templates.key_diode
+        $args: [B, -1]
       diode_colrow_link_route:
-        $extends: templates.diode_colrow_link_route
-      diode_tnet_via_route:
-        $extends: templates.diode_colrow_link_route
+        what: ceoloide/utility_router
+        where: key
         params:
-          net: "{{to_net}}"
-          routes: $unset
-          route: "b(1.5, -3.5)(2.625, -3.5)v"
+          net: "{{colrow}}"
+          routes: [
+              # Hotswap diagonal to stabilizer hole
+              "b(-8.275, 3.75)(-6.421, 1.825)",
+              # Horizontal line above stabilizer hole
+              "b(-6.421, 1.825)(-3.75, 1.825)",
+              "b(-3.75, 1.825)(-2.95, 0.875)",
+              # Vertical line next to middle stabalizer
+              "b(-2.95, 0.875)(-2.95, -1.125)",
+              "b(-2.95, -1.125)(-1.5, -3.5)",
+            ]
+      diode_tnet_via_route:
+        $extends: templates.to_net_route
+        where: key
+        params.route: "b(1.5, -3.5)(2.625, -3.5)v"
 
       # The mirror points flip the sign of adjust.rotate, so the
       # mirror entries use the opposite angle to match the left side.
       diode_cp:
-        $extends: templates.diode_cp
+        $extends: templates.diode_arr
+        $args: [cp, 180]
       diode_cp_mirror:
-        $extends: templates.diode_cp
-        where: /mirror_diode_array_cp/
-        adjust.rotate: 0
+        $extends: templates.diode_arr
+        $args: [cp, 0]
+        where: /mirror_diode_array_COL/
       diode_int:
-        $extends: templates.diode_int
+        $extends: templates.diode_arr
+        $args: [int, 0]
       diode_int_mirror:
-        $extends: templates.diode_int
-        where: /mirror_diode_array_int/
-        adjust.rotate: 180
+        $extends: templates.diode_arr
+        $args: [int, 180]
+        where: /mirror_diode_array_COL/
 
       # Diode array routes, in point coordinates. The pads are 3.3 apart.
       # The INT diode is 2.6 outside the charlie diode.

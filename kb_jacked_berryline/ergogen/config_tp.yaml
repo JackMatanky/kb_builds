@@ -320,12 +320,12 @@ templates:
       rotate: PART_rotate
 
   key_diode:
-    $params: [SIDE]
+    $params: [SIDE, SIGN]
     what: ceoloide/diode_tht_sod123
     where: key
     adjust:
       rotate: diode_matrix_rotate
-      shift: [diode_shift_x, diode_shift_y]
+      shift: [SIGN * diode_shift_x, diode_shift_y]
     params:
       from: "{{colrow}}"
       to: "{{to_net}}"
@@ -1236,11 +1236,10 @@ pcbs:
       # ---------------- Diodes ---------------- #
       diode_f:
         $extends: templates.key_diode
-        $args: [F]
+        $args: [F, 1]
       diode_b:
         $extends: templates.key_diode
-        $args: [B]
-        adjust.shift: [-diode_shift_x, diode_shift_y]
+        $args: [B, -1]
       diode_tnet_route:
         $extends: templates.to_net_route
         where: key
