@@ -41,10 +41,12 @@ const model = () => {
 try {
     const template = load()
     const args = JSON.parse(payload)
+    const before = JSON.stringify(args)
     const text = mode === 'body'
         ? template.body(args)
         : template.convert_outline(model(), args.layer)
-    process.stdout.write(JSON.stringify({ok: true, text}))
+    const unchanged = JSON.stringify(args) === before
+    process.stdout.write(JSON.stringify({ok: true, text, unchanged}))
 } catch (err) {
     process.stdout.write(JSON.stringify({ok: false, error: String(err.message)}))
 }

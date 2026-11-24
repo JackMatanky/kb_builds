@@ -128,12 +128,16 @@ def test_comment_text_is_escaped(ergogen_dir):
         ({"thickness": "1.6"}, "thickness must be"),
         ({"thickness": 11}, "thickness must be"),
         ({"date": "2026/01/01"}, "date must be"),
+        ({"date": "2026-02-31"}, "date must be"),
+        ({"date": "2026-13-01"}, "date must be"),
         ({"date": 20260101}, "date must be"),
         ({"comments": "text"}, "comments must be an array"),
         ({"comments": ["x"] * 10}, "comments must be an array"),
-        ({"comments": [""]}, "comments[0] must be"),
-        ({"comments": ["a\nb"]}, "comments[0] must be"),
-        ({"comments": [5]}, "comments[0] must be"),
+        ({"comments": [""]}, "comments must be an array"),
+        ({"comments": ["a\nb"]}, "comments must be an array"),
+        ({"comments": [5]}, "comments must be an array"),
+        ({"toString": 1}, 'unexpected key "toString"'),
+        ({"__proto__x": 1, "paper": "A4"}, 'unexpected key "__proto__x"'),
     ],
 )
 def test_bad_params_fail_with_a_clear_message(ergogen_dir, custom, message):
@@ -148,3 +152,31 @@ def test_custom_must_be_an_object(ergogen_dir):
     r = run_harness(ergogen_dir, str(TEMPLATE), "body", payload)
     assert r["ok"] is False
     assert "must be an object" in r["error"]
+
+
+def test_title_block_text_is_escaped(ergogen_dir):
+    payload = dict(PARAMS, name='a"b', author='x\\y"z', version=7)
+    r = run_harness(ergogen_dir, str(TEMPLATE), "body", payload)
+    assert r["ok"], r
+    assert '(title "a\\"b")' in r["text"]
+    assert '(company "x\\\\y\\"z")' in r["text"]
+    assert '(rev "7")' in r["text"]
+
+
+def test_null_custom_matches_stock(ergogen_dir):
+    payload = dict(PARAMS, custom=None)
+    mine = run_harness(ergogen_dir, str(TEMPLATE), "body", payload)
+    stock = run_harness(ergogen_dir, "stock", "body", payload)
+    assert DATE.sub("(date)", mine["text"]) == DATE.sub("(date)", stock["text"])
+
+
+def test_body_does_not_change_its_params(ergogen_dir):
+    r = body(ergogen_dir, comments=["one"], paper="A4")
+    assert r["ok"], r
+    assert r["unchanged"] is True
+
+
+def test_several_unknown_keys_are_all_named(ergogen_dir):
+    r = body(ergogen_dir, one=1, two=2)
+    assert r["ok"] is False
+    assert '"one", "two"' in r["error"]

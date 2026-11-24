@@ -19,8 +19,14 @@
 //         comments:              # up to 9 title block comment lines
 //           - "text"
 //
-// Loader limits: the CLI loader allows only makerjs and package.json in
-// require. The GUI runs this file in a worker. Do not use fs or process.
+// Design:
+//   - convert_outline and the layer, setup and body text match stock kicad8.
+//   - Only the header changes: paper, thickness, date and title block text.
+//   - A bad param stops the build with a message that names the board.
+//   - Title block text is escaped, so a quote cannot break the file.
+//   - All code sits inside module.exports. Only the two stock requires stay
+//     at the top. The CLI loader allows only makerjs and package.json in
+//     require. The GUI runs this file in a worker, so use no fs or process.
 const m = require("makerjs");
 const version = require("../../package.json").version;
 
@@ -73,60 +79,83 @@ module.exports = {
   },
 
   body: (params) => {
-    const PAPER = ["A5", "A4", "A3", "A2", "A1", "A0"];
-    const KEYS = ["paper", "thickness", "date", "comments"];
+    // Header settings. Each has a default and a check. All keys are optional.
     const MAX_COMMENTS = 9;
-
-    const check_params = (params) => {
-      const where = `kb_board template, pcbs.${params.name}.params`;
-      const fail = (msg) => {
-        throw new Error(`${where}: ${msg}`);
-      };
-      const custom =
-        params.custom === undefined || params.custom === null ? {} : params.custom;
-      if (typeof custom !== "object" || Array.isArray(custom)) {
-        fail("must be an object");
+    const PAPERS = ["A5", "A4", "A3", "A2", "A1", "A0"];
+    const is_text = (value) =>
+      typeof value === "string" && value !== "" && !/[\r\n]/.test(value);
+    const is_date = (value) => {
+      if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        return false;
       }
-      for (const key of Object.keys(custom)) {
-        if (!KEYS.includes(key)) {
-          fail(`unexpected key "${key}", allowed keys: ${KEYS.join(", ")}`);
-        }
-      }
-      const paper = custom.paper ?? "A3";
-      if (!PAPER.includes(paper)) {
-        fail(
-          `paper must be one of ${PAPER.join(", ")}, got ${JSON.stringify(paper)}`,
-        );
-      }
-      const thickness = custom.thickness ?? 1.6;
-      if (typeof thickness !== "number" || !(thickness > 0 && thickness <= 10)) {
-        fail(
-          `thickness must be a number above 0 and up to 10, got ${JSON.stringify(thickness)}`,
-        );
-      }
-      const date = custom.date ?? new Date().toISOString().slice(0, 10);
-      if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-        fail(
-          `date must be a quoted YYYY-MM-DD string, got ${JSON.stringify(date)}`,
-        );
-      }
-      const comments = custom.comments ?? [];
-      if (!Array.isArray(comments) || comments.length > MAX_COMMENTS) {
-        fail(`comments must be an array of at most ${MAX_COMMENTS} strings`);
-      }
-      const comment_text = comments
-        .map((text, i) => {
-          if (typeof text !== "string" || text === "" || /[\r\n]/.test(text)) {
-            fail(`comments[${i}] must be a non-empty single-line string`);
-          }
-          const escaped = text.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-          return `\n    (comment ${i + 1} "${escaped}")`;
-        })
-        .join("");
-      return { paper, thickness, date, comment_text };
+      const time = Date.parse(value);
+      // The round trip rejects days the calendar does not have.
+      return (
+        !Number.isNaN(time) &&
+        new Date(time).toISOString().slice(0, 10) === value
+      );
+    };
+    const SETTINGS = {
+      paper: {
+        fallback: () => "A3",
+        expect: `one of ${PAPERS.join(", ")}`,
+        valid: (value) => PAPERS.includes(value),
+      },
+      thickness: {
+        fallback: () => 1.6,
+        expect: "a number above 0 and up to 10",
+        valid: (value) => Number.isFinite(value) && value > 0 && value <= 10,
+      },
+      date: {
+        fallback: () => new Date().toISOString().slice(0, 10),
+        expect: "a quoted YYYY-MM-DD date",
+        valid: is_date,
+      },
+      comments: {
+        fallback: () => [],
+        expect: `an array of up to ${MAX_COMMENTS} non-empty single-line strings`,
+        valid: (value) =>
+          Array.isArray(value) &&
+          value.length <= MAX_COMMENTS &&
+          value.every(is_text),
+      },
     };
 
-    const custom = check_params(params);
+    const fail = (message) => {
+      throw new Error(
+        `kb_board template, pcbs.${params.name}.params: ${message}`,
+      );
+    };
+    // Escape text that sits inside a quoted KiCad string.
+    const quote = (value) =>
+      String(value).replaceAll("\\", "\\\\").replaceAll('"', '\\"');
+
+    const custom = params.custom ?? {};
+    if (typeof custom !== "object" || Array.isArray(custom)) {
+      fail("must be an object");
+    }
+    const unknown = Object.keys(custom).filter(
+      (key) => !Object.hasOwn(SETTINGS, key),
+    );
+    if (unknown.length > 0) {
+      fail(
+        `unexpected key ${unknown.map((key) => `"${key}"`).join(", ")}, ` +
+          `allowed keys: ${Object.keys(SETTINGS).join(", ")}`,
+      );
+    }
+    const header = Object.fromEntries(
+      Object.entries(SETTINGS).map(([key, { fallback, expect, valid }]) => {
+        const value = custom[key] ?? fallback();
+        if (!valid(value)) {
+          fail(`${key} must be ${expect}, got ${JSON.stringify(value)}`);
+        }
+        return [key, value];
+      }),
+    );
+    const comment_text = header.comments
+      .map((text, i) => `\n    (comment ${i + 1} "${quote(text)}")`)
+      .join("");
+
     const net_text = params.nets.join("\n");
     const footprint_text = params.footprints.join("\n");
     const outline_text = Object.values(params.outlines).join("\n");
@@ -138,15 +167,15 @@ module.exports = {
   (generator "ergogen")
   (generator_version "${version}")
   (general
-    (thickness ${custom.thickness})
+    (thickness ${header.thickness})
     (legacy_teardrops no)
   )
-  (paper "${custom.paper}")
+  (paper "${header.paper}")
   (title_block
-    (title "${params.name}")
-    (date "${custom.date}")
-    (rev "${params.version}")
-    (company "${params.author}")${custom.comment_text}
+    (title "${quote(params.name)}")
+    (date "${header.date}")
+    (rev "${quote(params.version)}")
+    (company "${quote(params.author)}")${comment_text}
   )
 
   (layers
