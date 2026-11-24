@@ -106,10 +106,9 @@ settings:
 #                    PRESETS                     #
 # ---------------------------------------------- #
 presets:
-  # Choose each preset in the `settings` section.
-  # `pcbs` switch footprint must matche the key preset.
+  # Select presets in `settings`. Match `pcbs` switch footprints to `settings.switch`.
 
-  # ---------------- Key Switch ---------------- #
+  # ------------ Switches & Diodes ------------- #
   # size:    Distance between key centers
   # stagger: Cumulative vertical offset from the previous column.
   #          Default: `0` (`$default_stagger`).
@@ -143,18 +142,18 @@ presets:
       key_row_padding: key_size_y + 0.5
     choc_v2:
       $extends: presets.key.choc_v1
-      key_size_x: u
-      key_size_y: u
+      key_size_x: u # 19
+      key_size_y: u # 19
       key_cap_x: 18
       key_cap_y: 18
       key_col_spread: 19
       key_row_padding: 19
 
   key_diode:
-    # Footprint Dimensions:
+    # Footprint dimensions
     # Full: 0.9 x 4.3
     # Pad: 0.9 x 1.2
-    1N4148W: # Actual (max): 1.7 x 3.85 (mm)
+    1N4148W: # Actual (mm, max): 1.7 x 3.85
       diode_size_x: 4.3
       diode_size_y: 1.2
     single: # One diode per key, placed above the center stabilizer
@@ -168,42 +167,48 @@ presets:
       diode_shift_y: 0.5
       diode_matrix_rotate: 270
 
+  # ---------------- Components ---------------- #
   mcu:
-    nice_nano: # nice!nano: 18.3 x 33 x 3.3 (mm)
+    nice_nano: # nice!nano
+      # Actual (mm): 18.3 x 33 x 3.3
       mcu_size_x: 18.3
       mcu_size_y: 33
       mcu_usb_conn_overhang: 1.1
-    xiao: # XIAO nRF52840: 17.8 x 21 x 5 (mm)
+    xiao: # XIAO nRF52840
+      # Actual (mm): 17.8 x 21 x 5
       mcu_size_x: 17.8
       mcu_size_y: 21
       mcu_usb_conn_overhang: 1.51
 
   display:
-    nice_view: # nice!view: 36 x 14 x 2.9 (mm)
+    nice_view: # nice!view
+      # Actual (mm): 14 x 36 x 2.9
       oled_size_x: 14
       oled_size_y: 36
-      # Screen Offset From Center
+      # Screen offset from center
       oled_screen_offset_x: 1.6
-      # Display Rotation Based on Pin Position
+      # Display rotation based on pin position
       oled_rotate_bottom: 0
       oled_rotate_top: 180
       oled_rotate_left: 270
       oled_rotate_right: 90
-    ssd1306_091: # 0.91" 128x32 OLED: 38 x 12 x 2.6 (mm)
+    ssd1306_091: # 0.91" 128x32 OLED
+      # Actual (mm): 12 x 38 x 2.6
       oled_size_x: 12
       oled_size_y: 38
       oled_jumper_y: 2.66
-      # Screen Offset From Center (Active Area margins on a 38x12 PCB)
+      # Screen offset from center (active area margins on a 38x12 PCB)
       oled_screen_offset_x: 3.21 # (12 - 5.58) / 2
-    ssd1306_096: # 0.96" 128x64 OLED: 27.3 x 27.8 x 4.1 (mm)
+    ssd1306_096: # 0.96" 128x64 OLED
+      # Actual (mm): 27.3 x 27.8 x 4.1
       oled_size_x: 27.3
       oled_size_y: 27.8
-      # Screen Offset From Center (Active Area margins on a 27.3x27.8 PCB)
+      # Screen offset from center (active area margins on a 27.3x27.8 PCB)
       oled_screen_offset_x: 8.22 # (27.3 - 10.86) / 2
 
   power:
-    smd_side: # Actual (h x w): 3.0 ± 0.05 x 8.3
-      # Footprint Dimensions
+    smd_side: # Actual (mm): 8.3 x 3.0 ± 0.05
+      # Footprint dimensions
       power_size_x: 4.55
       power_size_y: 8.8
       power_rotate_up: 90
@@ -212,54 +217,36 @@ presets:
       power_rotate_left: 180
 
   reset:
-    smd_side: # Actual (h x w): 4.7 x 2.9
-      # Footprint Dimensions
+    smd_side: # Actual (mm): 2.9 x 4.7
+      # Footprint dimensions
       reset_size_x: 5.5
       reset_size_y: 3.4
       reset_rotate_up: 0
       reset_rotate_down: 180
       reset_rotate_right: 90
       reset_rotate_left: -90
-    tht_top: # Actual (h x w): 4.7 x 2.9
-      # Footprint Dimensions
+    tht_top: # Actual (mm): 2.9 x 4.7
+      # Footprint dimensions
       reset_size_x: 6.5
       reset_size_y: 3.4
 
   battery_connector:
     jst_2p_curved: # JST 2P Curved Needle
-      # Dimensions:
-      # Actual (h x w): 6.1 ± 0.1 x 4.5 ± 0.2
+      # Dimensions
+      # Actual (mm): 4.5 ± 0.2 x 6.1 ± 0.1
       # Footprint: center at (3.45, 1.85)
       bat_size_x: 6.9
       bat_size_y: 10.35
     jst_2p_straight: # JST 2P Straight Needle
-      # Dimensions:
-      # Actual (h x w): 4.5 ± 0.1 x 4.5 ± 0.2
+      # Dimensions
+      # Actual (mm): 4.5 ± 0.2 x 4.5 ± 0.1
       # Footprint: center at (3.45, 1.85)
       bat_size_x: 6.9
       bat_size_y: 8.75
     molex_2p: # Molex PicoBlade 2P
-      # Actual (h x w): 3.5 ± 0.1 x 4.5 ± 0.1
+      # Actual (mm): 4.5 ± 0.1 x 3.5 ± 0.1
       bat_size_x: 6.5
       bat_size_y: 7.25
-
-  # Mounting hole radii by screw size (mm).
-  screw_mount:
-    m2:
-      hole_size: 0.1
-      hole_radius_screw: 1
-      hole_radius_standoff: 1.5
-      hole_radius_mount: 2.1
-    m2_5:
-      hole_size: 0.1
-      hole_radius_screw: 1.25
-      hole_radius_standoff: 1.75
-      hole_radius_mount: 2.35
-    m3:
-      hole_size: 0.1
-      hole_radius_screw: 1.5
-      hole_radius_standoff: 2
-      hole_radius_mount: 2.6
 
   ffc_connector:
     molex_12p: # Molex 2005280120
@@ -291,9 +278,29 @@ presets:
       vik_size_x: 11.6
       vik_size_y: 3.0
 
+  # ----------------- Mounting ----------------- #
+  # Mounting hole radii by screw size (mm)
+  screw_mount:
+    m2:
+      hole_size: 0.1
+      hole_radius_screw: 1
+      hole_radius_standoff: 1.5
+      hole_radius_mount: 2.1
+    m2_5:
+      hole_size: 0.1
+      hole_radius_screw: 1.25
+      hole_radius_standoff: 1.75
+      hole_radius_mount: 2.35
+    m3:
+      hole_size: 0.1
+      hole_radius_screw: 1.5
+      hole_radius_standoff: 2
+      hole_radius_mount: 2.6
+
+  # ------------------ Layout ------------------ #
   layout:
     rufous:
-      base: # Minimum Spacing
+      base: # Minimum spacing
         # Degrees of splay between pinky and ring columns
         pinky_splay: 5
         # Adjustment to compensate for splay spacing
@@ -406,7 +413,7 @@ units:
   oled_rotate: 0
 
   # --------------- Power Switch --------------- #
-  power_shift_x: 0 #0.9
+  power_shift_x: 0 # 0.9
   power_shift_y: -(28.5 + power_size_x - 0.5)
   power_rotate: power_rotate_down
 
@@ -417,7 +424,7 @@ units:
 
   # ---------- JST Battery Connector ----------- #
   bat_shift_x: bat_size_x # -(bat_size_x + mcu_size_xo)
-  bat_shift_y: -mcu_size_y #-(mcu_size_yo + oled_jumper_y + bat_size_x)
+  bat_shift_y: -mcu_size_y # -(mcu_size_yo + oled_jumper_y + bat_size_x)
   bat_rotate: 270
 
   # ------------------- VIK -------------------- #
@@ -426,7 +433,7 @@ units:
   vik_rotate: 0
 
   # ------------- PCB & Case Holes ------------- #
-  hole_thumb_shift: 18.5/4 #9.25
+  hole_thumb_shift: 18.5/4 # 9.25
 
   # ------------ Battery Rectangle ------------- #
   bat_rect_size_x: 50
