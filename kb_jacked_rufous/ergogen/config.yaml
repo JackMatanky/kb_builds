@@ -69,6 +69,7 @@ settings:
     # $extends: presets.display.ssd1306_091
     # $extends: presets.display.ssd1306_096
     oled_size_xo: 0.5(oled_size_x)
+    oled_screen_offset_xo: 0.5(oled_screen_offset_x)
     oled_size_yo: 0.5(oled_size_y)
   power:
     $extends: presets.power.smd_side
@@ -188,7 +189,6 @@ presets:
       oled_size_y: 36
       # Screen Offset From Center
       oled_screen_offset_x: 1.6
-      oled_screen_offset_xo: 0.5(oled_screen_offset_x)
       # Display Rotation Based on Pin Position
       oled_rotate_bottom: 0
       oled_rotate_top: 180
@@ -199,13 +199,11 @@ presets:
       oled_size_y: 38
       # Screen Offset From Center (Active Area margins on a 38x12 PCB)
       oled_screen_offset_x: 3.21 # (12 - 5.58) / 2
-      oled_screen_offset_xo: 0.5(oled_screen_offset_x)
     ssd1306_096: # 0.96" 128x64 OLED: 27.3 x 27.8 x 4.1 (mm)
       oled_size_x: 27.3
       oled_size_y: 27.8
       # Screen Offset From Center (Active Area margins on a 27.3x27.8 PCB)
       oled_screen_offset_x: 8.22 # (27.3 - 10.86) / 2
-      oled_screen_offset_xo: 0.5(oled_screen_offset_x)
 
   power:
     smd_side: # Actual (h x w): 3.0 ± 0.05 x 8.3
@@ -306,11 +304,9 @@ presets:
         middle_splay: 0
         middle_adj: 0
       mx:
-        $extends: presets.layout.rufous.base
+        $extends: presets.layout.rufous.choc
         pinky_adj: -4
         ring_adj: -10
-        middle_splay: 0
-        middle_adj: 0
 
 # ---------------------------------------------- #
 #                     UNITS                      #
