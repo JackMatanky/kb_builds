@@ -12,7 +12,7 @@ meta:
   name: &kb_name jacked_rufous
   # Documentation Fields (ignored by Ergogen)
   title: Jacked Rufous
-  tagline: a Rufous Style Keyboard, on Steroids
+  tagline: A Rufous Style Keyboard, on Steroids
   ref: &kb_ref "$concat(meta.title, ' v', meta.version)"
   full_name: &kb_full_name "$concat(meta.title, ': ', meta.tagline)"
   kb_repo: https://codeberg.org/JackMatanky/kb_builds
@@ -71,10 +71,11 @@ settings:
     # $extends: presets.battery_connector.jst_2p_straight
     bat_size_xo: 0.5(bat_size_x)
     bat_size_yo: 0.5(bat_size_y)
-  screw_mount:
-    $extends: presets.screw_mount.m2
-    # $extends: presets.screw_mount.m2_5
-    # $extends: presets.screw_mount.m3
+  scrollwheel:
+    $extends: presets.scrollwheel.evqwgd001
+    # $extends: presets.scrollwheel.thqwgd001
+    # $extends: presets.scrollwheel.meh01
+    # $extends: presets.scrollwheel.ckw12
   vik_connector:
     # $extends: presets.vik_connector.horizontal
     # $extends: presets.vik_connector.horizonal_mini
@@ -89,6 +90,10 @@ settings:
     tp_size_yo: 0.5(tp_size_y)
     tp_reset_size_x: 3.36
     tp_reset_size_y: 7.975
+  screw_mount:
+    $extends: presets.screw_mount.m2
+    # $extends: presets.screw_mount.m2_5
+    # $extends: presets.screw_mount.m3
   board:
     # Title block for templates/kb_board.js.
     # Optional keys (defaults match stock kicad8):
@@ -907,6 +912,9 @@ outlines:
     - what: mcu_xiao
       where: mcu
       cutout: false
+  _mcu_cutout:
+    - what: mcu_xiao
+      where: mcu
 
   _oled:
     - what: display_nice_view
@@ -928,11 +936,28 @@ outlines:
     - what: power_smd_side
       where: power
       cutout: false
+  _power_cutout:
+    - what: power_smd_side
+      where: power
 
   _reset:
     - what: reset_smd_side
       where: reset
       cutout: false
+  _reset_cutout:
+    - what: reset_smd_side
+      where: reset
+
+  _wall_cutouts:
+    - what: outline
+      name: _mcu_cutout
+      operation: stack
+    - what: outline
+      name: _power_cutout
+      operation: stack
+    - what: outline
+      name: _reset_cutout
+      operation: stack
 
   _jst:
     - what: jstph
@@ -1767,10 +1792,7 @@ pcbs:
             ]
 
       # ---------------- Diodes ---------------- #
-      # Key Switch Diode Footprint:
-  # - SIDE: F or B
-  # - SIGN: 1 or -1 for X shift
-  key_diode:
+      key_diode:
         $extends: templates.key_diode
         $args: [B, -1]
       diode_colrow_link_route:
@@ -1906,6 +1928,9 @@ cases:
     - what: case
       name: _inner_wall_case
       operation: subtract
+    - name: _wall_cutouts
+      extrude: 6
+      operation: subtract
 
   case:
     - what: case
@@ -1926,6 +1951,9 @@ cases:
       operation: add
     - what: case
       name: _inner_wall_cover
+      operation: subtract
+    - name: _wall_cutouts
+      extrude: 8
       operation: subtract
   cover:
     - what: case

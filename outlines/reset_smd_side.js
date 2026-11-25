@@ -14,8 +14,8 @@ const m = require("makerjs");
  *   `false` draws the switch body and the actuator.
  *
  * Output Geometry:
- * - `cutout: true`: A 4.7 x 4.5 mm clearance rectangle.
- * - `cutout: false`: A 4.7 x 3.5 mm body and a 2.6 x 1.0 mm actuator.
+ * - `cutout: true`: A 3.0 x 1.5 mm actuator clearance rectangle.
+ * - `cutout: false`: A 3.5 x 2.9 mm body, 2.6 x 1.0 mm actuator, and SMD feet.
  *
  * Example:
  * ```yaml
@@ -37,12 +37,28 @@ module.exports = (config, name, points, outlines, units) => {
   const cutout = Boolean(config.cutout ?? true);
 
   const shape = cutout
-    ? m.model.moveRelative(new m.models.Rectangle(4.7, 4.5), [-2.35, -1.75])
+    ? m.model.moveRelative(new m.models.Rectangle(3.0, 1.5), [-1.5, 1.5])
     : {
         models: {
           body: m.model.moveRelative(
-            new m.models.Rectangle(4.7, 3.5),
-            [-2.35, -1.75],
+            new m.models.Rectangle(3.5, 2.9),
+            [-1.75, -1.15],
+          ),
+          footLeft1: m.model.moveRelative(
+            new m.models.Rectangle(0.6, 0.7),
+            [-2.35, 0.55],
+          ),
+          footLeft2: m.model.moveRelative(
+            new m.models.Rectangle(0.6, 0.7),
+            [-2.35, -0.95],
+          ),
+          footRight1: m.model.moveRelative(
+            new m.models.Rectangle(0.6, 0.7),
+            [1.75, 0.55],
+          ),
+          footRight2: m.model.moveRelative(
+            new m.models.Rectangle(0.6, 0.7),
+            [1.75, -0.95],
           ),
           actuator: m.model.moveRelative(
             new m.models.Rectangle(2.6, 1.0),

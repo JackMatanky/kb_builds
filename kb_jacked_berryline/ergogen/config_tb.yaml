@@ -77,6 +77,11 @@ settings:
     $extends: presets.screw_mount.m2
     # $extends: presets.screw_mount.m2_5
     # $extends: presets.screw_mount.m3
+  scrollwheel:
+    $extends: presets.scrollwheel.evqwgd001
+    # $extends: presets.scrollwheel.thqwgd001
+    # $extends: presets.scrollwheel.meh01
+    # $extends: presets.scrollwheel.ckw12
   vik_connector:
     $extends: presets.vik_connector.horizontal
     # $extends: presets.vik_connector.horizonal_mini
@@ -445,6 +450,7 @@ units:
   inner_col_stagger: -3(key_size_x)/5
   thumb_col_stagger: -(key_size_x)/8
 
+  thumb_offset_x: 0
   thumb_offset_y: -(key_size_y + 5)
   thumb_out_splay: -12
   thumb_in_splay: -13
@@ -680,6 +686,9 @@ outlines:
     - what: mcu_xiao
       where: mcu
       cutout: false
+  _mcu_cutout:
+    - what: mcu_xiao
+      where: mcu
 
   _oled:
     - what: display_nice_view
@@ -701,11 +710,28 @@ outlines:
     - what: power_smd_side
       where: power
       cutout: false
+  _power_cutout:
+    - what: power_smd_side
+      where: power
 
   _reset:
     - what: reset_smd_side
       where: reset
       cutout: false
+  _reset_cutout:
+    - what: reset_smd_side
+      where: reset
+
+  _wall_cutouts:
+    - what: outline
+      name: _mcu_cutout
+      operation: stack
+    - what: outline
+      name: _power_cutout
+      operation: stack
+    - what: outline
+      name: _reset_cutout
+      operation: stack
 
   _jst:
     - what: jstph
@@ -1233,6 +1259,9 @@ cases:
       operation: add
     - what: case
       name: _innerWall
+      operation: subtract
+    - name: _wall_cutouts
+      extrude: 4
       operation: subtract
   case:
     - what: case
