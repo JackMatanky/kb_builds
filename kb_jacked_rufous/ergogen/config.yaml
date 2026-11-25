@@ -963,6 +963,10 @@ outlines:
     - what: jstph
       where: bat
 
+  _scrollwheel:
+    - what: scrollwheel
+      where: scrollwheel
+
   _diode_array:
     - what: rectangle
       size: [diode_size_x, diode_size_y]
@@ -1081,6 +1085,7 @@ outlines:
     - ^_reset
     - ^_trackpoint
     - ^_trackpoint_reset
+    - ^_scrollwheel
     - ^_diode_array
   _mount_holes:
     - ^_holes_mount
