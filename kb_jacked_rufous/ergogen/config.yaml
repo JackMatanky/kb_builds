@@ -911,17 +911,15 @@ outlines:
   _mcu:
     - what: mcu_xiao
       where: mcu
-      cutout: false
   _mcu_cutout:
-    - what: mcu_xiao
+    - what: mcu_xiao_usb
       where: mcu
 
   _oled:
     - what: display_nice_view
       where: oled
-      cutout: false
   _oled_screen:
-    - what: display_nice_view
+    - what: display_nice_view_screen
       where: oled
 
   _mcu_cluster:
@@ -935,17 +933,15 @@ outlines:
   _power:
     - what: power_smd_side
       where: power
-      cutout: false
   _power_cutout:
-    - what: power_smd_side
+    - what: power_smd_side_switch
       where: power
 
   _reset:
     - what: reset_smd_side
       where: reset
-      cutout: false
   _reset_cutout:
-    - what: reset_smd_side
+    - what: reset_smd_side_button
       where: reset
 
   _wall_cutouts:

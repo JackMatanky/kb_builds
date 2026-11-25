@@ -3,22 +3,61 @@
 const m = require("makerjs");
 
 /**
- * Lenovo ThinkPad TrackPoint mounting outline (`t460s`, `x240`, or `t430`).
+ * Lenovo ThinkPad TrackPoint mounting outline.
  *
- * - Footprint: `trackpoint_mount.js` (Y negated for Maker.js +Y up).
+ * - Footprint: `trackpoint_mount.js`.
+ * - Coordinates: Maker.js +Y points up, opposite to footprint +Y.
  * - Origin: TrackPoint stick center. +Y points toward the top mounting ear.
  *
  * Parameters (YAML):
- * @param {string}  [model="t460s"]        Variant (`'t460s'`, `'x240'`,
- *   or `'t430'`).
- * @param {boolean} [include_mounts=true]  Include the M2 mount and standoff
- *   holes.
- * @param {number}  [stick_radius]         Set the stick hole radius in mm.
- * @param {number}  [cap_radius]           Set the cap clearance radius in mm.
+ * @param {string} [model="t460s"] Variant: `t460s`, `x240`, or `t430`.
+ * @param {boolean} [include_mounts=true] Include mount and standoff holes.
+ * @param {number} [screw_y=9.5] Mount hole offset in mm.
+ *
+ * @param {number} [stick_radius] Positive stick hole radius in mm.
+ * @param {number} [cap_radius] Positive cap clearance radius in mm.
  *
  * Output Geometry:
- * - Body perimeter, stick hole, cap clearance circle, and mounting holes
- *   when enabled.
+ * - Body perimeter, stick hole, cap clearance circle, and optional mounting
+ *   holes.
+ *
+ * Top view (not to scale):
+ * ```text
+ *   t460s                        +Y
+ *                                 ^
+ *       +---------+               |
+ *       |   (o)   |               |
+ *       |         |               |
+ *      /           \              |
+ *     |    ( O )    |------------ +X
+ *      \           /
+ *       |   (o)   |
+ *       +---------+
+ *
+ *   x240
+ *       +---------------+
+ *       |      (o)      |
+ *       |               +-------+
+ *       |     ( O )     |       |
+ *       |               +-------+
+ *       |      (o)      |
+ *       +---------------+
+ *
+ *   t430
+ *       +----------------+
+ *      /       (o)       |
+ *     /               +--+
+ *    |                |--+
+ *    |       ( O )    |  |
+ *    |                |--+
+ *     \               +--+
+ *      \       (o)       |
+ *       +----------------+
+ *
+ *   O: stick center. The circles around O are stick and cap outlines.
+ *   (o): optional concentric mount pad and drill circles.
+ *   +Y points up and +X points right. Shapes are not to scale.
+ * ```
  *
  * Example:
  * ```yaml
@@ -94,11 +133,12 @@ const fromSegments = (segments) => ({
 
 const resolveNum = (val, fallback, units) => {
   if (val === undefined) return fallback;
-  if (typeof val === "number") return val;
-  if (typeof val === "string" && Object.hasOwn(units, val)) {
-    return units[val];
-  }
-  const parsed = Number(val);
+  const value = typeof val === "string" && Object.hasOwn(units, val)
+    ? units[val]
+    : val;
+  const parsed = typeof value === "number" || (typeof value === "string" && value.trim())
+    ? Number(value)
+    : NaN;
   if (!Number.isFinite(parsed)) {
     throw new Error(
       `Expected numeric value or unit name, got ${JSON.stringify(val)}`,
@@ -136,6 +176,9 @@ module.exports = (config, name, points, outlines, units) => {
   const screw_y = resolveNum(config.screw_y, 9.5, units);
   const stick_radius = resolveNum(config.stick_radius, defaultStick, units);
   const cap_radius = resolveNum(config.cap_radius, defaultCap, units);
+  if (stick_radius <= 0 || cap_radius <= 0) {
+    throw new Error(`Stick and cap radii must be positive in ${name}!`);
+  }
 
   const paths = {
     stick: new m.paths.Circle([0, 0], stick_radius),

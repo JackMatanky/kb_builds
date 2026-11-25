@@ -5,7 +5,8 @@ const m = require("makerjs");
 /**
  * Lenovo ThinkPad TrackPoint controller PCB outline.
  *
- * - Footprint: `trackpoint_mount.js` (t460s, Y negated for Maker.js +Y up).
+ * - Footprint: `trackpoint_mount.js` (t460s).
+ * - Coordinates: Maker.js +Y points up, opposite to footprint +Y.
  * - Origin: TrackPoint stick center. The controller PCB sits to +X.
  *
  * Parameters (YAML):
@@ -13,6 +14,22 @@ const m = require("makerjs");
  *
  * Output Geometry:
  * - Closed perimeter of the L-shaped `t460s` TrackPoint controller PCB.
+ * - An internal line that matches the footprint's board drawing.
+ *
+ * Top view (not to scale):
+ * ```text
+ *                    +Y
+ *                     ^
+ *                     |       +------------+
+ *                     |       |            |
+ *              +--------------+            |
+ *           O  |      |                    |
+ *     ----------+-----+                    +----> +X
+ *                             |            |
+ *                             |            |
+ *                             +------------+
+ *       O: TrackPoint stick center. PCB perimeter is not to scale.
+ * ```
  *
  * Example:
  * ```yaml

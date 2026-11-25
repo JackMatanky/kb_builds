@@ -6,16 +6,39 @@ const m = require("makerjs");
  * TrackPoint 0805 passive array outline.
  *
  * - Footprint: `kb_footprints/ergogen/trackpoint_reset.js`.
+ * - Coordinates: Maker.js +Y points up.
  * - Origin: Array center. Components stack vertically along Y.
  *
  * Parameters (YAML):
- * @param {number} [components=4]  Count of 0805 components (integer `1..6`).
- * @param {number} [space=0.585]   Pad-to-pad space in mm (`>= 0.585`).
+ * @param {number} [components=4] Count of 0805 components (integer `1..6`).
+ * @param {number} [space=0.585] Pad-to-pad space in mm (`>= 0.585`).
  *
  * Output Geometry:
- * - Courtyard (`3.36 x ((components - 1) * (1.025 + space) + 3.145)` mm;
- *   `3.36 x 7.975` mm at defaults).
+ * - Courtyard: `3.36 x ((components - 1) * (1.025 + space) + 3.145)` mm.
+ * - At default values, the courtyard is `3.36 x 7.975` mm.
  * - Stacked `2.0 x 1.25` mm 0805 component bodies.
+ *
+ * Top view (not to scale):
+ * ```text
+ *                        +Y
+ *                         ^
+ *               +-------------------+
+ *               |   +-----------+   |
+ *               |   | component |   |  2.0 x 1.25
+ *               |   +-----------+   |
+ *               |   +-----------+   |
+ *               |   | component |   |  pitch: 1.025 + space
+ *               |   +-----------+   |
+ *               |---------O---------|----> +X
+ *               |   +-----------+   |
+ *               |   | component |   |
+ *               |   +-----------+   |
+ *               |   +-----------+   |
+ *               |   | component |   |
+ *               |   +-----------+   |
+ *               +-------------------+
+ *               courtyard: 3.36 wide. 4 components shown.
+ * ```
  *
  * Example:
  * ```yaml
