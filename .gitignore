@@ -13,6 +13,9 @@ __MACOSX/
 .Spotlight-V100
 .Trashes
 
+.tmp.driveupload/
+.tmp.drivedownload/
+
 # ------------------------------------------------------------ #
 #                 Temporary, Backup & Log Files                #
 # ------------------------------------------------------------ #
@@ -30,6 +33,7 @@ __MACOSX/
 .cache/
 
 # Python
+.venv
 __pycache__/
 *.py[cod]
 .ruff_cache
