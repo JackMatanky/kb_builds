@@ -92,6 +92,8 @@ settings:
     # $extends: presets.battery_connector.molex_2p
     bat_size_xo: 0.5(bat_size_x)
     bat_size_yo: 0.5(bat_size_y)
+  scrollwheel:
+    $extends: presets.scrollwheel.evqwgd001
   # ------------------ Mounting ------------------ #
   screw_mount:
     $extends: presets.screw_mount.m2
@@ -355,9 +357,9 @@ presets:
       sw_size_x: 16.8
       sw_size_y: 13.8
     thqwgd001: # Taro Hayashi THQWGD001
-      # Dimensions (mm): 18.0 x 18.0
+      # Dimensions (mm): 18.0 x 17.6 (X/Y mapping unverified)
       sw_size_x: 18.0
-      sw_size_y: 18.0
+      sw_size_y: 17.6
     meh01: # Everyday Ergo MEH01
       # Dimensions (mm): 16.75 x 13.9
       sw_size_x: 16.75
@@ -402,6 +404,7 @@ units:
     # - settings.vik_connector
     # - settings.ffc_connector
     # - settings.trackpoint
+    - settings.scrollwheel
   # Do not set $default_spread, $default_padding, $default_width or
   # $default_height here. Ergogen evaluates $default_* before the units
   # below, so they cannot read key_col_spread and the other key units.

@@ -195,7 +195,7 @@ with exit 2.
 
 ## Config notes
 
-Read `config.yaml.tmpl` for a skeleton of a new board config and the Ergogen 4.3.0 patterns these configs follow.
+Read `config.template.yaml` for a skeleton of a new board config and the Ergogen 4.3.0 patterns these configs follow.
 
 ## PCB template
 

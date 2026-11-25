@@ -309,9 +309,9 @@ presets:
       sw_size_x: 16.8
       sw_size_y: 13.8
     thqwgd001: # Taro Hayashi THQWGD001
-      # Dimensions (mm): 18.0 x 18.0
+      # Dimensions (mm): 18.0 x 17.6 (X/Y mapping unverified)
       sw_size_x: 18.0
-      sw_size_y: 18.0
+      sw_size_y: 17.6
     meh01: # Everyday Ergo MEH01
       # Dimensions (mm): 16.75 x 13.9
       sw_size_x: 16.75
@@ -433,6 +433,7 @@ units:
     - settings.vik_connector
     # - settings.ffc_connector
     # - settings.trackpoint
+    - settings.scrollwheel
   $default_autobind: 0
 
   # ----------- Key Switch Positions ----------- #
