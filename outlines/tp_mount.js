@@ -65,8 +65,8 @@ const m = require("makerjs");
  *   _trackpoint:
  *     - what: tp_mount
  *       where: trackpoint
- *       stick_radius: tp_stick_hole_radius
- *       cap_radius: tp_cap_hole_radius
+ *       stick_radius: tp_hole_stick_r
+ *       cap_radius: tp_hole_cap_r
  * ```
  */
 const MODELS = {
