@@ -111,8 +111,6 @@ settings:
     $extends: presets.trackpoint.t460s
     tp_size_xo: 0.5(tp_size_x)
     tp_size_yo: 0.5(tp_size_y)
-    tp_mount_size_xo: 0.5(tp_mount_size_x)
-    tp_mount_size_yo: 0.5(tp_mount_size_y)
     tp_reset_size_x: 3.36
     tp_reset_size_y: 7.975
   board:
@@ -307,19 +305,19 @@ presets:
   screw_mount:
     m2:
       hole_size: 0.1
-      hole_radius_screw: 1
-      hole_radius_standoff: 1.5
-      hole_radius_mount: 2.1
+      hole_screw_r: 1
+      hole_standoff_r: 1.5
+      hole_mount_r: 2.1
     m2_5:
       hole_size: 0.1
-      hole_radius_screw: 1.25
-      hole_radius_standoff: 1.75
-      hole_radius_mount: 2.35
+      hole_screw_r: 1.25
+      hole_standoff_r: 1.75
+      hole_mount_r: 2.35
     m3:
       hole_size: 0.1
-      hole_radius_screw: 1.5
-      hole_radius_standoff: 2
-      hole_radius_mount: 2.6
+      hole_screw_r: 1.5
+      hole_standoff_r: 2
+      hole_mount_r: 2.6
 
   ffc_connector:
     molex_12p: # Molex 2005280120
@@ -327,18 +325,24 @@ presets:
       ffc_size_y: 5.3
 
   trackpoint:
-    t460s:
+    t460s: # ThinkPad T460s trackpoint module
+      # Dimensions (mm): 12.5 x 23.0 (3.5 mm center hole)
       tp_size_x: 12.5
       tp_size_y: 23.3
-      tp_mount_size_x: 5.5
-      tp_mount_size_y: 5
-      tp_hex_diag_size: 3.5
-      tp_hex_side_size: 6
-      tp_hex_side_size_o: 0.5(tp_hex_side_size)
-      tp_hex_size_y: 2(tp_hex_diag_size) + tp_hex_side_size
-      tp_hex_size_yo: 0.5(tp_hex_size_y)
-      tp_stick_hole_radius: 2.1
-      tp_cap_hole_radius: 3.7
+      tp_hole_stick_r: 2.1
+      tp_hole_cap_r: 3.7
+    x240: # ThinkPad X240 / T440 trackpoint module
+      # Dimensions (mm): 19.0 x 23.0 (5.5 mm center hole)
+      tp_size_x: 19.0
+      tp_size_y: 23.0
+      tp_hole_stick_r: 3.0
+      tp_hole_cap_r: 3.7
+    t430: # ThinkPad T430 trackpoint module
+      # Dimensions (mm): 19.0 x 25.5 (3.7 mm center hole)
+      tp_size_x: 19.0
+      tp_size_y: 25.5
+      tp_hole_stick_r: 2.1
+      tp_hole_cap_r: 3.7
 
   vik_connector:
     horizontal:

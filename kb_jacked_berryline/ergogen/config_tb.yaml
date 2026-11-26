@@ -94,10 +94,14 @@ settings:
     $extends: presets.trackpoint.t460s
     tp_size_xo: 0.5(tp_size_x)
     tp_size_yo: 0.5(tp_size_y)
-    tp_mount_size_xo: 0.5(tp_mount_size_x)
-    tp_mount_size_yo: 0.5(tp_mount_size_y)
     tp_reset_size_x: 3.36
     tp_reset_size_y: 7.975
+  case:
+    case_floor_thickness: 2
+    case_wall_thickness: 2
+    case_wall_size_h: 12
+    pcb_thickness: 1.6
+    cutout_clearance: 0.25
   board:
     # Title block for templates/kb_board.js.
     # Optional keys (defaults match stock kicad8):
@@ -182,12 +186,23 @@ presets:
       # Dimensions (mm): 18.3 x 33 x 3.3
       mcu_size_x: 18.3
       mcu_size_y: 33
+      mcu_size_h: 3.3
       mcu_usb_conn_overhang: 1.1
-    xiao: # XIAO nRF52840
-      # Dimensions (mm): 17.8 x 21 x 5
+    xiao: # XIAO nRF52840 Plus
+      # Dimensions (mm): 17.8 x 21 x 4.46
+      # Heights come from the Seeed STEP model of the XIAO nRF52840.
+      # Total height: lowest pad to the top of the USB-C shell.
       mcu_size_x: 17.8
       mcu_size_y: 21
+      mcu_size_h: 4.46
       mcu_usb_conn_overhang: 1.51
+      # USB-C receptacle: 3.21 mm above the module PCB.
+      mcu_usb_size_h: 3.21
+      # Receptacle centerline: 2.6 mm above the module bottom.
+      mcu_usb_center_h: 2.6
+      # USB-IF maximum plug overmold: 12.35 x 6.5 mm.
+      mcu_usb_plug_size_x: 12.35
+      mcu_usb_plug_size_h: 6.5
 
   display:
     nice_view: # nice!view
@@ -220,6 +235,8 @@ presets:
       # Footprint Dimensions
       power_size_x: 4.55
       power_size_y: 8.8
+      # Alps SSSS811101: 1.4 mm high.
+      power_size_h: 1.4
       power_rotate_up: 90
       power_rotate_down: -90
       power_rotate_right: 0
@@ -230,6 +247,8 @@ presets:
       # Footprint Dimensions
       reset_size_x: 5.5
       reset_size_y: 3.4
+      # Panasonic EVQ-PUC02K: 1.65 mm high.
+      reset_size_h: 1.65
       reset_rotate_up: 0
       reset_rotate_down: 180
       reset_rotate_right: 90
@@ -245,6 +264,8 @@ presets:
       # Footprint: center at (3.45, 1.85)
       bat_size_x: 6.9
       bat_size_y: 10.35
+      # JST S2B-PH-K-S: 4.8 mm above the PCB.
+      bat_size_h: 4.8
     jst_2p_straight: # JST 2P Straight Needle
       # Dimensions (mm): 4.5 ± 0.2 x 4.5 ± 0.1
       # Footprint: center at (3.45, 1.85)
@@ -266,33 +287,20 @@ presets:
       # Dimensions (mm): 12.5 x 23.0 (3.5 mm center hole)
       tp_size_x: 12.5
       tp_size_y: 23.3
-      tp_mount_size_x: 5.5
-      tp_mount_size_y: 5
-      tp_hex_diag_size: 3.5
-      tp_hex_side_size: 6
-      tp_hex_side_size_o: 0.5(tp_hex_side_size)
+      tp_hole_stick_r: 2.1
+      tp_hole_cap_r: 3.7
     x240: # ThinkPad X240 / T440 trackpoint module
       # Dimensions (mm): 19.0 x 23.0 (5.5 mm center hole)
       tp_size_x: 19.0
       tp_size_y: 23.0
-      tp_mount_size_x: 5.5
-      tp_mount_size_y: 5
-      tp_hex_diag_size: 3.5
-      tp_hex_side_size: 6
-      tp_hex_side_size_o: 0.5(tp_hex_side_size)
+      tp_hole_stick_r: 3.0
+      tp_hole_cap_r: 3.7
     t430: # ThinkPad T430 trackpoint module
       # Dimensions (mm): 19.0 x 25.5 (3.7 mm center hole)
       tp_size_x: 19.0
       tp_size_y: 25.5
-      tp_mount_size_x: 5.5
-      tp_mount_size_y: 5
-      tp_hex_diag_size: 3.5
-      tp_hex_side_size: 6
-      tp_hex_side_size_o: 0.5(tp_hex_side_size)
-      tp_hex_size_y: 2(tp_hex_diag_size) + tp_hex_side_size
-      tp_hex_size_yo: 0.5(tp_hex_size_y)
-      tp_stick_hole_radius: 2.1
-      tp_cap_hole_radius: 3.7
+      tp_hole_stick_r: 2.1
+      tp_hole_cap_r: 3.7
 
   vik_connector: # VIK 12-pin FFC connector
     horizontal: # Horizontal
@@ -329,21 +337,24 @@ presets:
   # ----------------- Mounting ----------------- #
   # Mounting hole radii by screw size (mm)
   screw_mount:
+    default:
+      hole_size: 0.1
+      hole_standoff_h: 4
     m2:
-      hole_size: 0.1
-      hole_radius_screw: 1
-      hole_radius_standoff: 1.5
-      hole_radius_mount: 2.1
+      $extends: presets.screw_mount.default
+      hole_screw_r: 1
+      hole_standoff_r: 1.5
+      hole_mount_r: 2.1
     m2_5:
-      hole_size: 0.1
-      hole_radius_screw: 1.25
-      hole_radius_standoff: 1.75
-      hole_radius_mount: 2.35
+      $extends: presets.screw_mount.default
+      hole_screw_r: 1.25
+      hole_standoff_r: 1.75
+      hole_mount_r: 2.35
     m3:
-      hole_size: 0.1
-      hole_radius_screw: 1.5
-      hole_radius_standoff: 2
-      hole_radius_mount: 2.6
+      $extends: presets.screw_mount.default
+      hole_screw_r: 1.5
+      hole_standoff_r: 2
+      hole_mount_r: 2.6
 
   # ------------------ Layout ------------------ #
   layout:
@@ -385,6 +396,41 @@ templates:
     anchor:
       shift: [PART_shift_x, PART_shift_y]
       rotate: PART_rotate
+
+  # Wall cutout anchor. It sits on a part and moves out through the wall.
+  # - PART: part point to start from
+  # - SHIFT_X, SHIFT_Y: shift in the part frame, in mm
+  cutout_point:
+    $params: [PART, SHIFT_X, SHIFT_Y]
+    key:
+      tags: cutout
+      width: 0
+      height: 0
+    anchor:
+      ref: PART
+      shift: [SHIFT_X, SHIFT_Y]
+
+  # Wall cutout outline. Use it for the inner and the outer outline.
+  # - WHAT: custom outline with the clearance shape
+  # - WHERE: point to place the outline on
+  # - EXPAND: clearance added around the shape, in mm
+  cutout_outline:
+    $params: [WHAT, WHERE, EXPAND]
+    cutout:
+      what: WHAT
+      where: WHERE
+      expand: EXPAND
+
+  # Wall cutout case part. It cuts one outline out of a wall.
+  # - OUTLINE: outline to extrude
+  # - EXTRUDE: cutout height, in mm
+  # - SHIFT_Z: bottom of the cutout, from the bottom of the case
+  cutout_part:
+    $params: [OUTLINE, EXTRUDE, SHIFT_Z]
+    name: OUTLINE
+    extrude: EXTRUDE
+    shift: [0, 0, SHIFT_Z]
+    operation: subtract
 
   # Key Switch Diode Footprint:
   # - SIDE: F or B
@@ -435,11 +481,35 @@ units:
     - settings.reset
     - settings.battery_connector
     - settings.screw_mount
+    - settings.case
     - settings.vik_connector
     # - settings.ffc_connector
     # - settings.trackpoint
     - settings.scrollwheel
   $default_autobind: 0
+
+  # ---------------- Case Stack ---------------- #
+  # Z positions from the bottom of the case.
+  pcb_bottom_z: case_floor_thickness + hole_standoff_h
+  pcb_top_z: pcb_bottom_z + pcb_thickness
+  # USB plug window. The plug is centered on the receptacle.
+  usb_bottom_z: pcb_top_z + mcu_usb_center_h - 0.5(mcu_usb_plug_size_h)
+  usb_top_z: usb_bottom_z + mcu_usb_plug_size_h
+  # Walls that the cutouts must cross. Power and reset cross the case
+  # wall only. The USB cutout also crosses the cover wall.
+  wall_stack_thickness: case_wall_thickness
+  # Cutout reach: distance from the panel edge to the unshifted cutout.
+  # Measure it in outlines/_mcu_cutout_inner.dxf after a debug build.
+  mcu_cutout_reach: 2.23
+  # The power cutout already passes the wall. It needs no shift.
+  power_cutout_reach: case_wall_thickness + cutout_clearance
+  reset_cutout_reach: 1.25
+  mcu_cutout_shift: wall_stack_thickness + cutout_clearance - mcu_cutout_reach
+  power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
+  reset_cutout_shift: case_wall_thickness + cutout_clearance - reset_cutout_reach
+  mcu_cutout_expand: 0.5(mcu_usb_plug_size_x - 9)
+  power_cutout_expand: cutout_clearance
+  reset_cutout_expand: cutout_clearance
 
   # ----------- Key Switch Positions ----------- #
   key_rotate: 180
@@ -626,6 +696,17 @@ points.zones:
     anchor:
       ref: matrix_c1_r1
 
+  # Cutout anchors. They use templates.cutout_point.
+  mcu_cutout_out:
+    $extends: templates.cutout_point
+    $args: [mcu, 0, mcu_cutout_shift]
+  power_cutout_out:
+    $extends: templates.cutout_point
+    $args: [power, power_cutout_shift, 0]
+  reset_cutout_out:
+    $extends: templates.cutout_point
+    $args: [reset, 0, reset_cutout_shift]
+
   bat:
     $extends: templates.part
     $args: [bat]
@@ -681,12 +762,13 @@ outlines:
       size: [key_switch_cutout_x, key_switch_cutout_y]
       where: key
 
+  _hotswap:
+    - what: choc_hotswap_socket
+      where: key
+
   # ------------- Board Components ------------- #
   _mcu:
     - what: mcu_xiao
-      where: mcu
-  _mcu_cutout:
-    - what: mcu_xiao_usb
       where: mcu
 
   _oled:
@@ -696,38 +778,13 @@ outlines:
     - what: display_nice_view_screen
       where: oled
 
-  _mcu_cluster:
-    - what: outline
-      name: _mcu
-      operation: stack
-    - what: outline
-      name: _oled
-      operation: stack
-
   _power:
     - what: power_smd_side
-      where: power
-  _power_cutout:
-    - what: power_smd_side_switch
       where: power
 
   _reset:
     - what: reset_smd_side
       where: reset
-  _reset_cutout:
-    - what: reset_smd_side_button
-      where: reset
-
-  _wall_cutouts:
-    - what: outline
-      name: _mcu_cutout
-      operation: stack
-    - what: outline
-      name: _power_cutout
-      operation: stack
-    - what: outline
-      name: _reset_cutout
-      operation: stack
 
   _jst:
     - what: jstph
@@ -738,19 +795,62 @@ outlines:
       where: vik
       model: hm
 
+  # --------------- Wall Cutouts --------------- #
+  # Each cutout has two outlines: inner and outer. The outer one sits on
+  # a shifted point and reaches through the wall. Cases cut both.
+  # Do not union them in 2D. A 2D union can break the case export.
+  _mcu_cutout_inner:
+    $extends: templates.cutout_outline
+    $args: [mcu_xiao_usb, mcu, mcu_cutout_expand]
+  _mcu_cutout_outer:
+    $extends: templates.cutout_outline
+    $args: [mcu_xiao_usb, mcu_cutout_out, mcu_cutout_expand]
+  _power_cutout_inner:
+    $extends: templates.cutout_outline
+    $args: [power_smd_side_switch, power, power_cutout_expand]
+  _power_cutout_outer:
+    $extends: templates.cutout_outline
+    $args: [power_smd_side_switch, power_cutout_out, power_cutout_expand]
+  _reset_cutout_inner:
+    $extends: templates.cutout_outline
+    $args: [reset_smd_side_button, reset, reset_cutout_expand]
+  _reset_cutout_outer:
+    $extends: templates.cutout_outline
+    $args: [reset_smd_side_button, reset_cutout_out, reset_cutout_expand]
+
+  _wall_cutouts:
+    - what: outline
+      name: _mcu_cutout_inner
+      operation: stack
+    - what: outline
+      name: _mcu_cutout_outer
+      operation: stack
+    - what: outline
+      name: _power_cutout_inner
+      operation: stack
+    - what: outline
+      name: _power_cutout_outer
+      operation: stack
+    - what: outline
+      name: _reset_cutout_inner
+      operation: stack
+    - what: outline
+      name: _reset_cutout_outer
+      operation: stack
+
   # -------------- Mounting Holes -------------- #
   _holes_screw:
     - what: circle
       where: hole
-      radius: hole_radius_screw
+      radius: hole_screw_r
   _holes_standoff:
     - what: circle
       where: hole
-      radius: hole_radius_standoff
+      radius: hole_standoff_r
   _holes_mount:
     - what: circle
       where: hole
-      radius: hole_radius_mount
+      radius: hole_mount_r
     - operation: stack
       name: _holes_screw
 
@@ -767,14 +867,14 @@ outlines:
     - name: _raw
       fillet: 1.5
 
-  panel_xl:
+  case_perimeter:
     - name: panel
-      expand: 0.5(key_pad)
+      expand: case_wall_thickness
       joints: round
       fillet: 1.5
 
-  panel_dp:
-    - name: panel_xl
+  perimeter_preview:
+    - name: case_perimeter
     - operation: stack
       name: panel
 
@@ -785,7 +885,8 @@ outlines:
     - operation: stack
       name: _keycaps
   _components:
-    - ^_mcu_cluster
+    - ^_mcu
+    - ^_oled
     - ^_power
     - ^_jst
     - ^_reset
@@ -827,7 +928,7 @@ outlines:
     - operation: subtract
       name: _oled_screen
 
-  plate_opening:
+  switchplate_cutout:
     - _power
     - _reset
 
@@ -1228,41 +1329,75 @@ pcbs:
 #                     CASES                      #
 # ---------------------------------------------- #
 cases:
-  switchplate:
+  switch_plate:
     - name: switchplate
       extrude: 1
-  bottom:
+  bottom_plate:
     - name: panel
       extrude: 1
     - name: _holes_standoff
       extrude: 1
       operation: subtract
-  bottom_xl:
-    - name: panel_xl
-      extrude: 1
+  _case_floor:
+    - name: case_perimeter
+      extrude: case_floor_thickness
     - name: _holes_standoff
-      extrude: 1
+      extrude: case_floor_thickness
       operation: subtract
-  _outerWall:
-    - name: panel_xl
-      extrude: 4
-  _innerWall:
+    - name: _jst
+      extrude: bat_size_h
+      shift: [0, 0, pcb_bottom_z - bat_size_h]
+      operation: subtract
+  _standoffs:
+    - name: _holes_standoff
+      extrude: hole_standoff_h
+      shift: [0, 0, case_floor_thickness]
+    - name: _holes_screw
+      extrude: hole_standoff_h
+      shift: [0, 0, case_floor_thickness]
+      operation: subtract
+  _inner_wall_case:
     - name: panel
-      extrude: 4
-  wall:
+      extrude: case_wall_size_h
+      shift: [0, 0, case_floor_thickness]
+  _outer_wall_case:
+    - name: case_perimeter
+      extrude: case_wall_size_h
+      shift: [0, 0, case_floor_thickness]
+  _case_wall:
+    outer:
+      what: case
+      name: _outer_wall_case
+      operation: add
+    inner:
+      what: case
+      name: _inner_wall_case
+      operation: subtract
+    power_inner:
+      $extends: templates.cutout_part
+      $args: [_power_cutout_inner, power_size_h, pcb_bottom_z - power_size_h]
+    power_outer:
+      $extends: templates.cutout_part
+      $args: [_power_cutout_outer, power_size_h, pcb_bottom_z - power_size_h]
+    reset_inner:
+      $extends: templates.cutout_part
+      $args: [_reset_cutout_inner, reset_size_h, pcb_bottom_z - reset_size_h]
+    reset_outer:
+      $extends: templates.cutout_part
+      $args: [_reset_cutout_outer, reset_size_h, pcb_bottom_z - reset_size_h]
+    mcu_inner:
+      $extends: templates.cutout_part
+      $args: [_mcu_cutout_inner, case_wall_size_h, usb_bottom_z]
+    mcu_outer:
+      $extends: templates.cutout_part
+      $args: [_mcu_cutout_outer, case_wall_size_h, usb_bottom_z]
+
+  bottom_case:
     - what: case
-      name: _outerWall
+      name: _case_floor
+    - what: case
+      name: _standoffs
       operation: add
     - what: case
-      name: _innerWall
-      operation: subtract
-    - name: _wall_cutouts
-      extrude: 4
-      operation: subtract
-  case:
-    - what: case
-      name: bottom_xl
-      operation: add
-    - what: case
-      name: wall
+      name: _case_wall
       operation: add
