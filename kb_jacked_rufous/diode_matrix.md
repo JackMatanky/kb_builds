@@ -4,6 +4,17 @@ This guide describes how the 31 switches connect to the XIAO nRF52840 Plus. It a
 
 The guide is the single reference for the matrix. The netlist is in `ergogen/config.yaml`. The firmware files are in `zmk/`. The figures are in `assets/`.
 
+## Quick Reference for Agents and Users
+
+- **What is a rotated semi-charlieplex?** Each key connects a drive pin (`P1`–`P7`) to a row rail (`R1`–`R6`). Each rail returns to a sense pin through a **charlie diode**. This keeps row traces straight (no hop keys) while using 7 matrix pins plus 1 wake pin (`INT`).
+- **Circuit per key:** `Pa (drive pin) -> switch -> key diode (anode on Pa, cathode on Rn) -> Rn (sense node) -> charlie diode -> sense pin`.
+- **ZMK mapping:** ZMK treats `P1`–`P7` as `row` (driven) and `R1`–`R6`'s sense pins as `col` (receiving), with `diode-direction = "row2col"`.
+- **Agent rules when editing `ergogen/config.yaml` or `zmk/`:**
+  1. Never pair a drive pin `Pa` with the sense node `Rn` that returns to `Pa` (diagonal slots are invalid).
+  2. `P4` is drive-only and has no sense node.
+  3. Keep `key_diode` polarity `Pa -> Rn` (`row2col`).
+  4. Use the Sense Nodes table in Section 2.2 to translate `Rn` to its sense pin before computing `RC(row, col)`.
+
 ## 1. Summary
 
 The board uses a rotated semi-charlieplex matrix.
@@ -204,7 +215,7 @@ All 7 drive pins keep an MCU pad. P4 has no node, but pad D6 still carries it.
 
 The `diode_array` zone in `ergogen/config.yaml` uses a rows-by-columns declaration.
 
-- Rows are the sense nodes: `r1` maps R1 with mirror R4, `r2` maps R2 with mirror R5, `r3` maps R3 with mirror R6.
+- Rows are the sense nodes. `r1` maps R1 with mirror R4. `r2` maps R2 with mirror R5. `r3` maps R3 with mirror R6.
 - Columns are `cp` (charlie diode) and `int` (interrupt diode).
 - Point names are `diode_array_cp_r1` to `diode_array_cp_r3` and `diode_array_int_r1` to `diode_array_int_r3`. Mirrored points get a `mirror_` prefix.
 - The `int` column sits outside `cp`. Its shift `[0, -2.6]` sits on `r1`, and `r2` and `r3` inherit it.
@@ -313,7 +324,7 @@ This section records uncertain facts. The sentences are not in strict STE, becau
 
 ### 6.1 Verified
 
-- **Netlist.** An audit found 31 unique (drive, node) pairs, 43 diodes, and no diagonal pairs. This audit ran before the names changed to P1 to P7 and R1 to R6. After the rename and the array reorder, a hand check of all 31 keys against the overlay `RC()` map found no change in the connections.
+- **Netlist.** An audit found 31 unique (drive, node) pairs, 43 diodes, and no diagonal pairs. This audit ran before the names changed to P1 to P7 and R1 to R6. After the rename and the array reorder, a hand check compared all 31 keys against the overlay `RC()` map. The connections did not change.
 - **Driver behavior.** The source file `kscan_gpio_charlieplex.c` (ZMK main) shows these facts. All pins are inputs. One pin is driven HIGH. Nothing is driven LOW. The inputs read with pull-downs. With INT set, the idle state is all pins HIGH with a level interrupt on INT.
 - **Overlay properties.** `gpios`, `interrupt-gpios`, `wakeup-source`, and the GPIO flags in the overlay match ZMK main.
 
