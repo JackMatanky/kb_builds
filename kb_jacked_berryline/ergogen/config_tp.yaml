@@ -432,6 +432,28 @@ templates:
     shift: [0, 0, SHIFT_Z]
     operation: subtract
 
+  # Tray floor with mounting holes. Add component clearances at each use.
+  case_floor:
+    floor:
+      name: case_perimeter
+      extrude: case_floor_thickness
+    mounting_holes:
+      name: _holes_standoff
+      extrude: case_floor_thickness
+      operation: subtract
+
+  # Standoffs above the tray floor with screw holes.
+  case_standoffs:
+    posts:
+      name: _holes_standoff
+      extrude: hole_standoff_h
+      shift: [0, 0, case_floor_thickness]
+    screw_holes:
+      name: _holes_screw
+      extrude: hole_standoff_h
+      shift: [0, 0, case_floor_thickness]
+      operation: subtract
+
   # Key Switch Diode Footprint:
   # - SIDE: F or B
   # - SIGN: 1 or -1 for X shift
@@ -1459,23 +1481,14 @@ cases:
       extrude: 1
       operation: subtract
   _case_floor:
-    - name: case_perimeter
-      extrude: case_floor_thickness
-    - name: _holes_standoff
-      extrude: case_floor_thickness
-      operation: subtract
-    - name: _jst
+    $extends: templates.case_floor
+    battery_clearance:
+      name: _jst
       extrude: bat_size_h
       shift: [0, 0, pcb_bottom_z - bat_size_h]
       operation: subtract
   _standoffs:
-    - name: _holes_standoff
-      extrude: hole_standoff_h
-      shift: [0, 0, case_floor_thickness]
-    - name: _holes_screw
-      extrude: hole_standoff_h
-      shift: [0, 0, case_floor_thickness]
-      operation: subtract
+    $extends: templates.case_standoffs
   _inner_wall_case:
     - name: panel
       extrude: case_wall_size_h
