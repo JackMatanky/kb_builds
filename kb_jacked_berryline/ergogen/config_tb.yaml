@@ -766,7 +766,7 @@ points.zones:
 #                    OUTLINES                    #
 # ---------------------------------------------- #
 outlines:
-  # ------------ Full Board Outline ------------ #
+  # --------------- Key Geometry --------------- #
   _raw:
     - what: rectangle
       bound: true
@@ -787,6 +787,12 @@ outlines:
   _hotswap:
     - what: choc_hotswap_socket
       where: key
+
+  _raw_keys:
+    # Pure key outline with nice!nano MCU
+    - name: _raw
+    - operation: stack
+      name: _keycaps
 
   # ------------- Board Components ------------- #
   _mcu:
@@ -826,6 +832,18 @@ outlines:
       adjust:
         rotate: diode_matrix_rotate
         shift: [diode_shift_x, diode_shift_y]
+
+  # Face outline groups, one per PCB side.
+  _components_f:
+    - ^_mcu
+    - ^_oled
+    - ^_vik
+  _components_b:
+    - ^_power
+    - ^_jst
+    - ^_reset
+    - ^_diodes
+    - ^_hotswap
 
   # --------------- Wall Cutouts --------------- #
   # Each cutout has two outlines: inner and outer. The outer one sits on
@@ -886,6 +904,11 @@ outlines:
     - operation: stack
       name: _holes_screw
 
+  _mount_holes:
+    - ^_holes_mount
+    # - operation: stack
+    #   name: _tp_stick_hole
+
   # ----------------- Battery ------------------ #
   _bat_rect:
     - what: rectangle
@@ -895,42 +918,25 @@ outlines:
         shift: [bat_rect_shift_x, bat_rect_shift_y]
         rotate: bat_rect_rotate
 
+  # ------------------- Panel ------------------- #
   panel:
     - name: _raw
       fillet: 1.5
 
+  # ------------- Case Perimeters -------------- #
   case_perimeter:
     - name: panel
       expand: case_wall_thickness
       joints: round
       fillet: 1.5
 
+  # ------------ Perimeter Preview ------------- #
   perimeter_preview:
     - name: case_perimeter
     - operation: stack
       name: panel
 
-  # --------------- DXF PREVIEWS --------------- #
-  # Pure key outline with nice!nano MCU
-  _raw_keys:
-    - name: _raw
-    - operation: stack
-      name: _keycaps
-  _components_f:
-    - ^_mcu
-    - ^_oled
-    - ^_vik
-  _components_b:
-    - ^_power
-    - ^_jst
-    - ^_reset
-    - ^_diodes
-    - ^_hotswap
-  _mount_holes:
-    - ^_holes_mount
-    # - operation: stack
-    #   name: _tp_stick_hole
-
+  # ------------- PCB Face Previews ------------ #
   # Face previews reuse the existing component outlines. Each face shows the
   # parts whose geometry belongs to that PCB side.
   _preview_base:

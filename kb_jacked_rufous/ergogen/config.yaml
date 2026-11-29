@@ -1038,7 +1038,7 @@ points.zones:
 #                    OUTLINES                    #
 # ---------------------------------------------- #
 outlines:
-  # ------------ Full Board Outline ------------ #
+  # --------------- Key Geometry --------------- #
   _raw:
     - what: rectangle
       bound: true
@@ -1061,6 +1061,12 @@ outlines:
   _hotswap:
     - what: choc_hotswap_socket
       where: key
+
+  _raw_keys:
+    # Pure key outline with nice!nano MCU
+    - name: _raw
+    - operation: stack
+      name: _keycaps
 
   # ------------- Board Components ------------- #
   _mcu:
@@ -1123,6 +1129,22 @@ outlines:
       where: trackpoint_ffc
       side: B
 
+  # Face outline groups, one per PCB side.
+  _components_f:
+    - ^_mcu
+    - ^_oled
+    - ^_trackpoint
+    - ^_trackpoint_reset
+    - ^_scrollwheel
+  _components_b:
+    - ^_power
+    - ^_jst
+    - ^_reset
+    - ^_diodes
+    - ^_hotswap
+    - ^_trackpoint
+    - ^_trackpoint_ffc
+
   # --------------- Wall Cutouts --------------- #
   # Each cutout has two outlines: inner and outer. The outer one sits on
   # a shifted point and reaches through the wall. Cases cut both.
@@ -1182,6 +1204,10 @@ outlines:
     - operation: stack
       name: _holes_screw
 
+  _mount_holes:
+    - ^_holes_mount
+    - ^_tp_stick_hole
+
   # ----------------- Battery ------------------ #
   _bat_rect:
     - what: rectangle
@@ -1191,7 +1217,8 @@ outlines:
         shift: [bat_rect_shift_x, bat_rect_shift_y]
         rotate: bat_rect_rotate
 
-  # -------------- Unibody Bridge -------------- #
+  # -------------- Case Clearances ------------- #
+  # Unibody bridge between the halves.
   _center_rect:
     - what: polygon
       points:
@@ -1216,6 +1243,7 @@ outlines:
             - ref: arc_corner_left
               shift: [0, -4(key_size_y)]
 
+  # ------------------- Panel ------------------- #
   _panel:
     - name: _center_rect
       fillet: 3 # Round the inner corner where the glue meets the top keys
@@ -1227,6 +1255,7 @@ outlines:
     - name: _panel
       fillet: 1.5
 
+  # ------------- Case Perimeters -------------- #
   case_perimeter:
     - name: panel
       expand: case_wall_thickness
@@ -1243,6 +1272,7 @@ outlines:
     - name: _cover_perimeter
       fillet: 0.625
 
+  # ------------ Perimeter Preview ------------- #
   perimeter_preview:
     - name: cover_perimeter
     - operation: stack
@@ -1250,33 +1280,9 @@ outlines:
     - operation: stack
       name: panel
 
-  # --------------- DXF PREVIEWS --------------- #
-  # Pure key outline with nice!nano MCU
-  _raw_keys:
-    - name: _raw
-    - operation: stack
-      name: _keycaps
-  _components_f:
-    - ^_mcu
-    - ^_oled
-    - ^_trackpoint
-    - ^_trackpoint_reset
-    - ^_scrollwheel
-  _components_b:
-    - ^_power
-    - ^_jst
-    - ^_reset
-    - ^_diodes
-    - ^_hotswap
-    - ^_trackpoint
-    - ^_trackpoint_ffc
-
-  _mount_holes:
-    - ^_holes_mount
-    - ^_tp_stick_hole
-
-  # Face previews reuse the existing component outlines. Each face adds the
-  # parts whose geometry depends on the PCB side.
+  # ------------- PCB Face Previews ------------ #
+  # Face previews reuse the existing component outlines. Each face shows the
+  # parts whose geometry belongs to that PCB side.
   _preview_base:
     - panel
     - ^_mount_holes
