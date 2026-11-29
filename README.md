@@ -32,7 +32,7 @@ bare file name, or with `ceoloide/<name>`. No git submodules are needed.
 
 ## PCB face previews
 
-Rufous and both Berryline configs export `pcb_front.svg` and `pcb_back.svg`.
+Rufous and both Berryline configs export `preview_front.svg` and `preview_back.svg`.
 These files show component positions on each face in the same board coordinates.
 The back preview does not flip the board. Reversible footprints can appear on both
 faces. These previews do not show traces or silkscreen.

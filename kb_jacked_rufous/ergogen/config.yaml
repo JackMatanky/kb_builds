@@ -1061,10 +1061,6 @@ outlines:
   _hotswap:
     - what: choc_hotswap_socket
       where: key
-  _hotswap_front:
-    - what: choc_hotswap_socket
-      where: key
-      adjust.rotate: key_rotate + 180
 
   # ------------- Board Components ------------- #
   _mcu:
@@ -1097,6 +1093,16 @@ outlines:
 
   _diodes:
     - what: diode_tht_sod123
+      where: key
+      operation: stack
+      adjust:
+        rotate: diode_matrix_rotate
+        shift: [diode_shift_x, diode_shift_y]
+    - what: diode_tht_sod123
+      where: scrollwheel
+      operation: stack
+      adjust.shift: [sw_diode_shift_x, sw_diode_shift_y]
+    - what: diode_tht_sod123
       where: diode_array
 
   # ---------------- Trackpoint ---------------- #
@@ -1112,9 +1118,9 @@ outlines:
   _trackpoint_reset:
     - what: tp_reset
       where: trackpoint_reset
+  _trackpoint_ffc:
     - what: conn_ffc_molex_12p
       where: trackpoint_ffc
-      operation: stack
       side: B
 
   # --------------- Wall Cutouts --------------- #
@@ -1250,77 +1256,57 @@ outlines:
     - name: _raw
     - operation: stack
       name: _keycaps
-  _components:
+  _components_f:
     - ^_mcu
     - ^_oled
-    - ^_power
-    - ^_jst
-    - ^_reset
     - ^_trackpoint
     - ^_trackpoint_reset
     - ^_scrollwheel
+  _components_b:
+    - ^_power
+    - ^_jst
+    - ^_reset
     - ^_diodes
+    - ^_hotswap
+    - ^_trackpoint
+    - ^_trackpoint_ffc
+
   _mount_holes:
     - ^_holes_mount
     - ^_tp_stick_hole
 
-  # Key diodes mirror the X shift on the back face.
-  _diodes_front:
-    - what: diode_tht_sod123
-      where: key
-      operation: stack
-      adjust:
-        rotate: diode_matrix_rotate
-        shift: [diode_shift_x, diode_shift_y]
-
-  _diodes_back:
-    - what: diode_tht_sod123
-      where: key
-      operation: stack
-      adjust:
-        rotate: diode_matrix_rotate
-        shift: [-1 * diode_shift_x, diode_shift_y]
-    - what: diode_tht_sod123
-      where: scrollwheel
-      operation: stack
-      adjust.shift: [sw_diode_shift_x, sw_diode_shift_y]
-
   # Face previews reuse the existing component outlines. Each face adds the
   # parts whose geometry depends on the PCB side.
-  _pcb_preview_base:
+  _preview_base:
     - panel
-    - ^_holes_screw
+    - ^_mount_holes
     - ^_tp_stick_hole
     - ^_switches
-    - ^_components
     - ^_oled_screen
 
-  pcb_front:
-    - ^_pcb_preview_base
-    - ^_hotswap_front
-    - ^_diodes_front
+  preview_back:
+    - ^_preview_base
+    - ^_components_b
 
-  pcb_back:
-    - ^_pcb_preview_base
-    - ^_hotswap
-    - ^_diodes_back
+  preview_front:
+    - ^_preview_base
+    - ^_components_f
+    - ^_keycaps
 
-  demo_switches:
-    - panel
-    - ^_switches
-    - ^_components
-    - ^_holes_screw
-  demo_keycaps:
-    - panel
-    - ^_keycaps
-    - ^_components
-    - ^_mount_holes
-  demo_key_switch:
-    - panel
-    - ^_switches
-    - ^_keycaps
-    - ^_components
-    - ^_mount_holes
+  # demo_switches:
+  #   - panel
+  #   - ^_switches
+  #   - ^_components
+  #   - ^_holes_screw
+  # demo_keycaps:
+  #   - panel
+  #   - ^_keycaps
+  #   - ^_components
+  #   - ^_mount_holes
+  # demo_key_switch:
+  #   - panel
+  #   - ^_components
+  #   - ^_mount_holes
   demo_debug:
     - panel
     - ^_switches
