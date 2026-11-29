@@ -652,7 +652,7 @@ units:
 
   # --------------- Scrollwheel ---------------- #
   sw_shift_x: 0
-  sw_shift_y: 1.1(key_size_y)
+  sw_shift_y: 1.2(key_size_y)
   sw_rotate: 0
   sw_diode_shift_x: -5.925
   sw_diode_shift_y: key_size_yo - 0.5
@@ -2008,6 +2008,32 @@ pcbs:
               "f(10.0, -28.7)(8.875, -28.8)",
             ]
 
+      # P5 from the left thumb to D35.
+      key_fnet_src_thumb_out_p5_route:
+        $extends: templates.from_net_route
+        where: /^thumb_out/
+        params:
+          routes:
+            # Escape S27 to the back, then return on the front.
+            - "b(3.275, 5.95)(4.925, 7.875)v"
+            # Around the thumb switches.
+            - "f(4.925, 7.875)(8.75, 8.5)"
+            - "f(8.75, 8.5)(19.75, 11.0)"
+            - "f(19.75, 11.0)(21.75, 9.5)"
+            - "f(21.75, 9.5)(23.75, 1.0)"
+            - "f(23.75, 1.0)(28.25, 2.0)"
+            # Join the mirrored P2 path.
+            - "f(28.25, 2.0)(33.871, -1.652)"
+            # Long run beside P6 toward the scrollwheel.
+            - "f(33.871, -1.652)(47.542, -19.166)"
+            - "f(47.542, -19.166)(52.114, -23.933)"
+            # Run below the scrollwheel slot.
+            - "f(52.114, -23.933)(62.477, -30.922)"
+            - "f(62.477, -30.922)(65.849, -33.075)"
+            # Turn up to D35 on B.Cu.
+            - "f(65.849, -33.075)(69.362, -35.445)v"
+            - "b(69.362, -35.445)(63.365, -44.336)"
+
       # ---------------- Diodes ---------------- #
       key_diode:
         $extends: templates.key_diode
@@ -2090,7 +2116,12 @@ pcbs:
           - ref: ref_bottom_center
         params:
           # Runs 0.35 higher to clear the scrollwheel diode pads. 27.2 = 2(11 + 2.6)
-          route: "b(-14.25, -5.9)(14.25, -5.9)"
+          routes:
+            [
+              "b(-14.25, -5.9)(-13.25, -5.9)v",
+              "f(-13.25, -5.9)(13.25, -5.9)v",
+              "b(13.25, -5.9)(14.25, -5.9)",
+            ]
       # Ends at the old INT trace. The MCU is front-only, so
       # route INT to pad 8 by hand.
       diode_arr_int_mcu_route:
@@ -2100,7 +2131,7 @@ pcbs:
           - ref: ref_bottom_center
         params:
           net: "{{INT}}"
-          route: "b(6.75, -5.9)(6.75, -9.6)v(8.5, -9.6)"
+          route: "f(6.75, -5.9)(6.75, -9.6)(8.5, -9.6)"
 
       # ------------ M2 Screw Holes ------------ #
       holes_mount:
