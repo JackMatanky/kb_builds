@@ -1061,6 +1061,10 @@ outlines:
   _hotswap:
     - what: choc_hotswap_socket
       where: key
+  _hotswap_front:
+    - what: choc_hotswap_socket
+      where: key
+      adjust.rotate: key_rotate + 180
 
   # ------------- Board Components ------------- #
   _mcu:
@@ -1091,9 +1095,8 @@ outlines:
     - what: scrollwheel
       where: scrollwheel
 
-  _diode_array:
-    - what: rectangle
-      size: [diode_size_x, diode_size_y]
+  _diodes:
+    - what: diode_tht_sod123
       where: diode_array
 
   # ---------------- Trackpoint ---------------- #
@@ -1256,44 +1259,31 @@ outlines:
     - ^_trackpoint
     - ^_trackpoint_reset
     - ^_scrollwheel
-    - ^_diode_array
+    - ^_diodes
   _mount_holes:
     - ^_holes_mount
     - ^_tp_stick_hole
 
-  _pcb_key_back:
-    - what: choc_hotswap_socket
+  # Key diodes mirror the X shift on the back face.
+  _diodes_front:
+    - what: diode_tht_sod123
       where: key
       operation: stack
-      adjust.rotate: key_rotate
+      adjust:
+        rotate: diode_matrix_rotate
+        shift: [diode_shift_x, diode_shift_y]
+
+  _diodes_back:
     - what: diode_tht_sod123
       where: key
       operation: stack
       adjust:
         rotate: diode_matrix_rotate
         shift: [-1 * diode_shift_x, diode_shift_y]
-
-  _pcb_diodes_back:
     - what: diode_tht_sod123
       where: scrollwheel
       operation: stack
       adjust.shift: [sw_diode_shift_x, sw_diode_shift_y]
-    - what: diode_tht_sod123
-      where: /^diode_array_cp/
-      operation: stack
-      adjust.rotate: 180
-    - what: diode_tht_sod123
-      where: /mirror_diode_array_cp/
-      operation: stack
-      adjust.rotate: 0
-    - what: diode_tht_sod123
-      where: /^diode_array_int/
-      operation: stack
-      adjust.rotate: 0
-    - what: diode_tht_sod123
-      where: /mirror_diode_array_int/
-      operation: stack
-      adjust.rotate: 180
 
   # Face previews reuse the existing component outlines. Each face adds the
   # parts whose geometry depends on the PCB side.
@@ -1307,21 +1297,13 @@ outlines:
 
   pcb_front:
     - ^_pcb_preview_base
-    - what: choc_hotswap_socket
-      where: key
-      operation: stack
-      adjust.rotate: key_rotate + 180
-    - what: diode_tht_sod123
-      where: key
-      operation: stack
-      adjust:
-        rotate: diode_matrix_rotate
-        shift: [diode_shift_x, diode_shift_y]
+    - ^_hotswap_front
+    - ^_diodes_front
 
   pcb_back:
     - ^_pcb_preview_base
-    - ^_pcb_key_back
-    - ^_pcb_diodes_back
+    - ^_hotswap
+    - ^_diodes_back
 
   demo_switches:
     - panel

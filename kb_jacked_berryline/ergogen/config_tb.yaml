@@ -787,6 +787,10 @@ outlines:
   _hotswap:
     - what: choc_hotswap_socket
       where: key
+  _hotswap_front:
+    - what: choc_hotswap_socket
+      where: key
+      adjust.rotate: key_rotate + 180
 
   # ------------- Board Components ------------- #
   _mcu:
@@ -920,6 +924,23 @@ outlines:
     # - operation: stack
     #   name: _tp_stick_hole
 
+  # Key diodes mirror the X shift on the back face.
+  _diodes_front:
+    - what: diode_tht_sod123
+      where: key
+      operation: stack
+      adjust:
+        rotate: diode_matrix_rotate
+        shift: [diode_shift_x, diode_shift_y]
+
+  _diodes_back:
+    - what: diode_tht_sod123
+      where: key
+      operation: stack
+      adjust:
+        rotate: diode_matrix_rotate
+        shift: [-1 * diode_shift_x, diode_shift_y]
+
   # Face previews reuse the existing component outlines. Each face adds the
   # parts whose geometry depends on the PCB side.
   _pcb_preview_base:
@@ -931,29 +952,13 @@ outlines:
 
   pcb_front:
     - ^_pcb_preview_base
-    - what: choc_hotswap_socket
-      where: key
-      operation: stack
-      adjust.rotate: key_rotate + 180
-    - what: diode_tht_sod123
-      where: key
-      operation: stack
-      adjust:
-        rotate: diode_matrix_rotate
-        shift: [diode_shift_x, diode_shift_y]
+    - ^_hotswap_front
+    - ^_diodes_front
 
   pcb_back:
     - ^_pcb_preview_base
-    - what: choc_hotswap_socket
-      where: key
-      operation: stack
-      adjust.rotate: key_rotate
-    - what: diode_tht_sod123
-      where: key
-      operation: stack
-      adjust:
-        rotate: diode_matrix_rotate
-        shift: [-1 * diode_shift_x, diode_shift_y]
+    - ^_hotswap
+    - ^_diodes_back
 
   demo_switches:
     - panel
