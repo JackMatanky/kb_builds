@@ -71,8 +71,8 @@ settings:
   battery_connector:
     $extends: presets.battery_connector.jst_2p_curved
     # $extends: presets.battery_connector.jst_2p_straight
-    bat_size_xo: 0.5(bat_size_x)
-    bat_size_yo: 0.5(bat_size_y)
+    bat_conn_size_xo: 0.5(bat_conn_size_x)
+    bat_conn_size_yo: 0.5(bat_conn_size_y)
   screw_mount:
     $extends: presets.screw_mount.m2
     # $extends: presets.screw_mount.m2_5
@@ -262,19 +262,19 @@ presets:
     jst_2p_curved: # JST 2P Curved Needle
       # Dimensions (mm): 4.5 ± 0.2 x 6.1 ± 0.1
       # Footprint: center at (3.45, 1.85)
-      bat_size_x: 6.9
-      bat_size_y: 10.35
+      bat_conn_size_x: 6.9
+      bat_conn_size_y: 10.35
       # JST S2B-PH-K-S: 4.8 mm above the PCB.
-      bat_size_h: 4.8
+      bat_conn_size_h: 4.8
     jst_2p_straight: # JST 2P Straight Needle
       # Dimensions (mm): 4.5 ± 0.2 x 4.5 ± 0.1
       # Footprint: center at (3.45, 1.85)
-      bat_size_x: 6.9
-      bat_size_y: 8.75
+      bat_conn_size_x: 6.9
+      bat_conn_size_y: 8.75
     molex_2p: # Molex PicoBlade 2P
       # Dimensions (mm): 4.5 ± 0.1 x 3.5 ± 0.1
-      bat_size_x: 6.5
-      bat_size_y: 7.25
+      bat_conn_size_x: 6.5
+      bat_conn_size_y: 7.25
 
   ffc_connector:
     molex_12p: # Molex 2005280120 (12-pin, 1.0 mm pitch)
@@ -576,10 +576,10 @@ units:
   reset_rotate: reset_rotate_up
 
   # ---------- JST Battery Connector ----------- #
-  bat_shift_x: bat_size_x # -(bat_size_x + mcu_size_xo)
-  # -(mcu_size_yo + oled_jumper_y + bat_size_x)
-  bat_shift_y: -mcu_size_y
-  bat_rotate: 270
+  bat_conn_shift_x: bat_conn_size_x # -(bat_conn_size_x + mcu_size_xo)
+  # -(mcu_size_yo + oled_jumper_y + bat_conn_size_x)
+  bat_conn_shift_y: -mcu_size_y
+  bat_conn_rotate: 270
 
   # ------------------- VIK -------------------- #
   vik_shift_x: 0
@@ -590,11 +590,11 @@ units:
   hole_thumb_shift: 18.5/4 # 9.25
 
   # ------------ Battery Rectangle ------------- #
-  bat_rect_size_x: 50
-  bat_rect_size_y: 40
-  bat_rect_shift_x: 2.5
-  bat_rect_shift_y: -6.75
-  bat_rect_rotate: 0
+  bat_cell_size_x: 50
+  bat_cell_size_y: 40
+  bat_cell_shift_x: 2.5
+  bat_cell_shift_y: -6.75
+  bat_cell_rotate: 0
 
 # ---------------------------------------------- #
 #                     POINTS                     #
@@ -731,7 +731,7 @@ points.zones:
 
   bat:
     $extends: templates.part
-    $args: [bat]
+    $args: [bat_conn]
     anchor:
       ref: mcu
 
@@ -767,32 +767,36 @@ points.zones:
 # ---------------------------------------------- #
 outlines:
   # --------------- Key Geometry --------------- #
-  _raw:
+  _key_plate:
     - what: rectangle
       bound: true
       size: [key_pad_x, key_pad_y]
       where: key
-  _keycaps:
+  _key_caps:
     # Key outline minus .5mm to show overlapping keys.
     - what: rectangle
       bound: false
       size: [key_cap_x, key_cap_y]
       where: key
-  _switches:
+  _key_cutouts:
     - what: rectangle
       bound: false
       size: [key_switch_cutout_x, key_switch_cutout_y]
       where: key
 
-  _hotswap:
-    - what: choc_hotswap_socket
+  key_switches:
+    - what: choc_v1
       where: key
+      adjust.rotate: key_rotate
+      operation: stack
 
-  _raw_keys:
-    # Pure key outline with nice!nano MCU
-    - name: _raw
-    - operation: stack
-      name: _keycaps
+  # Reuse one socket shape so the pad layout stays the same on both halves.
+  _hotswap_shape:
+    - what: choc_hotswap_socket
+  _hotswap:
+    - what: outline
+      name: _hotswap_shape
+      where: key
 
   # ------------- Board Components ------------- #
   _mcu:
@@ -835,6 +839,7 @@ outlines:
 
   # Face outline groups, one per PCB side.
   _components_f:
+    - ^key_switches
     - ^_mcu
     - ^_oled
     - ^_vik
@@ -910,17 +915,17 @@ outlines:
     #   name: _tp_stick_hole
 
   # ----------------- Battery ------------------ #
-  _bat_rect:
+  bat_cell:
     - what: rectangle
-      size: [bat_rect_size_x, bat_rect_size_y]
+      size: [bat_cell_size_x, bat_cell_size_y]
       adjust:
         ref: matrix_c3_r2
-        shift: [bat_rect_shift_x, bat_rect_shift_y]
-        rotate: bat_rect_rotate
+        shift: [bat_cell_shift_x, bat_cell_shift_y]
+        rotate: bat_cell_rotate
 
   # ------------------- Panel ------------------- #
   panel:
-    - name: _raw
+    - name: _key_plate
       fillet: 1.5
 
   # ------------- Case Perimeters -------------- #
@@ -942,7 +947,7 @@ outlines:
   _preview_base:
     - panel
     - ^_mount_holes
-    - ^_switches
+    - ^_key_cutouts
     - ^_oled_screen
 
   preview_back:
@@ -952,34 +957,34 @@ outlines:
   preview_front:
     - ^_preview_base
     - ^_components_f
-    - ^_keycaps
+    - ^_key_caps
 
   # demo_switches:
   #   - panel
-  #   - ^_switches
+  #   - ^_key_cutouts
   #   - ^_components
   #   - ^_holes_screw
   # demo_keycaps:
   #   - panel
-  #   - ^_keycaps
+  #   - ^_key_caps
   #   - ^_components
   #   - ^_mount_holes
   # demo_key_switch:
   #   - panel
-  #   - ^_switches
-  #   - ^_keycaps
+  #   - ^_key_cutouts
+  #   - ^_key_caps
   #   - ^_components
   #   - ^_mount_holes
   demo_debug:
     - panel
-    - ^_switches
+    - ^_key_cutouts
     - what: debug
       where: true
       operation: stack
   switchplate:
     - panel
     - operation: subtract
-      name: _switches
+      name: _key_cutouts
       fillet: 0.5
     - operation: subtract
       name: _holes_screw
@@ -1400,8 +1405,8 @@ cases:
     $extends: templates.case_floor
     battery_clearance:
       name: _jst
-      extrude: bat_size_h
-      shift: [0, 0, pcb_bottom_z - bat_size_h]
+      extrude: bat_conn_size_h
+      shift: [0, 0, pcb_bottom_z - bat_conn_size_h]
       operation: subtract
   _standoffs:
     $extends: templates.case_standoffs
