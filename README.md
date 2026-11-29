@@ -30,6 +30,29 @@ The boards share footprints from two places:
 A board config names a footprint with `kb_footprints/ergogen/<name>`, or with the
 bare file name, or with `ceoloide/<name>`. No git submodules are needed.
 
+## PCB face previews
+
+Rufous and both Berryline configs export `pcb_front.svg` and `pcb_back.svg`.
+These files show component positions on each face in the same board coordinates.
+The back preview does not flip the board. Reversible footprints can appear on both
+faces. These previews do not show traces or silkscreen.
+
+From the `kb_builds` root, assemble a config and run Ergogen:
+
+```sh
+mise run assemble kb_jacked_rufous/ergogen/config.yaml out/rufous-input
+mise exec -- ergogen out/rufous-input -o out/rufous-preview --clean --svg
+```
+
+Open the SVGs in `out/rufous-preview/outlines/`. In a nested worktree, add
+`--footprints /path/to/kb_footprints` to the `assemble` command.
+
+To check the connector contact geometry:
+
+```sh
+NODE_PATH="$(mise where http:ergogen)/node_modules" node --test tests/connector-outlines.test.cjs
+```
+
 ## Building a board
 
 ```sh

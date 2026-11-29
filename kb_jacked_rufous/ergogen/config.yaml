@@ -1111,6 +1111,8 @@ outlines:
       where: trackpoint_reset
     - what: conn_ffc_molex_12p
       where: trackpoint_ffc
+      operation: stack
+      side: B
 
   # --------------- Wall Cutouts --------------- #
   # Each cutout has two outlines: inner and outer. The outer one sits on
@@ -1258,6 +1260,68 @@ outlines:
   _mount_holes:
     - ^_holes_mount
     - ^_tp_stick_hole
+
+  _pcb_key_back:
+    - what: choc_hotswap_socket
+      where: key
+      operation: stack
+      adjust.rotate: key_rotate
+    - what: diode_tht_sod123
+      where: key
+      operation: stack
+      adjust:
+        rotate: diode_matrix_rotate
+        shift: [-1 * diode_shift_x, diode_shift_y]
+
+  _pcb_diodes_back:
+    - what: diode_tht_sod123
+      where: scrollwheel
+      operation: stack
+      adjust.shift: [sw_diode_shift_x, sw_diode_shift_y]
+    - what: diode_tht_sod123
+      where: /^diode_array_cp/
+      operation: stack
+      adjust.rotate: 180
+    - what: diode_tht_sod123
+      where: /mirror_diode_array_cp/
+      operation: stack
+      adjust.rotate: 0
+    - what: diode_tht_sod123
+      where: /^diode_array_int/
+      operation: stack
+      adjust.rotate: 0
+    - what: diode_tht_sod123
+      where: /mirror_diode_array_int/
+      operation: stack
+      adjust.rotate: 180
+
+  # Face previews reuse the existing component outlines. Each face adds the
+  # parts whose geometry depends on the PCB side.
+  _pcb_preview_base:
+    - panel
+    - ^_holes_screw
+    - ^_tp_stick_hole
+    - ^_switches
+    - ^_components
+    - ^_oled_screen
+
+  pcb_front:
+    - ^_pcb_preview_base
+    - what: choc_hotswap_socket
+      where: key
+      operation: stack
+      adjust.rotate: key_rotate + 180
+    - what: diode_tht_sod123
+      where: key
+      operation: stack
+      adjust:
+        rotate: diode_matrix_rotate
+        shift: [diode_shift_x, diode_shift_y]
+
+  pcb_back:
+    - ^_pcb_preview_base
+    - ^_pcb_key_back
+    - ^_pcb_diodes_back
 
   demo_switches:
     - panel

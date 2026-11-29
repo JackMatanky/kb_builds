@@ -815,7 +815,9 @@ outlines:
   _vik:
     - what: conn_ffc_vik_kb_12p
       where: vik
+      operation: stack
       model: hm
+      side: F
 
   # --------------- Wall Cutouts --------------- #
   # Each cutout has two outlines: inner and outer. The outer one sits on
@@ -917,6 +919,41 @@ outlines:
     - ^_holes_mount
     # - operation: stack
     #   name: _tp_stick_hole
+
+  # Face previews reuse the existing component outlines. Each face adds the
+  # parts whose geometry depends on the PCB side.
+  _pcb_preview_base:
+    - panel
+    - ^_holes_screw
+    - ^_switches
+    - ^_components
+    - ^_oled_screen
+
+  pcb_front:
+    - ^_pcb_preview_base
+    - what: choc_hotswap_socket
+      where: key
+      operation: stack
+      adjust.rotate: key_rotate + 180
+    - what: diode_tht_sod123
+      where: key
+      operation: stack
+      adjust:
+        rotate: diode_matrix_rotate
+        shift: [diode_shift_x, diode_shift_y]
+
+  pcb_back:
+    - ^_pcb_preview_base
+    - what: choc_hotswap_socket
+      where: key
+      operation: stack
+      adjust.rotate: key_rotate
+    - what: diode_tht_sod123
+      where: key
+      operation: stack
+      adjust:
+        rotate: diode_matrix_rotate
+        shift: [-1 * diode_shift_x, diode_shift_y]
 
   demo_switches:
     - panel
