@@ -1372,35 +1372,29 @@ pcbs:
           include_battery_pads: true
           include_battery_traces: true
 
-          # Pins follow the array column order:
-          #   - R1 R2 R3 R6 R5 R4, so the sense traces do not cross
-          #   - P4 has no array column (D6)
-          #   - P7 drives right c5 r1
-          D0: P6
-          D1: P7
-          D2: P1
+          # Signal order from bottom to top across both left pad rows.
+          # The fixed battery-sense pad is not part of this order.
+          D6: INT
+          D5: RE_A
+          D15: RE_B
+          D4: P2
+          D14: P3
           D3: P5
-          D4: P3
-          D5: P2
-          D6: P4
-
-          # Interrupt: any key press wakes the MCU
-          D7: INT
+          D13: P1
+          D2: P7
+          D12: P6
+          D1: P4
 
           # nice!view SPI
           D8: SCK
           D9: CS
           D10: MOSI
 
-          # TrackPoint PS/2
-          D11: TPD
-          D12: TPC
+          # TrackPoint PS/2 on the MCU right side
+          D17: TPD # P1.07, data
+          D18: TPC # P1.05, clock
 
-          # Scrollwheel channels
-          D14: RE_A
-          D15: RE_B
-
-          # Spare pads: D13, D17, D18, D19
+          # Spare pads: D0, D7, D11, D19
 
           # Reset
           RST: RST
@@ -1508,7 +1502,7 @@ pcbs:
           side: F
           S1: "{{from_net}}" # push switch: from net
           S2: "{{colrow}}" # push switch: diode anode net
-          A: RE_A # scrollwheel channels: MCU D14 / D15
+          A: RE_A # scrollwheel channels: MCU D6 / D5
           B: RE_B
           C: GND # common
 
@@ -1945,7 +1939,7 @@ pcbs:
         where: /^mirror_thumb_out/
         params:
           routes:
-            - "b(3.272, 5.948)(1.03, 2.995)v"
+            - "b(3.275, 5.95)(1.03, 2.995)v"
             - "f(1.03, 2.995)(-2.234, 2.88)"
             - "f(-2.234, 2.88)(-3.824, 5.721)"
             - "f(-3.824, 5.721)(-11.803, 5.55)"
@@ -2040,7 +2034,11 @@ pcbs:
             - "f(-23.31, 28.277)(-26.624, 29.806)"
             - "f(-26.624, 29.806)(-42.503, 16.813)"
             - "f(-42.503, 16.813)(-46.309, 13.851)"
-            - "f(-46.309, 13.851)(-75.299, 2.138)"
+            - "f(-46.309, 13.851)(-50.177, 12.288)"
+            - "f(-50.177, 12.288)(-52.006, 11.476)"
+            - "f(-52.006, 11.476)(-65.913, 5.856)"
+            - "f(-65.913, 5.856)(-67.793, 5.17)"
+            - "f(-67.793, 5.17)(-75.299, 2.138)"
             - "f(-75.299, 2.138)(-75.387, 2.175)v"
             - "b(-75.357, 2.101)(-71.554, -7.312)"
       # Right P7 chain to the diode array. Use mirror_matrix_c3_r3 as the anchor.
@@ -2082,7 +2080,11 @@ pcbs:
             - "f(-45.217, 37.541)(-45.276, 37.517)"
             - "f(-45.276, 37.517)(-64.662, 21.778)"
             - "f(-64.662, 21.778)(-65.215, 21.437)"
-            - "f(-65.215, 21.437)(-93.643, 9.951)"
+            - "f(-65.215, 21.437)(-68.868, 19.961)"
+            - "f(-68.868, 19.961)(-70.682, 19.111)"
+            - "f(-70.682, 19.111)(-84.589, 13.492)"
+            - "f(-84.589, 13.492)(-86.484, 12.843)"
+            - "f(-86.484, 12.843)(-93.643, 9.951)"
             - "f(-93.643, 9.951)(-93.881, 10.052)"
             - "f(-93.881, 10.052)(-94.413, 9.837)"
             - "f(-94.413, 9.837)(-94.751, 9.039)"
@@ -2162,9 +2164,13 @@ pcbs:
         $extends: templates.to_net_route
         where: /^(mirror_)?diode_array_int_r[12]$/
         params:
-          route: "b(-1.6, 0.0)(-1.6, 5.375)"
+          routes:
+            - "b(-1.6, 0.0)(-1.6, 1.0)v"
+            - "f(-1.6, 1.0)(-1.6, 4.375)v(-1.6, 5.375)"
           mirror:
-            route: "b(1.6, 0.0)(1.6, 5.375)"
+            routes:
+              - "b(1.6, 0.0)(1.6, 1.0)v"
+              - "f(1.6, 1.0)(1.6, 4.375)v(1.6, 5.375)"
       diode_arr_tnet_int_gap_route:
         $extends: templates.to_net_route
         where.aggregate.parts:
@@ -2179,7 +2185,7 @@ pcbs:
             - "b(13.25, -5.9)(14.25, -5.9)"
             - "f(6.743, -5.9)v"
       # Ends at the old INT trace. The MCU is front-only, so
-      # route INT to pad 8 by hand.
+      # route INT to MCU D15 (pad 19) by hand.
       diode_arr_int_mcu_route:
         what: ceoloide/utility_router
         where.aggregate.parts:
