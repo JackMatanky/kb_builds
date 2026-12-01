@@ -587,8 +587,8 @@ units:
   # the arch and the center rectangle. These units tune those points.
   ref_top_drop: 0.75(key_size_y) # Below the c5_r1 centers
   ref_bottom_drop: key_size_yo # Below the thumb_in centers
-  arc_sagitta: key_size_y # Arch height above the corner chord
-  bridge_top_rise: 0.375 # In key heights above ref_top_center
+  arc_sagitta: key_size_y - 0.75 # Arch height above the corner chord; lowered to free routing space under the scrollwheel
+  bridge_top_rise: 0.375 + 0.45 / key_size_y # In key heights above ref_top_center; raised 0.45mm to clear the PWR1 pads
 
   # -------------------------------------------- #
   #                  Components                  #
