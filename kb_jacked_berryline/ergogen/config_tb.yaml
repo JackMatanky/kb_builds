@@ -356,6 +356,30 @@ presets:
       hole_standoff_r: 2
       hole_mount_r: 2.6
 
+  # ------------------- Case ------------------- #
+  case:
+    defaults:
+      cutout_clearance: 0.25
+      pcb_thickness: 1.6
+    tray:
+      $extends:
+        - presets.case.defaults
+        - presets.case_mount.tray
+        - presets.case_cover.tray
+
+  case_mount:
+    tray:
+      case_floor_thickness: 2
+      # Wall thickness around the PCB. The cover adds its own wall.
+      case_wall_thickness: 2
+      case_wall_size_h: 12
+
+  case_cover:
+    tray:
+      cover_wall_thickness: 2
+      cover_face_thickness: 1
+      cover_wall_size_h: 8
+
   # ------------------ Layout ------------------ #
   layout:
     rufous:

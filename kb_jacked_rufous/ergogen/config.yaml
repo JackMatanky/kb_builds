@@ -112,29 +112,6 @@ settings:
 #                    PRESETS                     #
 # ---------------------------------------------- #
 presets:
-  case:
-    defaults:
-      cutout_clearance: 0.25
-      pcb_thickness: 1.6
-    tray:
-      $extends:
-        - presets.case.defaults
-        - presets.case_mount.tray
-        - presets.case_cover.tray
-
-  case_mount:
-    tray:
-      case_floor_thickness: 2
-      # Wall thickness around the PCB. The cover adds its own wall.
-      case_wall_thickness: 2
-      case_wall_size_h: 12
-
-  case_cover:
-    tray:
-      cover_wall_thickness: 2
-      cover_face_thickness: 1
-      cover_wall_size_h: 8
-
   # Select presets in `settings`.
   # Match `pcbs` switch footprints to `settings.switch`.
 
@@ -170,6 +147,13 @@ presets:
       key_cap_y: key_size_y - 0.5
       key_col_spread: key_size_x + 0.5
       key_row_padding: key_size_y + 0.5
+      # Hotswap pad centers (mm), footprint coordinates. The Y sign is
+      # opposite in router coordinates.
+      # Footprint: Outer Pad (±8.275, -3.75), Bottom Pad (±3.275, -5.95)
+      key_hs_to_pad_x: 8.275
+      key_hs_to_pad_y: 3.75
+      key_hs_from_pad_x: 3.275
+      key_hs_from_pad_y: 5.95
     choc_v2:
       $extends: presets.key.choc_v1
       key_size_x: u # 19
@@ -191,11 +175,29 @@ presets:
       diode_shift_x: 0
       diode_shift_y: 3.5
       diode_matrix_rotate: 180
+      diode_pad_x: 1.65
+      diode_pad_y: diode_shift_x
+      diode_via_x: diode_pad_x + 1
     double: # One diode per side, next to side stabilizers
       $extends: presets.key_diode.1N4148W
       diode_shift_x: 7.375
       diode_shift_y: 0.5
       diode_matrix_rotate: 270
+
+  # Router tuples built from units. $concat copies text before
+  # math evaluation, so the minus sign in the tuple is text and
+  # the referenced shift must be a positive literal.
+  routes:
+    hs_wide_left: >-
+      $concat('(-', units.key_hs_to_pad_x, ', ',
+      units.key_hs_to_pad_y, ')')
+    hs_narrow_left: >-
+      $concat('(-', units.key_hs_from_pad_x, ', ',
+      units.key_hs_from_pad_y, ')')
+    hs_narrow_right: >-
+      $concat('(', units.key_hs_from_pad_x, ', ',
+      units.key_hs_from_pad_y, ')')
+    diode: "$concat('(', units.diode_route_x, ', -', units.diode_shift_y, ')')"
 
   # ---------------- Components ---------------- #
   mcu:
@@ -371,6 +373,30 @@ presets:
       hole_screw_r: 1.5
       hole_standoff_r: 2
       hole_mount_r: 2.6
+
+  # ------------------- Case ------------------- #
+  case:
+    defaults:
+      cutout_clearance: 0.25
+      pcb_thickness: 1.6
+    tray:
+      $extends:
+        - presets.case.defaults
+        - presets.case_mount.tray
+        - presets.case_cover.tray
+
+  case_mount:
+    tray:
+      case_floor_thickness: 2
+      # Wall thickness around the PCB. The cover adds its own wall.
+      case_wall_thickness: 2
+      case_wall_size_h: 12
+
+  case_cover:
+    tray:
+      cover_wall_thickness: 2
+      cover_face_thickness: 1
+      cover_wall_size_h: 8
 
   # ------------------ Layout ------------------ #
   layout:
@@ -656,6 +682,9 @@ units:
   sw_rotate: 0
   sw_diode_shift_x: -5.925
   sw_diode_shift_y: key_size_yo - 0.5
+
+  # Diode route waypoint (mm).
+  diode_route_x: 2.625
 
   # --------- Charlieplex Diode Array ---------- #
   diode_array_stagger: -diode_size_xo # -2.15
@@ -1656,13 +1685,18 @@ pcbs:
           - /^matrix_c[1-5]_r1/
           - /^matrix_c[2-4]_r2/
         params:
-          route: "b(3.275, 5.95)(3.275, 22.875)"
+          route: >-
+            $concat('b', presets.routes.hs_narrow_right,
+            '(3.275, 22.875)')
       key_fnet_mir_c3_c4_r2_r3_start_route:
         $extends: templates.from_net_route
         where: /^mirror.*_c[34]_r[23]$/
         params:
           routes:
-            - "b(3.275, 5.95)(1.625, 7.875)(-1.625, 7.875)(-3.275, 5.95)"
+            - >-
+              $concat('b', presets.routes.hs_narrow_right,
+              '(1.625, 7.875)(-1.625, 7.875)',
+              presets.routes.hs_narrow_left)
             - "b(-3.375, 5.875)(-9.5, 5.875)"
             - "b(-9.5, 5.875)(-10.5, 4.75)(-10.5, 3.0)"
       key_fnet_mir_c1_c2_start_route:
@@ -1672,7 +1706,9 @@ pcbs:
           - /^mirror.*_c2_r[23]$/
         params:
           routes:
-            - "b(3.275, 5.95)(3.25, -4.25)v"
+            - >-
+              $concat('b', presets.routes.hs_narrow_right,
+              '(3.25, -4.25)v')
             - "f(3.25, -4.25)(-6.75, -4.25)"
       key_fnet_mir_c1_c2_r2_route:
         $extends: templates.from_net_route
@@ -1739,7 +1775,8 @@ pcbs:
           - /mirror.*_c[1-3]/
           - /mirror.*_c[45]_r[12]/
         params:
-          route: "f(2.625, -3.5)(-1.5, -3.5)"
+          route: >-
+            $concat('f', presets.routes.diode, '(-1.5, -3.5)')
       key_tnet_diode_top_left_mid_route:
         $extends: templates.to_net_route
         where:
@@ -1774,7 +1811,9 @@ pcbs:
           - /^matrix_c5_r1$/
           - /mirror.*_c2_r[12]$/
         params:
-          route: "f(2.625, -3.5)(2.95, -1.125)(2.95, 0.875)"
+          route: >-
+            $concat('f', presets.routes.diode,
+              '(2.95, -1.125)(2.95, 0.875)')
       key_tnet_diode_right_mid_route:
         $extends: templates.to_net_route
         where:
@@ -1787,7 +1826,8 @@ pcbs:
         $extends: templates.to_net_route
         where: /c1/
         params:
-          route: "f(2.625, -3.5)(3.75, -3.5)"
+          route: >-
+            $concat('f', presets.routes.diode, '(3.75, -3.5)')
           mirror.route: "f(-11.375, -3.5)(-12.5, -3.5)"
       key_tnet_c1_c2_r1_route:
         $extends: templates.to_net_route
@@ -1813,7 +1853,8 @@ pcbs:
         $extends: templates.to_net_route
         where: /c2/
         params:
-          route: "f(2.625, -3.5)(8.5, -3.375)"
+          route: >-
+            $concat('f', presets.routes.diode, '(8.5, -3.375)')
           mirror.route: "f(-11.375, -3.5)(-12.0, -3.5)"
       key_tnet_c2_c3_r1_route:
         $extends: templates.to_net_route
@@ -1852,10 +1893,14 @@ pcbs:
           - [/c4/, /r3/]
         params:
           routes:
-            - "f(2.625, -3.5)(2.95, -2.0)(2.95, 8.0)v(2.95, 16.5)"
+            - >-
+              $concat('f', presets.routes.diode,
+                '(2.95, -2.0)(2.95, 8.0)v(2.95, 16.5)')
             - "b(2.95, 16.5)(3.5, 19.25)"
           mirror.routes:
-            - "f(2.625, -3.5)(2.95, -2.0)(2.95, 8.0)v(2.95, 16.5)"
+            - >-
+              $concat('f', presets.routes.diode,
+                '(2.95, -2.0)(2.95, 8.0)v(2.95, 16.5)')
             - "b(2.95, 16.5)(2, 18.0)"
       key_tnet_thumb_link_route:
         $extends: templates.to_net_route
@@ -1865,14 +1910,16 @@ pcbs:
         params:
           # Share the bend around the hole. The diode ends need different leads.
           routes:
-            - "f(2.625, -3.5)(-2.653, -3.467)"
+            - >-
+              $concat('f', presets.routes.diode, '(-2.653, -3.467)')
             - "f(-2.653, -3.467)(-7.515, -3.299)"
             - "f(-7.515, -3.299)(-9.432, -1.245)"
             - "f(-9.432, -1.245)(-11.269, -1.18)"
             - "f(-11.269, -1.18)(-12.871, -2.673)"
             - "f(-12.871, -2.673)(-17.75, -1.75)"
           mirror.routes:
-            - "f(2.625, -3.5)(-7.81, -3.25)"
+            - >-
+              $concat('f', presets.routes.diode, '(-7.81, -3.25)')
             - "f(-7.81, -3.25)(-9.035, -1.435)"
             - "f(-9.035, -1.435)(-10.84, -1.085)"
             - "f(-10.84, -1.085)(-13.17, -2.655)"
@@ -1908,7 +1955,8 @@ pcbs:
           - [/c5/, /r2/]
         params:
           routes:
-            - "f(2.625, -3.5)(9.375, -3.5)v"
+            - >-
+              $concat('f', presets.routes.diode, '(9.375, -3.5)v')
             - "b(9.375, -3.5)(15.45, 11.5)"
             - "b(15.45, 11.5)(17.165, 12.28)v"
             - "f(17.165, 12.28)(22.285, 10.21)"
@@ -1925,10 +1973,14 @@ pcbs:
         where: /thumb_in$/
         params:
           routes:
-            - "f(2.625, -3.5)(6.75, -3.5)(19.585, -30.49)v(13.035, -36.605)"
+            - >-
+              $concat('f', presets.routes.diode,
+                '(6.75, -3.5)(19.585, -30.49)v(13.035, -36.605)')
             - "b(19.585, -30.49)(19.56, -30.5)"
           mirror.routes:
-            - "f(2.625, -3.5)(-6.75, -3.5)(-19.625, -30.5)v(-13.075, -36.605)"
+            - >-
+              $concat('f', presets.routes.diode,
+                '(-6.75, -3.5)(-19.625, -30.5)v(-13.075, -36.605)')
             - "b(-13.075, -36.605)(-13.035, -36.605)"
 
       # ---------- Thumb Drive Routes ---------- #
@@ -1938,7 +1990,9 @@ pcbs:
         where: /^mirror_thumb_out/
         params:
           routes:
-            - "b(3.275, 5.95)(1.03, 2.995)v"
+            - >-
+              $concat('b', presets.routes.hs_narrow_right,
+              '(1.03, 2.995)v')
             - "f(1.03, 2.995)(-2.235, 2.88)"
             - "f(-2.235, 2.88)(-3.825, 5.72)"
             - "f(-3.825, 5.72)(-11.803, 5.55)"
@@ -1960,7 +2014,9 @@ pcbs:
         where: /^mirror_thumb_in/
         params:
           routes:
-            - "b(3.275, 5.95)(2.735, 5.37)"
+            - >-
+              $concat('b', presets.routes.hs_narrow_right,
+              '(2.735, 5.37)')
             - "b(2.735, 5.37)(2.965, -1.115)v"
             - "f(2.965, -1.115)(1.16, -3.05)"
             - "f(1.16, -3.05)(-7.165, -2.955)"
@@ -1972,7 +2028,9 @@ pcbs:
         where: /^thumb_in/
         params:
           routes:
-            - "b(3.275, 5.95)(3.275, -2.75)v"
+            - >-
+              $concat('b', presets.routes.hs_narrow_right,
+              '(3.275, -2.75)v')
             - "f(3.275, -2.75)(7.125, -2.75)"
             - "f(7.125, -2.75)(19.645, -29.145)v"
             - "b(19.645, -29.145)(14.74, -33.775)v"
@@ -1985,7 +2043,9 @@ pcbs:
         where: /^thumb_out/
         params:
           routes:
-            - "b(3.275, 5.95)(5.275, 5.95)v"
+            - >-
+              $concat('b', presets.routes.hs_narrow_right,
+              '(5.275, 5.95)v')
             - "f(5.275, 5.95)(11.655, 6.29)"
             - "f(11.655, 6.29)(14.37, 7.005)"
             - "f(14.37, 7.005)(16.945, 4.735)"
@@ -2011,7 +2071,9 @@ pcbs:
         params:
           net: P1
           routes:
-            - "b(3.275, 5.95)(3.645, 7.74)"
+            - >-
+              $concat('b', presets.routes.hs_narrow_right,
+              '(3.645, 7.74)')
             - "b(3.645, 7.74)(3.72, 16.635)"
             - "b(3.72, 16.635)(2.585, 18.535)"
             - "b(2.585, 18.535)(3.275, 22.355)"
@@ -2047,7 +2109,9 @@ pcbs:
         params:
           net: P7
           routes:
-            - "b(3.275, 5.95)(3.539, 7.486)"
+            - >-
+              $concat('b', presets.routes.hs_narrow_right,
+              '(3.539, 7.486)')
             - "b(3.539, 7.486)(3.529, 20.565)"
             - "b(3.529, 20.565)(5.047, 21.879)"
             - "b(5.047, 21.879)(5.082, 24.73)"
@@ -2103,7 +2167,9 @@ pcbs:
           net: "{{colrow}}"
           routes:
             # Hotswap diagonal to stabilizer hole
-            - "b(-8.275, 3.75)(-6.42, 1.825)"
+            - >-
+              $concat('b', presets.routes.hs_wide_left,
+              '(-6.42, 1.825)')
             # Horizontal line above stabilizer hole
             - "b(-6.42, 1.825)(-3.75, 1.825)"
             - "b(-3.75, 1.825)(-2.95, 0.875)"
@@ -2113,7 +2179,8 @@ pcbs:
       diode_tnet_via_route:
         $extends: templates.to_net_route
         where: key
-        params.route: "b(1.5, -3.5)(2.625, -3.5)v"
+        params.route: >-
+          $concat('b(1.5, -3.5)', presets.routes.diode, 'v')
 
       # The mirror points flip the sign of adjust.rotate, so the
       # mirror entries use the opposite angle to match the left side.
