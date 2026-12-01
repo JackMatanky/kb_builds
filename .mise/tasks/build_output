@@ -1,0 +1,60 @@
+#!/bin/bash
+#MISE description="Build a board into <board>/output/<config stem>; archive the old build first"
+#USAGE arg "<config>" help="Board config file"
+#USAGE flag "--root <dir>" default="" help="Board dir (default: config dir)"
+#USAGE flag "--ref <ref>" default="" help="Build the board dir at this ref"
+#
+# Codify the output convention for kb_jacked_* and future boards:
+#   <board>/output/<stem>            current build
+#   <board>/output/_archive/<stem>.<YYYYMMDD>-<HHMMSS>  previous builds
+#
+# shellcheck disable=SC2154 # usage_* variables are set by mise.
+set -euo pipefail
+
+readonly CONFIG="${usage_config}"
+readonly ROOT="${usage_root:-}"
+readonly REF="${usage_ref:-}"
+
+#######################################
+# Move an existing build dir into _archive with a datetime suffix.
+# Arguments:
+#   Build dir, config stem.
+# Outputs:
+#   Writes the archive path to STDOUT.
+# Returns:
+#   0 on success, 2 on failure.
+#######################################
+archive_old_build() {
+  local -r out="$1" stem="$2"
+  if [[ ! -d "${out}" ]]; then
+    return 0
+  fi
+  local archive_dir stamp
+  archive_dir="$(dirname "${out}")/_archive"
+  stamp="$(date +%Y%m%d-%H%M%S)"
+  mkdir -p "${archive_dir}"
+  mv "${out}" "${archive_dir}/${stem}.${stamp}"
+  echo "archived ${out} -> ${archive_dir}/${stem}.${stamp}"
+}
+
+#######################################
+# Build the PCBs into the convention layout.
+# Outputs:
+#   Writes errors to STDERR.
+# Returns:
+#   0 on success, 2 on failure.
+#######################################
+main() {
+  cd "${MISE_PROJECT_ROOT}"
+  local root="${ROOT}"
+  if [[ -z "${root}" ]]; then
+    root="$(dirname "${CONFIG}")"
+  fi
+  local stem out
+  stem="$(basename "${CONFIG}" .yaml)"
+  out="${root}/output/${stem}"
+  archive_old_build "${out}" "${stem}"
+  exec mise run build "${CONFIG}" "${out}" --root "${root}" --ref "${REF}"
+}
+
+main "$@"
