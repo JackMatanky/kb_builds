@@ -1195,6 +1195,11 @@ pcbs:
           text: *kb_ref
 
       # ------------- Key Switches ------------- #
+      # Hotswap Dimensions and Position:
+      # Size: 2.6 x 2.6
+      # Relative to Key Switch Center:
+      # Outer Pad: (±8.275, -3.75)
+      # Bottom Pad: (±3.275, -5.95)
       key_switch:
         what: ceoloide/switch_choc_v1_v2
         where: key
@@ -1211,12 +1216,12 @@ pcbs:
         $extends: templates.from_net_route
         where: /r1/
         params:
-          route: "b(3.25, 5.875)(3.125, 23.5)"
+          route: "b(3.275, 5.95)(3.125, 23.5)"
       key_fnet_c1_c4_r2_r3_start_route:
         $extends: templates.from_net_route
         where: /c[1-4]_r2/
         params:
-          route: "b(3.25, 5.875)(8.25, 9.75)"
+          route: "b(3.275, 5.95)(8.25, 9.75)"
       key_fnet_c2_c4_r2_r3_route:
         $extends: templates.from_net_route
         where: /c[2-4]_r2/
@@ -1274,11 +1279,11 @@ pcbs:
         where:
           - [/c5/, /r2/]
         params:
-          route: "b(3.25, 5.875)(3.5, 36.0)(0.375, 42.0)"
+          route: "b(3.275, 5.95)(3.5, 36.0)(0.375, 42.0)"
 
       # ----------- Row Chains (to) ------------ #
       # to = read side. The key diode joins colrow to to_net.
-      key_tnet_c2_c3_r1_r3_start_route:
+      key_tnet_c2_c3_start_route:
         $extends: templates.to_net_route
         where:
           - /c[23]_r[12]/
@@ -1286,9 +1291,9 @@ pcbs:
         params:
           routes:
             [
-              "f(-7.5, -4.0)(-8.5, -3.25)",
-              "f(-8.5, -3.25)(-8.5, 0.75)",
-              "f(-8.5, 0.75)(-10.25, 2.25)",
+              "f(-7.375, -3.125)(-8.375, -2.2)",
+              "f(-8.375, -2.2)(-8.375, 1.2)",
+              "f(-8.375, 1.2)(-10.125, 2.25)",
             ]
       key_tnet_c3_c4_start_route:
         $extends: templates.to_net_route
@@ -1298,9 +1303,9 @@ pcbs:
         params:
           routes:
             [
-              "f(7.5, -4.0)(8.5, -3.25)",
-              "f(8.5, -3.25)(8.5, 0.75)",
-              "f(8.5, 0.75)(10.25, 2.25)",
+              "f(7.375, -3.125)(8.375, -2.2)",
+              "f(8.375, -2.2)(8.375, 1.2)",
+              "f(8.375, 1.2)(10.25, 2.25)",
             ]
       key_tnet_c1_c2_r1_r2_route:
         $extends: templates.to_net_route
@@ -1353,9 +1358,9 @@ pcbs:
         params:
           routes:
             [
-              "f(7.5, -4.0)(9.25, -6.0)",
+              "f(7.375, -3.125)(9.25, -6.0)",
               "f(9.25, -6.0)(12.125, -5.75)",
-              "f(12.125, -5.75)(13.5, -3.25)",
+              "f(12.125, -5.75)(13.25, -2.75)",
             ]
 
       # ---------------- Diodes ---------------- #
@@ -1370,9 +1375,10 @@ pcbs:
         where: key
         params:
           routes:
-            - "f(7.375, -2.2)(7.375, -3.125)v"
-            - "b(-7.375, -2.2)(-7.375, -3.125)v"
-            - "b(-7.375, -3.125)(0, -3.125)v(7.375, -3.125)"
+            - "f(7.375, -2.2)(7.375, -3.125)v(7.375, -3.125)"
+            - "b(-7.375, -2.2)(-7.375, -3.125)v(-7.375, -3.125)"
+            - "b(-7.375, -3.125)(0, -3.125)v(0, -3.125)"
+            - "f(0, -3.125)(7.375, -3.125)"
       diode_colrow_route:
         $extends: templates.to_net_route
         where: key
