@@ -1333,17 +1333,17 @@ pcbs:
 
       # --------- Column Chains (From) --------- #
       # from = strobe side. from_net feeds these chains.
-      key_fnet_c1_c5_r1_r2_route:
+      key_fnet_r1_route:
         $extends: templates.from_net_route
         where: /r1/
         params:
           route: "b(3.275, 5.95)(3.125, 23.5)"
-      key_fnet_c1_c4_r2_r3_start_route:
+      key_fnet_r2_start_route:
         $extends: templates.from_net_route
         where: /c[1-4]_r2/
         params:
           route: "b(3.275, 5.95)(8.25, 9.75)"
-      key_fnet_c2_c4_r2_r3_route:
+      key_fnet_r2_mid_route:
         $extends: templates.from_net_route
         where: /c[2-4]_r2/
         params:
