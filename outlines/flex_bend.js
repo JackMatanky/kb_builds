@@ -68,6 +68,10 @@ const m = require("makerjs");
  * ```
  */
 
+// ----------------------------------------------------------- //
+//                          Constants                          //
+// ----------------------------------------------------------- //
+
 const ALLOWED_KEYS = new Set([
   "angle",
   "width",
@@ -88,18 +92,13 @@ const TRIM_BUDGET = 0.995;
 const EPS = 1e-6;
 const MIN_FILLET_RADIUS = 1e-5;
 
+// ----------------------------------------------------------- //
+//                           Helpers                           //
+// ----------------------------------------------------------- //
+
 const approxEq = (a, b, eps = EPS) => Math.abs(a - b) <= eps;
 
 const normalizeDeg = (deg) => ((deg % 360) + 360) % 360;
-
-const assert = (condition, message) => {
-  if (!condition) throw new Error(message);
-};
-
-const assertAllowedKeys = (config, allowed, name) => {
-  const unknown = Object.keys(config).find((key) => !allowed.has(key));
-  assert(unknown === undefined, `Unexpected key "${unknown}" in ${name}!`);
-};
 
 const resolveNum = (val, fallback, units = {}) => {
   if (val === undefined) return fallback;
@@ -109,11 +108,30 @@ const resolveNum = (val, fallback, units = {}) => {
     typeof value === "number" || (typeof value === "string" && value.trim())
       ? Number(value)
       : NaN;
-  assert(
-    Number.isFinite(parsed),
-    `Expected numeric value or unit name, got ${JSON.stringify(val)}`,
-  );
+  if (!Number.isFinite(parsed)) {
+    throw new Error(
+      `Expected numeric value or unit name, got ${JSON.stringify(val)}`,
+    );
+  }
   return parsed;
+};
+
+const cloneVariant = ({ shape, bbox: { low, high } }) => [
+  m.model.clone(shape),
+  { low: [...low], high: [...high] },
+];
+
+// ----------------------------------------------------------- //
+//                           Checks                            //
+// ----------------------------------------------------------- //
+
+const assert = (condition, message) => {
+  if (!condition) throw new Error(message);
+};
+
+const assertAllowedKeys = (config, allowed, name) => {
+  const unknown = Object.keys(config).find((key) => !allowed.has(key));
+  assert(unknown === undefined, `Unexpected key "${unknown}" in ${name}!`);
 };
 
 const parseConfig = (config = {}, name, units = {}) => {
@@ -170,6 +188,10 @@ const parseConfig = (config = {}, name, units = {}) => {
   return { angle, width, slotWidth, outerFillet, overlap };
 };
 
+// ----------------------------------------------------------- //
+//                          Geometry                           //
+// ----------------------------------------------------------- //
+
 const BEND_SPECS = {
   180: ({ width, slotWidth, outerFillet, overlap }) => {
     // Automatic inner slot fillet: circular without collapsing to a 180-deg semicircle.
@@ -217,6 +239,8 @@ const BEND_SPECS = {
 
 const mirrorItemsX = (items) =>
   items.map(({ pt: [x, y], r }) => ({ pt: [-x, y], r })).toReversed();
+
+// ---------------------- Fillet Polygon --------------------- //
 
 const analyzeVertex = (items) => {
   const n = items.length;
@@ -349,12 +373,11 @@ const buildVariant = (items) => {
   return { shape, bbox: m.measure.modelExtents(shape) };
 };
 
-const cloneVariant = ({ shape, bbox: { low, high } }) => [
-  m.model.clone(shape),
-  { low: [...low], high: [...high] },
-];
+// ----------------------------------------------------------- //
+//                           Export                            //
+// ----------------------------------------------------------- //
 
-module.exports = (config, name, _points, _outlines, units = {}) => {
+module.exports = (config = {}, name, _points, _outlines, units = {}) => {
   const params = parseConfig(config, name, units);
   const { items, sx, sy } = BEND_SPECS[params.angle](params);
 

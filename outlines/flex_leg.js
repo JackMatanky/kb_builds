@@ -42,6 +42,10 @@ const m = require("makerjs");
  * ```
  */
 
+// ----------------------------------------------------------- //
+//                          Constants                          //
+// ----------------------------------------------------------- //
+
 const ALLOWED_KEYS = new Set(["width", "length", "overlap"]);
 
 const DEFAULTS = {
@@ -50,14 +54,9 @@ const DEFAULTS = {
   overlap: 0,
 };
 
-const assert = (condition, message) => {
-  if (!condition) throw new Error(message);
-};
-
-const assertAllowedKeys = (config, allowed, name) => {
-  const unknown = Object.keys(config).find((key) => !allowed.has(key));
-  assert(unknown === undefined, `Unexpected key "${unknown}" in ${name}!`);
-};
+// ----------------------------------------------------------- //
+//                           Helpers                           //
+// ----------------------------------------------------------- //
 
 const resolveNum = (val, fallback, units = {}) => {
   if (val === undefined) return fallback;
@@ -67,11 +66,25 @@ const resolveNum = (val, fallback, units = {}) => {
     typeof value === "number" || (typeof value === "string" && value.trim())
       ? Number(value)
       : NaN;
-  assert(
-    Number.isFinite(parsed),
-    `Expected numeric value or unit name, got ${JSON.stringify(val)}`,
-  );
+  if (!Number.isFinite(parsed)) {
+    throw new Error(
+      `Expected numeric value or unit name, got ${JSON.stringify(val)}`,
+    );
+  }
   return parsed;
+};
+
+// ----------------------------------------------------------- //
+//                           Checks                            //
+// ----------------------------------------------------------- //
+
+const assert = (condition, message) => {
+  if (!condition) throw new Error(message);
+};
+
+const assertAllowedKeys = (config, allowed, name) => {
+  const unknown = Object.keys(config).find((key) => !allowed.has(key));
+  assert(unknown === undefined, `Unexpected key "${unknown}" in ${name}!`);
 };
 
 const parseConfig = (config = {}, name, units = {}) => {
@@ -100,9 +113,11 @@ const parseConfig = (config = {}, name, units = {}) => {
   return { width, length, overlap };
 };
 
-module.exports = (config, name, _points, _outlines, units = {}) => {
-  const { width, length, overlap } = parseConfig(config, name, units);
+// ----------------------------------------------------------- //
+//                          Geometry                           //
+// ----------------------------------------------------------- //
 
+const buildShape = ({ width, length, overlap }) => {
   const totalH = length + 2 * overlap;
   const halfW = width / 2;
   const halfH = totalH / 2;
@@ -110,11 +125,22 @@ module.exports = (config, name, _points, _outlines, units = {}) => {
     -halfW,
     -halfH,
   ]);
-  const low = [-halfW, -halfH];
-  const high = [halfW, halfH];
+  return {
+    shape,
+    bbox: { low: [-halfW, -halfH], high: [halfW, halfH] },
+  };
+};
+
+// ----------------------------------------------------------- //
+//                           Export                            //
+// ----------------------------------------------------------- //
+
+module.exports = (config = {}, name, _points, _outlines, units = {}) => {
+  const params = parseConfig(config, name, units);
+  const { shape, bbox } = buildShape(params);
 
   return [
-    () => [m.model.clone(shape), { low: [...low], high: [...high] }],
-    { ...units, sx: width, sy: length },
+    () => [m.model.clone(shape), { low: [...bbox.low], high: [...bbox.high] }],
+    { ...units, sx: params.width, sy: params.length },
   ];
 };
