@@ -1,6 +1,6 @@
 #!/bin/bash
 #MISE description="Size and validate flex bridges (DRC + mechanics)"
-#USAGE flag "--config <file>" default="" help="Audit flex_leg / flex_bend outlines in a YAML config"
+#USAGE flag "--config <file>" default="" help="Audit flex_bridge outlines in a YAML config"
 #USAGE flag "--legs <n>" default="2" help="Number of parallel legs"
 #USAGE flag "--width <mm>" default="6.0" help="Leg width in mm"
 #USAGE flag "--length <mm>" default="56" help="Center-to-center leg length in mm"
@@ -11,8 +11,8 @@
 #USAGE flag "--nets <n>" default="14" help="Total nets crossing the bridge"
 #USAGE flag "--power-nets <n>" default="2" help="Power nets crossing the bridge"
 #
-# Size a single flex bridge from parameters or audit every composed
-# `flex_leg` / `flex_bend` bridge inside an Ergogen YAML config.
+# Size a single flex bridge from parameters or audit every `flex_bridge`
+# outline inside an Ergogen YAML config.
 # Exit codes: 0 safe, 1 unsafe, 2 tooling or input error.
 
 # shellcheck disable=SC2154 # usage_* variables are set by mise.

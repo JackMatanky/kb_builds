@@ -587,27 +587,19 @@ units:
   mirror_shift: 16
   mirror_shift_o: 0.5(mirror_shift)
   mirror_angle: 22
-  mirror_distance: 5.35(key_size_x) # 96.3 for Choc (tight 50x62 center + 19.5mm uniform-slot N=2 swan-necks)
+  mirror_distance: 5.35(key_size_x) # 96.3 for Choc (original Rufous width)
   mirror_distance_o: 0.5(mirror_distance)
 
   # --------------- Flex Bridges --------------- #
   center_half_w: 25.0
   center_h: 62.0
   neck_main_legs: 2
-  neck_main_w: 6.0
-  neck_main_l: 56
-  neck_main_h: neck_main_l + neck_main_w # 62.0 (flush with center_h)
+  neck_main_w: 6.5
   neck_slot_w: 2.5
-  neck_slot_fillet: 1.2
   neck_turn_fillet: 2.5
-  neck_exit_bend_fillet: 5.8
-  neck_exit_wall_fillet: 2.6
-  neck_tab_w: 11.0
-  neck_tab_overlap: 2.0
-  neck_exit_y: 9.0
-  neck_main_gap: neck_main_legs * neck_main_w + (neck_main_legs + 1) * neck_slot_w # 19.5
-  neck_main_outer_leg_l: neck_main_l - neck_main_w
-  neck_main_inner_leg_l: neck_exit_y + 0.5(neck_tab_w) + 0.5(neck_main_h) - 2(neck_main_w)
+  neck_exit_y: 15.14 # Entry at dy=+4.64 (exact c5_r1/c5_r2 midpoint)
+  neck_wing_reach: 7.03 # Leg 0 (-43.0) to -22 deg wing edge (-49.98 + 0.05 overlap)
+  neck_wall_fillet: 5.5 # Curved funnel flare (17.5 mm wing mouth + 5.5 mm center top flare)
 
   # ----------- Key Switch Positions ----------- #
   key_rotate: 180
@@ -1066,7 +1058,7 @@ points.zones:
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
-      shift: [-(center_half_w + 0.5(neck_main_gap)), -10.5] # Flush inside 62 mm center envelope (zero protrusion)
+      shift: [-(center_half_w + neck_main_w + 1.5(neck_slot_w)), -10.5]
 
   # Center island mounting holes (4-corner stance: 2 top clearing DISP1/MCU1 + 2 bottom flanking RST1).
   hole_center_tl:
@@ -1342,31 +1334,6 @@ outlines:
       where: center_island_anchor
       fillet: 2
 
-  # Straight inner-wing edge from the scrollwheel corner up to the c5_r1 / swan-neck root.
-  _wing_neck_tabs:
-    - what: polygon
-      points:
-        - ref: ref_top_center
-          shift: [-(center_half_w + neck_main_gap + 14), 20.5]
-        - ref: ref_top_center
-          shift: [-(center_half_w + neck_main_gap), 20.5]
-        - ref: ref_top_center
-          shift: [-(center_half_w + neck_main_gap), 7.5]
-        - ref: scrollwheel
-          shift: [-(0.5(sw_size_x) + 3), 0.5(sw_size_y) + 3]
-        - ref: scrollwheel
-    - what: polygon
-      points:
-        - ref: ref_top_center
-          shift: [center_half_w + neck_main_gap + 14, 20.5]
-        - ref: ref_top_center
-          shift: [center_half_w + neck_main_gap, 20.5]
-        - ref: ref_top_center
-          shift: [center_half_w + neck_main_gap, 7.5]
-        - ref: mirror_scrollwheel
-          shift: [-(0.5(sw_size_x) + 3), 0.5(sw_size_y) + 3]
-        - ref: mirror_scrollwheel
-
   _wing_hole_pads:
     - what: circle
       where: /^(mirror_)?hole_(top_inner|bot_outer)_left$/
@@ -1375,91 +1342,31 @@ outlines:
   _wings_raw:
     - _key_plate
     - _scrollwheel_pad
-    - _wing_neck_tabs
     - _wing_hole_pads
 
   _wings:
     - name: _wings_raw
       fillet: 1.5
 
-  # Composed flex bridge: 2 flex_legs + 180-deg U-turn + 90-deg wing/exit bends + built-in rectangle entries.
-  _neck_main_raw:
-    - what: flex_leg
+  # Serpentine flex bridge (uniform slot_width to center + -22 deg curved wing funnel).
+  _neck_main:
+    - what: flex_bridge
       where: neck_main
       asym: both
-      width: neck_main_w
-      length: neck_main_outer_leg_l
-      overlap: 1.0
-      adjust.shift: [-(0.5(neck_slot_w) + 0.5(neck_main_w)), 0]
-    - what: flex_leg
-      where: neck_main
-      asym: both
-      width: neck_main_w
-      length: neck_main_inner_leg_l
-      overlap: 1.0
-      adjust.shift: [0.5(neck_slot_w) + 0.5(neck_main_w), 0.5(neck_exit_y + 0.5(neck_tab_w) - 0.5(neck_main_h))]
-    - what: flex_bend
-      where: neck_main
-      asym: both
-      angle: 180
+      legs: neck_main_legs
       width: neck_main_w
       slot_width: neck_slot_w
-      outer_fillet: neck_turn_fillet
-      adjust.shift: [0, -0.5(neck_main_h)]
-    - what: flex_bend
-      where: neck_main
-      asym: both
-      angle: 90
-      width: neck_main_w
-      outer_fillet: neck_turn_fillet
-      adjust:
-        shift: [-0.5(neck_slot_w), 0.5(neck_main_h)]
-        rotate: -90
-    - what: flex_bend
-      where: neck_main
-      asym: both
-      angle: 90
-      width: neck_main_w
-      outer_fillet: neck_exit_bend_fillet
-      adjust.shift: [0.5(neck_slot_w), neck_exit_y + 0.5(neck_tab_w)]
-    - what: rectangle
-      where: neck_main
-      asym: both
-      size: [neck_slot_w + neck_tab_overlap + 1.0, neck_tab_w]
-      adjust.shift: [-(0.5(neck_main_gap) + 0.5(neck_tab_overlap) - 0.5(neck_slot_w) - 0.5), 0.5(neck_main_h) - 0.5(neck_tab_w)]
-    - what: rectangle
-      where: neck_main
-      asym: both
-      size: [neck_slot_w + neck_tab_overlap + 0.1, neck_tab_w]
-      adjust.shift: [0.5(neck_main_gap) + 0.5(neck_tab_overlap) - 0.5(neck_slot_w) - 0.05, neck_exit_y]
-
-  _neck_main:
-    - name: _neck_main_raw
-      fillet: neck_slot_fillet
+      height: center_h
+      turn_fillet: neck_turn_fillet
+      exit_y: neck_exit_y
+      wall_fillet: neck_wall_fillet
+      left_reach: neck_wing_reach
+      left_wall_angle: mirror_angle
 
   # ------------------- Panel ------------------- #
-  # Blend neck wall transitions against straight center/wing walls before
-  # unioning with pre-filleted _wings (avoids Maker.js filleting existing arcs).
-  _center_with_neck_raw:
+  panel:
     - name: _center_island
     - name: _neck_main
-  _center_with_neck_wall:
-    - name: _center_with_neck_raw
-      fillet: neck_exit_wall_fillet
-  _center_with_neck:
-    - name: _center_with_neck_wall
-      fillet: neck_slot_fillet
-
-  _wing_tabs_with_neck_raw:
-    - name: _wing_neck_tabs
-    - name: _neck_main
-  _wing_tabs_with_neck:
-    - name: _wing_tabs_with_neck_raw
-      fillet: neck_slot_fillet
-
-  panel:
-    - name: _center_with_neck
-    - name: _wing_tabs_with_neck
     - name: _wings
 
   # ------------- Case Perimeters -------------- #

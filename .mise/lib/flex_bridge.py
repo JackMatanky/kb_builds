@@ -3,7 +3,7 @@
 Computes minimum DRC-safe leg width, outer-fillet corner chamfer setback,
 and coupled St-Venant torsion + bridge bending strain via Castigliano's
 theorem for a serpentine PCB flex bridge in FR-4, and audits Ergogen YAML
-configs composed from `flex_leg` and `flex_bend` outlines.
+configs using the unified `flex_bridge` outline.
 """
 
 from __future__ import annotations
@@ -285,7 +285,7 @@ def _eval_unit_expr(expr: str, units: dict[str, float]) -> float | None:
 
 
 def audit_config_yaml(path: Path) -> list[dict[str, object]]:
-    """Extract composed `flex_leg` / `flex_bend` bridge outlines from an Ergogen YAML."""
+    """Extract symmetric `flex_bridge` outlines from an Ergogen YAML config."""
     text = path.read_text(encoding="utf-8")
     units: dict[str, float] = {}
     in_units = False
@@ -311,7 +311,6 @@ def audit_config_yaml(path: Path) -> list[dict[str, object]]:
     def resolve_num(raw_val: str) -> float | None:
         return _eval_unit_expr(raw_val.split("#", 1)[0], units)
 
-    # Parse `outlines:` items grouped by outline name.
     in_outlines = False
     current_outline: str | None = None
     outline_items: dict[str, list[dict[str, object]]] = {}
@@ -374,47 +373,42 @@ def audit_config_yaml(path: Path) -> list[dict[str, object]]:
             continue
         i += 1
 
-    # Detect wrapper outlines that apply a post-union fillet to a raw flex bridge.
-    wrapper_fillet: dict[str, float] = {}
-    for items in outline_items.values():
-        for it in items:
-            ref_name = it.get("name")
-            fil = it.get("fillet")
-            if isinstance(ref_name, str) and isinstance(fil, (int, float)):
-                wrapper_fillet[ref_name] = float(fil)
-
     entries: list[dict[str, object]] = []
     for outline_name, items in outline_items.items():
-        legs = [it for it in items if it.get("what") == "flex_leg"]
-        bends = [it for it in items if it.get("what") == "flex_bend"]
-        if not legs and not bends:
-            continue
+        for br in items:
+            if br.get("what") != "flex_bridge":
+                continue
+            legs = int(float(br.get("legs", 2)))
+            width = float(br.get("width", 6.0))
+            slot_width = float(br.get("slot_width", 2.5))
+            height = float(br.get("height", 62.0))
+            exit_y = float(br.get("exit_y", height / 2.0 - width / 2.0))
+            reach = float(br.get("reach", slot_width))
+            left_reach = float(br.get("left_reach", reach))
+            fillet = round(0.48 * min(slot_width, width), 4)
+            root_flare = round(
+                max(0.0, 0.5 * ((left_reach - slot_width) + (reach - slot_width))),
+                4,
+            )
 
-        width = float(
-            legs[0].get("width", 4.4) if legs else bends[0].get("width", 4.4)
-        )
-        u_bends = [b for b in bends if float(b.get("angle", 180)) == 180.0]
-        slot_width = (
-            float(u_bends[0].get("slot_width", 2.0)) if u_bends else 2.0
-        )
-        auto_fillet = round(0.48 * min(slot_width, width), 4)
-        fillet = wrapper_fillet.get(outline_name, auto_fillet)
+            full_c2c = round(height - width, 2)
+            exit_c2c = round(exit_y - (-height / 2.0 + width / 2.0), 2)
+            if legs == 1:
+                c2c_lengths = [round(2.0 * abs(exit_y), 2)]
+            else:
+                middle = [full_c2c] * max(0, legs - 2)
+                c2c_lengths = sorted([exit_c2c, *middle, exit_c2c])
 
-        # Center-to-center torsional leg length = straight flex_leg length + width.
-        c2c_lengths = sorted(
-            float(leg.get("length", 40.0)) + float(leg.get("width", width))
-            for leg in legs
-        )
-        max_len = max(c2c_lengths) if c2c_lengths else 45.0
-        entries.append({
-            "outline": outline_name,
-            "legs": len(legs) if legs else 2,
-            "leg_width": width,
-            "leg_length": max_len,
-            "leg_lengths": c2c_lengths if len(c2c_lengths) > 1 else None,
-            "slot_width": slot_width,
-            "fillet": fillet,
-        })
+            entries.append({
+                "outline": outline_name,
+                "legs": legs,
+                "leg_width": width,
+                "leg_length": max(c2c_lengths),
+                "leg_lengths": c2c_lengths if len(c2c_lengths) > 1 else None,
+                "slot_width": slot_width,
+                "fillet": fillet,
+                "root_flare": root_flare,
+            })
     return entries
 
 
@@ -485,7 +479,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--config",
         type=Path,
-        help="Audit composed flex_leg / flex_bend outlines in a YAML config",
+        help="Audit flex_bridge outlines in a YAML config",
     )
     parser.add_argument(
         "--legs", type=int, default=2, help="Number of parallel legs"
@@ -534,9 +528,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 2
         entries = audit_config_yaml(args.config)
         if not entries:
-            print(
-                f"No `flex_leg` / `flex_bend` outlines found in {args.config}"
-            )
+            print(f"No `flex_bridge` outlines found in {args.config}")
             return 1
         all_ok = True
         for entry in entries:
@@ -546,6 +538,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 leg_length=float(entry.get("leg_length", 56.0)),
                 slot_width=float(entry.get("slot_width", 2.5)),
                 fillet=float(entry.get("fillet", 1.2)),
+                root_flare=float(entry.get("root_flare", 0.0)),
                 thickness=args.thickness,
                 angle_deg=args.angle,
             )
