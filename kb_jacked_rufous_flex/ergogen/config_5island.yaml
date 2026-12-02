@@ -599,7 +599,8 @@ units:
   neck_turn_fillet: 2.5
   neck_exit_y: 15.14 # Entry at dy=+4.64 (exact c5_r1/c5_r2 midpoint)
   neck_wing_reach: 7.03 # Leg 0 (-43.0) to -22 deg wing edge (-49.98 + 0.05 overlap)
-  neck_wall_fillet: 5.5 # Curved funnel flare (17.5 mm wing mouth + 5.5 mm center top flare)
+  neck_wall_fillet: 5.5 # Lower wing funnel flare (bottom at dy=-3.71, center slot uniform 2.5 mm)
+  neck_top_wall_fillet: 9.6 # Upper funnel flare to c5_r1 corner (+16.79) & center top (+17.49)
   neck_thumb_legs: 2
   neck_thumb_w: 4.6
   neck_thumb_h: 25 + neck_thumb_w # 29.6 (25.0 mm c2c torsional legs)
@@ -1454,6 +1455,7 @@ outlines:
       turn_fillet: neck_turn_fillet
       exit_y: neck_exit_y
       wall_fillet: neck_wall_fillet
+      top_wall_fillet: neck_top_wall_fillet
       left_reach: neck_wing_reach
       left_wall_angle: mirror_angle
 

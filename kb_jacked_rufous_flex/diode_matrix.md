@@ -94,13 +94,14 @@ flex bridge (only low-current signals and encoder `GND`).
   (`legs = 2`, `width = 6.5 mm`, uniform `slot_width = 2.5 mm` between legs and
   to the center island, automatic `180°` inner slot fillet `1.2 mm`, U-turn
   `turn_fillet = 2.5 mm`, `exit_y = 15.14 mm`, `wall_fillet = 5.5 mm`,
-  `left_reach = 7.03 mm`, `left_wall_angle = 22°`, `W_gap = 25.0 mm` at original
-  `mirror_distance = 96.3 mm`):
-  - Center side: uniform `2.5 mm` slot cap (`R = 1.25 mm`) below + `5.5 mm` top
-    curved funnel (`R_out = 3.5 mm` -> `R_wall = 5.5 mm`).
+  `top_wall_fillet = 9.6 mm`, `left_reach = 7.03 mm`, `left_wall_angle = 22°`,
+  `W_gap = 25.0 mm` at original `mirror_distance = 96.3 mm`):
+  - Center side: uniform `2.5 mm` slot cap (`R = 1.25 mm`) below + `9.6 mm`
+    G1 biarc upper funnel rising to `dy = +17.49 mm` (just below the top corner
+    fillet; `17.35 mm` total entry height).
   - Wing side (`-22°` edge at `c5_r1`/`c5_r2` midpoint `dy = +4.64 mm`):
-    equal-flare `17.5 mm` tangent curved funnel (`±5.5 mm` along the wing edge,
-    `R_top = 3.71 mm`, `R_bot = 8.15 mm`).
+    `22.1 mm` tangent curved funnel (`-3.71 mm` lower wing contact unchanged,
+    upper biarc rising to `dy = +16.79 mm` at the `c5_r1` top corner).
   - Equal center-to-center torsional leg lengths of `42.89 mm` (`vM = 0.15% /
     26.5 MPa` at `dz_err = 0`; `0.29% / 52.8 MPa`, `γ = 0.40%` at `dz_err =
     +0.5 mm`, both `SAFE`).
@@ -114,7 +115,7 @@ Audit both configs anytime via `mise run flex-bridge --config <config.yaml>`.
 
 | Flex Bridge | Nets | Max / Layer | Leg Width | Leg Length(s) | Geometry | Legs | Gap |
 |---|---|---:|---:|---:|---|---:|---:|
-| Left main | `P1`–`P6`, `R1`–`R3`, `RE_L_A`, `RE_L_B`, `GND` (**12**) | 6 | `6.5 mm` | `42.89 mm` | Uniform `2.5 mm` slots + `17.5 mm` `-22°` wing funnel (`wall_fillet=5.5`) | 2 | `25.0 mm` |
+| Left main | `P1`–`P6`, `R1`–`R3`, `RE_L_A`, `RE_L_B`, `GND` (**12**) | 6 | `6.5 mm` | `42.89 mm` | Uniform `2.5 mm` slots + `22.1 mm` `-22°` wing funnel (`top_wall_fillet=9.6`) | 2 | `25.0 mm` |
 | Right main | `P1`–`P7`, `R4`–`R6`, `RE_R_A`, `RE_R_B`, `GND` (**13**) | 7 | `6.5 mm` | `42.89 mm` | Mirrored `neck_main` (`asym: both`) | 2 | `25.0 mm` |
 | Left thumb (5-island) | `P5`, `P6`, `R3`, `R2`, `RE_L_A`, `RE_L_B`, `GND` (**7**) | 4 | `4.6 mm` | `25.0 mm` | Uniform `s=2.5`, `R_out=2.5`, flush `4.6 mm` entries | 2 | `16.7 mm` |
 | Right thumb (5-island) | `P2`, `P3`, `R6`, `R5`, `RE_R_A`, `RE_R_B`, `GND` (**7**) | 4 | `4.6 mm` | `25.0 mm` | Mirrored `neck_thumb` (`asym: both`) | 2 | `16.7 mm` |

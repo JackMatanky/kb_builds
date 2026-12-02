@@ -38,6 +38,8 @@ const m = require("makerjs");
  *   (`(-45, 45)`). Positive leans right as Y increases (e.g. `22` for a `-22` wing).
  * @param {number} [bend_fillet] Inner 90-deg exit bend radius in mm (`>= 0`).
  * @param {number} [wall_fillet=0] Curved funnel flare length along wall in mm (`>= 0`).
+ * @param {number} [top_wall_fillet=wall_fillet] Optional taller upper wall flare in mm
+ *   (`>= wall_fillet`); uses an exact G1 tangent biarc without moving the lower funnel.
  * @param {number} [embed=2.0] Straight overlap depth past wall in mm (`>= 0`).
  *
  * Example:
@@ -75,6 +77,7 @@ const ALLOWED_KEYS = new Set([
   "left_wall_angle",
   "bend_fillet",
   "wall_fillet",
+  "top_wall_fillet",
   "embed",
 ]);
 
@@ -160,7 +163,8 @@ const parseBounded = (raw, fallback, check, expect, label, units) => {
 };
 
 const resolveExitSpec = (reach, wallAngle, p, label) => {
-  const { width, slotFillet, turnFillet, wallFillet, bendFillet } = p;
+  const { width, slotFillet, turnFillet, wallFillet, topWallFillet, bendFillet } =
+    p;
   const alpha = wallAngle * DEG;
   const halfShift = (width / 2) * Math.tan(alpha);
 
@@ -172,7 +176,7 @@ const resolveExitSpec = (reach, wallAngle, p, label) => {
     `Invalid ${label} wall geometry; wall intersects leg!`,
   );
 
-  if (wallFillet <= EPS) {
+  if (wallFillet <= EPS && topWallFillet <= EPS) {
     const bendIn =
       bendFillet !== undefined
         ? Math.min(bendFillet, spanBot)
@@ -181,19 +185,32 @@ const resolveExitSpec = (reach, wallAngle, p, label) => {
       bendFillet !== undefined
         ? Math.min(bendIn + width, spanTop)
         : Math.min(turnFillet, spanTop);
-    return { reach, wallAngle, flareTop: 0, flareBot: 0, bendIn, bendOut };
+    return {
+      reach,
+      wallAngle,
+      flareTop: 0,
+      flareBot: 0,
+      bendIn,
+      bendOut,
+      biarcTop: false,
+    };
   }
 
-  const flareTop = wallFillet;
   assert(
-    flareTop <= spanTop + EPS,
+    wallFillet <= spanTop + EPS,
     `Invalid ${label} wall_fillet (${wallFillet}); exceeds top span (${spanTop.toFixed(2)})!`,
   );
 
   const minBend = bendFillet ?? slotFillet;
   let flareBot;
   let bendIn;
-  if (spanBot >= wallFillet + minBend - EPS) {
+  if (wallFillet <= EPS) {
+    bendIn =
+      bendFillet !== undefined
+        ? Math.min(bendFillet, spanBot)
+        : Math.min(slotFillet, spanBot);
+    flareBot = 0;
+  } else if (spanBot >= wallFillet + minBend - EPS) {
     flareBot = wallFillet;
     bendIn = bendFillet !== undefined ? bendFillet : spanBot - flareBot;
   } else {
@@ -206,8 +223,11 @@ const resolveExitSpec = (reach, wallAngle, p, label) => {
     flareBot = spanBot - bendIn;
   }
 
-  const bendOut = Math.min(bendIn + width, spanTop - flareTop);
-  return { reach, wallAngle, flareTop, flareBot, bendIn, bendOut };
+  const flareTop = topWallFillet;
+  const biarcTop = flareTop > wallFillet + EPS;
+  const baseBendOut = Math.min(bendIn + width, spanTop - wallFillet);
+  const bendOut = biarcTop ? Math.max(turnFillet, baseBendOut) : baseBendOut;
+  return { reach, wallAngle, flareTop, flareBot, bendIn, bendOut, biarcTop };
 };
 
 const parseConfig = (config = {}, name, units = {}) => {
@@ -299,6 +319,14 @@ const parseConfig = (config = {}, name, units = {}) => {
     `${name}.wall_fillet`,
     units,
   );
+  const topWallFillet = parseBounded(
+    config.top_wall_fillet,
+    wallFillet,
+    (v) => v >= wallFillet - EPS,
+    `>= wall_fillet (${wallFillet})`,
+    `${name}.top_wall_fillet`,
+    units,
+  );
   const bendFillet =
     config.bend_fillet !== undefined
       ? parseBounded(
@@ -328,6 +356,7 @@ const parseConfig = (config = {}, name, units = {}) => {
     turnFillet,
     exitY,
     wallFillet,
+    topWallFillet,
     bendFillet,
     embed,
   };
@@ -362,10 +391,8 @@ const buildLeftExit = (xL, xR, spec, p) => {
   const xCornerTop = xWall + (width / 2) * tanA;
   const xCornerBot = xWall - (width / 2) * tanA;
 
-  // Equal-flare radii tangent to the horizontal arm and the wall tilted by wallAngle.
-  const rWallTop = flareTop * Math.tan((Math.PI / 2 - alpha) / 2);
+  // Bottom flare radius tangent to horizontal arm and wall tilted by wallAngle.
   const rWallBot = flareBot * Math.tan((Math.PI / 2 + alpha) / 2);
-  const xTanTop = xCornerTop + flareTop;
   const xTanBot = xCornerBot + flareBot;
 
   const pWallTop = [xCornerTop + flareTop * sinA, yTop + flareTop * cosA];
@@ -377,16 +404,42 @@ const buildLeftExit = (xL, xR, spec, p) => {
   const paths = {};
   addLine(paths, "cap", pCapBot, pCapTop);
   addLine(paths, "top_emb", pCapTop, pWallTop);
-  addArc(
-    paths,
-    "top_wall",
-    [xTanTop, yTop + rWallTop],
-    rWallTop,
-    wallContactDeg,
-    270,
-  );
-  addLine(paths, "top_arm", [xTanTop, yTop], [xR - bendOut, yTop]);
-  addArc(paths, "top_bend", [xR - bendOut, yTop - bendOut], bendOut, 0, 90);
+  if (spec.biarcTop) {
+    // Exact G1 tangent biarc from vertical leg face (xR, yTop - bendOut) to pWallTop.
+    const cxOut = xR - bendOut;
+    const cyOut = yTop - bendOut;
+    const vx = pWallTop[0] - cxOut;
+    const vy = pWallTop[1] - cyOut;
+    const denom = 2 * (bendOut - (vx * cosA - vy * sinA));
+    assert(denom > EPS, "Top funnel biarc geometry is degenerate!");
+    const rWallTop = (vx * vx + vy * vy - bendOut * bendOut) / denom;
+    assert(rWallTop > EPS, "Top funnel biarc radius must be positive!");
+    const cxWall = pWallTop[0] + rWallTop * cosA;
+    const cyWall = pWallTop[1] - rWallTop * sinA;
+    const midDeg = Math.atan2(cyWall - cyOut, cxWall - cxOut) / DEG;
+    addArc(
+      paths,
+      "top_wall",
+      [cxWall, cyWall],
+      rWallTop,
+      wallContactDeg,
+      midDeg + 180,
+    );
+    addArc(paths, "top_bend", [cxOut, cyOut], bendOut, 0, midDeg);
+  } else {
+    const rWallTop = flareTop * Math.tan((Math.PI / 2 - alpha) / 2);
+    const xTanTop = xCornerTop + flareTop;
+    addArc(
+      paths,
+      "top_wall",
+      [xTanTop, yTop + rWallTop],
+      rWallTop,
+      wallContactDeg,
+      270,
+    );
+    addLine(paths, "top_arm", [xTanTop, yTop], [xR - bendOut, yTop]);
+    addArc(paths, "top_bend", [xR - bendOut, yTop - bendOut], bendOut, 0, 90);
+  }
   addLine(paths, "bot_emb", pCapBot, pWallBot);
   addArc(
     paths,

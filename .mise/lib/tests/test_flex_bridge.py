@@ -310,6 +310,7 @@ def test_flex_bridge_js_validation() -> None:
         "{ wall_fillet: 12, reach: 3 }",
         "{ bend_fillet: 5, wall_fillet: 2, reach: 4 }",
         "{ left_wall_angle: 50 }",
+        "{ wall_fillet: 5, top_wall_fillet: 3 }",
         "{ unknown_param: 1 }",
     ]
     for bad in bad_configs:
@@ -332,6 +333,7 @@ const [fn] = gen({{
   turn_fillet: 2.5,
   exit_y: 15.14,
   wall_fillet: 5.5,
+  top_wall_fillet: 9.6,
   left_reach: 7.03,
   left_wall_angle: 22,
 }}, 'main', {{}}, {{}}, {{}});
