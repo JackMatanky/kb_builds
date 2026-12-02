@@ -153,6 +153,18 @@ presets:
       key_cap_y: key_size_y - 0.5
       key_col_spread: key_size_x + 0.5
       key_row_padding: key_size_y + 0.5
+      # Switch-local coordinates for center stabilizer clearance.
+      key_center_stab_x: 2.95
+      key_center_stab_y: 2.95
+      # Hotswap pad centers (mm), footprint coordinates. The Y sign is
+      # opposite in router coordinates.
+      # Footprint: Outer Pad (±8.275, -3.75), Bottom Pad (±3.275, -5.95)
+      key_hs_to_pad_x: 8.275
+      key_hs_to_pad_y: 3.75
+      key_hs_from_pad_x: 3.275
+      key_hs_from_pad_y: 5.95
+      # Switch-local coordinates for hotswap stabilizer clearance.
+      key_hs_to_pad_stab_y: 1.825
     choc_v2:
       $extends: presets.key.choc_v1
       key_size_x: u # 19
@@ -174,11 +186,42 @@ presets:
       diode_shift_x: 0
       diode_shift_y: 3.5
       diode_matrix_rotate: 180
+      diode_pad_x: 1.65
+      diode_pad_y: diode_shift_y
+      diode_via_x: 2.625
+      diode_via_y: $concat(presets.key_diode.single.diode_shift_y)
     double: # One diode per side, next to side stabilizers
       $extends: presets.key_diode.1N4148W
       diode_shift_x: 7.375
       diode_shift_y: 0.5
       diode_matrix_rotate: 270
+      diode_pad_x: $concat(presets.key_diode.double.diode_shift_x)
+      diode_colrow_pad_y: 1.21
+      diode_row_pad_y: 2.2
+      diode_via_x: $concat(presets.key_diode.double.diode_shift_x)
+      diode_via_y: 3.125
+
+  # Use router coordinates for these tuples.
+  routes:
+    key_hs_to_pad: >-
+      $concat('(-', units.key_hs_to_pad_x, ', ', units.key_hs_to_pad_y, ')')
+    key_hs_to_pad_r: >-
+      $concat('(', units.key_hs_to_pad_x, ', ', units.key_hs_to_pad_y, ')')
+    key_hs_from_pad_r: >-
+      $concat('(', units.key_hs_from_pad_x, ', ', units.key_hs_from_pad_y, ')')
+    diode_row_pad_l: >-
+      $concat('(-', units.diode_pad_x, ', -', units.diode_row_pad_y, ')')
+    diode_row_pad_r: >-
+      $concat('(', units.diode_pad_x, ', -', units.diode_row_pad_y, ')')
+    diode_colrow_pad_l: >-
+      $concat('(-', units.diode_pad_x, ', ', units.diode_colrow_pad_y, ')')
+    diode_colrow_pad_r: >-
+      $concat('(', units.diode_pad_x, ', ', units.diode_colrow_pad_y, ')')
+    diode_via_l: >-
+      $concat('(-', units.diode_via_x, ', -', units.diode_via_y, ')')
+    diode_via_r: >-
+      $concat('(', units.diode_via_x, ', -', units.diode_via_y, ')')
+    diode_via_center: $concat('(0, -', units.diode_via_y, ')')
 
   # ---------------- Components ---------------- #
   mcu:
@@ -1240,12 +1283,14 @@ pcbs:
         $extends: templates.from_net_route
         where: /r1/
         params:
-          route: "b(3.275, 5.95)(3.125, 23.5)"
+          route: >-
+            $concat('b', presets.routes.key_hs_from_pad_r, '(3.125, 23.5)')
       key_fnet_r2_start_route:
         $extends: templates.from_net_route
         where: /c[1-4]_r2/
         params:
-          route: "b(3.275, 5.95)(8.25, 9.75)"
+          route: >-
+            $concat('b', presets.routes.key_hs_from_pad_r, '(8.25, 9.75)')
       key_fnet_r2_mid_route:
         $extends: templates.from_net_route
         where: /c[2-4]_r2/
@@ -1303,7 +1348,9 @@ pcbs:
         where:
           - [/c5/, /r2/]
         params:
-          route: "b(3.275, 5.95)(3.5, 36.0)(0.375, 42.0)"
+          route: >-
+            $concat('b', presets.routes.key_hs_from_pad_r,
+              '(3.5, 36.0)(0.375, 42.0)')
 
       # ----------- Row Chains (to) ------------ #
       # to = read side. The key diode joins colrow to to_net.
@@ -1315,7 +1362,7 @@ pcbs:
         params:
           routes:
             [
-              "f(-7.375, -3.125)(-8.375, -2.2)",
+              "$concat('f', presets.routes.diode_via_l, '(-8.375, -2.2)')",
               "f(-8.375, -2.2)(-8.375, 1.2)",
               "f(-8.375, 1.2)(-10.125, 2.25)",
             ]
@@ -1327,7 +1374,7 @@ pcbs:
         params:
           routes:
             [
-              "f(7.375, -3.125)(8.375, -2.2)",
+              "$concat('f', presets.routes.diode_via_r, '(8.375, -2.2)')",
               "f(8.375, -2.2)(8.375, 1.2)",
               "f(8.375, 1.2)(10.25, 2.25)",
             ]
@@ -1382,7 +1429,7 @@ pcbs:
         params:
           routes:
             [
-              "f(7.375, -3.125)(9.25, -6.0)",
+              "$concat('f', presets.routes.diode_via_r, '(9.25, -6.0)')",
               "f(9.25, -6.0)(12.125, -5.75)",
               "f(12.125, -5.75)(13.25, -2.75)",
             ]
@@ -1399,18 +1446,31 @@ pcbs:
         where: key
         params:
           routes:
-            - "f(7.375, -2.2)(7.375, -3.125)v(7.375, -3.125)"
-            - "b(-7.375, -2.2)(-7.375, -3.125)v(-7.375, -3.125)"
-            - "b(-7.375, -3.125)(0, -3.125)v(0, -3.125)"
-            - "f(0, -3.125)(7.375, -3.125)"
+            - >-
+              $concat('f', presets.routes.diode_row_pad_r,
+                presets.routes.diode_via_r, 'v', presets.routes.diode_via_r)
+            - >-
+              $concat('b', presets.routes.diode_row_pad_l,
+                presets.routes.diode_via_l, 'v', presets.routes.diode_via_l)
+            - >-
+              $concat('b', presets.routes.diode_via_l,
+                presets.routes.diode_via_center, 'v',
+                presets.routes.diode_via_center)
+            - >-
+              $concat('f', presets.routes.diode_via_center,
+                presets.routes.diode_via_r)
       diode_colrow_route:
         $extends: templates.to_net_route
         where: key
         params:
           net: "{{colrow}}"
           routes:
-            - "f(8.275, 3.75)(7.375, 1.21)"
-            - "b(-8.275, 3.75)(-7.375, 1.21)"
+            - >-
+              $concat('f', presets.routes.key_hs_to_pad_r,
+                presets.routes.diode_colrow_pad_r)
+            - >-
+              $concat('b', presets.routes.key_hs_to_pad,
+                presets.routes.diode_colrow_pad_l)
 
       # ------------ M2 Screw Holes ------------ #
       holes_mount:
