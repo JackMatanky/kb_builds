@@ -39,6 +39,11 @@ const m = require("makerjs");
  *       where: trackpoint
  * ```
  */
+
+// ----------------------------------------------------------- //
+//                          Constants                          //
+// ----------------------------------------------------------- //
+
 const BOARD_SEGMENTS = [
   { from: [38.25, 12.25], to: [22.25, 12.25] },
   { from: [22.25, 2.75], to: [22.25, 12.25] },
@@ -51,22 +56,39 @@ const BOARD_SEGMENTS = [
   { from: [6.25, -2.75], to: [6.25, 2.75] },
 ];
 
-module.exports = (config, name, points, outlines, units) => {
+// ----------------------------------------------------------- //
+//                           Checks                            //
+// ----------------------------------------------------------- //
+
+const assertNoKeys = (config, name) => {
   for (const key of Object.keys(config)) {
     throw new Error(`Unexpected key "${key}" in ${name}!`);
   }
+};
 
-  const paths = Object.fromEntries(
+// ----------------------------------------------------------- //
+//                          Geometry                           //
+// ----------------------------------------------------------- //
+
+const SHAPE = {
+  paths: Object.fromEntries(
     BOARD_SEGMENTS.map(({ from: [x1, y1], to: [x2, y2] }, i) => [
       `s${i}`,
       new m.paths.Line([x1, -y1], [x2, -y2]),
     ]),
-  );
-  const shape = { paths };
-  const bbox = m.measure.modelExtents(shape);
+  ),
+};
 
+const BBOX = m.measure.modelExtents(SHAPE);
+
+// ----------------------------------------------------------- //
+//                           Export                            //
+// ----------------------------------------------------------- //
+
+module.exports = (config = {}, name, _points, _outlines, units = {}) => {
+  assertNoKeys(config, name);
   return [
-    () => [m.model.clone(shape), { low: [...bbox.low], high: [...bbox.high] }],
+    () => [m.model.clone(SHAPE), { low: [...BBOX.low], high: [...BBOX.high] }],
     units,
   ];
 };

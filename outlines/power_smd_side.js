@@ -40,64 +40,72 @@ const m = require("makerjs");
  *       where: power
  * ```
  */
-module.exports = (config, name, points, outlines, units) => {
-  const allowed = new Set();
+
+// ----------------------------------------------------------- //
+//                          Constants                          //
+// ----------------------------------------------------------- //
+
+const RECTS = {
+  body: { w: 2.6, h: 6.7, x: -1.305, y: -3.35 },
+  foot1: { w: 0.9, h: 0.4, x: -2.205, y: 1.3 },
+  foot2: { w: 0.9, h: 0.4, x: -2.205, y: -1.7 },
+  foot3: { w: 0.9, h: 0.4, x: -2.205, y: -3.2 },
+  tabTopLeft: { w: 0.66, h: 0.5, x: -1.305, y: 3.35 },
+  tabTopRight: { w: 0.66, h: 0.5, x: 0.635, y: 3.35 },
+  tabBotLeft: { w: 0.66, h: 0.5, x: -1.305, y: -3.85 },
+  tabBotRight: { w: 0.66, h: 0.5, x: 0.635, y: -3.85 },
+};
+
+const ACTUATOR_POINTS = [
+  [1.295, -0.1],
+  [2.595, -0.1],
+  [2.645, -0.15],
+  [2.795, -0.35],
+  [2.795, -1.2],
+  [2.645, -1.4],
+  [1.295, -1.4],
+];
+
+// ----------------------------------------------------------- //
+//                           Helpers                           //
+// ----------------------------------------------------------- //
+
+const rect = ({ w, h, x, y }) =>
+  m.model.moveRelative(new m.models.Rectangle(w, h), [x, y]);
+
+// ----------------------------------------------------------- //
+//                           Checks                            //
+// ----------------------------------------------------------- //
+
+const assertNoKeys = (config, name) => {
   for (const key of Object.keys(config)) {
-    if (!allowed.has(key)) {
-      throw new Error(`Unexpected key "${key}" in ${name}!`);
-    }
+    throw new Error(`Unexpected key "${key}" in ${name}!`);
   }
+};
 
-  const shape = {
-    models: {
-      body: m.model.moveRelative(
-        new m.models.Rectangle(2.6, 6.7),
-        [-1.305, -3.35],
-      ),
-      foot1: m.model.moveRelative(
-        new m.models.Rectangle(0.9, 0.4),
-        [-2.205, 1.3],
-      ),
-      foot2: m.model.moveRelative(
-        new m.models.Rectangle(0.9, 0.4),
-        [-2.205, -1.7],
-      ),
-      foot3: m.model.moveRelative(
-        new m.models.Rectangle(0.9, 0.4),
-        [-2.205, -3.2],
-      ),
-      tabTopLeft: m.model.moveRelative(
-        new m.models.Rectangle(0.66, 0.5),
-        [-1.305, 3.35],
-      ),
-      tabTopRight: m.model.moveRelative(
-        new m.models.Rectangle(0.66, 0.5),
-        [0.635, 3.35],
-      ),
-      tabBotLeft: m.model.moveRelative(
-        new m.models.Rectangle(0.66, 0.5),
-        [-1.305, -3.85],
-      ),
-      tabBotRight: m.model.moveRelative(
-        new m.models.Rectangle(0.66, 0.5),
-        [0.635, -3.85],
-      ),
-      actuator: new m.models.ConnectTheDots(true, [
-        [1.295, -0.1],
-        [2.595, -0.1],
-        [2.645, -0.15],
-        [2.795, -0.35],
-        [2.795, -1.2],
-        [2.645, -1.4],
-        [1.295, -1.4],
-      ]),
-    },
-  };
+// ----------------------------------------------------------- //
+//                          Geometry                           //
+// ----------------------------------------------------------- //
 
-  const bbox = m.measure.modelExtents(shape);
+const SHAPE = {
+  models: {
+    ...Object.fromEntries(
+      Object.entries(RECTS).map(([part, spec]) => [part, rect(spec)]),
+    ),
+    actuator: new m.models.ConnectTheDots(true, ACTUATOR_POINTS),
+  },
+};
 
+const BBOX = m.measure.modelExtents(SHAPE);
+
+// ----------------------------------------------------------- //
+//                           Export                            //
+// ----------------------------------------------------------- //
+
+module.exports = (config = {}, name, _points, _outlines, units = {}) => {
+  assertNoKeys(config, name);
   return [
-    () => [m.model.clone(shape), { low: [...bbox.low], high: [...bbox.high] }],
+    () => [m.model.clone(SHAPE), { low: [...BBOX.low], high: [...BBOX.high] }],
     units,
   ];
 };

@@ -41,24 +41,55 @@ const m = require("makerjs");
  *       where: diode
  * ```
  */
-module.exports = (config, name, points, outlines, units) => {
+
+// ----------------------------------------------------------- //
+//                          Constants                          //
+// ----------------------------------------------------------- //
+
+const RECTS = {
+  body: { w: 2.7, h: 1.55, x: -1.35, y: -0.775 },
+  cathode: { w: 0.5, h: 0.55, x: -1.85, y: -0.275 },
+  anode: { w: 0.5, h: 0.55, x: 1.35, y: -0.275 },
+  band: { w: 0.15, h: 1.55, x: -1.05, y: -0.775 },
+};
+
+// ----------------------------------------------------------- //
+//                           Helpers                           //
+// ----------------------------------------------------------- //
+
+const rect = ({ w, h, x, y }) =>
+  m.model.moveRelative(new m.models.Rectangle(w, h), [x, y]);
+
+// ----------------------------------------------------------- //
+//                           Checks                            //
+// ----------------------------------------------------------- //
+
+const assertNoKeys = (config, name) => {
   for (const key of Object.keys(config)) {
     throw new Error(`Unexpected key "${key}" in ${name}!`);
   }
+};
 
-  const rectangle = (width, height, x, y) =>
-    m.model.moveRelative(new m.models.Rectangle(width, height), [x, y]);
-  const shape = {
-    models: {
-      body: rectangle(2.7, 1.55, -1.35, -0.775),
-      cathode: rectangle(0.5, 0.55, -1.85, -0.275),
-      anode: rectangle(0.5, 0.55, 1.35, -0.275),
-      band: rectangle(0.15, 1.55, -1.05, -0.775),
-    },
-  };
-  const bbox = m.measure.modelExtents(shape);
+// ----------------------------------------------------------- //
+//                          Geometry                           //
+// ----------------------------------------------------------- //
+
+const SHAPE = {
+  models: Object.fromEntries(
+    Object.entries(RECTS).map(([part, spec]) => [part, rect(spec)]),
+  ),
+};
+
+const BBOX = m.measure.modelExtents(SHAPE);
+
+// ----------------------------------------------------------- //
+//                           Export                            //
+// ----------------------------------------------------------- //
+
+module.exports = (config = {}, name, _points, _outlines, units = {}) => {
+  assertNoKeys(config, name);
   return [
-    () => [m.model.clone(shape), { low: [...bbox.low], high: [...bbox.high] }],
+    () => [m.model.clone(SHAPE), { low: [...BBOX.low], high: [...BBOX.high] }],
     units,
   ];
 };

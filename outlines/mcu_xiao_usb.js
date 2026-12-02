@@ -43,17 +43,42 @@ const m = require("makerjs");
  *       where: mcu
  * ```
  */
-module.exports = (config, name, points, outlines, units) => {
+
+// ----------------------------------------------------------- //
+//                          Constants                          //
+// ----------------------------------------------------------- //
+
+const USB = { w: 9, h: 7.35, r: 0.5, x: -4.5, y: 4.701 };
+
+// ----------------------------------------------------------- //
+//                           Checks                            //
+// ----------------------------------------------------------- //
+
+const assertNoKeys = (config, name) => {
   for (const key of Object.keys(config)) {
     throw new Error(`Unexpected key "${key}" in ${name}!`);
   }
-  const shape = m.model.moveRelative(
-    new m.models.RoundRectangle(9, 7.35, 0.5),
-    [-4.5, 4.701],
-  );
-  const bbox = m.measure.modelExtents(shape);
+};
+
+// ----------------------------------------------------------- //
+//                          Geometry                           //
+// ----------------------------------------------------------- //
+
+const SHAPE = m.model.moveRelative(
+  new m.models.RoundRectangle(USB.w, USB.h, USB.r),
+  [USB.x, USB.y],
+);
+
+const BBOX = m.measure.modelExtents(SHAPE);
+
+// ----------------------------------------------------------- //
+//                           Export                            //
+// ----------------------------------------------------------- //
+
+module.exports = (config = {}, name, _points, _outlines, units = {}) => {
+  assertNoKeys(config, name);
   return [
-    () => [m.model.clone(shape), { low: [...bbox.low], high: [...bbox.high] }],
+    () => [m.model.clone(SHAPE), { low: [...BBOX.low], high: [...BBOX.high] }],
     units,
   ];
 };

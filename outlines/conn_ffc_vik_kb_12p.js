@@ -65,6 +65,16 @@ const m = require("makerjs");
  *       model: hm
  * ```
  */
+
+// ----------------------------------------------------------- //
+//                          Constants                          //
+// ----------------------------------------------------------- //
+
+const ALLOWED_KEYS = new Set(["model", "side"]);
+const VALID_SIDES = new Set(["F", "B"]);
+const PIN_COUNT = 12;
+const CONTACT_PITCH = 0.5;
+
 const MODELS = {
   h: {
     housing: { width: 11, height: 6.5 },
@@ -83,10 +93,25 @@ const MODELS = {
   },
 };
 
-module.exports = (config, name, points, outlines, units) => {
-  const allowed = new Set(["model", "side"]);
+// ----------------------------------------------------------- //
+//                           Helpers                           //
+// ----------------------------------------------------------- //
+
+const centeredRect = (w, h, cx = 0, cy = 0) =>
+  m.model.moveRelative(new m.models.Rectangle(w, h), [cx - w / 2, cy - h / 2]);
+
+const cloneVariant = ({ shape, bbox }) => [
+  m.model.clone(shape),
+  { low: [...bbox.low], high: [...bbox.high] },
+];
+
+// ----------------------------------------------------------- //
+//                           Checks                            //
+// ----------------------------------------------------------- //
+
+const parseConfig = (config, name) => {
   for (const key of Object.keys(config)) {
-    if (!allowed.has(key)) {
+    if (!ALLOWED_KEYS.has(key)) {
       throw new Error(`Unexpected key "${key}" in ${name}!`);
     }
   }
@@ -99,36 +124,65 @@ module.exports = (config, name, points, outlines, units) => {
   }
 
   const side = config.side ?? "F";
-  if (side !== "F" && side !== "B") {
+  if (!VALID_SIDES.has(side)) {
     throw new Error(`Unknown side '${side}' in ${name}!`);
   }
+
+  return { model, side };
+};
+
+// ----------------------------------------------------------- //
+//                          Geometry                           //
+// ----------------------------------------------------------- //
+
+const buildVariant = (model, side) => {
   const { housing: hSpec, shield, contact } = MODELS[model];
-  const housing = m.model.moveRelative(
-    new m.models.Rectangle(hSpec.width, hSpec.height),
-    [-hSpec.width / 2, -hSpec.height / 2],
+  const contacts = Object.fromEntries(
+    Array.from({ length: PIN_COUNT }, (_, i) => {
+      const pin = side === "F" ? i : PIN_COUNT - 1 - i;
+      const cx = (i - (PIN_COUNT - 1) / 2) * CONTACT_PITCH;
+      const cy = contact.y[pin % contact.y.length];
+      return [
+        `contact_${i + 1}`,
+        centeredRect(contact.width, contact.height, cx, cy),
+      ];
+    }),
   );
-  const shield_left = m.model.moveRelative(
-    new m.models.Rectangle(shield.width, shield.height),
-    [-shield.x - shield.width / 2, shield.y - shield.height / 2],
-  );
-  const shield_right = m.model.moveRelative(
-    new m.models.Rectangle(shield.width, shield.height),
-    [shield.x - shield.width / 2, shield.y - shield.height / 2],
-  );
+  const shape = {
+    models: {
+      housing: centeredRect(hSpec.width, hSpec.height),
+      shield_left: centeredRect(
+        shield.width,
+        shield.height,
+        -shield.x,
+        shield.y,
+      ),
+      shield_right: centeredRect(
+        shield.width,
+        shield.height,
+        shield.x,
+        shield.y,
+      ),
+      ...contacts,
+    },
+  };
+  return { shape, bbox: m.measure.modelExtents(shape) };
+};
 
-  const shape = { models: { housing, shield_left, shield_right } };
-  for (let i = 0; i < 12; i++) {
-    const pin = side === "F" ? i : 11 - i;
-    shape.models[`contact_${i + 1}`] = m.model.moveRelative(
-      new m.models.Rectangle(contact.width, contact.height),
-      [(i - 5.5) * 0.5 - contact.width / 2,
-        contact.y[pin % contact.y.length] - contact.height / 2],
-    );
-  }
-  const bbox = m.measure.modelExtents(shape);
+const VARIANTS = Object.fromEntries(
+  Object.keys(MODELS).map((model) => [
+    model,
+    Object.fromEntries(
+      [...VALID_SIDES].map((side) => [side, buildVariant(model, side)]),
+    ),
+  ]),
+);
 
-  return [
-    () => [m.model.clone(shape), { low: [...bbox.low], high: [...bbox.high] }],
-    units,
-  ];
+// ----------------------------------------------------------- //
+//                           Export                            //
+// ----------------------------------------------------------- //
+
+module.exports = (config = {}, name, _points, _outlines, units = {}) => {
+  const { model, side } = parseConfig(config, name);
+  return [() => cloneVariant(VARIANTS[model][side]), units];
 };

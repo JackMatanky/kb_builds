@@ -37,47 +37,57 @@ const m = require("makerjs");
  *       where: reset
  * ```
  */
-module.exports = (config, name, points, outlines, units) => {
-  const allowed = new Set();
+
+// ----------------------------------------------------------- //
+//                          Constants                          //
+// ----------------------------------------------------------- //
+
+const RECTS = {
+  body: { w: 3.5, h: 2.9, x: -1.75, y: -1.15 },
+  footLeft1: { w: 0.6, h: 0.7, x: -2.35, y: 0.55 },
+  footLeft2: { w: 0.6, h: 0.7, x: -2.35, y: -0.95 },
+  footRight1: { w: 0.6, h: 0.7, x: 1.75, y: 0.55 },
+  footRight2: { w: 0.6, h: 0.7, x: 1.75, y: -0.95 },
+  actuator: { w: 2.6, h: 1.0, x: -1.3, y: 1.75 },
+};
+
+// ----------------------------------------------------------- //
+//                           Helpers                           //
+// ----------------------------------------------------------- //
+
+const rect = ({ w, h, x, y }) =>
+  m.model.moveRelative(new m.models.Rectangle(w, h), [x, y]);
+
+// ----------------------------------------------------------- //
+//                           Checks                            //
+// ----------------------------------------------------------- //
+
+const assertNoKeys = (config, name) => {
   for (const key of Object.keys(config)) {
-    if (!allowed.has(key)) {
-      throw new Error(`Unexpected key "${key}" in ${name}!`);
-    }
+    throw new Error(`Unexpected key "${key}" in ${name}!`);
   }
+};
 
-  const shape = {
-    models: {
-      body: m.model.moveRelative(
-        new m.models.Rectangle(3.5, 2.9),
-        [-1.75, -1.15],
-      ),
-      footLeft1: m.model.moveRelative(
-        new m.models.Rectangle(0.6, 0.7),
-        [-2.35, 0.55],
-      ),
-      footLeft2: m.model.moveRelative(
-        new m.models.Rectangle(0.6, 0.7),
-        [-2.35, -0.95],
-      ),
-      footRight1: m.model.moveRelative(
-        new m.models.Rectangle(0.6, 0.7),
-        [1.75, 0.55],
-      ),
-      footRight2: m.model.moveRelative(
-        new m.models.Rectangle(0.6, 0.7),
-        [1.75, -0.95],
-      ),
-      actuator: m.model.moveRelative(
-        new m.models.Rectangle(2.6, 1.0),
-        [-1.3, 1.75],
-      ),
-    },
-  };
+// ----------------------------------------------------------- //
+//                          Geometry                           //
+// ----------------------------------------------------------- //
 
-  const bbox = m.measure.modelExtents(shape);
+const SHAPE = {
+  models: Object.fromEntries(
+    Object.entries(RECTS).map(([part, spec]) => [part, rect(spec)]),
+  ),
+};
 
+const BBOX = m.measure.modelExtents(SHAPE);
+
+// ----------------------------------------------------------- //
+//                           Export                            //
+// ----------------------------------------------------------- //
+
+module.exports = (config = {}, name, _points, _outlines, units = {}) => {
+  assertNoKeys(config, name);
   return [
-    () => [m.model.clone(shape), { low: [...bbox.low], high: [...bbox.high] }],
+    () => [m.model.clone(SHAPE), { low: [...BBOX.low], high: [...BBOX.high] }],
     units,
   ];
 };

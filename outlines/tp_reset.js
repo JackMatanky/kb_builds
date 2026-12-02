@@ -48,58 +48,116 @@ const m = require("makerjs");
  *       where: trackpoint_reset
  * ```
  */
-module.exports = (config, name, points, outlines, units) => {
-  const allowed = new Set(["components", "space"]);
+
+// ----------------------------------------------------------- //
+//                          Constants                          //
+// ----------------------------------------------------------- //
+
+const ALLOWED_KEYS = new Set(["components", "space"]);
+
+const DEFAULTS = {
+  components: 4,
+  space: 0.585,
+};
+
+const MIN_COMPONENTS = 1;
+const MAX_COMPONENTS = 6;
+const MIN_SPACE = 0.585;
+
+const PAD_WIDTH = 1.025;
+const COURT_WIDTH = 3.36;
+const COURT_END_MARGIN = 3.145;
+const BODY_WIDTH = 2.0;
+const BODY_HEIGHT = 1.25;
+
+// ----------------------------------------------------------- //
+//                           Helpers                           //
+// ----------------------------------------------------------- //
+
+const centeredRect = (w, h, cx = 0, cy = 0) =>
+  m.model.moveRelative(new m.models.Rectangle(w, h), [cx - w / 2, cy - h / 2]);
+
+const resolveNum = (val, fallback, units = {}) => {
+  if (val === undefined) return fallback;
+  const value =
+    typeof val === "string" && Object.hasOwn(units, val) ? units[val] : val;
+  const parsed =
+    typeof value === "number" || (typeof value === "string" && value.trim())
+      ? Number(value)
+      : NaN;
+  if (!Number.isFinite(parsed)) {
+    throw new Error(
+      `Expected numeric value or unit name, got ${JSON.stringify(val)}`,
+    );
+  }
+  return parsed;
+};
+
+// ----------------------------------------------------------- //
+//                           Checks                            //
+// ----------------------------------------------------------- //
+
+const parseConfig = (config, name, units) => {
   for (const key of Object.keys(config)) {
-    if (!allowed.has(key)) {
+    if (!ALLOWED_KEYS.has(key)) {
       throw new Error(`Unexpected key "${key}" in ${name}!`);
     }
   }
 
-  const components = Number(config.components ?? 4);
-  if (!Number.isInteger(components) || components < 1 || components > 6) {
+  const components = resolveNum(config.components, DEFAULTS.components, units);
+  if (
+    !Number.isInteger(components) ||
+    components < MIN_COMPONENTS ||
+    components > MAX_COMPONENTS
+  ) {
     throw new Error(
-      `Invalid components "${config.components}" in ${name}; expected integer 1..6!`,
+      `Invalid components "${config.components}" in ${name}; expected integer ${MIN_COMPONENTS}..${MAX_COMPONENTS}!`,
     );
   }
 
-  const space = Number(config.space ?? 0.585);
-  if (!Number.isFinite(space) || space < 0.585) {
+  const space = resolveNum(config.space, DEFAULTS.space, units);
+  if (space < MIN_SPACE) {
     throw new Error(
-      `Invalid space "${config.space}" in ${name}; expected >= 0.585!`,
+      `Invalid space "${config.space}" in ${name}; expected >= ${MIN_SPACE}!`,
     );
   }
 
-  const PAD_WIDTH = 1.025;
-  const COURT_WIDTH = 3.36;
-  const COURT_END_MARGIN = 3.145;
-  const BODY_WIDTH = 2.0;
-  const BODY_HEIGHT = 1.25;
+  return { components, space };
+};
 
+// ----------------------------------------------------------- //
+//                          Geometry                           //
+// ----------------------------------------------------------- //
+
+const buildShape = ({ components, space }) => {
   const pitch = PAD_WIDTH + space;
-  const court_height = (components - 1) * pitch + COURT_END_MARGIN;
-
-  const courtyard = m.model.moveRelative(
-    new m.models.Rectangle(COURT_WIDTH, court_height),
-    [-COURT_WIDTH / 2, -court_height / 2],
-  );
-
+  const courtHeight = (components - 1) * pitch + COURT_END_MARGIN;
   const bodies = Object.fromEntries(
-    Array.from({ length: components }, (_, i) => {
-      const y = ((components - 1) / 2 - i) * pitch;
-      return [
-        `body_${i + 1}`,
-        m.model.moveRelative(new m.models.Rectangle(BODY_WIDTH, BODY_HEIGHT), [
-          -BODY_WIDTH / 2,
-          y - BODY_HEIGHT / 2,
-        ]),
-      ];
-    }),
+    Array.from({ length: components }, (_, i) => [
+      `body_${i + 1}`,
+      centeredRect(
+        BODY_WIDTH,
+        BODY_HEIGHT,
+        0,
+        ((components - 1) / 2 - i) * pitch,
+      ),
+    ]),
   );
+  const shape = {
+    models: {
+      courtyard: centeredRect(COURT_WIDTH, courtHeight),
+      ...bodies,
+    },
+  };
+  return { shape, bbox: m.measure.modelExtents(shape) };
+};
 
-  const shape = { models: { courtyard, ...bodies } };
-  const bbox = m.measure.modelExtents(shape);
+// ----------------------------------------------------------- //
+//                           Export                            //
+// ----------------------------------------------------------- //
 
+module.exports = (config = {}, name, _points, _outlines, units = {}) => {
+  const { shape, bbox } = buildShape(parseConfig(config, name, units));
   return [
     () => [m.model.clone(shape), { low: [...bbox.low], high: [...bbox.high] }],
     units,

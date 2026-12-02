@@ -47,19 +47,42 @@ const m = require("makerjs");
  *       where: oled
  * ```
  */
-module.exports = (config, name, points, outlines, units) => {
+
+// ----------------------------------------------------------- //
+//                          Constants                          //
+// ----------------------------------------------------------- //
+
+const SCREEN = { w: 10.8, h: 25.3, x: -5.4, y: -13.4 };
+
+// ----------------------------------------------------------- //
+//                           Checks                            //
+// ----------------------------------------------------------- //
+
+const assertNoKeys = (config, name) => {
   for (const key of Object.keys(config)) {
     throw new Error(`Unexpected key "${key}" in ${name}!`);
   }
+};
 
-  const shape = m.model.moveRelative(
-    new m.models.Rectangle(10.8, 25.3),
-    [-5.4, -13.4],
-  );
-  const bbox = m.measure.modelExtents(shape);
+// ----------------------------------------------------------- //
+//                          Geometry                           //
+// ----------------------------------------------------------- //
 
+const SHAPE = m.model.moveRelative(new m.models.Rectangle(SCREEN.w, SCREEN.h), [
+  SCREEN.x,
+  SCREEN.y,
+]);
+
+const BBOX = m.measure.modelExtents(SHAPE);
+
+// ----------------------------------------------------------- //
+//                           Export                            //
+// ----------------------------------------------------------- //
+
+module.exports = (config = {}, name, _points, _outlines, units = {}) => {
+  assertNoKeys(config, name);
   return [
-    () => [m.model.clone(shape), { low: [...bbox.low], high: [...bbox.high] }],
+    () => [m.model.clone(SHAPE), { low: [...BBOX.low], high: [...BBOX.high] }],
     units,
   ];
 };

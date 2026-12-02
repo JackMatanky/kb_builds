@@ -44,17 +44,42 @@ const m = require("makerjs");
  *       where: power
  * ```
  */
-module.exports = (config, name, points, outlines, units) => {
+
+// ----------------------------------------------------------- //
+//                          Constants                          //
+// ----------------------------------------------------------- //
+
+const SLOT = { w: 2.5, h: 3.5, x: 0.795, y: -1.75 };
+
+// ----------------------------------------------------------- //
+//                           Checks                            //
+// ----------------------------------------------------------- //
+
+const assertNoKeys = (config, name) => {
   for (const key of Object.keys(config)) {
     throw new Error(`Unexpected key "${key}" in ${name}!`);
   }
-  const shape = m.model.moveRelative(
-    new m.models.Rectangle(2.5, 3.5),
-    [0.795, -1.75],
-  );
-  const bbox = m.measure.modelExtents(shape);
+};
+
+// ----------------------------------------------------------- //
+//                          Geometry                           //
+// ----------------------------------------------------------- //
+
+const SHAPE = m.model.moveRelative(new m.models.Rectangle(SLOT.w, SLOT.h), [
+  SLOT.x,
+  SLOT.y,
+]);
+
+const BBOX = m.measure.modelExtents(SHAPE);
+
+// ----------------------------------------------------------- //
+//                           Export                            //
+// ----------------------------------------------------------- //
+
+module.exports = (config = {}, name, _points, _outlines, units = {}) => {
+  assertNoKeys(config, name);
   return [
-    () => [m.model.clone(shape), { low: [...bbox.low], high: [...bbox.high] }],
+    () => [m.model.clone(SHAPE), { low: [...BBOX.low], high: [...BBOX.high] }],
     units,
   ];
 };

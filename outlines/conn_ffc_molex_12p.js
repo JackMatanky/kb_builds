@@ -41,45 +41,88 @@ const m = require("makerjs");
  *       where: trackpoint_ffc
  * ```
  */
-module.exports = (config, name, points, outlines, units) => {
+
+// ----------------------------------------------------------- //
+//                          Constants                          //
+// ----------------------------------------------------------- //
+
+const ALLOWED_KEYS = new Set(["side"]);
+const VALID_SIDES = new Set(["F", "B"]);
+const PIN_COUNT = 12;
+
+const HOUSING = { w: 18, h: 5.3, x: -9, y: -2.65 };
+const TAB_LEFT = { w: 2, h: 1.3, x: -9.3, y: -0.9 };
+const TAB_RIGHT = { w: 2, h: 1.3, x: 7.3, y: -0.9 };
+const CONTACT = { w: 0.5, h: 1.1, x0: -5.75, y: 2.45 - 0.55 };
+const PIN1_POINTS = [
+  [-6.262, 4.736],
+  [-4.738, 4.736],
+  [-5.5, 3.72],
+];
+
+// ----------------------------------------------------------- //
+//                           Helpers                           //
+// ----------------------------------------------------------- //
+
+const rect = ({ w, h, x, y }) =>
+  m.model.moveRelative(new m.models.Rectangle(w, h), [x, y]);
+
+const cloneVariant = ({ shape, bbox }) => [
+  m.model.clone(shape),
+  { low: [...bbox.low], high: [...bbox.high] },
+];
+
+// ----------------------------------------------------------- //
+//                           Checks                            //
+// ----------------------------------------------------------- //
+
+const parseConfig = (config, name) => {
   for (const key of Object.keys(config)) {
-    if (key !== "side") throw new Error(`Unexpected key "${key}" in ${name}!`);
+    if (!ALLOWED_KEYS.has(key)) {
+      throw new Error(`Unexpected key "${key}" in ${name}!`);
+    }
   }
   const side = config.side ?? "F";
-  if (side !== "F" && side !== "B") {
+  if (!VALID_SIDES.has(side)) {
     throw new Error(`Unknown side '${side}' in ${name}!`);
   }
+  return { side };
+};
 
-  const housing = m.model.moveRelative(
-    new m.models.Rectangle(18, 5.3),
-    [-9, -2.65],
-  );
-  const tab_left = m.model.moveRelative(
-    new m.models.Rectangle(2, 1.3),
-    [-9.3, -0.9],
-  );
-  const tab_right = m.model.moveRelative(
-    new m.models.Rectangle(2, 1.3),
-    [7.3, -0.9],
-  );
-  const pin1 = new m.models.ConnectTheDots(true, [
-    [-6.262, 4.736],
-    [-4.738, 4.736],
-    [-5.5, 3.72],
-  ]);
+// ----------------------------------------------------------- //
+//                          Geometry                           //
+// ----------------------------------------------------------- //
 
-  const shape = { models: { housing, tab_left, tab_right, pin1 } };
-  for (let i = 0; i < 12; i++) {
-    shape.models[`contact_${i + 1}`] = m.model.moveRelative(
-      new m.models.Rectangle(0.5, 1.1),
-      [i - 5.75, 2.45 - 0.55],
-    );
-  }
-  if (side === "B") shape.models.pin1 = m.model.mirror(pin1, true, false);
-  const bbox = m.measure.modelExtents(shape);
+const buildVariant = (side) => {
+  const pin1Base = new m.models.ConnectTheDots(true, PIN1_POINTS);
+  const pin1 = side === "B" ? m.model.mirror(pin1Base, true, false) : pin1Base;
+  const contacts = Object.fromEntries(
+    Array.from({ length: PIN_COUNT }, (_, i) => [
+      `contact_${i + 1}`,
+      rect({ w: CONTACT.w, h: CONTACT.h, x: i + CONTACT.x0, y: CONTACT.y }),
+    ]),
+  );
+  const shape = {
+    models: {
+      housing: rect(HOUSING),
+      tab_left: rect(TAB_LEFT),
+      tab_right: rect(TAB_RIGHT),
+      pin1,
+      ...contacts,
+    },
+  };
+  return { shape, bbox: m.measure.modelExtents(shape) };
+};
 
-  return [
-    () => [m.model.clone(shape), { low: [...bbox.low], high: [...bbox.high] }],
-    units,
-  ];
+const VARIANTS = Object.fromEntries(
+  [...VALID_SIDES].map((side) => [side, buildVariant(side)]),
+);
+
+// ----------------------------------------------------------- //
+//                           Export                            //
+// ----------------------------------------------------------- //
+
+module.exports = (config = {}, name, _points, _outlines, units = {}) => {
+  const { side } = parseConfig(config, name);
+  return [() => cloneVariant(VARIANTS[side]), units];
 };

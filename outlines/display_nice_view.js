@@ -47,37 +47,57 @@ const m = require("makerjs");
  *       where: oled
  * ```
  */
-module.exports = (config, name, points, outlines, units) => {
-  const allowed = new Set();
+
+// ----------------------------------------------------------- //
+//                          Constants                          //
+// ----------------------------------------------------------- //
+
+const BODY = { w: 14, h: 36, r: 0.5, x: -7, y: -18 };
+const SCREEN = { w: 10.8, h: 25.3, x: -5.4, y: -13.4 };
+const HEADER = { w: 12.82, h: 2.66, r: 0.1, x: -6.41, y: -18.03 };
+
+// ----------------------------------------------------------- //
+//                           Helpers                           //
+// ----------------------------------------------------------- //
+
+const rect = ({ w, h, x, y }) =>
+  m.model.moveRelative(new m.models.Rectangle(w, h), [x, y]);
+
+const roundRect = ({ w, h, r, x, y }) =>
+  m.model.moveRelative(new m.models.RoundRectangle(w, h, r), [x, y]);
+
+// ----------------------------------------------------------- //
+//                           Checks                            //
+// ----------------------------------------------------------- //
+
+const assertNoKeys = (config, name) => {
   for (const key of Object.keys(config)) {
-    if (!allowed.has(key)) {
-      throw new Error(`Unexpected key "${key}" in ${name}!`);
-    }
+    throw new Error(`Unexpected key "${key}" in ${name}!`);
   }
+};
 
-  const screen = m.model.moveRelative(
-    new m.models.Rectangle(10.8, 25.3),
-    [-5.4, -13.4],
-  );
+// ----------------------------------------------------------- //
+//                          Geometry                           //
+// ----------------------------------------------------------- //
 
-  const shape = {
-    models: {
-      body: m.model.moveRelative(
-        new m.models.RoundRectangle(14, 36, 0.5),
-        [-7, -18],
-      ),
-      screen,
-      header: m.model.moveRelative(
-        new m.models.RoundRectangle(12.82, 2.66, 0.1),
-        [-6.41, -18.03],
-      ),
-    },
-  };
+const SHAPE = {
+  models: {
+    body: roundRect(BODY),
+    screen: rect(SCREEN),
+    header: roundRect(HEADER),
+  },
+};
 
-  const bbox = m.measure.modelExtents(shape);
+const BBOX = m.measure.modelExtents(SHAPE);
 
+// ----------------------------------------------------------- //
+//                           Export                            //
+// ----------------------------------------------------------- //
+
+module.exports = (config = {}, name, _points, _outlines, units = {}) => {
+  assertNoKeys(config, name);
   return [
-    () => [m.model.clone(shape), { low: [...bbox.low], high: [...bbox.high] }],
+    () => [m.model.clone(SHAPE), { low: [...BBOX.low], high: [...BBOX.high] }],
     units,
   ];
 };
