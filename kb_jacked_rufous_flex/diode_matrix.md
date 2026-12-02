@@ -1,30 +1,35 @@
 # Jacked Rufous Flex: Diode Matrix & Encoder Pinout
 
-This document records the switch matrix, encoder pinout, swan-neck sizing, and
+This document records the switch matrix, encoder pinout, flex-bridge sizing, and
 mechanical layout for the two flexible (`1.2 mm` FR-4, `10°` tented) prototypes
 in `ergogen/`:
 
 - `config_3island.yaml`: 3-island board with a tight `50 × 62 mm` center island,
   contoured wings (Option C mirrored rollers rotated `-90°` in the skipped
-  `c5_r3` pockets), and flush asymmetric mid-entry main swan-necks (`W_gap =
-  19.5 mm`, uniform `2.5 mm` slots, `R = 2.5 mm` outer bends, circular `R = 5.8 mm` inner bend, `11.0 mm`
-  side openings, zero protrusion above or below the `62 mm` center envelope,
-  zero unused PCB corners or lower-wing dead area).
+  `c5_r3` pockets), and flush asymmetric mid-entry main flex bridges (`W_gap =
+  19.5 mm`, uniform `2.5 mm` slots, `R = 2.5 mm` outer bends, circular
+  `R = 5.8 mm` inner bend, `11.0 mm` side openings, zero protrusion above or
+  below the `62 mm` center envelope, zero unused PCB corners or lower-wing dead
+  area).
 - `config_5island.yaml`: 5-island board with the same `50 × 62 mm` center
-  island, contoured finger wings, and flush asymmetric mid-entry main
-  swan-necks, plus decoupled thumb clusters on dedicated flared `N = 2` thumb
-  swan-necks and Option B mirrored rollers rotated `+90°` on the thumb islands.
+  island, contoured finger wings, and flush asymmetric mid-entry main flex
+  bridges, plus decoupled thumb clusters on uniform-slot `N = 2` thumb flex
+  bridges (`W_gap = 16.7 mm`, `2.5 mm` slots, `R = 2.5 mm` outer bends) and
+  Option B mirrored rollers rotated `+90°` on the thumb islands.
 
-Both prototypes use `mirror_distance = 5.35 × key_size_x = 96.3 mm` and share a
-decluttered `50 × 62 mm` center island (`y ∈ [-41.5, +20.5]` relative to
-`ref_top_center`) so both main swan-necks enter horizontally at mid-height
-(`y ∈ [-7.0, +4.0]` throat, sweeping to `[-8.2, +6.6]` at the center wall —
-feeding straight into the THT-free `MCU1` ↔ `diode_array` highway and up the
-corridors beside `DISP1`):
+Both prototypes compose their flex bridges from two reusable custom outlines
+(`outlines/flex_leg.js` + `outlines/flex_bend.js`) plus built-in Ergogen
+`rectangle` entries and `mirror` zones (`neck_main`, `neck_thumb`), using
+`mirror_distance = 5.35 × key_size_x = 96.3 mm` and sharing a decluttered
+`50 × 62 mm` center island (`y ∈ [-41.5, +20.5]` relative to `ref_top_center`)
+so both main flex bridges enter horizontally at mid-height (`y ∈ [-7.0, +4.0]`
+throat, sweeping to `[-8.2, +6.6]` at the center wall — feeding straight into
+the THT-free `MCU1` ↔ `diode_array` highway and up the corridors beside
+`DISP1`):
 
 - `PWR1` (flush top edge)
 - `MCU1` (`Seeed XIAO nRF52840 Plus`) with horizontal `DISP1` (`nice!view`,
-  header on the right above the swan-neck entry)
+  header on the right above the flex-bridge entry)
 - Full-width 4-corner mounting holes (`H1`/`H2` at `(±20.5, +17.0)` clearing
   `DISP1`/`MCU1`, `H3`/`H4` at `(±20.5, -36.5)` flanking `RST1` — `41.0 ×
   53.5 mm` stance)
@@ -56,7 +61,7 @@ Rules:
 2. `P4` is drive-only and has no sense node.
 3. Both encoder clicks reuse drive pins already present on their thumb islands
    (`P6` on `thumb_in`, `P2` on `mirror_thumb_out`), keeping each 5-island
-   thumb swan-neck at 7 nets.
+   thumb flex bridge at 7 nets.
 
 ## 2. XIAO nRF52840 Plus Pin Assignments
 
@@ -81,33 +86,33 @@ Left and right encoder channels are kept on their own physical sides of `MCU1`
 | `D17` / `D18` | `TPD` / `TPC` | TrackPoint PS/2 data / clock |
 | `D0` (pad 1), `D11` (pad 15) | *(unused)* | Spare top-left pads |
 
-## 3. Swan-Neck Net Budgets & Geometry
+## 3. Flex-Bridge Net Budgets & Geometry
 
 With `JST1` on the center island, no battery power (`pos`) crosses either main
-swan-neck (only low-current signals and encoder `GND`).
+flex bridge (only low-current signals and encoder `GND`).
 
-- **Main necks (both boards)**: Flush asymmetric solid bridges (`legs = 2`,
-  `leg_width = 6.0 mm`, `leg_length = 56 mm`, uniform `slot_width = 2.5 mm`,
-  `corner_fillet = 1.2 mm`, `outer_fillet = 2.5 mm`, `inner_bend_fillet = 5.8 mm`, `wall_fillet = 2.6 mm`,
-  `entry_opening = 11.0 mm`, `root_flare = 0`, `mid_entry_y = 9.0 mm`,
-  `W_gap = 19.5 mm`). Outer leg spans `51.0 mm` effective length flush with
-  `y = +20.5` and `y = -41.5`; inner leg rises `34.5 mm` from the bottom
-  U-turn into mid-center via a smooth `R = 5.8 mm` circular bend blended
-  into the `R = 2.6 mm` center-wall curve (`vM = 0.15% / 27.6 MPa` at
-  `dz_err = 0`; `0.33% / 59.8 MPa`, `γ = 0.48%` at `dz_err = +0.5 mm`, both
+- **Main flex bridges (both boards)**: Composed on mirrored `neck_main` zone
+  (`legs = 2`, `width = 6.0 mm`, `H = 62.0 mm`, uniform `slot_width = 2.5 mm`,
+  automatic `180°` inner fillet `1.2 mm`, `outer_fillet = 2.5 mm`, center exit
+  `90°` elbow `outer_fillet = 5.8 mm`, center-wall fillet `2.6 mm`,
+  `neck_tab_w = 11.0 mm`, `neck_exit_y = 9.0 mm`, `W_gap = 19.5 mm`).
+  Center-to-center leg lengths are `39.5 / 56.0 mm` (`vM = 0.14% / 25.1 MPa` at
+  `dz_err = 0`; `0.30% / 54.4 MPa`, `γ = 0.44%` at `dz_err = +0.5 mm`, both
   `SAFE`).
-- **Thumb necks (5-island)**: Symmetric solid bridges with G1-tangent
-  triangular teardrop root flares (`legs = 2`, `leg_width = 4.6 mm`,
-  `leg_length = 25 mm`, `slot_width = 2.0 mm`, `corner_fillet = 0.95 mm`,
-  `root_flare = 2.2 mm`, `root_flare_outer = 1.8 mm`, `W_gap = 19.6 mm`;
-  `vM = 0.23% / 42.1 MPa` at `dz_err = 0`, `SAFE`).
+- **Thumb flex bridges (5-island)**: Composed on mirrored `neck_thumb` zone
+  (`legs = 2`, `width = 4.6 mm`, `H = 29.6 mm`, uniform `slot_width = 2.5 mm`,
+  automatic `180°` inner fillet `1.2 mm`, `outer_fillet = 2.5 mm`, flush
+  `4.6 mm` entries into finger and thumb islands, `W_gap = 16.7 mm`;
+  `vM = 0.24% / 43.5 MPa` at `dz_err = 0`, `SAFE`).
 
-| Swan-Neck | Nets | Max / Layer | Leg Width | Leg Length(s) | Opening / Flare | Legs | Gap |
+Audit both configs anytime via `mise run flex-bridge --config <config.yaml>`.
+
+| Flex Bridge | Nets | Max / Layer | Leg Width | Leg Length(s) | Geometry | Legs | Gap |
 |---|---|---:|---:|---:|---|---:|---:|
-| Left main | `P1`–`P6`, `R1`–`R3`, `RE_L_A`, `RE_L_B`, `GND` (**12**) | 6 | `6.0 mm` | `34.5 / 51.0 mm` | `11.0 mm` opening, `R_out=2.5`, `R_in=5.8`, `R_wall=2.6` (`mid_entry_side: right`) | 2 | `19.5 mm` |
-| Right main | `P1`–`P7`, `R4`–`R6`, `RE_R_A`, `RE_R_B`, `GND` (**13**) | 7 | `6.0 mm` | `34.5 / 51.0 mm` | `11.0 mm` opening, `R_out=2.5`, `R_in=5.8`, `R_wall=2.6` (`mid_entry_side: left`) | 2 | `19.5 mm` |
-| Left thumb (5-island) | `P5`, `P6`, `R3`, `R2`, `RE_L_A`, `RE_L_B`, `GND` (**7**) | 4 | `4.6 mm` | `25.0 mm` | `root_flare: 2.2 mm` | 2 | `19.6 mm` |
-| Right thumb (5-island) | `P2`, `P3`, `R6`, `R5`, `RE_R_A`, `RE_R_B`, `GND` (**7**) | 4 | `4.6 mm` | `25.0 mm` | `root_flare: 2.2 mm` | 2 | `19.6 mm` |
+| Left main | `P1`–`P6`, `R1`–`R3`, `RE_L_A`, `RE_L_B`, `GND` (**12**) | 6 | `6.0 mm` | `39.5 / 56.0 mm` | `11.0 mm` tab, `R_out=2.5`, `R_exit=5.8`, `R_wall=2.6`, `s=2.5` | 2 | `19.5 mm` |
+| Right main | `P1`–`P7`, `R4`–`R6`, `RE_R_A`, `RE_R_B`, `GND` (**13**) | 7 | `6.0 mm` | `39.5 / 56.0 mm` | Mirrored `neck_main` (`asym: both`) | 2 | `19.5 mm` |
+| Left thumb (5-island) | `P5`, `P6`, `R3`, `R2`, `RE_L_A`, `RE_L_B`, `GND` (**7**) | 4 | `4.6 mm` | `25.0 mm` | Uniform `s=2.5`, `R_out=2.5`, flush `4.6 mm` entries | 2 | `16.7 mm` |
+| Right thumb (5-island) | `P2`, `P3`, `R6`, `R5`, `RE_R_A`, `RE_R_B`, `GND` (**7**) | 4 | `4.6 mm` | `25.0 mm` | Mirrored `neck_thumb` (`asym: both`) | 2 | `16.7 mm` |
 
 ## 4. Mounting Holes
 

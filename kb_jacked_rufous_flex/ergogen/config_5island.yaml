@@ -590,30 +590,33 @@ units:
   mirror_distance: 5.35(key_size_x) # 96.3 for Choc (tight 50x62 center + 19.5mm uniform-slot N=2 swan-necks)
   mirror_distance_o: 0.5(mirror_distance)
 
-  # ---------------- Swan-Neck ----------------- #
+  # --------------- Flex Bridges --------------- #
   center_half_w: 25.0
   center_h: 62.0
   neck_main_legs: 2
   neck_main_w: 6.0
   neck_main_l: 56
+  neck_main_h: neck_main_l + neck_main_w # 62.0 (flush with center_h)
   neck_slot_w: 2.5
-  neck_fillet: 1.2
-  neck_outer_fillet: 2.5
-  neck_inner_bend_fillet: 5.8
-  neck_wall_fillet: 2.6
-  neck_main_opening: 11.0
-  neck_main_flare: 0
-  neck_main_flare_outer: 0
-  neck_main_mid_y: 9.0
-  neck_main_gap: neck_main_legs * neck_main_w + (neck_main_legs + 1) * neck_slot_w + 2 * neck_main_flare # 19.5
+  neck_slot_fillet: 1.2
+  neck_turn_fillet: 2.5
+  neck_exit_bend_fillet: 5.8
+  neck_exit_wall_fillet: 2.6
+  neck_tab_w: 11.0
+  neck_tab_overlap: 2.0
+  neck_exit_y: 9.0
+  neck_main_gap: neck_main_legs * neck_main_w + (neck_main_legs + 1) * neck_slot_w # 19.5
+  neck_main_outer_leg_l: neck_main_l - neck_main_w
+  neck_main_inner_leg_l: neck_exit_y + 0.5(neck_tab_w) + 0.5(neck_main_h) - 2(neck_main_w)
   neck_thumb_legs: 2
   neck_thumb_w: 4.6
   neck_thumb_l: 25
-  neck_thumb_slot_w: 2.0
-  neck_thumb_fillet: 0.95
-  neck_thumb_flare: 2.2
-  neck_thumb_flare_outer: 1.8
-  neck_thumb_gap: neck_thumb_legs * neck_thumb_w + (neck_thumb_legs + 1) * neck_thumb_slot_w + 2 * neck_thumb_flare # 19.6
+  neck_thumb_h: neck_thumb_l + neck_thumb_w # 29.6
+  neck_thumb_slot_w: 2.5
+  neck_thumb_slot_fillet: 1.2
+  neck_thumb_turn_fillet: 2.5
+  neck_thumb_gap: neck_thumb_legs * neck_thumb_w + (neck_thumb_legs + 1) * neck_thumb_slot_w # 16.7
+  neck_thumb_leg_l: neck_thumb_l - neck_thumb_w
 
   # ----------- Key Switch Positions ----------- #
   key_rotate: 180
@@ -1068,17 +1071,12 @@ points.zones:
       ref: ref_top_center
       shift: [0, -10.5]
 
-  neck_main_left:
+  neck_main:
+    mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
       shift: [-(center_half_w + 0.5(neck_main_gap)), -10.5] # Flush inside 62 mm center envelope (zero protrusion)
-
-  neck_main_right:
-    key.$extends: points.zones.ref_top_center.key
-    anchor:
-      ref: ref_top_center
-      shift: [center_half_w + 0.5(neck_main_gap), -10.5] # Flush inside 62 mm center envelope (zero protrusion)
 
   # Center island mounting holes (4-corner stance: 2 top clearing DISP1/MCU1 + 2 bottom flanking RST1).
   hole_center_tl:
@@ -1102,44 +1100,38 @@ points.zones:
       ref: ref_top_center
       shift: [20.5, -36.5]
 
-  # Thumb swan-neck anchors in the vacated matrix_c5_r3 corridor.
-  # Rotated +90 (left) / -90 (right) so U-turns face inward (clear of main swan-neck)
-  # and flared tabs exit directly between c4_r3/c5_r2 (top) and thumb_in (bottom).
-  neck_thumb_left:
+  # Thumb flex-bridge anchor in the vacated matrix_c5_r3 corridor (auto-mirrored).
+  # Rotated +90 (left) / -90 (mirrored right) so U-turns face inward (clear of main
+  # flex bridge) and uniform-slot tabs exit directly between top/bottom thumb tabs.
+  neck_thumb:
+    mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
-      shift: [-63.85, -28.0]
+      shift: [-63.85, -28.25]
       rotate: 90
 
-  neck_thumb_right:
-    key.$extends: points.zones.ref_top_center.key
-    anchor:
-      ref: ref_top_center
-      shift: [63.85, -28.0]
-      rotate: -90
-
-  # Bridge tabs matching the 12.5 mm tangent-blended thumb swan-neck roots.
+  # Flush 4.6 mm bridge tabs aligning with thumb flex-bridge entries (x = ±[74.05, 78.65]).
   thumb_neck_top_left:
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
-      shift: [-75.35, -14.5]
+      shift: [-76.35, -15.5]
   thumb_neck_top_right:
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
-      shift: [75.35, -14.5]
+      shift: [76.35, -15.5]
   thumb_neck_bot_left:
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
-      shift: [-75.35, -42.0]
+      shift: [-76.35, -40.5]
   thumb_neck_bot_right:
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
-      shift: [75.35, -42.0]
+      shift: [76.35, -40.5]
 
   # Second thumb mounting hole at the inner tip past the rotated Option B roller.
   hole_thumb_inner_left:
@@ -1422,7 +1414,7 @@ outlines:
         - ref: ref_top_center
           shift: [-(center_half_w + neck_main_gap), 20.5]
         - ref: ref_top_center
-          shift: [-(center_half_w + neck_main_gap), 7.5]
+          shift: [-(center_half_w + neck_main_gap), 6.0]
         - ref: matrix_c5_r2
           shift: [key_pad_xo, -key_pad_yo]
         - ref: matrix_c5_r2
@@ -1433,7 +1425,7 @@ outlines:
         - ref: ref_top_center
           shift: [center_half_w + neck_main_gap, 20.5]
         - ref: ref_top_center
-          shift: [center_half_w + neck_main_gap, 7.5]
+          shift: [center_half_w + neck_main_gap, 6.0]
         - ref: mirror_matrix_c5_r2
           shift: [key_pad_xo, -key_pad_yo]
         - ref: mirror_matrix_c5_r2
@@ -1451,21 +1443,21 @@ outlines:
   _thumb_neck_top_tabs:
     - what: rectangle
       bound: false
-      size: [12.5, 11]
+      size: [neck_thumb_w, 12]
       where: thumb_neck_top_left
     - what: rectangle
       bound: false
-      size: [12.5, 11]
+      size: [neck_thumb_w, 12]
       where: thumb_neck_top_right
 
   _thumb_neck_bot_tabs:
     - what: rectangle
       bound: false
-      size: [12.5, 11]
+      size: [neck_thumb_w, 12]
       where: thumb_neck_bot_left
     - what: rectangle
       bound: false
-      size: [12.5, 11]
+      size: [neck_thumb_w, 12]
       where: thumb_neck_bot_right
 
   _wings_raw:
@@ -1488,81 +1480,142 @@ outlines:
     - name: _thumbs_raw
       fillet: 1.5
 
-  _neck_main_left:
-    - what: swan_neck
-      where: neck_main_left
-      legs: neck_main_legs
-      leg_width: neck_main_w
-      leg_length: neck_main_l
+  # Composed main flex bridge: 2 flex_legs + 180-deg U-turn + 90-deg wing/exit bends + built-in rectangle entries.
+  _neck_main_raw:
+    - what: flex_leg
+      where: neck_main
+      asym: both
+      width: neck_main_w
+      length: neck_main_outer_leg_l
+      overlap: 1.0
+      adjust.shift: [-(0.5(neck_slot_w) + 0.5(neck_main_w)), 0]
+    - what: flex_leg
+      where: neck_main
+      asym: both
+      width: neck_main_w
+      length: neck_main_inner_leg_l
+      overlap: 1.0
+      adjust.shift: [0.5(neck_slot_w) + 0.5(neck_main_w), 0.5(neck_exit_y + 0.5(neck_tab_w) - 0.5(neck_main_h))]
+    - what: flex_bend
+      where: neck_main
+      asym: both
+      angle: 180
+      width: neck_main_w
       slot_width: neck_slot_w
-      corner_fillet: neck_fillet
-      outer_fillet: neck_outer_fillet
-      inner_bend_fillet: neck_inner_bend_fillet
-      wall_fillet: neck_wall_fillet
-      entry_opening: neck_main_opening
-      root_flare: neck_main_flare
-      root_flare_outer: neck_main_flare_outer
-      entry_side: top
-      mid_entry_side: right
-      mid_entry_y: neck_main_mid_y
-      tab_overlap: 2.0
+      outer_fillet: neck_turn_fillet
+      adjust.shift: [0, -0.5(neck_main_h)]
+    - what: flex_bend
+      where: neck_main
+      asym: both
+      angle: 90
+      width: neck_main_w
+      outer_fillet: neck_turn_fillet
+      adjust:
+        shift: [-0.5(neck_slot_w), 0.5(neck_main_h)]
+        rotate: -90
+    - what: flex_bend
+      where: neck_main
+      asym: both
+      angle: 90
+      width: neck_main_w
+      outer_fillet: neck_exit_bend_fillet
+      adjust.shift: [0.5(neck_slot_w), neck_exit_y + 0.5(neck_tab_w)]
+    - what: rectangle
+      where: neck_main
+      asym: both
+      size: [neck_slot_w + neck_tab_overlap + 1.0, neck_tab_w]
+      adjust.shift: [-(0.5(neck_main_gap) + 0.5(neck_tab_overlap) - 0.5(neck_slot_w) - 0.5), 0.5(neck_main_h) - 0.5(neck_tab_w)]
+    - what: rectangle
+      where: neck_main
+      asym: both
+      size: [neck_slot_w + neck_tab_overlap + 0.1, neck_tab_w]
+      adjust.shift: [0.5(neck_main_gap) + 0.5(neck_tab_overlap) - 0.5(neck_slot_w) - 0.05, neck_exit_y]
 
-  _neck_main_right:
-    - what: swan_neck
-      where: neck_main_right
-      legs: neck_main_legs
-      leg_width: neck_main_w
-      leg_length: neck_main_l
-      slot_width: neck_slot_w
-      corner_fillet: neck_fillet
-      outer_fillet: neck_outer_fillet
-      inner_bend_fillet: neck_inner_bend_fillet
-      wall_fillet: neck_wall_fillet
-      entry_opening: neck_main_opening
-      root_flare: neck_main_flare
-      root_flare_outer: neck_main_flare_outer
-      entry_side: top
-      mid_entry_side: left
-      mid_entry_y: neck_main_mid_y
-      tab_overlap: 2.0
+  _neck_main:
+    - name: _neck_main_raw
+      fillet: neck_slot_fillet
 
-  _neck_thumb_left:
-    - what: swan_neck
-      where: neck_thumb_left
-      legs: neck_thumb_legs
-      leg_width: neck_thumb_w
-      leg_length: neck_thumb_l
+  # Composed thumb flex bridge: 2 flex_legs + 180-deg U-turn + 2x 90-deg elbows + built-in rectangle entries.
+  _neck_thumb_raw:
+    - what: flex_leg
+      where: neck_thumb
+      asym: both
+      width: neck_thumb_w
+      length: neck_thumb_leg_l
+      overlap: 1.0
+      adjust.shift: [-(0.5(neck_thumb_slot_w) + 0.5(neck_thumb_w)), 0]
+    - what: flex_leg
+      where: neck_thumb
+      asym: both
+      width: neck_thumb_w
+      length: neck_thumb_leg_l
+      overlap: 1.0
+      adjust.shift: [0.5(neck_thumb_slot_w) + 0.5(neck_thumb_w), 0]
+    - what: flex_bend
+      where: neck_thumb
+      asym: both
+      angle: 180
+      width: neck_thumb_w
       slot_width: neck_thumb_slot_w
-      corner_fillet: neck_thumb_fillet
-      root_flare: neck_thumb_flare
-      root_flare_outer: neck_thumb_flare_outer
-      entry_side: top
-      tab_overlap: 2.0
+      outer_fillet: neck_thumb_turn_fillet
+      adjust.shift: [0, -0.5(neck_thumb_h)]
+    - what: flex_bend
+      where: neck_thumb
+      asym: both
+      angle: 90
+      width: neck_thumb_w
+      outer_fillet: neck_thumb_turn_fillet
+      adjust:
+        shift: [-0.5(neck_thumb_slot_w), 0.5(neck_thumb_h)]
+        rotate: -90
+    - what: flex_bend
+      where: neck_thumb
+      asym: both
+      angle: 90
+      width: neck_thumb_w
+      outer_fillet: neck_thumb_turn_fillet
+      adjust.shift: [0.5(neck_thumb_slot_w), 0.5(neck_thumb_h)]
+    - what: rectangle
+      where: neck_thumb
+      asym: both
+      size: [neck_thumb_slot_w + neck_tab_overlap + 1.0, neck_thumb_w]
+      adjust.shift: [-(0.5(neck_thumb_gap) + 0.5(neck_tab_overlap) - 0.5(neck_thumb_slot_w) - 0.5), 0.5(neck_thumb_h) - 0.5(neck_thumb_w)]
+    - what: rectangle
+      where: neck_thumb
+      asym: both
+      size: [neck_thumb_slot_w + neck_tab_overlap + 1.0, neck_thumb_w]
+      adjust.shift: [0.5(neck_thumb_gap) + 0.5(neck_tab_overlap) - 0.5(neck_thumb_slot_w) - 0.5, 0.5(neck_thumb_h) - 0.5(neck_thumb_w)]
 
-  _neck_thumb_right:
-    - what: swan_neck
-      where: neck_thumb_right
-      legs: neck_thumb_legs
-      leg_width: neck_thumb_w
-      leg_length: neck_thumb_l
-      slot_width: neck_thumb_slot_w
-      corner_fillet: neck_thumb_fillet
-      root_flare: neck_thumb_flare
-      root_flare_outer: neck_thumb_flare_outer
-      entry_side: top
-      tab_overlap: 2.0
+  _neck_thumb:
+    - name: _neck_thumb_raw
+      fillet: neck_thumb_slot_fillet
 
   # ------------------- Panel ------------------- #
-  _panel:
+  # Blend neck wall transitions against straight center/wing/thumb walls before
+  # unioning with pre-filleted _wings/_thumbs (avoids Maker.js filleting existing arcs).
+  _center_with_neck_raw:
     - name: _center_island
+    - name: _neck_main
+  _center_with_neck_wall:
+    - name: _center_with_neck_raw
+      fillet: neck_exit_wall_fillet
+  _center_with_neck:
+    - name: _center_with_neck_wall
+      fillet: neck_slot_fillet
+
+  _wing_tabs_with_neck_raw:
+    - name: _wing_neck_tabs
+    - name: _neck_main
+  _wing_tabs_with_neck:
+    - name: _wing_tabs_with_neck_raw
+      fillet: neck_slot_fillet
+
+  panel:
+    - name: _center_with_neck
+    - name: _wing_tabs_with_neck
+    - name: _neck_thumb
     - name: _wings
     - name: _thumbs
-    - name: _neck_main_left
-    - name: _neck_main_right
-    - name: _neck_thumb_left
-    - name: _neck_thumb_right
-  panel:
-    - name: _panel
 
   # ------------- Case Perimeters -------------- #
   case_perimeter:

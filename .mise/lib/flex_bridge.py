@@ -1,15 +1,19 @@
-"""Parametric swan-neck sizing, DRC trace-packing, and mechanics calculator.
+"""Parametric flex-bridge sizing, DRC trace-packing, and mechanics calculator.
 
 Computes minimum DRC-safe leg width, outer-fillet corner chamfer setback,
 and coupled St-Venant torsion + bridge bending strain via Castigliano's
-theorem for a serpentine PCB bridge in FR-4.
+theorem for a serpentine PCB flex bridge in FR-4, and audits Ergogen YAML
+configs composed from `flex_leg` and `flex_bend` outlines.
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
 import dataclasses
 import math
+import operator
+import re
 import sys
 from pathlib import Path
 from typing import Sequence
@@ -20,10 +24,21 @@ DEFAULT_KT = 1.35
 MAX_SAFE_VM_PCT = 0.45
 MAX_SAFE_GAMMA_PCT = 0.50
 
+_BIN_OPS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+}
+_UNARY_OPS = {
+    ast.UAdd: operator.pos,
+    ast.USub: operator.neg,
+}
+
 
 @dataclasses.dataclass(frozen=True)
 class TraceSpec:
-    """PCB trace and DRC rules for a swan-neck bus."""
+    """PCB trace and DRC rules for a flex-bridge bus."""
 
     total_nets: int
     power_nets: int = 1
@@ -36,15 +51,15 @@ class TraceSpec:
 
 
 @dataclasses.dataclass(frozen=True)
-class NeckSpec:
-    """Physical geometry and load parameters of a serpentine swan-neck."""
+class BridgeSpec:
+    """Physical geometry and load parameters of a serpentine flex bridge."""
 
     legs: int
     leg_width: float
     leg_length: float
     thickness: float = 1.2
-    slot_width: float = 2.0
-    fillet: float = 0.95
+    slot_width: float = 2.5
+    fillet: float = 1.2
     root_flare: float = 0.0
     angle_deg: float = 10.0
     kt: float = DEFAULT_KT
@@ -159,45 +174,48 @@ def compute_trace_packing(
 
 
 def solve_mechanics(
-    neck: NeckSpec,
+    bridge: BridgeSpec,
     dz_err: float = 0.0,
     leg_lengths: Sequence[float] | None = None,
 ) -> MechanicsResult:
     """Solve coupled serpentine torsion + U-turn bending via Castigliano's theorem."""
-    if neck.legs < 1:
+    if bridge.legs < 1:
         raise ValueError("legs must be >= 1")
     lengths = (
         list(leg_lengths)
         if leg_lengths is not None
-        else [neck.leg_length] * neck.legs
+        else [bridge.leg_length] * bridge.legs
     )
-    if len(lengths) != neck.legs:
-        raise ValueError("len(leg_lengths) must equal neck.legs")
+    if len(lengths) != bridge.legs:
+        raise ValueError("len(leg_lengths) must equal bridge.legs")
 
-    j, c_tau = rect_torsion(neck.leg_width, neck.thickness)
-    ib = neck.leg_width * (neck.thickness**3) / 12.0
-    pitch = neck.leg_width + neck.slot_width
+    j, c_tau = rect_torsion(bridge.leg_width, bridge.thickness)
+    ib = bridge.leg_width * (bridge.thickness**3) / 12.0
+    pitch = bridge.leg_width + bridge.slot_width
     w_gap = (
-        neck.legs * neck.leg_width
-        + (neck.legs + 1) * neck.slot_width
-        + 2.0 * neck.root_flare
+        bridge.legs * bridge.leg_width
+        + (bridge.legs + 1) * bridge.slot_width
+        + 2.0 * bridge.root_flare
     )
     xs = [
-        neck.root_flare + neck.slot_width + i * pitch + neck.leg_width / 2.0
-        for i in range(neck.legs)
+        bridge.root_flare
+        + bridge.slot_width
+        + i * pitch
+        + bridge.leg_width / 2.0
+        for i in range(bridge.legs)
     ]
-    theta = math.radians(neck.angle_deg)
+    theta = math.radians(bridge.angle_deg)
 
-    c11 = sum(li / (neck.g_mpa * j) for li in lengths) + w_gap / (
-        neck.e_mpa * ib
+    c11 = sum(li / (bridge.g_mpa * j) for li in lengths) + w_gap / (
+        bridge.e_mpa * ib
     )
     c12 = sum(
-        li * (w_gap - xi) / (neck.g_mpa * j) for li, xi in zip(lengths, xs)
-    ) + (w_gap**2) / (2.0 * neck.e_mpa * ib)
+        li * (w_gap - xi) / (bridge.g_mpa * j) for li, xi in zip(lengths, xs)
+    ) + (w_gap**2) / (2.0 * bridge.e_mpa * ib)
     c22 = sum(
-        li * ((w_gap - xi) ** 2) / (neck.g_mpa * j)
+        li * ((w_gap - xi) ** 2) / (bridge.g_mpa * j)
         for li, xi in zip(lengths, xs)
-    ) + (w_gap**3) / (3.0 * neck.e_mpa * ib)
+    ) + (w_gap**3) / (3.0 * bridge.e_mpa * ib)
 
     m_free = theta / c11
     dz_natural = c12 * m_free
@@ -210,12 +228,14 @@ def solve_mechanics(
     t_max = max(abs(m_end + shear * (w_gap - xi)) for xi in xs)
     m_max = max(abs(m_end), abs(m_end + shear * w_gap))
 
-    gamma_pk = neck.kt * (t_max * neck.thickness * c_tau / j) / neck.g_mpa
-    eps_b_pk = neck.kt * (m_max * (neck.thickness / 2.0) / ib) / neck.e_mpa
-    sig_pk = neck.e_mpa * eps_b_pk
-    tau_pk = neck.g_mpa * gamma_pk
+    gamma_pk = bridge.kt * (t_max * bridge.thickness * c_tau / j) / bridge.g_mpa
+    eps_b_pk = (
+        bridge.kt * (m_max * (bridge.thickness / 2.0) / ib) / bridge.e_mpa
+    )
+    sig_pk = bridge.e_mpa * eps_b_pk
+    tau_pk = bridge.g_mpa * gamma_pk
     sig_vm = math.sqrt(sig_pk**2 + 3.0 * (tau_pk**2))
-    eps_vm = sig_vm / neck.e_mpa
+    eps_vm = sig_vm / bridge.e_mpa
 
     return MechanicsResult(
         w_gap=w_gap,
@@ -223,7 +243,7 @@ def solve_mechanics(
         dz_err=dz_err,
         moment_nmm=m_end,
         shear_n=shear,
-        force_at_lever_n=abs(m_end) / neck.lever_mm,
+        force_at_lever_n=abs(m_end) / bridge.lever_mm,
         gamma_pk_pct=100.0 * gamma_pk,
         eps_b_pk_pct=100.0 * eps_b_pk,
         eps_vm_pct=100.0 * eps_vm,
@@ -231,34 +251,42 @@ def solve_mechanics(
     )
 
 
-def resolve_entry_leg_lengths(entry: dict[str, object]) -> list[float] | None:
-    """Return effective asymmetric leg lengths for `mid_entry_side` entries."""
-    mid_side = str(entry.get("mid_entry_side", "none")).strip("'\"")
-    if mid_side not in ("left", "right"):
+def _eval_unit_expr(expr: str, units: dict[str, float]) -> float | None:
+    """Safely evaluate an Ergogen arithmetic unit expression."""
+    cleaned = re.sub(r"(\d+(?:\.\d+)?)\s*\(", r"\1*(", expr.strip())
+    try:
+        tree = ast.parse(cleaned, mode="eval")
+    except SyntaxError:
         return None
-    legs = int(entry.get("legs", 2))
-    if legs != 2:
+
+    def _visit(node: ast.AST) -> float:
+        if isinstance(node, ast.Expression):
+            return _visit(node.body)
+        if isinstance(node, ast.Constant) and isinstance(
+            node.value, (int, float)
+        ):
+            return float(node.value)
+        if isinstance(node, ast.Name):
+            if node.id not in units:
+                raise KeyError(node.id)
+            return units[node.id]
+        if isinstance(node, ast.UnaryOp) and type(node.op) in _UNARY_OPS:
+            return _UNARY_OPS[type(node.op)](_visit(node.operand))
+        if isinstance(node, ast.BinOp) and type(node.op) in _BIN_OPS:
+            return _BIN_OPS[type(node.op)](
+                _visit(node.left), _visit(node.right)
+            )
+        raise ValueError(f"Unsupported expression node: {type(node).__name__}")
+
+    try:
+        return _visit(tree)
+    except (KeyError, ValueError, ZeroDivisionError):
         return None
-    leg_width = float(entry.get("leg_width", 4.4))
-    leg_length = float(entry.get("leg_length", 45.0))
-    mid_y = float(entry.get("mid_entry_y", 0.0))
-    entry_side = str(entry.get("entry_side", "top")).strip("'\"")
-    entry_opening = float(entry.get("entry_opening", leg_width))
-    extra_open = max(0.0, entry_opening - leg_width)
-    inner_len = (
-        leg_length / 2.0 + mid_y - extra_open / 2.0
-        if entry_side == "top"
-        else leg_length / 2.0 - mid_y - extra_open / 2.0
-    )
-    outer_len = leg_length - extra_open
-    # In solve_mechanics, x=0 is the fixed (center) end and x=w_gap is the tilted (wing) end.
-    return [inner_len, outer_len]
 
 
 def audit_config_yaml(path: Path) -> list[dict[str, object]]:
-    """Extract `what: swan_neck` entries from an Ergogen YAML file via simple parsing."""
+    """Extract composed `flex_leg` / `flex_bend` bridge outlines from an Ergogen YAML."""
     text = path.read_text(encoding="utf-8")
-    # Resolve numeric unit definitions if present (best-effort for simple numeric values).
     units: dict[str, float] = {}
     in_units = False
     for raw in text.splitlines():
@@ -276,36 +304,55 @@ def audit_config_yaml(path: Path) -> list[dict[str, object]]:
             stripped = raw.split("#", 1)[0].strip()
             if ":" in stripped and not stripped.startswith("$"):
                 k, v = stripped.split(":", 1)
-                try:
-                    units[k.strip()] = float(v.strip())
-                except ValueError:
-                    pass
+                val = _eval_unit_expr(v, units)
+                if val is not None:
+                    units[k.strip()] = val
 
     def resolve_num(raw_val: str) -> float | None:
-        val = raw_val.split("#", 1)[0].strip()
-        if val in units:
-            return units[val]
-        try:
-            return float(val)
-        except ValueError:
-            return None
+        return _eval_unit_expr(raw_val.split("#", 1)[0], units)
 
-    entries: list[dict[str, object]] = []
+    # Parse `outlines:` items grouped by outline name.
+    in_outlines = False
+    current_outline: str | None = None
+    outline_items: dict[str, list[dict[str, object]]] = {}
     lines = text.splitlines()
-    current_outline = "<unknown>"
     i = 0
     while i < len(lines):
         line = lines[i]
         stripped = line.split("#", 1)[0].strip()
+        if line.startswith("outlines:"):
+            in_outlines = True
+            i += 1
+            continue
+        if (
+            in_outlines
+            and line
+            and not line[0].isspace()
+            and not line.startswith("#")
+        ):
+            in_outlines = False
+        if not in_outlines:
+            i += 1
+            continue
+
         if (
             line.startswith("  ")
             and not line.startswith("   ")
             and stripped.endswith(":")
         ):
             current_outline = stripped[:-1]
-        if stripped in ("- what: swan_neck", "what: swan_neck"):
+            outline_items.setdefault(current_outline, [])
+            i += 1
+            continue
+
+        if current_outline is not None and stripped.startswith("- "):
             indent = len(line) - len(line.lstrip())
-            entry: dict[str, object] = {"outline": current_outline}
+            item: dict[str, object] = {}
+            first = stripped[2:].strip()
+            if ":" in first:
+                k, v = first.split(":", 1)
+                num = resolve_num(v)
+                item[k.strip()] = num if num is not None else v.strip()
             i += 1
             while i < len(lines):
                 sub = lines[i]
@@ -314,22 +361,65 @@ def audit_config_yaml(path: Path) -> list[dict[str, object]]:
                     i += 1
                     continue
                 sub_indent = len(sub) - len(sub.lstrip())
-                if sub_indent <= indent or sub_strip.startswith("- "):
+                if sub_indent <= indent or (
+                    sub_indent == indent + 2 and sub_strip.startswith("- ")
+                ):
                     break
-                if ":" in sub_strip:
+                if sub_indent == indent + 2 and ":" in sub_strip:
                     k, v = sub_strip.split(":", 1)
-                    k = k.strip()
                     num = resolve_num(v)
-                    entry[k] = num if num is not None else v.strip()
+                    item[k.strip()] = num if num is not None else v.strip()
                 i += 1
-            entries.append(entry)
+            outline_items[current_outline].append(item)
             continue
         i += 1
+
+    # Detect wrapper outlines that apply a post-union fillet to a raw flex bridge.
+    wrapper_fillet: dict[str, float] = {}
+    for items in outline_items.values():
+        for it in items:
+            ref_name = it.get("name")
+            fil = it.get("fillet")
+            if isinstance(ref_name, str) and isinstance(fil, (int, float)):
+                wrapper_fillet[ref_name] = float(fil)
+
+    entries: list[dict[str, object]] = []
+    for outline_name, items in outline_items.items():
+        legs = [it for it in items if it.get("what") == "flex_leg"]
+        bends = [it for it in items if it.get("what") == "flex_bend"]
+        if not legs and not bends:
+            continue
+
+        width = float(
+            legs[0].get("width", 4.4) if legs else bends[0].get("width", 4.4)
+        )
+        u_bends = [b for b in bends if float(b.get("angle", 180)) == 180.0]
+        slot_width = (
+            float(u_bends[0].get("slot_width", 2.0)) if u_bends else 2.0
+        )
+        auto_fillet = round(0.48 * min(slot_width, width), 4)
+        fillet = wrapper_fillet.get(outline_name, auto_fillet)
+
+        # Center-to-center torsional leg length = straight flex_leg length + width.
+        c2c_lengths = sorted(
+            float(leg.get("length", 40.0)) + float(leg.get("width", width))
+            for leg in legs
+        )
+        max_len = max(c2c_lengths) if c2c_lengths else 45.0
+        entries.append({
+            "outline": outline_name,
+            "legs": len(legs) if legs else 2,
+            "leg_width": width,
+            "leg_length": max_len,
+            "leg_lengths": c2c_lengths if len(c2c_lengths) > 1 else None,
+            "slot_width": slot_width,
+            "fillet": fillet,
+        })
     return entries
 
 
 def format_report(
-    neck: NeckSpec,
+    bridge: BridgeSpec,
     trace: TraceSpec | None,
     dz_errors: Sequence[float] = (0.0, 0.5, 1.0),
     leg_lengths: Sequence[float] | None = None,
@@ -338,50 +428,50 @@ def format_report(
     lines: list[str] = []
     ok = True
     flare_str = (
-        f", flare={neck.root_flare:.1f} mm" if neck.root_flare > 0 else ""
+        f", flare={bridge.root_flare:.1f} mm" if bridge.root_flare > 0 else ""
     )
     len_str = (
         "L=[" + "/".join(f"{x:.1f}" for x in leg_lengths) + "] mm"
         if leg_lengths is not None
-        else f"L={neck.leg_length:.1f} mm"
+        else f"L={bridge.leg_length:.1f} mm"
     )
     lines.append(
-        f"Swan-neck: legs={neck.legs}, w={neck.leg_width:.2f} mm, "
-        f"{len_str} (H={neck.leg_length + neck.leg_width:.1f} mm), "
-        f"s={neck.slot_width:.2f} mm, R={neck.fillet:.2f} mm{flare_str}, "
-        f"t={neck.thickness:.2f} mm, theta={neck.angle_deg:.1f} deg"
+        f"Flex bridge: legs={bridge.legs}, w={bridge.leg_width:.2f} mm, "
+        f"{len_str} (H={bridge.leg_length + bridge.leg_width:.1f} mm), "
+        f"s={bridge.slot_width:.2f} mm, R={bridge.fillet:.2f} mm{flare_str}, "
+        f"t={bridge.thickness:.2f} mm, theta={bridge.angle_deg:.1f} deg"
     )
 
     if trace is not None:
-        tp = compute_trace_packing(trace, neck.leg_width, neck.fillet)
-        w_ok = neck.leg_width >= tp.stagger_width - 1e-6
+        tp = compute_trace_packing(trace, bridge.leg_width, bridge.fillet)
+        w_ok = bridge.leg_width >= tp.stagger_width - 1e-6
         ok = ok and w_ok
         status = "PASS" if w_ok else "FAIL"
         lines.append(
             f"  DRC packing [{status}]: {trace.total_nets} nets ({tp.max_per_layer}/layer: "
             f"{tp.sig_per_layer} sig + {tp.pwr_per_layer} pwr) -> "
             f"W_min={tp.min_width:.2f} mm, +stagger={tp.stagger_width:.2f} mm "
-            f"(leg={neck.leg_width:.2f} mm, diag_throat={tp.diagonal_throat:.2f} mm)"
+            f"(leg={bridge.leg_width:.2f} mm, diag_throat={tp.diagonal_throat:.2f} mm)"
         )
         lines.append(
-            f"  Fillet R={neck.fillet:.2f} mm: 90-deg corner clr={tp.corner_90_clearance:.3f} mm "
+            f"  Fillet R={bridge.fillet:.2f} mm: 90-deg corner clr={tp.corner_90_clearance:.3f} mm "
             f"(need 45-deg chamfer setback >= {tp.chamfer_setback:.3f} mm, "
             f"diag >= {tp.chamfer_diag:.3f} mm)"
         )
 
     lines.append(
         "  Mechanics (Kt={:.2f}, E={:.0f} MPa, G={:.0f} MPa):".format(
-            neck.kt, neck.e_mpa, neck.g_mpa
+            bridge.kt, bridge.e_mpa, bridge.g_mpa
         )
     )
     for err in dz_errors:
-        res = solve_mechanics(neck, dz_err=err, leg_lengths=leg_lengths)
+        res = solve_mechanics(bridge, dz_err=err, leg_lengths=leg_lengths)
         tag = "SAFE" if res.safe else "HIGH"
         if err == 0.0 and not res.safe:
             ok = False
         lines.append(
             f"    dz_err={err:+4.1f} mm (W_gap={res.w_gap:4.1f}, dz0={res.dz_natural:.2f}): "
-            f"M={res.moment_nmm:+6.1f} N*mm, F@{neck.lever_mm:.0f}={res.force_at_lever_n:4.2f} N, "
+            f"M={res.moment_nmm:+6.1f} N*mm, F@{bridge.lever_mm:.0f}={res.force_at_lever_n:4.2f} N, "
             f"gamma={res.gamma_pk_pct:4.2f}%, eps_b={res.eps_b_pk_pct:4.2f}%, "
             f"vM={res.eps_vm_pct:4.2f}% ({res.sigma_vm_mpa:5.1f} MPa) [{tag}]"
         )
@@ -390,34 +480,36 @@ def format_report(
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Size and validate Ergogen swan-neck flex bridges."
+        description="Size and validate Ergogen flex bridges."
     )
     parser.add_argument(
-        "--config", type=Path, help="Audit swan_neck outlines in a YAML config"
+        "--config",
+        type=Path,
+        help="Audit composed flex_leg / flex_bend outlines in a YAML config",
     )
     parser.add_argument(
         "--legs", type=int, default=2, help="Number of parallel legs"
     )
     parser.add_argument(
-        "--width", type=float, default=4.4, help="Leg width (mm)"
+        "--width", type=float, default=6.0, help="Leg width (mm)"
     )
     parser.add_argument(
         "--length",
         type=float,
-        default=45.0,
+        default=56.0,
         help="Center-to-center leg length (mm)",
     )
     parser.add_argument(
-        "--slot", type=float, default=2.0, help="Slot width (mm)"
+        "--slot", type=float, default=2.5, help="Slot width (mm)"
     )
     parser.add_argument(
-        "--fillet", type=float, default=0.95, help="Corner fillet radius (mm)"
+        "--fillet", type=float, default=1.2, help="Corner fillet radius (mm)"
     )
     parser.add_argument(
         "--root-flare",
         type=float,
         default=0.0,
-        help="Teardrop root flare run into outer slots (mm)",
+        help="Optional root flare run into outer slots (mm)",
     )
     parser.add_argument(
         "--thickness", type=float, default=1.2, help="PCB thickness (mm)"
@@ -426,10 +518,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--angle", type=float, default=10.0, help="Tenting angle (deg)"
     )
     parser.add_argument(
-        "--nets", type=int, default=14, help="Total nets crossing the neck"
+        "--nets", type=int, default=14, help="Total nets crossing the bridge"
     )
     parser.add_argument(
-        "--power-nets", type=int, default=2, help="Power nets crossing the neck"
+        "--power-nets",
+        type=int,
+        default=2,
+        help="Power nets crossing the bridge",
     )
     args = parser.parse_args(argv)
 
@@ -439,32 +534,36 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 2
         entries = audit_config_yaml(args.config)
         if not entries:
-            print(f"No `what: swan_neck` outlines found in {args.config}")
+            print(
+                f"No `flex_leg` / `flex_bend` outlines found in {args.config}"
+            )
             return 1
         all_ok = True
         for entry in entries:
-            neck = NeckSpec(
+            bridge = BridgeSpec(
                 legs=int(entry.get("legs", 2)),
-                leg_width=float(entry.get("leg_width", 4.4)),
-                leg_length=float(entry.get("leg_length", 45.0)),
-                slot_width=float(entry.get("slot_width", 2.0)),
-                fillet=float(
-                    entry.get("corner_fillet", entry.get("fillet", 0.95))
-                ),
-                root_flare=float(entry.get("root_flare", 0.0)),
+                leg_width=float(entry.get("leg_width", 6.0)),
+                leg_length=float(entry.get("leg_length", 56.0)),
+                slot_width=float(entry.get("slot_width", 2.5)),
+                fillet=float(entry.get("fillet", 1.2)),
                 thickness=args.thickness,
                 angle_deg=args.angle,
             )
-            leg_lengths = resolve_entry_leg_lengths(entry)
+            raw_lens = entry.get("leg_lengths")
+            leg_lengths = (
+                [float(x) for x in raw_lens]
+                if isinstance(raw_lens, list)
+                else None
+            )
             print(f"== {entry['outline']} ==")
             report, ok = format_report(
-                neck, trace=None, leg_lengths=leg_lengths
+                bridge, trace=None, leg_lengths=leg_lengths
             )
             print(report)
             all_ok = all_ok and ok
         return 0 if all_ok else 1
 
-    neck = NeckSpec(
+    bridge = BridgeSpec(
         legs=args.legs,
         leg_width=args.width,
         leg_length=args.length,
@@ -475,7 +574,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         angle_deg=args.angle,
     )
     trace = TraceSpec(total_nets=args.nets, power_nets=args.power_nets)
-    report, ok = format_report(neck, trace)
+    report, ok = format_report(bridge, trace)
     print(report)
     return 0 if ok else 1
 
