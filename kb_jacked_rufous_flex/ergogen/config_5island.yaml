@@ -100,8 +100,8 @@ settings:
     # Title block for templates/kb_board.js.
     # Optional keys (defaults match stock kicad8):
     # - paper
-    # - thickness
     # - date
+    thickness: 1.2
     comments:
       - "$concat(meta.url)"
       - "$concat(meta.full_name)"
@@ -595,17 +595,22 @@ units:
   center_h: 62.0
   neck_main_legs: 2
   neck_main_w: 6.5
-  neck_slot_w: 2.5
+  neck_slot_w: 3.0
   neck_turn_fillet: 2.5
   neck_exit_y: 15.14 # Entry at dy=+4.64 (exact c5_r1/c5_r2 midpoint)
-  neck_wing_reach: 7.03 # Leg 0 (-43.0) to -22 deg wing edge (-49.98 + 0.05 overlap)
-  neck_wall_fillet: 5.5 # Lower wing funnel flare (bottom at dy=-3.71, center slot uniform 2.5 mm)
+  neck_wing_reach: 6.03 # Leg 0 (-44.0) to -22 deg wing edge (-49.98 + 0.05 overlap)
+  neck_wall_fillet: 5.5 # Lower wing funnel flare (bottom at dy=-3.71, center slot uniform 3.0 mm)
   neck_top_wall_fillet: 9.6 # Upper funnel flare to c5_r1 corner (+16.79) & center top (+17.49)
   neck_thumb_legs: 2
   neck_thumb_w: 4.6
-  neck_thumb_h: 25 + neck_thumb_w # 29.6 (25.0 mm c2c torsional legs)
-  neck_thumb_slot_w: 2.5
+  neck_thumb_h: 39.8 # 35.2 mm c2c torsional legs (x in [-86.8, -47.0], 3.0 mm clear of _neck_main)
+  neck_thumb_slot_w: neck_slot_w # 3.0 mm uniform slot matching _neck_main
   neck_thumb_turn_fillet: 2.5
+  neck_thumb_wing_reach: 4.75 # Top leg (-18.9) to -22 deg c4_r3 edge (-14.20 + 0.05 overlap)
+  neck_thumb_thumb_reach: 1.71 # Bottom leg (-31.1) to -34 deg thumb edge (-32.76 + 0.05 overlap)
+  neck_thumb_wall_fillet: 2.2 # Curved funnels into c4_r3 (-22 deg) and thumb_out (-34 deg)
+  neck_thumb_top_wall_fillet: 3.5 # Wider outer funnel along c4_r3 and thumb_out
+  neck_thumb_wall_angle: 34 # mirror_angle - thumb_out_splay (22 - -12)
 
   # ----------- Key Switch Positions ----------- #
   key_rotate: 180
@@ -1068,59 +1073,29 @@ points.zones:
       shift: [-(center_half_w + neck_main_w + 1.5(neck_slot_w)), -10.5]
 
   # Center island mounting holes (4-corner stance: 2 top clearing DISP1/MCU1 + 2 bottom flanking RST1).
-  hole_center_tl:
+  hole_center_top:
+    mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: ref_top_center
       shift: [-20.5, 17.0]
-  hole_center_tr:
-    key.$extends: points.zones.hole_top_left.key
-    anchor:
-      ref: ref_top_center
-      shift: [20.5, 17.0]
-  hole_center_left:
+  hole_center_bot:
+    mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: ref_top_center
       shift: [-20.5, -36.5]
-  hole_center_right:
-    key.$extends: points.zones.hole_top_left.key
-    anchor:
-      ref: ref_top_center
-      shift: [20.5, -36.5]
 
   # Thumb flex-bridge anchor in the vacated matrix_c5_r3 corridor (auto-mirrored).
-  # Rotated +90 (left) / -90 (mirrored right) so U-turns face inward (clear of main
-  # flex bridge) and uniform-slot tabs exit directly between top/bottom thumb tabs.
+  # Rotated +90 (left) / -90 (mirrored right) so U-turns face inward (3.0 mm clear of
+  # _neck_main) and angled curved funnels enter c4_r3 (-22 deg) and thumb_out (-34 deg).
   neck_thumb:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
-      shift: [-63.85, -28.25]
+      shift: [-66.9, -25.0]
       rotate: 90
-
-  # Flush 4.6 mm bridge tabs aligning with thumb flex-bridge entries (x = ±[73.05, 77.65]).
-  thumb_neck_top_left:
-    key.$extends: points.zones.ref_top_center.key
-    anchor:
-      ref: ref_top_center
-      shift: [-76.35, -15.5]
-  thumb_neck_top_right:
-    key.$extends: points.zones.ref_top_center.key
-    anchor:
-      ref: ref_top_center
-      shift: [76.35, -15.5]
-  thumb_neck_bot_left:
-    key.$extends: points.zones.ref_top_center.key
-    anchor:
-      ref: ref_top_center
-      shift: [-76.35, -40.5]
-  thumb_neck_bot_right:
-    key.$extends: points.zones.ref_top_center.key
-    anchor:
-      ref: ref_top_center
-      shift: [76.35, -40.5]
 
   # Second thumb mounting hole at the inner tip past the rotated Option B roller.
   hole_thumb_inner_left:
@@ -1404,30 +1379,9 @@ outlines:
       where: /^(mirror_)?hole_thumb_inner_left$/
       radius: hole_mount_r + 2.5
 
-  _thumb_neck_top_tabs:
-    - what: rectangle
-      bound: false
-      size: [neck_thumb_w, 12]
-      where: thumb_neck_top_left
-    - what: rectangle
-      bound: false
-      size: [neck_thumb_w, 12]
-      where: thumb_neck_top_right
-
-  _thumb_neck_bot_tabs:
-    - what: rectangle
-      bound: false
-      size: [neck_thumb_w, 12]
-      where: thumb_neck_bot_left
-    - what: rectangle
-      bound: false
-      size: [neck_thumb_w, 12]
-      where: thumb_neck_bot_right
-
   _wings_raw:
     - _finger_plate
     - _wing_hole_pads
-    - _thumb_neck_top_tabs
 
   _wings:
     - name: _wings_raw
@@ -1437,7 +1391,6 @@ outlines:
     - _thumb_plate
     - _scrollwheel_pad
     - _thumb_hole_pads
-    - _thumb_neck_bot_tabs
 
   _thumbs:
     - name: _thumbs_raw
@@ -1459,7 +1412,7 @@ outlines:
       left_reach: neck_wing_reach
       left_wall_angle: mirror_angle
 
-  # Unified thumb serpentine flex bridge (single closed path, flush 4.6 mm entries).
+  # Unified thumb serpentine flex bridge (angled curved funnels into -22 deg wing & -34 deg thumb).
   _neck_thumb:
     - what: flex_bridge
       where: neck_thumb
@@ -1469,6 +1422,12 @@ outlines:
       slot_width: neck_thumb_slot_w
       height: neck_thumb_h
       turn_fillet: neck_thumb_turn_fillet
+      reach: neck_thumb_wing_reach
+      left_reach: neck_thumb_thumb_reach
+      left_wall_angle: neck_thumb_wall_angle
+      right_wall_angle: mirror_angle
+      wall_fillet: neck_thumb_wall_fillet
+      top_wall_fillet: neck_thumb_top_wall_fillet
 
   # ------------------- Panel ------------------- #
   panel:

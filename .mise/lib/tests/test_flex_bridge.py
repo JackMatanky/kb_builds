@@ -176,17 +176,17 @@ def test_audit_live_rufous_flex_configs() -> None:
     assert [e["outline"] for e in e3] == ["_neck_main"]
     assert e3[0]["legs"] == 2
     assert math.isclose(float(e3[0]["leg_width"]), 6.5)
-    assert math.isclose(float(e3[0]["slot_width"]), 2.5)
-    assert math.isclose(float(e3[0]["root_flare"]), 2.265)
+    assert math.isclose(float(e3[0]["slot_width"]), 3.0)
+    assert math.isclose(float(e3[0]["root_flare"]), 1.515)
     assert e3[0]["leg_lengths"] == [42.89, 42.89]
 
     e5 = flex_bridge.audit_config_yaml(CONFIG_5I)
     assert [e["outline"] for e in e5] == ["_neck_main", "_neck_thumb"]
     assert e5[0]["leg_lengths"] == [42.89, 42.89]
     assert math.isclose(float(e5[1]["leg_width"]), 4.6)
-    assert math.isclose(float(e5[1]["slot_width"]), 2.5)
-    assert math.isclose(float(e5[1]["root_flare"]), 0.0)
-    assert e5[1]["leg_lengths"] == [25.0, 25.0]
+    assert math.isclose(float(e5[1]["slot_width"]), 3.0)
+    assert math.isclose(float(e5[1]["root_flare"]), 0.23)
+    assert e5[1]["leg_lengths"] == [35.2, 35.2]
 
 
 # ----------------- outlines/flex_bridge.js Tests ----------------- #
@@ -310,6 +310,7 @@ def test_flex_bridge_js_validation() -> None:
         "{ wall_fillet: 12, reach: 3 }",
         "{ bend_fillet: 5, wall_fillet: 2, reach: 4 }",
         "{ left_wall_angle: 50 }",
+        "{ right_wall_angle: -50 }",
         "{ wall_fillet: 5, top_wall_fillet: 3 }",
         "{ unknown_param: 1 }",
     ]
@@ -355,3 +356,45 @@ console.log(JSON.stringify({{
     assert data["rightChains"] == 1 and data["rightEndless"] is True
     assert data["mirrorLowHigh"] < 1e-6
     assert data["mirrorHighLow"] < 1e-6
+
+def test_flex_bridge_js_dual_angled_funnels_and_mirror() -> None:
+    script = f"""
+const m = require('makerjs');
+const gen = require({json.dumps(str(FLEX_BRIDGE_JS))});
+const [fn] = gen({{
+  legs: 2,
+  width: 4.6,
+  slot_width: 3.0,
+  height: 39.8,
+  turn_fillet: 2.5,
+  reach: 4.75,
+  left_reach: 1.71,
+  left_wall_angle: 34,
+  right_wall_angle: 22,
+  wall_fillet: 2.2,
+  top_wall_fillet: 3.5,
+}}, 'thumb', {{}}, {{}}, {{}});
+const [leftM, leftBox] = fn({{ meta: {{ mirrored: false }} }});
+const [rightM, rightBox] = fn({{ meta: {{ mirrored: true }} }});
+const lc = m.model.findChains(leftM);
+const rc = m.model.findChains(rightM);
+const lines = [];
+m.model.walk(leftM, {{
+  onPath: (wp) => {{ if (wp.pathContext.type === 'line') lines.push(wp.pathContext); }},
+}});
+console.log(JSON.stringify({{
+  leftChains: lc.length,
+  rightChains: rc.length,
+  leftEndless: lc.every((c) => c.endless),
+  rightEndless: rc.every((c) => c.endless),
+  mirrorLowHigh: Math.abs(leftBox.low[0] + rightBox.high[0]),
+  mirrorHighLow: Math.abs(leftBox.high[0] + rightBox.low[0]),
+  minLineLen: Math.min(...lines.map((l) => m.measure.pathLength(l))),
+}}));
+"""
+    data = json.loads(_run_node(script).stdout)
+    assert data["leftChains"] == 1 and data["leftEndless"] is True
+    assert data["rightChains"] == 1 and data["rightEndless"] is True
+    assert data["mirrorLowHigh"] < 1e-6
+    assert data["mirrorHighLow"] < 1e-6
+    assert data["minLineLen"] >= 0.099

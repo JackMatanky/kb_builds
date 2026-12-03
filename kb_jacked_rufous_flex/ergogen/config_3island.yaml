@@ -100,8 +100,8 @@ settings:
     # Title block for templates/kb_board.js.
     # Optional keys (defaults match stock kicad8):
     # - paper
-    # - thickness
     # - date
+    thickness: 1.2
     comments:
       - "$concat(meta.url)"
       - "$concat(meta.full_name)"
@@ -595,11 +595,11 @@ units:
   center_h: 62.0
   neck_main_legs: 2
   neck_main_w: 6.5
-  neck_slot_w: 2.5
+  neck_slot_w: 3.0
   neck_turn_fillet: 2.5
   neck_exit_y: 15.14 # Entry at dy=+4.64 (exact c5_r1/c5_r2 midpoint)
-  neck_wing_reach: 7.03 # Leg 0 (-43.0) to -22 deg wing edge (-49.98 + 0.05 overlap)
-  neck_wall_fillet: 5.5 # Lower wing funnel flare (bottom at dy=-3.71, center slot uniform 2.5 mm)
+  neck_wing_reach: 6.03 # Leg 0 (-44.0) to -22 deg wing edge (-49.98 + 0.05 overlap)
+  neck_wall_fillet: 5.5 # Lower wing funnel flare (bottom at dy=-3.71, center slot uniform 3.0 mm)
   neck_top_wall_fillet: 9.6 # Upper funnel flare to c5_r1 corner (+16.79) & center top (+17.49)
 
   # ----------- Key Switch Positions ----------- #
@@ -1062,26 +1062,18 @@ points.zones:
       shift: [-(center_half_w + neck_main_w + 1.5(neck_slot_w)), -10.5]
 
   # Center island mounting holes (4-corner stance: 2 top clearing DISP1/MCU1 + 2 bottom flanking RST1).
-  hole_center_tl:
+  hole_center_top:
+    mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: ref_top_center
       shift: [-20.5, 17.0]
-  hole_center_tr:
-    key.$extends: points.zones.hole_top_left.key
-    anchor:
-      ref: ref_top_center
-      shift: [20.5, 17.0]
-  hole_center_left:
+  hole_center_bot:
+    mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: ref_top_center
       shift: [-20.5, -36.5]
-  hole_center_right:
-    key.$extends: points.zones.hole_top_left.key
-    anchor:
-      ref: ref_top_center
-      shift: [20.5, -36.5]
 
   # -------------- Mounting Holes -------------- #
   # 4 mirrored holes per wing (top-outer, top-inner, bottom-outer, thumb).
