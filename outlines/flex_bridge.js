@@ -60,6 +60,7 @@ const m = require("makerjs");
  * @param {number} [top_wall_fillet=wall_fillet] Optional taller upper wall flare in mm
  *   (`>= wall_fillet`); uses an exact G1 tangent biarc without moving the lower funnel.
  * @param {number} [embed=2.0] Straight overlap depth past wall in mm (`>= 0`).
+ * @param {boolean} [flip_y=false] Mirror bridge across local X axis (flips exit Y).
  *
  * Example:
  * ```yaml
@@ -100,6 +101,7 @@ const ALLOWED_KEYS = new Set([
   "wall_fillet",
   "top_wall_fillet",
   "embed",
+  "flip_y",
 ]);
 
 const DEFAULTS = {
@@ -298,6 +300,11 @@ const parseConfig = (config = {}, name, units = {}) => {
       ? read("bend_fillet", 0, (v) => v >= 0, ">= 0")
       : undefined;
   const embed = read("embed", DEFAULTS.embed, (v) => v >= 0, ">= 0");
+  assert(
+    config.flip_y === undefined || typeof config.flip_y === "boolean",
+    `Invalid ${name}.flip_y "${config.flip_y}"; expected boolean!`,
+  );
+  const flipY = Boolean(config.flip_y);
 
   const base = {
     legs,
@@ -329,7 +336,7 @@ const parseConfig = (config = {}, name, units = {}) => {
     Math.abs(leftReach - reach) < EPS &&
     Math.abs(leftWallAngle - rightInternalAngle) < EPS;
 
-  return { ...base, leftExit, rightExit, symmetricExits };
+  return { ...base, flipY, leftExit, rightExit, symmetricExits };
 };
 
 // ----------------------------------------------------------- //
@@ -536,7 +543,10 @@ const buildBridge = (p) => {
 
 module.exports = (config = {}, name, _points, _outlines, units = {}) => {
   const params = parseConfig(config, name, units);
-  const { shape, sx, sy } = buildBridge(params);
+  const { shape: rawShape, sx, sy } = buildBridge(params);
+  const shape = params.flipY
+    ? normalizeArcs(m.model.mirror(rawShape, false, true))
+    : rawShape;
 
   const primary = { shape, bbox: m.measure.modelExtents(shape) };
   const needsMirror = !params.symmetricExits || params.legs % 2 === 1;

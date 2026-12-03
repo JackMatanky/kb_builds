@@ -595,22 +595,21 @@ units:
   center_h: 62.0
   neck_main_legs: 2
   neck_main_w: 6.5
+  neck_main_h: 46.0 # Shortened bottom (-25.5 vs -41.5, +16.0 mm up) to raise thumb bridge & scrollwheels
   neck_slot_w: 3.0
   neck_turn_fillet: 2.5
-  neck_exit_y: 15.14 # Entry at dy=+4.64 (exact c5_r1/c5_r2 midpoint)
+  neck_exit_y: 7.14 # Entry at dy=+4.64 (exact c5_r1/c5_r2 midpoint; neck center at y=-2.5)
   neck_wing_reach: 6.03 # Leg 0 (-44.0) to -22 deg wing edge (-49.98 + 0.05 overlap)
   neck_wall_fillet: 5.5 # Lower wing funnel flare (bottom at dy=-3.71, center slot uniform 3.0 mm)
   neck_top_wall_fillet: 9.6 # Upper funnel flare to c5_r1 corner (+16.79) & center top (+17.49)
-  neck_thumb_legs: 2
-  neck_thumb_w: 4.6
-  neck_thumb_h: 39.8 # 35.2 mm c2c torsional legs (x in [-86.8, -47.0], 3.0 mm clear of _neck_main)
-  neck_thumb_slot_w: neck_slot_w # 3.0 mm uniform slot matching _neck_main
-  neck_thumb_turn_fillet: 2.5
-  neck_thumb_wing_reach: 4.75 # Top leg (-18.9) to -22 deg c4_r3 edge (-14.20 + 0.05 overlap)
-  neck_thumb_thumb_reach: 1.71 # Bottom leg (-31.1) to -34 deg thumb edge (-32.76 + 0.05 overlap)
-  neck_thumb_wall_fillet: 2.2 # Curved funnels into c4_r3 (-22 deg) and thumb_out (-34 deg)
-  neck_thumb_top_wall_fillet: 3.5 # Wider outer funnel along c4_r3 and thumb_out
-  neck_thumb_wall_angle: 34 # mirror_angle - thumb_out_splay (22 - -12)
+  neck_thumb_legs: 3
+  neck_thumb_w: 4.0
+  neck_thumb_h: 21.0 # 17.0 mm c2c compact vertical legs (y in [-49.5, -28.5], 3.0 mm below _neck_main, zero drop tabs)
+  neck_thumb_slot_w: 2.5 # W_gap = 22.0 mm (x in [-47.0, -25.0], symmetric 2.5 mm slots into center & sw_pad)
+  neck_thumb_turn_fillet: 2.0
+  neck_thumb_sw_reach: 2.65 # Leg 0 (-44.5) to vertical sw_pad right edge (-47.1 + 0.05 overlap)
+  neck_thumb_wall_fillet: 1.5 # Compact curved funnels into center (-25.0) and sw_pad (-47.1)
+  neck_thumb_top_wall_fillet: 1.5
 
   # ----------- Key Switch Positions ----------- #
   key_rotate: 180
@@ -622,7 +621,7 @@ units:
   thumb_col_stagger: -(key_size_x)/8
 
   thumb_offset_x: 0 # (key_size_x)/7
-  thumb_offset_y: -(key_size_y + 19)
+  thumb_offset_y: -(key_size_y + 9)
   thumb_out_splay: -12
   thumb_in_splay: -13
   thumb_in_spread: key_size_x + 1.75
@@ -696,10 +695,10 @@ units:
   tp_ffc_rotate: 0
 
   # --------------- Scrollwheel ---------------- #
-  # Option B: inner-arc continuation past thumb_in, rotated +90/-90 so wheel rolls along thumb arc
-  sw_shift_x: 19.0
-  sw_shift_y: 0.5
-  sw_rotate: 90
+  # Horizontal roller merged onto thumb_in (parallel to center bottom, +13.2 mm higher).
+  sw_shift_x: -58.0 # Pad spans X=[-68.9, -47.1] (overlaps thumb_in by 4.7 mm; vertical right wall at -47.1)
+  sw_shift_y: -44.5 # Pad spans Y=[-55.9, -33.1] (+13.2 mm higher than angled placement)
+  sw_rotate: -90 # Pins on top (+Y), wheel on bottom (-Y) rolling horizontally
   sw_diode_shift_x: -5.925
   sw_diode_shift_y: 8.5
 
@@ -1056,7 +1055,7 @@ points.zones:
       mirror.from_net: P2
       mirror.to_net: R5
     anchor:
-      ref: thumb_in
+      ref: ref_top_center
 
   # --------------- Swan-Necks ----------------- #
   center_island_anchor:
@@ -1070,7 +1069,7 @@ points.zones:
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
-      shift: [-(center_half_w + neck_main_w + 1.5(neck_slot_w)), -10.5]
+      shift: [-(center_half_w + neck_main_w + 1.5(neck_slot_w)), -2.5]
 
   # Center island mounting holes (4-corner stance: 2 top clearing DISP1/MCU1 + 2 bottom flanking RST1).
   hole_center_top:
@@ -1086,24 +1085,22 @@ points.zones:
       ref: ref_top_center
       shift: [-20.5, -36.5]
 
-  # Thumb flex-bridge anchor in the vacated matrix_c5_r3 corridor (auto-mirrored).
-  # Rotated +90 (left) / -90 (mirrored right) so U-turns face inward (3.0 mm clear of
-  # _neck_main) and angled curved funnels enter c4_r3 (-22 deg) and thumb_out (-34 deg).
+  # Compact center-attached vertical 3-leg thumb flex-bridge anchor (auto-mirrored, 3.0 mm below _neck_main).
+  # flip_y puts right exit at top (-30.5) directly into _center_island (no drop tabs) and left exit at bottom (-47.5) into sw_pad.
   neck_thumb:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
-      shift: [-66.9, -25.0]
-      rotate: 90
+      shift: [-(center_half_w + 1.5(neck_thumb_w) + 2(neck_thumb_slot_w)), -39.0]
 
-  # Second thumb mounting hole at the inner tip past the rotated Option B roller.
+  # Second thumb mounting hole at the lower-outer corner of the horizontal scrollwheel pad.
   hole_thumb_inner_left:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: scrollwheel
-      shift: [-2.0, -10.8]
+      shift: [4.5, -10.5]
 
   # -------------- Mounting Holes -------------- #
   # 3 mirrored holes per finger wing + 2 mirrored holes per thumb island.
@@ -1360,8 +1357,8 @@ outlines:
         rotate: bat_cell_rotate
 
   # -------------- Flex 5-Island PCB ------------ #
-  # Tight 50x62 center + contoured finger wings + flush asymmetric mid-entry main
-  # swan-necks + decoupled lower thumb clusters on dedicated N=2 thumb swan-necks.
+  # Tight 50x62 center (no drop tabs) + contoured finger wings + shortened main swan-necks
+  # + compact center-attached vertical N=3 thumb swan-necks into horizontal scrollwheel pads.
   _center_island:
     - what: rectangle
       bound: false
@@ -1404,7 +1401,7 @@ outlines:
       legs: neck_main_legs
       width: neck_main_w
       slot_width: neck_slot_w
-      height: center_h
+      height: neck_main_h
       turn_fillet: neck_turn_fillet
       exit_y: neck_exit_y
       wall_fillet: neck_wall_fillet
@@ -1412,7 +1409,7 @@ outlines:
       left_reach: neck_wing_reach
       left_wall_angle: mirror_angle
 
-  # Unified thumb serpentine flex bridge (angled curved funnels into -22 deg wing & -34 deg thumb).
+  # Compact center-attached vertical thumb serpentine flex bridge (0 deg center wall to 0 deg sw_pad).
   _neck_thumb:
     - what: flex_bridge
       where: neck_thumb
@@ -1422,12 +1419,10 @@ outlines:
       slot_width: neck_thumb_slot_w
       height: neck_thumb_h
       turn_fillet: neck_thumb_turn_fillet
-      reach: neck_thumb_wing_reach
-      left_reach: neck_thumb_thumb_reach
-      left_wall_angle: neck_thumb_wall_angle
-      right_wall_angle: mirror_angle
+      left_reach: neck_thumb_sw_reach
       wall_fillet: neck_thumb_wall_fillet
       top_wall_fillet: neck_thumb_top_wall_fillet
+      flip_y: true
 
   # ------------------- Panel ------------------- #
   panel:

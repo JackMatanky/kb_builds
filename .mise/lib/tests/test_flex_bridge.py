@@ -19,6 +19,12 @@ CONFIG_3I = (
 CONFIG_5I = (
     REPO_ROOT / "kb_jacked_rufous_flex" / "ergogen" / "config_5island.yaml"
 )
+CONFIG_3I_SW = (
+    REPO_ROOT
+    / "kb_jacked_rufous_flex"
+    / "ergogen"
+    / "config_3island_swflex.yaml"
+)
 
 
 def _find_ergogen_node_modules() -> Path | None:
@@ -182,11 +188,47 @@ def test_audit_live_rufous_flex_configs() -> None:
 
     e5 = flex_bridge.audit_config_yaml(CONFIG_5I)
     assert [e["outline"] for e in e5] == ["_neck_main", "_neck_thumb"]
-    assert e5[0]["leg_lengths"] == [42.89, 42.89]
-    assert math.isclose(float(e5[1]["leg_width"]), 4.6)
-    assert math.isclose(float(e5[1]["slot_width"]), 3.0)
-    assert math.isclose(float(e5[1]["root_flare"]), 0.23)
-    assert e5[1]["leg_lengths"] == [35.2, 35.2]
+    assert e5[0]["leg_lengths"] == [26.89, 26.89]
+    assert e5[1]["legs"] == 3
+    assert math.isclose(float(e5[1]["leg_width"]), 4.0)
+    assert math.isclose(float(e5[1]["slot_width"]), 2.5)
+    assert math.isclose(float(e5[1]["root_flare"]), 0.075)
+    assert e5[1]["leg_lengths"] == [17.0, 17.0, 17.0]
+    thumb_bridge = flex_bridge.BridgeSpec(
+        legs=3,
+        leg_width=4.0,
+        leg_length=17.0,
+        thickness=1.2,
+        slot_width=2.5,
+        fillet=1.2,
+        root_flare=float(e5[1]["root_flare"]),
+        angle_deg=10.0,
+    )
+    thumb_res = flex_bridge.solve_mechanics(
+        thumb_bridge, dz_err=0.0, leg_lengths=e5[1]["leg_lengths"]
+    )
+    assert thumb_res.safe
+
+    if CONFIG_3I_SW.exists():
+        e3sw = flex_bridge.audit_config_yaml(CONFIG_3I_SW)
+        assert [e["outline"] for e in e3sw] == ["_neck_main"]
+        assert e3sw[0]["legs"] == 2
+        assert math.isclose(float(e3sw[0]["leg_width"]), 6.5)
+        assert math.isclose(float(e3sw[0]["slot_width"]), 3.0)
+        assert e3sw[0]["leg_lengths"] == [26.89, 26.89]
+        main_bridge = flex_bridge.BridgeSpec(
+            legs=2,
+            leg_width=6.5,
+            leg_length=26.89,
+            thickness=1.2,
+            slot_width=3.0,
+            fillet=1.44,
+            root_flare=float(e3sw[0]["root_flare"]),
+            angle_deg=10.0,
+        )
+        assert flex_bridge.solve_mechanics(
+            main_bridge, dz_err=0.0, leg_lengths=e3sw[0]["leg_lengths"]
+        ).safe
 
 
 # ----------------- outlines/flex_bridge.js Tests ----------------- #
@@ -312,6 +354,7 @@ def test_flex_bridge_js_validation() -> None:
         "{ left_wall_angle: 50 }",
         "{ right_wall_angle: -50 }",
         "{ wall_fillet: 5, top_wall_fillet: 3 }",
+        "{ flip_y: 1 }",
         "{ unknown_param: 1 }",
     ]
     for bad in bad_configs:
@@ -398,3 +441,46 @@ console.log(JSON.stringify({{
     assert data["mirrorLowHigh"] < 1e-6
     assert data["mirrorHighLow"] < 1e-6
     assert data["minLineLen"] >= 0.099
+
+
+def test_flex_bridge_js_flip_y_and_mirror() -> None:
+    script = f"""
+const m = require('makerjs');
+const gen = require({json.dumps(str(FLEX_BRIDGE_JS))});
+const [fn] = gen({{
+  legs: 3,
+  width: 2.8,
+  slot_width: 2.5,
+  height: 29.0,
+  turn_fillet: 2.2,
+  exit_y: 9.1,
+  reach: 2.55,
+  left_reach: 5.39,
+  left_wall_angle: 43,
+  wall_fillet: 2.5,
+  flip_y: true,
+}}, 'sw', {{}}, {{}}, {{}});
+const [leftM, leftBox] = fn({{ meta: {{ mirrored: false }} }});
+const [rightM, rightBox] = fn({{ meta: {{ mirrored: true }} }});
+const lc = m.model.findChains(leftM);
+const rc = m.model.findChains(rightM);
+const leftExitBox = m.measure.modelExtents(leftM.models.left_exit);
+const rightExitBox = m.measure.modelExtents(leftM.models.right_exit);
+console.log(JSON.stringify({{
+  leftChains: lc.length,
+  rightChains: rc.length,
+  leftEndless: lc.every((c) => c.endless),
+  rightEndless: rc.every((c) => c.endless),
+  leftExitNegY: leftExitBox.high[1] < 0,
+  rightExitPosY: rightExitBox.low[1] > 0,
+  mirrorLowHigh: Math.abs(leftBox.low[0] + rightBox.high[0]),
+  mirrorHighLow: Math.abs(leftBox.high[0] + rightBox.low[0]),
+}}));
+"""
+    data = json.loads(_run_node(script).stdout)
+    assert data["leftChains"] == 1 and data["leftEndless"] is True
+    assert data["rightChains"] == 1 and data["rightEndless"] is True
+    assert data["leftExitNegY"] is True
+    assert data["rightExitPosY"] is True
+    assert data["mirrorLowHigh"] < 1e-6
+    assert data["mirrorHighLow"] < 1e-6
