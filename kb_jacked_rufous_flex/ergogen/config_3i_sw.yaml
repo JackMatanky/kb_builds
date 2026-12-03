@@ -686,7 +686,7 @@ units:
   tp_ffc_size_x: ffc_size_x
   tp_ffc_size_y: ffc_size_y
   tp_ffc_shift_x: 20.5
-  tp_ffc_shift_y: 5.0
+  tp_ffc_shift_y: 6.0
   tp_ffc_rotate: 90
 
   # --------------- Scrollwheel ---------------- #
