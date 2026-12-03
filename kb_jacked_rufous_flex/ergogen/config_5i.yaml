@@ -592,7 +592,7 @@ units:
 
   # --------------- Flex Bridges --------------- #
   center_half_w: 25.0
-  center_h: 62.0
+  center_h: 50.0
   neck_main_legs: 2
   neck_main_w: 6.5
   neck_main_h: 46.0 # Shortened bottom (-25.5 vs -41.5, +16.0 mm up) to raise thumb bridge & scrollwheels
@@ -602,10 +602,10 @@ units:
   neck_wing_reach: 6.03 # Leg 0 (-44.0) to -22 deg wing edge (-49.98 + 0.05 overlap)
   neck_wall_fillet: 5.5 # Lower wing funnel flare (bottom at dy=-3.71, center slot uniform 3.0 mm)
   neck_top_wall_fillet: 9.6 # Upper funnel flare to c5_r1 corner (+16.79) & center top (+17.49)
-  neck_thumb_legs: 3
+  neck_thumb_legs: 4
   neck_thumb_w: 4.0
-  neck_thumb_h: 21.0 # 17.0 mm c2c compact vertical legs (y in [-49.5, -28.5], 3.0 mm below _neck_main, zero drop tabs)
-  neck_thumb_slot_w: 2.5 # W_gap = 22.0 mm (x in [-47.0, -25.0], symmetric 2.5 mm slots into center & sw_pad)
+  neck_thumb_h: 21.0 # 4-leg vertical serpentine (y in [-49.5, -28.5], L3 rises straight into center bottom corner -29.5)
+  neck_thumb_slot_w: 2.5 # 2.5 mm slots; L0..L3 at x=-42.5, -36.0, -29.5, -23.0 (L3 flush with center wall -25.0)
   neck_thumb_turn_fillet: 2.0
   neck_thumb_sw_reach: 2.65 # Leg 0 (-44.5) to vertical sw_pad right edge (-47.1 + 0.05 overlap)
   neck_thumb_wall_fillet: 1.5 # Compact curved funnels into center (-25.0) and sw_pad (-47.1)
@@ -669,12 +669,12 @@ units:
 
   # --------------- Reset Switch --------------- #
   reset_shift_x: 0
-  reset_shift_y: -39.5
+  reset_shift_y: -27.5
   reset_rotate: reset_rotate_down
 
   # ---------- JST Battery Connector ----------- #
   bat_conn_shift_x: -18.0
-  bat_conn_shift_y: -25.0
+  bat_conn_shift_y: -14.5
   bat_conn_rotate: 0
 
   # ---------------- Trackpoint ---------------- #
@@ -684,14 +684,14 @@ units:
 
   # TP Reset Circuit (centered under diode array, TP signal pads facing CONN1)
   tp_reset_shift_x: 0
-  tp_reset_shift_y: 5.0
+  tp_reset_shift_y: 6.5
   tp_reset_rotate: 90
 
   # TP FFC connector (Molex 2005280120, parallel to right center wall, pads inward, opening faces +X)
   tp_ffc_size_x: ffc_size_x
   tp_ffc_size_y: ffc_size_y
   tp_ffc_shift_x: 20.5
-  tp_ffc_shift_y: 6.0
+  tp_ffc_shift_y: 11.0
   tp_ffc_rotate: 90
 
   # --------------- Scrollwheel ---------------- #
@@ -1066,7 +1066,7 @@ points.zones:
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
-      shift: [0, -10.5]
+      shift: [0, -4.5]
 
   neck_main:
     mirror.$extends: points.zones.matrix.mirror
@@ -1087,16 +1087,16 @@ points.zones:
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: ref_top_center
-      shift: [-21.5, -38.0]
+      shift: [-21.5, -26.0]
 
-  # Compact center-attached vertical 3-leg thumb flex-bridge anchor (auto-mirrored, 3.0 mm below _neck_main).
-  # flip_y puts right exit at top (-30.5) directly into _center_island (no drop tabs) and left exit at bottom (-47.5) into sw_pad.
+  # Compact center-attached vertical 4-leg thumb flex-bridge anchor (auto-mirrored, 3.0 mm below _neck_main).
+  # L0 exits left flush with sw_pad top (-33.1); L3 rises straight into _center_island bottom corner (-29.5).
   neck_thumb:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
-      shift: [-(center_half_w + 1.5(neck_thumb_w) + 2(neck_thumb_slot_w)), -39.0]
+      shift: [-32.75, -39.0]
 
   # Second thumb mounting hole at the lower-outer corner of the horizontal scrollwheel pad.
   hole_thumb_inner_left:
@@ -1361,7 +1361,7 @@ outlines:
         rotate: bat_cell_rotate
 
   # -------------- Flex 5-Island PCB ------------ #
-  # Tight 50x62 center (no drop tabs) + contoured finger wings + shortened main swan-necks
+  # Tight 50x50 center (no drop tabs) + contoured finger wings + shortened main swan-necks
   # + compact center-attached vertical N=3 thumb swan-necks into horizontal scrollwheel pads.
   _center_island:
     - what: rectangle
@@ -1413,7 +1413,8 @@ outlines:
       left_reach: neck_wing_reach
       left_wall_angle: mirror_angle
 
-  # Compact center-attached vertical thumb serpentine flex bridge (0 deg center wall to 0 deg sw_pad).
+  # 4-leg vertical thumb serpentine: L0 exits flush with sw_pad top (-33.1),
+  # L3 rises straight into _center_island bottom corner (-29.5, outer wall collinear at +-25.0).
   _neck_thumb:
     - what: flex_bridge
       where: neck_thumb
@@ -1423,18 +1424,48 @@ outlines:
       slot_width: neck_thumb_slot_w
       height: neck_thumb_h
       turn_fillet: neck_thumb_turn_fillet
+      exit_y: 3.9
       left_reach: neck_thumb_sw_reach
-      wall_fillet: neck_thumb_wall_fillet
-      top_wall_fillet: neck_thumb_top_wall_fillet
-      flip_y: true
+      wall_fillet: 0
+      top_wall_fillet: 0
+    - operation: subtract
+      what: rectangle
+      bound: false
+      size: [6.0, 14.0]
+      where:
+        ref: ref_top_center
+        shift: [-18.0, -36.5]
+    - operation: subtract
+      what: rectangle
+      bound: false
+      size: [6.0, 14.0]
+      where:
+        ref: ref_top_center
+        shift: [18.0, -36.5]
+    - what: rectangle
+      bound: false
+      size: [4.0, 11.0]
+      where:
+        ref: ref_top_center
+        shift: [-23.0, -33.5]
+    - what: rectangle
+      bound: false
+      size: [4.0, 11.0]
+      where:
+        ref: ref_top_center
+        shift: [23.0, -33.5]
+
+  _center_with_thumb_leg:
+    - name: _center_island
+    - name: _neck_thumb
+    - name: _thumbs
 
   # ------------------- Panel ------------------- #
   panel:
-    - name: _center_island
+    - name: _center_with_thumb_leg
+      fillet: 1.5
     - name: _neck_main
     - name: _wings
-    - name: _neck_thumb
-    - name: _thumbs
 
   # ------------- Case Perimeters -------------- #
   case_perimeter:
@@ -1823,7 +1854,7 @@ pcbs:
         what: ceoloide/utility_text
         where:
           ref: ref_top_center
-          shift: [0, -34.2]
+          shift: [0, -23.0]
         params:
           side: B
           mirrored: true

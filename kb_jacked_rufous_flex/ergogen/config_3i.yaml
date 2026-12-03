@@ -592,12 +592,13 @@ units:
 
   # --------------- Flex Bridges --------------- #
   center_half_w: 25.0
-  center_h: 62.0
+  center_h: 50.0
   neck_main_legs: 2
   neck_main_w: 6.5
+  neck_main_h: 46.0 # Matches 3i_sw & 5i (y in [-25.5, +20.5])
   neck_slot_w: 3.0
   neck_turn_fillet: 2.5
-  neck_exit_y: 15.14 # Entry at dy=+4.64 (exact c5_r1/c5_r2 midpoint)
+  neck_exit_y: 7.14 # Entry at dy=+4.64 (exact c5_r1/c5_r2 midpoint; neck center at y=-2.5)
   neck_wing_reach: 6.03 # Leg 0 (-44.0) to -22 deg wing edge (-49.98 + 0.05 overlap)
   neck_wall_fillet: 5.5 # Lower wing funnel flare (bottom at dy=-3.71, center slot uniform 3.0 mm)
   neck_top_wall_fillet: 9.6 # Upper funnel flare to c5_r1 corner (+16.79) & center top (+17.49)
@@ -660,12 +661,12 @@ units:
 
   # --------------- Reset Switch --------------- #
   reset_shift_x: 0
-  reset_shift_y: -39.5
+  reset_shift_y: -27.5
   reset_rotate: reset_rotate_down
 
   # ---------- JST Battery Connector ----------- #
   bat_conn_shift_x: -18.0
-  bat_conn_shift_y: -25.0
+  bat_conn_shift_y: -14.5
   bat_conn_rotate: 0
 
   # ---------------- Trackpoint ---------------- #
@@ -675,14 +676,14 @@ units:
 
   # TP Reset Circuit (centered under diode array, TP signal pads facing CONN1)
   tp_reset_shift_x: 0
-  tp_reset_shift_y: 5.0
+  tp_reset_shift_y: 6.5
   tp_reset_rotate: 90
 
   # TP FFC connector (Molex 2005280120, parallel to right center wall, pads inward, opening faces +X)
   tp_ffc_size_x: ffc_size_x
   tp_ffc_size_y: ffc_size_y
   tp_ffc_shift_x: 20.5
-  tp_ffc_shift_y: 6.0
+  tp_ffc_shift_y: 11.0
   tp_ffc_rotate: 90
 
   # --------------- Scrollwheel ---------------- #
@@ -1056,14 +1057,14 @@ points.zones:
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
-      shift: [0, -10.5]
+      shift: [0, -4.5]
 
   neck_main:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
-      shift: [-(center_half_w + neck_main_w + 1.5(neck_slot_w)), -10.5]
+      shift: [-(center_half_w + neck_main_w + 1.5(neck_slot_w)), -2.5]
 
   # Center island mounting holes (4-corner stance: 2 top clearing DISP1/MCU1 + 2 bottom flanking RST1).
   hole_center_top:
@@ -1077,7 +1078,7 @@ points.zones:
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: ref_top_center
-      shift: [-21.5, -38.0]
+      shift: [-21.5, -26.0]
 
   # -------------- Mounting Holes -------------- #
   # 4 mirrored holes per wing (top-outer, top-inner, bottom-outer, thumb).
@@ -1322,7 +1323,7 @@ outlines:
         rotate: bat_cell_rotate
 
   # -------------- Flex 3-Island PCB ------------ #
-  # Tight 50x62 center + contoured wings + flush asymmetric mid-entry swan-necks
+  # Tight 50x50 center + contoured wings + flush asymmetric mid-entry swan-necks
   # (zero protrusion above/below center, zero dead PCB in center corners or lower wing).
   _center_island:
     - what: rectangle
@@ -1353,7 +1354,7 @@ outlines:
       legs: neck_main_legs
       width: neck_main_w
       slot_width: neck_slot_w
-      height: center_h
+      height: neck_main_h
       turn_fillet: neck_turn_fillet
       exit_y: neck_exit_y
       wall_fillet: neck_wall_fillet
@@ -1753,7 +1754,7 @@ pcbs:
         what: ceoloide/utility_text
         where:
           ref: ref_top_center
-          shift: [0, -34.2]
+          shift: [0, -23.0]
         params:
           side: B
           mirrored: true

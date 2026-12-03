@@ -592,7 +592,7 @@ units:
 
   # --------------- Flex Bridges --------------- #
   center_half_w: 25.0
-  center_h: 62.0
+  center_h: 50.0
   neck_main_legs: 2
   neck_main_w: 6.5
   neck_main_h: 46.0 # Shortened bottom (-25.5 vs -41.5, +16.0 mm up) to raise center scrollwheels
@@ -603,7 +603,7 @@ units:
   neck_wall_fillet: 5.5 # Lower wing funnel flare (bottom at dy=-3.71, center slot uniform 3.0 mm)
   neck_top_wall_fillet: 9.6 # Upper funnel flare to c5_r1 corner (+16.79) & center top (+17.49)
   # Slender compliant horizontal bridge joining raised scrollwheel pad to _center_island (safe flex <=5 deg)
-  sw_arm_w: 15.0 # Bridges x=-36.1 to x=-25.0 (11.1 mm clear span, ~2 mm overlap into each wall)
+  sw_arm_w: 15.5 # Bridges x=-36.1 to circular bottom-corner elbow (-22.6)
   sw_arm_h: 4.0 # Slender 4.0 mm tall flex neck flush with pad top (y in [-33.1, -29.1])
 
   # ----------- Key Switch Positions ----------- #
@@ -664,12 +664,12 @@ units:
 
   # --------------- Reset Switch --------------- #
   reset_shift_x: 0
-  reset_shift_y: -39.5
+  reset_shift_y: -27.5
   reset_rotate: reset_rotate_down
 
   # ---------- JST Battery Connector ----------- #
   bat_conn_shift_x: -18.0
-  bat_conn_shift_y: -25.0
+  bat_conn_shift_y: -14.5
   bat_conn_rotate: 0
 
   # ---------------- Trackpoint ---------------- #
@@ -679,14 +679,14 @@ units:
 
   # TP Reset Circuit (centered under diode array, TP signal pads facing CONN1)
   tp_reset_shift_x: 0
-  tp_reset_shift_y: 5.0
+  tp_reset_shift_y: 6.5
   tp_reset_rotate: 90
 
   # TP FFC connector (Molex 2005280120, parallel to right center wall, pads inward, opening faces +X)
   tp_ffc_size_x: ffc_size_x
   tp_ffc_size_y: ffc_size_y
   tp_ffc_shift_x: 20.5
-  tp_ffc_shift_y: 6.0
+  tp_ffc_shift_y: 11.0
   tp_ffc_rotate: 90
 
   # --------------- Scrollwheel ---------------- #
@@ -1060,7 +1060,7 @@ points.zones:
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
-      shift: [0, -10.5]
+      shift: [0, -4.5]
 
   neck_main:
     mirror.$extends: points.zones.matrix.mirror
@@ -1069,13 +1069,13 @@ points.zones:
       ref: ref_top_center
       shift: [-(center_half_w + neck_main_w + 1.5(neck_slot_w)), -2.5]
 
-  # Slender 4.0 mm tall horizontal flex neck joining _scrollwheel_pad (-36.1) to _center_island (-25.0, y in [-33.1, -29.1]).
+  # Slender 4.0 mm tall horizontal flex neck joining _scrollwheel_pad (-36.1) to circular center bottom-corner elbow.
   sw_arm_horiz:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
-      shift: [-30.5, -31.1]
+      shift: [-30.25, -31.1]
 
   # Mounting holes at lower corners of each horizontal scrollwheel (21 mm stance, circle ears cleanly crossing pad bottom).
   hole_sw_bot:
@@ -1103,7 +1103,7 @@ points.zones:
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: ref_top_center
-      shift: [-21.5, -38.0]
+      shift: [-21.5, -26.0]
 
   # -------------- Mounting Holes -------------- #
   # 4 mirrored holes per wing (top-outer, top-inner, bottom-outer, thumb).
@@ -1348,7 +1348,7 @@ outlines:
         rotate: bat_cell_rotate
 
   # -------------- Flex 3-Island PCB ------------ #
-  # Tight 50x62 center + contoured wings + flush asymmetric mid-entry swan-necks
+  # Tight 50x50 center + contoured wings + flush asymmetric mid-entry swan-necks
   # (zero protrusion above/below center, zero dead PCB in center corners or lower wing).
   _center_rect:
     - what: rectangle
@@ -1356,12 +1356,31 @@ outlines:
       size: [2(center_half_w), center_h]
       where: center_island_anchor
 
+  _sw_elbow_raw:
+    - what: rectangle
+      bound: false
+      size: [6.5, 8.6]
+      where:
+        ref: ref_top_center
+        shift: [-21.75, -28.8]
+    - what: rectangle
+      bound: false
+      size: [6.5, 8.6]
+      where:
+        ref: ref_top_center
+        shift: [21.75, -28.8]
+
+  _sw_elbows:
+    - name: _sw_elbow_raw
+      fillet: 3.2
+
   _sw_arms:
     - what: rectangle
       bound: false
       size: [sw_arm_w, sw_arm_h]
       where: sw_arm_horiz
       asym: both
+    - name: _sw_elbows
 
   _sw_hole_pads:
     - what: circle
@@ -1799,7 +1818,7 @@ pcbs:
         what: ceoloide/utility_text
         where:
           ref: ref_top_center
-          shift: [0, -34.2]
+          shift: [0, -23.0]
         params:
           side: B
           mirrored: true

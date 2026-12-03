@@ -177,18 +177,18 @@ def test_audit_live_rufous_flex_configs() -> None:
     assert math.isclose(float(e3[0]["leg_width"]), 6.5)
     assert math.isclose(float(e3[0]["slot_width"]), 3.0)
     assert math.isclose(float(e3[0]["root_flare"]), 1.515)
-    assert e3[0]["leg_lengths"] == [42.89, 42.89]
+    assert e3[0]["leg_lengths"] == [26.89, 26.89]
 
     e5 = flex_bridge.audit_config_yaml(CONFIG_5I)
     assert [e["outline"] for e in e5] == ["_neck_main", "_neck_thumb"]
     assert e5[0]["leg_lengths"] == [26.89, 26.89]
-    assert e5[1]["legs"] == 3
+    assert e5[1]["legs"] == 4
     assert math.isclose(float(e5[1]["leg_width"]), 4.0)
     assert math.isclose(float(e5[1]["slot_width"]), 2.5)
     assert math.isclose(float(e5[1]["root_flare"]), 0.075)
-    assert e5[1]["leg_lengths"] == [17.0, 17.0, 17.0]
+    assert e5[1]["leg_lengths"] == [12.4, 12.4, 17.0, 17.0]
     thumb_bridge = flex_bridge.BridgeSpec(
-        legs=3,
+        legs=4,
         leg_width=4.0,
         leg_length=17.0,
         thickness=1.2,
