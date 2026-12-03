@@ -4,13 +4,13 @@ This document records the switch matrix, encoder pinout, flex-bridge sizing, and
 mechanical layout for the two flexible (`1.2 mm` FR-4, `10°` tented) prototypes
 in `ergogen/`:
 
-- `config_3island.yaml`: 3-island board with a tight `50 × 62 mm` center island,
+- `config_3i.yaml`: 3-island board with a tight `50 × 62 mm` center island,
   contoured wings (Option C mirrored rollers rotated `-90°` in the skipped
   `c5_r3` pockets), and mid-entry main flex bridges (`legs = 2`, `width =
   6.5 mm`, uniform `slot_width = 3.0 mm`, `left_reach = 6.03 mm`, `W_gap =
   25.0 mm`, curved `-22°` wing and center G1 biarc upper funnels entering at
   `dy = +4.64 mm`, zero protrusion above or below the `62 mm` center envelope).
-- `config_5island.yaml`: 5-island board with the same `50 × 62 mm` center
+- `config_5i.yaml`: 5-island board with the same `50 × 62 mm` center
   island, contoured finger wings, and mid-entry main flex bridges, plus
   decoupled thumb clusters on strengthened `N = 2` thumb flex bridges (`L =
   35.2 mm`, `width = 4.6 mm`, uniform `3.0 mm` slots, angled curved funnels
@@ -128,5 +128,5 @@ Audit both configs anytime via `mise run flex-bridge --config <config.yaml>`.
 
 | Prototype | Center Island | Finger Wings (per side) | Thumb Islands (per side) | Total |
 |---|---:|---:|---:|---:|
-| 3-island (`config_3island.yaml`) | 4 (`H1`–`H4`, `41 × 53.5 mm`) | 4 (`top_left`, `top_inner`, `bot_outer`, `thumb`) | — | **12** |
-| 5-island (`config_5island.yaml`) | 4 (`H1`–`H4`, `41 × 53.5 mm`) | 3 (`top_left`, `top_inner`, `bot_outer`) | 2 (`thumb`, `thumb_inner`) | **14** |
+| 3-island (`config_3i.yaml`) | 4 (`H1`–`H4`, `41 × 53.5 mm`) | 4 (`top_left`, `top_inner`, `bot_outer`, `thumb`) | — | **12** |
+| 5-island (`config_5i.yaml`) | 4 (`H1`–`H4`, `41 × 53.5 mm`) | 3 (`top_left`, `top_inner`, `bot_outer`) | 2 (`thumb`, `thumb_inner`) | **14** |

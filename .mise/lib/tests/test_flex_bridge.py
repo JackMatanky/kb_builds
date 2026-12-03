@@ -13,17 +13,10 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 FLEX_BRIDGE_JS = REPO_ROOT / "outlines" / "flex_bridge.js"
-CONFIG_3I = (
-    REPO_ROOT / "kb_jacked_rufous_flex" / "ergogen" / "config_3island.yaml"
-)
-CONFIG_5I = (
-    REPO_ROOT / "kb_jacked_rufous_flex" / "ergogen" / "config_5island.yaml"
-)
+CONFIG_3I = REPO_ROOT / "kb_jacked_rufous_flex" / "ergogen" / "config_3i.yaml"
+CONFIG_5I = REPO_ROOT / "kb_jacked_rufous_flex" / "ergogen" / "config_5i.yaml"
 CONFIG_3I_SW = (
-    REPO_ROOT
-    / "kb_jacked_rufous_flex"
-    / "ergogen"
-    / "config_3island_swflex.yaml"
+    REPO_ROOT / "kb_jacked_rufous_flex" / "ergogen" / "config_3i_sw.yaml"
 )
 
 
