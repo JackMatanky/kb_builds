@@ -677,17 +677,17 @@ units:
   tp_shift_y: 0.75
   tp_rotate: 0
 
-  # TP Reset Circuit (center bottom-right, beside CONN1)
-  tp_reset_shift_x: 18.0
-  tp_reset_shift_y: -25.0
+  # TP Reset Circuit (centered under diode array, TP signal pads facing CONN1)
+  tp_reset_shift_x: 0
+  tp_reset_shift_y: -19.0
   tp_reset_rotate: 0
 
-  # TP FFC connector (Molex 2005280120, centered above RST1, pads toward MCU, ribbon exits -Y)
+  # TP FFC connector (Molex 2005280120, parallel to right center wall, pads inward, opening faces +X)
   tp_ffc_size_x: ffc_size_x
   tp_ffc_size_y: ffc_size_y
-  tp_ffc_shift_x: 0
-  tp_ffc_shift_y: -28.0
-  tp_ffc_rotate: 0
+  tp_ffc_shift_x: 21.5
+  tp_ffc_shift_y: -22.5
+  tp_ffc_rotate: 90
 
   # --------------- Scrollwheel ---------------- #
   # Horizontal island parallel to center bottom, attached via slender 4.0 x 11.1 mm flex neck
@@ -705,7 +705,7 @@ units:
   diode_array_spread: -(diode_size_xo) # -3.3
   diode_array_padding: 1.25(diode_size_x) # 5.375
   diode_array_shift_x: -(0.5(diode_array_padding) + diode_size_x) # -6.9875 (closed gap)
-  diode_array_shift_y: -16.0
+  diode_array_shift_y: -7.5
   diode_array_rotate: 90
   diode_array_key_rotate: -2(diode_array_rotate)
 
@@ -1093,13 +1093,13 @@ points.zones:
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: ref_top_center
-      shift: [-20.5, 17.0]
+      shift: [-21.5, 17.0]
   hole_center_bot:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: ref_top_center
-      shift: [-20.5, -36.5]
+      shift: [-21.5, -38.0]
 
   # -------------- Mounting Holes -------------- #
   # 4 mirrored holes per wing (top-outer, top-inner, bottom-outer, thumb).
@@ -1520,38 +1520,37 @@ pcbs:
           include_battery_pads: true
           include_battery_traces: true
 
-          # Signal order from bottom to top across both left pad rows.
-          # The fixed battery-sense pad is not part of this order.
-          D6: INT
-          D5: RE_L_A
-          D15: RE_L_B
-          D19: RE_R_A
-          D7: RE_R_B
-          D4: P2
-          D14: P3
-          D3: P5
-          D13: P1
-          D2: P7
-          D12: P6
+          # Left Side
+          # D0:
+          # D11:
           D1: P4
+          D12: P2
+          D2: P3
+          D13: P5
+          D3: P1
+          D14: P7
+          D4: P6
+          D15: RE_L_B
+          D5: RE_L_A
+          # BAT_LVL
+          D6: INT
 
-          # nice!view SPI
-          D8: SCK
-          D9: CS
-          D10: MOSI
-
-          # TrackPoint PS/2 on the MCU right side
-          D17: TPD # P1.07, data
+          # Right Side
+          # VBUS
+          GND: GND
+          V3_3: VCC
+          D10: CS # P1.15
+          D19: SCK # P1.07
+          D9: MOSI # P1.14
           D18: TPC # P1.05, clock
-
-          # Spare pads: D0, D11
+          D8: TPD # P1.13, data
+          D17: RE_R_B # P1.03
+          D7: RE_R_A # P1.12
 
           # Reset
           RST: RST
 
           # Power
-          V3_3: VCC
-          GND: GND
           BAT_POS: RAW
           BAT_NEG: GND
 
@@ -1796,7 +1795,7 @@ pcbs:
         what: ceoloide/utility_text
         where:
           ref: ref_top_center
-          shift: [0, -8.5]
+          shift: [0, -34.2]
         params:
           side: B
           mirrored: true

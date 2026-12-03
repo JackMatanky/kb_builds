@@ -30,13 +30,13 @@ clearing `H1`/`H2` at `y = +17.0` and routing around `DISP1` / `MCU1`):
 - `MCU1` (`Seeed XIAO nRF52840 Plus`) with horizontal `DISP1` (`nice!view`,
   header on the right)
 - Full-width 4-corner mounting holes (`H1`/`H2` via mirrored `hole_center_top`
-  at `(±20.5, +17.0)` clearing `DISP1`/`MCU1`, `H3`/`H4` via mirrored
-  `hole_center_bot` at `(±20.5, -36.5)` flanking `RST1` — `41.0 × 53.5 mm`
+  at `(±21.5, +17.0)` clearing `DISP1`/`MCU1`, `H3`/`H4` via mirrored
+  `hole_center_bot` at `(±21.5, -38.0)` flanking `RST1` — `43.0 × 55.0 mm`
   stance)
 - Closed-gap 12-diode charlieplex array below the mid-center highway
-- `CONN1` (TrackPoint FFC) centered above `RST1` (flush bottom edge), flanked
-  by `JST1` (battery connector, mid-left above `H3`) and `TR1` (TrackPoint
-  reset circuit, mid-right above `H4`)
+- `TR1` (TrackPoint reset circuit) centered under the diode array, flanked by
+  `JST1` (battery connector, mid-left) and `CONN1` (TrackPoint FFC parallel to
+  the right center wall, opening facing `+X`), with `RST1` flush at bottom
 
 The matrix uses the same 7-pin rotated semi-charlieplex (`P1`–`P7` + `INT`) as
 `kb_jacked_rufous`, extended from 31 to **32 switches** (30 keys + 2 roller
@@ -66,25 +66,25 @@ Rules:
 ## 2. XIAO nRF52840 Plus Pin Assignments
 
 Left and right encoder channels are kept on their own physical sides of `MCU1`
-(`D5`/`D15` on left, `D19`/`D7` on right) to avoid cross-MCU encoder routing.
+(`D5`/`D15` on left, `D7`/`D17` on right) to avoid cross-MCU encoder routing.
 
-| XIAO Pad | Net | Function |
-|---|---|---|
-| `D13` (pad 17) | `P1` | Matrix drive / `R3` sense |
-| `D4` (pad 5) | `P2` | Matrix drive / `R4` sense |
-| `D14` (pad 18) | `P3` | Matrix drive / `R5` sense |
-| `D1` (pad 2) | `P4` | Matrix drive (drive-only) |
-| `D3` (pad 4) | `P5` | Matrix drive / `R6` sense |
-| `D12` (pad 16) | `P6` | Matrix drive / `R1` sense |
-| `D2` (pad 3) | `P7` | Matrix drive / `R2` sense |
-| `D6` (pad 7) | `INT` | Wake interrupt |
-| `D5` (pad 6) | `RE_L_A` | Left roller encoder channel A (left side) |
-| `D15` (pad 19) | `RE_L_B` | Left roller encoder channel B (left side) |
-| `D19` (pad 23) | `RE_R_A` | Right roller encoder channel A (right side) |
-| `D7` (pad 8) | `RE_R_B` | Right roller encoder channel B (right side) |
-| `D8` / `D9` / `D10` | `SCK` / `CS` / `MOSI` | Horizontal `nice!view` SPI |
-| `D17` / `D18` | `TPD` / `TPC` | TrackPoint PS/2 data / clock |
-| `D0` (pad 1), `D11` (pad 15) | *(unused)* | Spare top-left pads |
+| XIAO Pad | nRF52840 GPIO | Net | Function |
+|---|---|---|---|
+| `D3` (pad 4) | `P0.29` | `P1` | Matrix drive / `R3` sense |
+| `D12` (pad 16) | `P0.19` | `P2` | Matrix drive / `R4` sense |
+| `D2` (pad 3) | `P0.28` | `P3` | Matrix drive / `R5` sense |
+| `D1` (pad 2) | `P0.03` | `P4` | Matrix drive (drive-only) |
+| `D13` (pad 17) | `P1.01` | `P5` | Matrix drive / `R6` sense |
+| `D4` (pad 5) | `P0.04` | `P6` | Matrix drive / `R1` sense |
+| `D14` (pad 18) | `P0.09` (`NFC1`) | `P7` | Matrix drive / `R2` sense *(requires `nfct-pins-as-gpios`)* |
+| `D6` (pad 7) | `P1.11` | `INT` | Wake interrupt |
+| `D5` (pad 6) | `P0.05` | `RE_L_A` | Left roller encoder channel A (left side) |
+| `D15` (pad 19) | `P0.10` (`NFC2`) | `RE_L_B` | Left roller encoder channel B *(requires `nfct-pins-as-gpios`)* |
+| `D7` (pad 8) | `P1.12` | `RE_R_A` | Right roller encoder channel A (right side) |
+| `D17` (pad 21) | `P1.03` | `RE_R_B` | Right roller encoder channel B (right side) |
+| `D10` / `D19` / `D9` (pads 11/23/10) | `P1.15` / `P1.07` / `P1.14` | `CS` / `SCK` / `MOSI` | Horizontal `nice!view` SPI (`pinctrl` remap, active-high `CS`) |
+| `D18` / `D8` (pads 22/9) | `P1.05` / `P1.13` | `TPC` / `TPD` | TrackPoint PS/2 clock / data (`ps2_uart` `UART_RX` on `P1.13`) |
+| `D0` (pad 1), `D11` (pad 15) | `P0.02`, `P0.15` | *(unused)* | Spare top-left pads |
 
 ## 3. Flex-Bridge Net Budgets & Geometry
 
@@ -128,5 +128,5 @@ Audit both configs anytime via `mise run flex-bridge --config <config.yaml>`.
 
 | Prototype | Center Island | Finger Wings (per side) | Thumb Islands (per side) | Total |
 |---|---:|---:|---:|---:|
-| 3-island (`config_3i.yaml`) | 4 (`H1`–`H4`, `41 × 53.5 mm`) | 4 (`top_left`, `top_inner`, `bot_outer`, `thumb`) | — | **12** |
-| 5-island (`config_5i.yaml`) | 4 (`H1`–`H4`, `41 × 53.5 mm`) | 3 (`top_left`, `top_inner`, `bot_outer`) | 2 (`thumb`, `thumb_inner`) | **14** |
+| 3-island (`config_3i.yaml`) | 4 (`H1`–`H4`, `43 × 55 mm`) | 4 (`top_left`, `top_inner`, `bot_outer`, `thumb`) | — | **12** |
+| 5-island (`config_5i.yaml`) | 4 (`H1`–`H4`, `43 × 55 mm`) | 3 (`top_left`, `top_inner`, `bot_outer`) | 2 (`thumb`, `thumb_inner`) | **14** |
