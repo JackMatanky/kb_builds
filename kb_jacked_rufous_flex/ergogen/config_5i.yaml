@@ -706,10 +706,10 @@ units:
   diode_route_x: 2.625
 
   # --------- Charlieplex Diode Array ---------- #
-  diode_array_stagger: -diode_size_xo # -2.15
-  diode_array_spread: -(diode_size_xo) # -3.3
-  diode_array_padding: 1.25(diode_size_x) # 5.375
-  diode_array_shift_x: -(0.25(diode_array_padding) + diode_size_x) # -5.64375 (half-padding center gap)
+  diode_array_stagger: -1.9
+  diode_array_spread: -1.8
+  diode_array_padding: 4.1
+  diode_array_shift_x: -5.1 # cp_r1 at +-1.30 mm, int_r1 at +-3.20 mm (24.0 mm total width)
   diode_array_shift_y: -7.5
   diode_array_rotate: 90
   diode_array_key_rotate: -2(diode_array_rotate)
@@ -2119,24 +2119,23 @@ pcbs:
         where: /mirror_diode_array_COL/
 
       # Diode array routes, in point coordinates. The pads are 3.3 apart.
-      # The INT diode is 2.6 outside the charlie diode.
+      # The INT diode is 1.9 outside and 1.8 above the charlie diode.
       diode_arr_fnet_anode_route:
         $extends: templates.from_net_route
         where: diode_int
         params:
-          route: "b(1.6, 0.0)(0.45, -2.15)"
+          route: "b(1.65, 0.0)(0.15, -1.9)"
           mirror:
-            route: "b(-1.6, 0.0)(-0.45, -2.15)"
+            route: "b(-1.65, 0.0)(-0.15, -1.9)"
 
-      # R via below the INT diode R pad. The key bus routes (F.Cu)
-      # arrive from below and end here.
+      # P via below the charlie diode P pad (for F.Cu routing down to keys).
       diode_arr_fnet_cp_via_route:
-        $extends: templates.from_net_route
+        $extends: templates.to_net_route
         where: diode_cp
         params:
-          route: "b(1.6, 0.0)(2.6, 0.0)v"
+          route: "b(1.65, 0.0)(2.7, 0.0)v"
           mirror:
-            route: "b(-1.6, 0.0)(-2.6, 0.0)v"
+            route: "b(-1.65, 0.0)(-2.7, 0.0)v"
       # Back copper starts for the P nets. End above the INT bus.
       diode_arr_tnet_cp_start_route:
         $extends: templates.to_net_route
@@ -2144,38 +2143,42 @@ pcbs:
         params:
           routes:
             - "b(1.65, 0)(0.65, -1)"
-            - "b(0.65, -1)(-4.65, -1)"
+            - "b(0.65, -1)(-4.95, -1)"
           mirror:
             routes:
               - "b(-1.65, 0)(-0.65, -1)"
-              - "b(-0.65, -1)(4.65, -1)"
+              - "b(-0.65, -1)(4.95, -1)"
+      # R via below the INT diode R pad. The key bus routes (F.Cu)
+      # arrive from below and end here.
       diode_arr_tnet_int_via_route:
+        $extends: templates.from_net_route
+        where: diode_int
+        params:
+          route: "b(1.65, 0.0)(2.7, 0.0)v"
+          mirror:
+            route: "b(-1.65, 0.0)(-2.7, 0.0)v"
+      # INT via above each INT diode pad (0.3 mm solder-mask dam), feeding F.Cu bus.
+      diode_arr_tnet_int_bus_via_route:
         $extends: templates.to_net_route
         where: diode_int
         params:
-          route: "b(1.6, 0.0)(2.6, 0.0)v"
+          route: "b(-1.65, 0.0)(-2.7, 0.0)v"
           mirror:
-            route: "b(-1.6, 0.0)(-2.6, 0.0)v"
-      # INT bus: each INT diode joins its neighbor toward +x.
+            route: "b(1.65, 0.0)(2.7, 0.0)v"
+      # INT bus: straight F.Cu link between adjacent INT vias (4.1 mm pitch).
       diode_arr_tnet_int_link_route:
         $extends: templates.to_net_route
         where: /^(mirror_)?diode_array_int_r[12]$/
         params:
-          routes:
-            - "b(-1.6, 0.0)(-1.6, 1.0)v"
-            - "f(-1.6, 1.0)(-1.6, 4.375)v(-1.6, 5.375)"
+          route: "f(-2.7, 0.0)(-2.7, 4.1)"
           mirror:
-            routes:
-              - "b(1.6, 0.0)(1.6, 1.0)v"
-              - "f(1.6, 1.0)(1.6, 4.375)v(1.6, 5.375)"
-      # Bridge the half-padding INT diode gap (6.9875 mm between left/right int_r1).
+            route: "f(2.7, 0.0)(2.7, 4.1)"
+      # Bridge the center INT diode gap (6.4 mm between left/right int_r1 vias).
       diode_arr_tnet_int_gap_route:
         $extends: templates.to_net_route
         where: /^diode_array_int_r1$/
         params:
-          routes:
-            - "b(-1.6, 0.0)(-1.6, -1.0)v"
-            - "f(-1.6, -1.0)(-1.6, -5.9875)v(-1.6, -6.9875)"
+          route: "f(-2.7, 0.0)(-2.7, -6.4)"
 
       # ------------ M2 Screw Holes ------------ #
       holes_mount:
