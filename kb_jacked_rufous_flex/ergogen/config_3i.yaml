@@ -675,14 +675,14 @@ units:
 
   # TP Reset Circuit (centered under diode array, TP signal pads facing CONN1)
   tp_reset_shift_x: 0
-  tp_reset_shift_y: -19.0
-  tp_reset_rotate: 0
+  tp_reset_shift_y: 5.0
+  tp_reset_rotate: 90
 
   # TP FFC connector (Molex 2005280120, parallel to right center wall, pads inward, opening faces +X)
   tp_ffc_size_x: ffc_size_x
   tp_ffc_size_y: ffc_size_y
-  tp_ffc_shift_x: 21.5
-  tp_ffc_shift_y: -22.5
+  tp_ffc_shift_x: 20.5
+  tp_ffc_shift_y: 5.0
   tp_ffc_rotate: 90
 
   # --------------- Scrollwheel ---------------- #
@@ -701,7 +701,7 @@ units:
   diode_array_spread: -1.8
   diode_array_padding: 4.1
   diode_array_shift_x: -5.1 # cp_r1 at +-1.30 mm, int_r1 at +-3.20 mm (24.0 mm total width)
-  diode_array_shift_y: -7.5
+  diode_array_shift_y: -6.0
   diode_array_rotate: 90
   diode_array_key_rotate: -2(diode_array_rotate)
 
@@ -1021,12 +1021,16 @@ points.zones:
     $extends: templates.part
     $args: [tp_reset]
     anchor:
-      ref: ref_top_center
+      aggregate.parts:
+        - ref: ref_top_center
+        - ref: ref_bottom_center
   trackpoint_ffc:
     $extends: templates.part
     $args: [tp_ffc]
     anchor:
-      ref: ref_top_center
+      aggregate.parts:
+        - ref: ref_top_center
+        - ref: ref_bottom_center
 
   # --------------- Scrollwheels --------------- #
   # Mirrored Option C rollers (one per wing, in skipped matrix_c5_r3 pocket).
