@@ -709,7 +709,7 @@ units:
   diode_array_stagger: -diode_size_xo # -2.15
   diode_array_spread: -(diode_size_xo) # -3.3
   diode_array_padding: 1.25(diode_size_x) # 5.375
-  diode_array_shift_x: -(0.5(diode_array_padding) + diode_size_x) # -6.9875 (closed gap)
+  diode_array_shift_x: -(0.25(diode_array_padding) + diode_size_x) # -5.64375 (half-padding center gap)
   diode_array_shift_y: -7.5
   diode_array_rotate: 90
   diode_array_key_rotate: -2(diode_array_rotate)
@@ -2168,14 +2168,14 @@ pcbs:
             routes:
               - "b(1.6, 0.0)(1.6, 1.0)v"
               - "f(1.6, 1.0)(1.6, 4.375)v(1.6, 5.375)"
-      # Bridge the closed INT diode gap (9.675 mm between left/right int_r1).
+      # Bridge the half-padding INT diode gap (6.9875 mm between left/right int_r1).
       diode_arr_tnet_int_gap_route:
         $extends: templates.to_net_route
         where: /^diode_array_int_r1$/
         params:
           routes:
             - "b(-1.6, 0.0)(-1.6, -1.0)v"
-            - "f(-1.6, -1.0)(-1.6, -8.675)v(-1.6, -9.675)"
+            - "f(-1.6, -1.0)(-1.6, -5.9875)v(-1.6, -6.9875)"
 
       # ------------ M2 Screw Holes ------------ #
       holes_mount:
