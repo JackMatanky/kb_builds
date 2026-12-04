@@ -1038,7 +1038,7 @@ pcbs.jacked_rufous:
 
     # ------------------ MCU ------------------- #
     mcu:
-      what: mcu_xiao_nrf52840_plus
+      what: mcu_xiao_plus
       where: mcu
       # the footprint origin is the pad-row centre, 0.075 mm off the old xiao_plus origin
       adjust.shift: [0, -0.075]

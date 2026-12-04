@@ -1400,7 +1400,7 @@ pcbs:
     footprints:
       # ----------------- MCU ------------------ #
       mcu:
-        what: mcu_xiao_nrf52840_plus
+        what: mcu_xiao_plus
         where: mcu
         params:
           side: F
