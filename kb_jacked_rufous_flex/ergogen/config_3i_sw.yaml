@@ -147,6 +147,9 @@ presets:
       key_cap_y: key_size_y - 0.5
       key_col_spread: key_size_x + 0.5
       key_row_padding: key_size_y + 0.5
+      # Switch-local coordinates for center stabilizer clearance.
+      key_center_stab_x: 2.95
+      key_center_stab_y: 2.95
       # Hotswap pad centers (mm), footprint coordinates. The Y sign is
       # opposite in router coordinates.
       # Footprint: Outer Pad (±8.275, -3.75), Bottom Pad (±3.275, -5.95)
@@ -154,6 +157,8 @@ presets:
       key_hs_to_pad_y: 3.75
       key_hs_from_pad_x: 3.275
       key_hs_from_pad_y: 5.95
+      # Switch-local coordinates for hotswap stabilizer clearance.
+      key_hs_to_pad_stab_y: 1.825
     choc_v2:
       $extends: presets.key.choc_v1
       key_size_x: u # 19
@@ -176,8 +181,9 @@ presets:
       diode_shift_y: 3.5
       diode_matrix_rotate: 180
       diode_pad_x: 1.65
-      diode_pad_y: diode_shift_x
-      diode_via_x: diode_pad_x + 1
+      diode_pad_y: diode_shift_y
+      diode_via_x: 2.625
+      diode_via_y: $concat(presets.key_diode.single.diode_shift_y)
     double: # One diode per side, next to side stabilizers
       $extends: presets.key_diode.1N4148W
       diode_shift_x: 7.375
@@ -188,16 +194,24 @@ presets:
   # math evaluation, so the minus sign in the tuple is text and
   # the referenced shift must be a positive literal.
   routes:
-    hs_wide_left: >-
+    key_hs_to_pad: >-
       $concat('(-', units.key_hs_to_pad_x, ', ',
       units.key_hs_to_pad_y, ')')
-    hs_narrow_left: >-
+    key_hs_from_pad_l: >-
       $concat('(-', units.key_hs_from_pad_x, ', ',
       units.key_hs_from_pad_y, ')')
-    hs_narrow_right: >-
+    key_hs_from_pad_r: >-
       $concat('(', units.key_hs_from_pad_x, ', ',
       units.key_hs_from_pad_y, ')')
-    diode: "$concat('(', units.diode_route_x, ', -', units.diode_shift_y, ')')"
+    diode_via: "$concat('(', units.diode_via_x, ', -', units.diode_via_y, ')')"
+    key_center_stab_x_l: >-
+      $concat('-', units.key_center_stab_x)
+    key_hs_to_pad_stab_knee: >-
+      $concat('(-6.25, ',
+        units.key_hs_to_pad_stab_y, ')')
+    key_hs_to_pad_stab_inner: >-
+      $concat('(-3.75, ',
+        units.key_hs_to_pad_stab_y, ')')
 
   # ---------------- Components ---------------- #
   mcu:
@@ -697,8 +711,6 @@ units:
   sw_diode_shift_x: -5.925
   sw_diode_shift_y: 8.5
 
-  # Diode route waypoint (mm).
-  diode_route_x: 2.625
 
   # --------- Charlieplex Diode Array ---------- #
   diode_array_stagger: -1.9
@@ -1853,7 +1865,7 @@ pcbs:
           - /^matrix_c[2-4]_r2/
         params:
           route: >-
-            $concat('b', presets.routes.hs_narrow_right,
+            $concat('b', presets.routes.key_hs_from_pad_r,
             '(3.275, 22.875)')
       key_fnet_mir_c3_c4_r2_r3_start_route:
         $extends: templates.from_net_route
@@ -1861,9 +1873,9 @@ pcbs:
         params:
           routes:
             - >-
-              $concat('b', presets.routes.hs_narrow_right,
+              $concat('b', presets.routes.key_hs_from_pad_r,
               '(1.625, 7.875)(-1.625, 7.875)',
-              presets.routes.hs_narrow_left)
+              presets.routes.key_hs_from_pad_l)
             - "b(-3.375, 5.875)(-9.5, 5.875)"
             - "b(-9.5, 5.875)(-10.5, 4.75)(-10.5, 3.0)"
       key_fnet_mir_c1_c2_start_route:
@@ -1874,7 +1886,7 @@ pcbs:
         params:
           routes:
             - >-
-              $concat('b', presets.routes.hs_narrow_right,
+              $concat('b', presets.routes.key_hs_from_pad_r,
               '(3.25, -4.25)v')
             - "f(3.25, -4.25)(-6.75, -4.25)"
       key_fnet_mir_c1_c2_r2_route:
@@ -1943,7 +1955,7 @@ pcbs:
           - /mirror.*_c[45]_r[12]/
         params:
           route: >-
-            $concat('f', presets.routes.diode, '(-1.5, -3.5)')
+            $concat('f', presets.routes.diode_via, '(-1.5, -3.5)')
       key_tnet_diode_top_left_mid_route:
         $extends: templates.to_net_route
         where:
@@ -1960,14 +1972,24 @@ pcbs:
           - /mirror.*_c[45]_r[12]$/
         params:
           routes:
-            - "f(-1.5, -3.5)(-2.95, -1.125)"
-            # Vertical line next to middle stabalizer
-            - "f(-2.95, -1.125)(-2.95, 0.875)"
-            - "f(-2.95, 0.875)(-3.75, 1.825)"
-            # Horizontal line above stabilizer hole
-            - "f(-3.75, 1.825)(-6.421, 1.825)"
-            # Hotswap diagonal to stabilizer hole
-            - "f(-6.421, 1.825)(-7.125, 2.375)"
+            - >-
+              $concat('f(-1.5, -3.5)(',
+                presets.routes.key_center_stab_x_l, ', -1.125)')
+            # Vertical line next to the center stabilizer.
+            - >-
+              $concat('f(', presets.routes.key_center_stab_x_l, ', -1.125)(',
+                presets.routes.key_center_stab_x_l, ', 0.875)')
+            - >-
+              $concat('f(', presets.routes.key_center_stab_x_l, ', 0.875)',
+                presets.routes.key_hs_to_pad_stab_inner)
+            # Horizontal line above the stabilizer hole.
+            - >-
+              $concat('f', presets.routes.key_hs_to_pad_stab_inner,
+                presets.routes.key_hs_to_pad_stab_knee)
+            # Hotswap diagonal to the stabilizer hole.
+            - >-
+              $concat('f', presets.routes.key_hs_to_pad_stab_knee,
+                '(-7.125, 2.375)')
             - "f(-7.125, 2.375)(-9.5, 2.375)"
             - "f(-9.5, 2.375)(-10.25, 3.125)"
       key_tnet_diode_right_start_route:
@@ -1979,8 +2001,8 @@ pcbs:
           - /mirror.*_c2_r[12]$/
         params:
           route: >-
-            $concat('f', presets.routes.diode,
-              '(2.95, -1.125)(2.95, 0.875)')
+            $concat('f', presets.routes.diode_via, '(', units.key_center_stab_x,
+              ', -1.125)(', units.key_center_stab_x, ', 0.875)')
       key_tnet_diode_right_mid_route:
         $extends: templates.to_net_route
         where:
@@ -1988,13 +2010,15 @@ pcbs:
           - /^matrix_c5_r1$/
           - /mirror.*_c2_r[12]$/
         params:
-          route: "f(2.95, 0.875)(2.95, 3.5)"
+          route: >-
+            $concat('f(', units.key_center_stab_x, ', 0.875)(',
+              units.key_center_stab_x, ', 3.5)')
       key_tnet_c1_start_route:
         $extends: templates.to_net_route
         where: /c1/
         params:
           route: >-
-            $concat('f', presets.routes.diode, '(3.75, -3.5)')
+            $concat('f', presets.routes.diode_via, '(3.75, -3.5)')
           mirror.route: "f(-11.375, -3.5)(-12.5, -3.5)"
       key_tnet_c1_c2_r1_route:
         $extends: templates.to_net_route
@@ -2021,7 +2045,7 @@ pcbs:
         where: /c2/
         params:
           route: >-
-            $concat('f', presets.routes.diode, '(8.5, -3.375)')
+            $concat('f', presets.routes.diode_via, '(8.5, -3.375)')
           mirror.route: "f(-11.375, -3.5)(-12.0, -3.5)"
       key_tnet_c2_c3_r1_route:
         $extends: templates.to_net_route
@@ -2046,13 +2070,14 @@ pcbs:
         $extends: templates.to_net_route
         where: /c3/
         params:
-          route: "f(2.95, 0.875)(7.125, 3.7)"
+          route: >-
+            $concat('f(', units.key_center_stab_x, ', 0.875)(7.125, 3.7)')
           mirror.route: "f(-10.25, 3.125)(-11.0, 3.75)(-15.875, 3.75)"
       key_tnet_c4_c5_r1_r2_route:
         $extends: templates.to_net_route
         where: /matrix_c4_r[12]/
         params:
-          route: "f(2.95, 3.5)(7.125, 7.3)"
+          route: "$concat('f(', units.key_center_stab_x, ', 3.5)(7.125, 7.3)')"
           mirror.route: "f(-10.25, 3.125)(-14.5, 7.25)(-15.875, 7.25)"
       key_tnet_c4_thumb_r3_route:
         $extends: templates.to_net_route
@@ -2061,14 +2086,20 @@ pcbs:
         params:
           routes:
             - >-
-              $concat('f', presets.routes.diode,
-                '(2.95, -2.0)(2.95, 8.0)v(2.95, 16.5)')
-            - "b(2.95, 16.5)(3.5, 19.25)"
+              $concat('f', presets.routes.diode_via,
+                '(', units.key_center_stab_x,
+                ', -2.0)(', units.key_center_stab_x, ', 8.0)v',
+                '(', units.key_center_stab_x, ', 16.5)')
+            - >-
+              $concat('b(', units.key_center_stab_x, ', 16.5)(3.5, 19.25)')
           mirror.routes:
             - >-
-              $concat('f', presets.routes.diode,
-                '(2.95, -2.0)(2.95, 8.0)v(2.95, 16.5)')
-            - "b(2.95, 16.5)(2, 18.0)"
+              $concat('f', presets.routes.diode_via,
+                '(', units.key_center_stab_x,
+                ', -2.0)(', units.key_center_stab_x, ', 8.0)v',
+                '(', units.key_center_stab_x, ', 16.5)')
+            - >-
+              $concat('b(', units.key_center_stab_x, ', 16.5)(2, 18.0)')
       key_tnet_thumb_link_route:
         $extends: templates.to_net_route
         where:
@@ -2078,7 +2109,7 @@ pcbs:
           # Share the bend around the hole. The diode ends need different leads.
           routes:
             - >-
-              $concat('f', presets.routes.diode, '(-2.653, -3.467)')
+              $concat('f', presets.routes.diode_via, '(-2.653, -3.467)')
             - "f(-2.653, -3.467)(-7.515, -3.299)"
             - "f(-7.515, -3.299)(-9.432, -1.245)"
             - "f(-9.432, -1.245)(-11.269, -1.18)"
@@ -2086,7 +2117,7 @@ pcbs:
             - "f(-12.871, -2.673)(-17.75, -1.75)"
           mirror.routes:
             - >-
-              $concat('f', presets.routes.diode, '(-7.81, -3.25)')
+              $concat('f', presets.routes.diode_via, '(-7.81, -3.25)')
             - "f(-7.81, -3.25)(-9.035, -1.435)"
             - "f(-9.035, -1.435)(-10.84, -1.085)"
             - "f(-10.84, -1.085)(-13.17, -2.655)"
@@ -2112,21 +2143,29 @@ pcbs:
         params:
           net: "{{colrow}}"
           routes:
-            # Hotswap diagonal to stabilizer hole
+            # Hotswap diagonal to the stabilizer hole.
             - >-
-              $concat('b', presets.routes.hs_wide_left,
-              '(-6.42, 1.825)')
-            # Horizontal line above stabilizer hole
-            - "b(-6.42, 1.825)(-3.75, 1.825)"
-            - "b(-3.75, 1.825)(-2.95, 0.875)"
-            # Vertical line next to middle stabalizer
-            - "b(-2.95, 0.875)(-2.95, -1.125)"
-            - "b(-2.95, -1.125)(-1.5, -3.5)"
+              $concat('b', presets.routes.key_hs_to_pad,
+                presets.routes.key_hs_to_pad_stab_knee)
+            # Horizontal line above the stabilizer hole.
+            - >-
+              $concat('b', presets.routes.key_hs_to_pad_stab_knee,
+                presets.routes.key_hs_to_pad_stab_inner)
+            - >-
+              $concat('b', presets.routes.key_hs_to_pad_stab_inner,
+                '(', presets.routes.key_center_stab_x_l, ', 0.875)')
+            # Vertical line next to the center stabilizer.
+            - >-
+              $concat('b(', presets.routes.key_center_stab_x_l, ', 0.875)(',
+                presets.routes.key_center_stab_x_l, ', -1.125)')
+            - >-
+              $concat('b(', presets.routes.key_center_stab_x_l,
+                ', -1.125)(-1.5, -3.5)')
       diode_tnet_via_route:
         $extends: templates.to_net_route
         where: key
         params.route: >-
-          $concat('b(1.5, -3.5)', presets.routes.diode, 'v')
+          $concat('b(1.5, -3.5)', presets.routes.diode_via, 'v')
 
       # The mirror points flip the sign of adjust.rotate, so the
       # mirror entries use the opposite angle to match the left side.
