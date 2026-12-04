@@ -1,46 +1,43 @@
 # Jacked Rufous Flex: Diode Matrix & Encoder Pinout
 
 This document records the switch matrix, encoder pinout, flex-bridge sizing, and
-mechanical layout for the two flexible (`1.2 mm` FR-4, `10°` tented) prototypes
-in `ergogen/`:
+mechanical layout for the three flexible (`1.2 mm` FR-4, `10°` tented)
+prototypes in `ergogen/`:
 
-- `config_3i.yaml`: 3-island board with a tight `50 × 62 mm` center island,
-  contoured wings (Option C mirrored rollers rotated `-90°` in the skipped
-  `c5_r3` pockets), and mid-entry main flex bridges (`legs = 2`, `width =
-  6.5 mm`, uniform `slot_width = 3.0 mm`, `left_reach = 6.03 mm`, `W_gap =
-  25.0 mm`, curved `-22°` wing and center G1 biarc upper funnels entering at
-  `dy = +4.64 mm`, zero protrusion above or below the `62 mm` center envelope).
-- `config_5i.yaml`: 5-island board with the same `50 × 62 mm` center
-  island, contoured finger wings, and mid-entry main flex bridges, plus
-  decoupled thumb clusters on strengthened `N = 2` thumb flex bridges (`L =
-  35.2 mm`, `width = 4.6 mm`, uniform `3.0 mm` slots, angled curved funnels
-  directly into `c4_r3` at `-22°` and `thumb_out` at `-34°`, `W_gap = 18.7 mm`)
-  and Option B mirrored rollers rotated `+90°` on the thumb islands.
+- `config_3i.yaml`: 3-island board with a `50 × 50 mm` center island, contoured
+  wings with mirrored roller encoders in the thumb pockets, and Extra-Wide main
+  flex bridges (`legs = 2`, `width = 6.0 mm`, `slot_width = 3.0 mm`,
+  `L = 32.5 mm`, `exit_y = 12.5 mm`).
+- `config_3i_sw.yaml`: 3-island board with the same `50 × 50 mm` center island
+  and Extra-Wide main flex bridges, plus coplanar scrollwheel pads attached to
+  the lower center island by rigid L-arms (`_sw_arms`).
+- `config_5i.yaml`: 5-island board with the same `50 × 50 mm` center island and
+  Extra-Wide main flex bridges, plus decoupled thumb-and-scrollwheel islands
+  attached to the lower center island by `N = 4` thumb flex bridges
+  (`width = 4.0 mm`, `slot_width = 2.5 mm`, `H = 27.0 mm`,
+  `L = [18.4, 18.4, 23.0, 23.0] mm`).
 
-Both prototypes generate each flex bridge as a single continuous closed path via
-`outlines/flex_bridge.js` on mirrored `neck_main` / `neck_thumb` zones (no
-multi-part leg/bend unions or rectangular thumb tabs), using original
-`mirror_distance = 5.35 × key_size_x = 96.3 mm` and sharing a decluttered
-`50 × 62 mm` center island (`y ∈ [-41.5, +20.5]` relative to `ref_top_center`)
-with `settings.board.thickness: 1.2` so both main flex bridges enter at the
-`c5_r1`/`c5_r2` midpoint (`dy = +4.64 mm`, `y ∈ [+1.39, +7.89]` throat,
-clearing `H1`/`H2` at `y = +17.0` and routing around `DISP1` / `MCU1`):
+All three prototypes generate each flex bridge as one closed path with
+`outlines/flex_bridge.js` on mirrored `neck_main` (and `neck_thumb` on `5i`)
+zones. Every config keeps `mirror_distance = 5.35 × key_size_x = 96.3 mm`, sets
+`settings.board.thickness: 1.2`, and shares a `50 × 50 mm` center island
+(`y ∈ [-29.5, +20.5]` relative to `ref_top_center`):
 
-- `PWR1` (flush top edge)
+- `PWR1` flush on the top edge
 - `MCU1` (`Seeed XIAO nRF52840 Plus`) with horizontal `DISP1` (`nice!view`,
   header on the right)
-- Full-width 4-corner mounting holes (`H1`/`H2` via mirrored `hole_center_top`
-  at `(±21.5, +17.0)` clearing `DISP1`/`MCU1`, `H3`/`H4` via mirrored
-  `hole_center_bot` at `(±21.5, -38.0)` flanking `RST1` — `43.0 × 55.0 mm`
-  stance)
-- Closed-gap 12-diode charlieplex array below the mid-center highway
+- 4-corner mounting holes (`H1`/`H2` via mirrored `hole_center_top` at
+  `(±21.5, +17.0)` and `H3`/`H4` via mirrored `hole_center_bot` at
+  `(±21.5, -26.0)` for a `43.0 × 43.0 mm` stance)
+- Staggered 12-diode charlieplex array below `MCU1`
 - `TR1` (TrackPoint reset circuit) centered under the diode array, flanked by
-  `JST1` (battery connector, mid-left) and `CONN1` (TrackPoint FFC parallel to
-  the right center wall, opening facing `+X`), with `RST1` flush at bottom
+  `JST1` (battery connector on the left) and `CONN1` (TrackPoint FFC parallel to
+  the right wall, opening facing `+X`, clear of the main bridge exit)
+- `RST1` flush on the bottom edge
 
 The matrix uses the same 7-pin rotated semi-charlieplex (`P1`–`P7` + `INT`) as
-`kb_jacked_rufous`, extended from 31 to **32 switches** (30 keys + 2 roller
-encoder push switches).
+`kb_jacked_rufous`. It extends the matrix from 31 to **32 switches** (30 keys
+and 2 roller encoder push switches).
 
 ## 1. Sense Nodes
 
@@ -56,17 +53,18 @@ encoder push switches).
 Rules:
 
 1. Never pair a drive pin `Pa` with the sense node `Rn` that returns to `Pa`.
-   - Left encoder click `(P6, R2)` is valid (`R2` senses `P7`).
-   - Right encoder click `(P2, R5)` is valid (`R5` senses `P3`).
+   - Left encoder click `(P6, R2)` is valid because `R2` senses `P7`.
+   - Right encoder click `(P2, R5)` is valid because `R5` senses `P3`.
 2. `P4` is drive-only and has no sense node.
 3. Both encoder clicks reuse drive pins already present on their thumb islands
-   (`P6` on `thumb_in`, `P2` on `mirror_thumb_out`), keeping each 5-island
-   thumb flex bridge at 7 nets.
+   (`P6` on `thumb_in`, `P2` on `mirror_thumb_out`). Each 5-island thumb flex
+   bridge stays at 7 nets.
 
 ## 2. XIAO nRF52840 Plus Pin Assignments
 
-Left and right encoder channels are kept on their own physical sides of `MCU1`
-(`D5`/`D15` on left, `D7`/`D17` on right) to avoid cross-MCU encoder routing.
+Left and right encoder channels stay on their own physical sides of `MCU1`
+(`D5`/`D15` on the left, `D7`/`D17` on the right). This layout avoids cross-MCU
+encoder routing.
 
 | XIAO Pad | nRF52840 GPIO | Net | Function |
 |---|---|---|---|
@@ -88,45 +86,48 @@ Left and right encoder channels are kept on their own physical sides of `MCU1`
 
 ## 3. Flex-Bridge Net Budgets & Geometry
 
-With `JST1` on the center island, no battery power (`pos`) crosses either main
-flex bridge (only low-current signals and encoder `GND`).
+`JST1` sits on the center island, so battery power (`RAW`) does not cross any
+flex bridge. Only low-current signals and encoder `GND` cross the bridges.
 
-- **Main flex bridges (both boards)**: Mirrored `flex_bridge` on `neck_main`
-  (`legs = 2`, `width = 6.5 mm`, uniform `slot_width = 3.0 mm` between legs and
-  to the center island, automatic `180°` inner slot fillet `1.44 mm`, U-turn
-  `turn_fillet = 2.5 mm`, `exit_y = 15.14 mm`, `wall_fillet = 5.5 mm`,
-  `top_wall_fillet = 9.6 mm`, `left_reach = 6.03 mm`, `left_wall_angle = 22°`,
-  `W_gap = 25.0 mm` at original `mirror_distance = 96.3 mm`):
-  - Center side: uniform `3.0 mm` slot cap (`R = 1.50 mm`) below + `9.6 mm`
-    G1 biarc upper funnel rising to `dy = +17.49 mm` (just below the top corner
-    fillet).
-  - Wing side (`-22°` edge at `c5_r1`/`c5_r2` midpoint `dy = +4.64 mm`):
-    tangent curved funnel (`-3.71 mm` lower wing contact unchanged, upper biarc
-    rising to `dy = +16.79 mm` at the `c5_r1` top corner).
-  - Equal center-to-center torsional leg lengths of `42.89 mm` (`vM = 0.15% /
-    26.5 MPa` at `dz_err = 0`; `0.28% / 51.2 MPa`, `γ = 0.40%` at `dz_err =
-    +0.5 mm`, both `SAFE`).
-- **Thumb flex bridges (5-island)**: Mirrored `flex_bridge` on `neck_thumb`
-  (`rotate: 90`, `legs = 2`, `width = 4.6 mm`, `H = 39.8 mm` / `L = 35.2 mm`,
-  uniform `slot_width = 3.0 mm` matching `_neck_main` with `3.0 mm` outer U-turn
-  clearance, automatic `180°` inner fillet `1.44 mm`, `turn_fillet = 2.5 mm`,
-  `wall_fillet = 2.2 mm`, `top_wall_fillet = 3.5 mm`, `reach = 4.75 mm` /
-  `right_wall_angle = 22°` into `c4_r3`, `left_reach = 1.71 mm` /
-  `left_wall_angle = 34°` into `thumb_out`, `W_gap = 18.7 mm`; `vM = 0.18% /
-  32.2 MPa` at `dz_err = 0`, `SAFE`; `0.39% / 69.4 MPa` at `dz_err = +0.5 mm`).
+- **Main flex bridges (`3i`, `3i_sw`, `5i`)**: Mirrored `flex_bridge` on
+  `neck_main` (`legs = 2`, `width = 6.0 mm`, `slot_width = 3.0 mm`,
+  `height = 46.0 mm`, `y ∈ [-25.5, +20.5]`, `turn_fillet = 2.5 mm`, automatic
+  `180°` slot fillet `1.44 mm`, `exit_y = 12.5 mm` placing the exit center at
+  `y = +10.0 mm`, `wall_fillet = 5.0 mm`, `top_wall_fillet = 5.5 mm`,
+  `left_reach = 4.86 mm`, `left_wall_angle = 22°`, `W_gap = 22.86 mm`).
+  - Active leg lengths are `[32.5, 32.5] mm`. At `1.2 mm` FR-4 and `10°` tent
+    with `dz_err = 0`, `flex_bridge.py` reports `vM = 0.187%` (`33.6 MPa`) and
+    `γ = 0.341%` (`SAFE`).
+  - Upper funnel sweeps up to the `c5_r1` corner and top center wall while the
+    lower funnel clears `CONN1` on the right center wall.
+- **Scrollwheel arms (`3i_sw`)**: Rigid coplanar L-arms (`_sw_arms`) attach
+  both scrollwheel pads directly to the bottom of the center island (`0°` tilt).
+- **Thumb flex bridges (`5i`)**: Mirrored `flex_bridge` on `neck_thumb`
+  (`shift: [-32.75, -42.0]`, `legs = 4`, `width = 4.0 mm`,
+  `slot_width = 2.5 mm`, `height = 27.0 mm`, `y ∈ [-55.5, -28.5]` flush with
+  `_scrollwheel_pad`, `exit_y = 6.9 mm`, automatic slot fillet `1.20 mm`,
+  `W_gap = 28.65 mm`).
+  - Active leg lengths are `[18.4, 18.4, 23.0, 23.0] mm`. At `1.2 mm` FR-4 and
+    `10°` tent with `dz_err = 0`, `flex_bridge.py` reports `vM = 0.143%`
+    (`25.8 MPa`) and `γ = 0.271%` (`SAFE`).
 
-Audit both configs anytime via `mise run flex-bridge --config <config.yaml>`.
+Audit any config with `mise run flex-bridge --config <config.yaml>`.
 
-| Flex Bridge | Nets | Max / Layer | Leg Width | Leg Length(s) | Geometry | Legs | Gap |
+| Flex Bridge | Nets | Max / Layer | Leg Width | Stagger Min | Leg Length(s) | Legs | Gap |
 |---|---|---:|---:|---:|---|---:|---:|
-| Left main | `P1`–`P6`, `R1`–`R3`, `RE_L_A`, `RE_L_B`, `GND` (**12**) | 6 | `6.5 mm` | `42.89 mm` | Uniform `3.0 mm` slots + `-22°` wing funnel (`top_wall_fillet=9.6`) | 2 | `25.0 mm` |
-| Right main | `P1`–`P7`, `R4`–`R6`, `RE_R_A`, `RE_R_B`, `GND` (**13**) | 7 | `6.5 mm` | `42.89 mm` | Mirrored `neck_main` (`asym: both`) | 2 | `25.0 mm` |
-| Left thumb (5-island) | `P5`, `P6`, `R3`, `R2`, `RE_L_A`, `RE_L_B`, `GND` (**7**) | 4 | `4.6 mm` | `35.2 mm` | Uniform `3.0 mm` slots + angled curved funnels (`-22°` wing / `-34°` thumb) | 2 | `18.7 mm` |
-| Right thumb (5-island) | `P2`, `P3`, `R6`, `R5`, `RE_R_A`, `RE_R_B`, `GND` (**7**) | 4 | `4.6 mm` | `35.2 mm` | Mirrored `neck_thumb` (`asym: both`) | 2 | `18.7 mm` |
+| `3i` Left main | `P1`–`P6`, `R1`–`R3`, `RE_L_A`, `RE_L_B`, `GND` (**12**) | 6 | `6.0 mm` | `3.55 mm` | `32.5 mm` | 2 | `22.86 mm` |
+| `3i` Right main | `P1`–`P7`, `R4`–`R6`, `RE_R_A`, `RE_R_B`, `GND` (**13**) | 7 | `6.0 mm` | `3.95 mm` | `32.5 mm` | 2 | `22.86 mm` |
+| `3i_sw` Left main | `P1`–`P6`, `R1`–`R3` (**9**) | 5 | `6.0 mm` | `3.00 mm` | `32.5 mm` | 2 | `22.86 mm` |
+| `3i_sw` Right main | `P1`–`P7`, `R4`–`R6` (**10**) | 5 | `6.0 mm` | `3.00 mm` | `32.5 mm` | 2 | `22.86 mm` |
+| `5i` Left main | `P1`–`P5`, `R1`–`R3` (**8**) | 4 | `6.0 mm` | `2.60 mm` | `32.5 mm` | 2 | `22.86 mm` |
+| `5i` Right main | `P1`, `P3`–`P7`, `R4`–`R6` (**9**) | 5 | `6.0 mm` | `3.00 mm` | `32.5 mm` | 2 | `22.86 mm` |
+| `5i` Left thumb | `P5`, `P6`, `R3`, `R2`, `RE_L_A`, `RE_L_B`, `GND` (**7**) | 4 | `4.0 mm` | `2.75 mm` | `18.4 / 23.0 mm` | 4 | `28.65 mm` |
+| `5i` Right thumb | `P2`, `P3`, `R6`, `R5`, `RE_R_A`, `RE_R_B`, `GND` (**7**) | 4 | `4.0 mm` | `2.75 mm` | `18.4 / 23.0 mm` | 4 | `28.65 mm` |
 
 ## 4. Mounting Holes
 
-| Prototype | Center Island | Finger Wings (per side) | Thumb Islands (per side) | Total |
-|---|---:|---:|---:|---:|
-| 3-island (`config_3i.yaml`) | 4 (`H1`–`H4`, `43 × 55 mm`) | 4 (`top_left`, `top_inner`, `bot_outer`, `thumb`) | — | **12** |
-| 5-island (`config_5i.yaml`) | 4 (`H1`–`H4`, `43 × 55 mm`) | 3 (`top_left`, `top_inner`, `bot_outer`) | 2 (`thumb`, `thumb_inner`) | **14** |
+| Prototype | Center Island | Scrollwheel Pads (per side) | Finger Wings (per side) | Thumb Islands (per side) | Total |
+|---|---:|---:|---:|---:|---:|
+| 3-island (`config_3i.yaml`) | 4 (`43 × 43 mm`) | — | 4 (`top_left`, `top_inner`, `bot_outer`, `thumb`) | — | **12** |
+| 3-island + center rollers (`config_3i_sw.yaml`) | 4 (`43 × 43 mm`) | 2 (`sw_top`, `sw_bot`) | 4 (`top_left`, `top_inner`, `bot_outer`, `thumb`) | — | **16** |
+| 5-island (`config_5i.yaml`) | 4 (`43 × 43 mm`) | — | 3 (`top_left`, `top_inner`, `bot_outer`) | 2 (`thumb`, `thumb_inner`) | **14** |

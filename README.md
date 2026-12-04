@@ -1,14 +1,16 @@
 # Keyboard Builds
 
-Source for my custom keyboards, designed with [Ergogen](https://ergogen.cache.works/)
-4.3.0. Each board is an Ergogen config plus its own footprints. Ergogen turns
-it into a KiCad PCB, switch plate, and case outlines.
+Source for my custom keyboards, designed with
+[Ergogen](https://ergogen.cache.works/) 4.3.0. Each board is an Ergogen config
+plus its own footprints. Ergogen turns it into a KiCad PCB, switch plate, and
+case outlines.
 
 ## Boards
 
 | Board | Folder | What it is |
 |---|---|---|
 | Jacked Rufous | `kb_jacked_rufous/` | "A Rufous style keyboard, on steroids". Choc v1 switches, a TrackPoint with its own reset switch, an FFC connector, a roller encoder, a nice!view display, and a battery connector and power switch. |
+| Jacked Rufous Flex | `kb_jacked_rufous_flex/` | Flexible `1.2 mm` FR-4 tented prototypes of Jacked Rufous with serpentine PCB flex bridges (`outlines/flex_bridge.js`) and dual roller encoders. Three variants: `config_3i.yaml`, `config_3i_sw.yaml`, and `config_5i.yaml`. |
 | Jacked Berryline | `kb_jacked_berryline/` | The same Rufous-style layout with a Seeed XIAO nRF52840 Plus, a nice!view display, a TrackPoint, and a battery connector and power switch. Two variants: `config_tp.yaml` and `config_tb.yaml`. |
 | SNAK | `kb_snak/` | "Sisyphus Needed a Keyboard". An older line of 28, 30 and 34 key boards for the nice!nano with a nice!view, and a XIAO version. Each size has its own folder. |
 
@@ -27,15 +29,16 @@ The boards share footprints from two places:
   switches, diodes, the nice!view display, the power switch and others, pinned
   to one commit.
 
-A board config names a footprint with `kb_footprints/ergogen/<name>`, or with the
-bare file name, or with `ceoloide/<name>`. No git submodules are needed.
+A board config names a footprint with `kb_footprints/ergogen/<name>`, or with
+the bare file name, or with `ceoloide/<name>`. No git submodules are needed.
 
 ## PCB face previews
 
-Rufous and both Berryline configs export `preview_front.svg` and `preview_back.svg`.
-These files show component positions on each face in the same board coordinates.
-The back preview does not flip the board. Reversible footprints can appear on both
-faces. These previews do not show traces or silkscreen.
+Rufous, Rufous Flex, and both Berryline configs export `preview_front.svg` and
+`preview_back.svg`. These files show component positions on each face in the
+same board coordinates. The back preview does not flip the board. Reversible
+footprints can appear on both faces. These previews do not show traces or
+silkscreen.
 
 From the `kb_builds` root, assemble a config and run Ergogen:
 
@@ -194,6 +197,7 @@ both and compares them.
 
 ```sh
 mise run -c all                                         # every board; -c keeps going after a failure
+mise run -c flex                                        # flexible Rufous prototypes (3i, 3i_sw, 5i)
 mise run gate kb_jacked_rufous/ergogen/config.yaml --base HEAD~3
 ```
 
@@ -202,7 +206,8 @@ tooling, build or input error. The gate header prints the `kicad-cli` version,
 which is not pinned, so compare counts only within one machine.
 
 Other tasks: `mise run drc <pcb_dir> <report_dir>`,
-`mise run assemble <config> <dest>`, `mise run test`, `mise run lint`.
+`mise run assemble <config> <dest>`, `mise run flex-bridge --config <config>`,
+`mise run test`, `mise run lint`.
 
 ## Adding a board
 
@@ -218,7 +223,8 @@ with exit 2.
 
 ## Config notes
 
-Read `config.template.yaml` for a skeleton of a new board config and the Ergogen 4.3.0 patterns these configs follow.
+Read `config.template.yaml` for a skeleton of a new board config and the Ergogen
+4.3.0 patterns these configs follow.
 
 ## PCB template
 
@@ -229,9 +235,9 @@ The `settings.board` block sets title block comments from `meta`.
 Optional keys are `paper`, `thickness` and `date`.
 The file lists all keys and limits.
 
-The assemble step copies `templates/*.js` into each project.
-A missing file stops Ergogen with an error, because no config overrides `kicad8`.
-In the GUI, add `templates/kb_board.js` as a template and name it `kb_board`.
+The assemble step copies `templates/*.js` into each project. A missing file
+stops Ergogen with an error, because no config overrides `kicad8`. In the GUI,
+add `templates/kb_board.js` as a template and name it `kb_board`.
 
 A test compares the recorded hash in the file with the pinned `kicad8.js`.
 If you change the Ergogen pin and `kicad8.js` changes, that test fails.

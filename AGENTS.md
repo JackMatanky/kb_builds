@@ -1,13 +1,15 @@
 # kb_builds
 
-Builds, checks, and autoroutes the ergogen keyboard boards: `kb_jacked_rufous`, `kb_jacked_berryline` (tb and tp), and `kb_snak`.
+Builds, checks, and autoroutes the ergogen keyboard boards: `kb_jacked_rufous`, `kb_jacked_rufous_flex` (3i, 3i_sw, and 5i), `kb_jacked_berryline` (tb and tp), and `kb_snak`.
 The sibling repository `../kb_footprints` supplies the custom footprints.
 
 ## Commands
 
 - `mise run build_output <config>` builds a board to `<board>/output/<config stem>` and archives the old build. Use it for every build.
 - `mise run gate <config>` compares DRC against a baseline.
-- `mise run all` gates every board. Run it before each commit.
+- `mise run all` gates every production board. Run it before each commit.
+- `mise run flex` gates the three `kb_jacked_rufous_flex` prototypes.
+- `mise run flex-bridge --config <config>` audits serpentine flex bridges for DRC trace packing and bending strain.
 - `mise run drc <pcb_dir> <report_dir>` runs DRC on a built board.
 - `mise run test` and `mise run lint` check the tooling.
 
@@ -29,6 +31,6 @@ The sibling repository `../kb_footprints` supplies the custom footprints.
 ## Pointers
 
 - Read `docs/route_naming.md` before you add or rename a route entry.
-- Read `kb_jacked_rufous/diode_matrix.md` before you change the diode array.
+- Read `kb_jacked_rufous/diode_matrix.md` or `kb_jacked_rufous_flex/diode_matrix.md` before you change a diode array.
 - Read the header of `templates/kb_board.js` before you change the PCB template.
 - Read `README.md` for autorouting, the footprint-change check, and the pin tables.
