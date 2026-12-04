@@ -39,7 +39,7 @@ def git(cwd, *args):
 # --- compare ---------------------------------------------------------------
 
 
-def report(tmp_path, name, violations=(), unconnected=0):
+def report(tmp_path, name, violations=(), unconnected=()):
     path = tmp_path / name
     path.write_text(
         json.dumps(
@@ -63,9 +63,12 @@ def report(tmp_path, name, violations=(), unconnected=0):
                         "type": "unconnected_items",
                         "severity": "error",
                         "description": "unconnected",
-                        "items": [{"description": "Pad 1", "pos": {"x": i, "y": 0}}],
+                        "items": [
+                            {"description": d, "pos": {"x": i, "y": 0}}
+                            for i, d in enumerate(endpoints)
+                        ],
                     }
-                    for i in range(unconnected)
+                    for endpoints in unconnected
                 ],
             }
         )
@@ -81,9 +84,39 @@ CLEAR = ("clearance", ["Track on F.Cu, length 1.0mm", "Pad 1"])
 
 
 def test_compare_equal_passes(tmp_path):
-    a = report(tmp_path, "a.json", [CLEAR], 3)
-    b = report(tmp_path, "b.json", [CLEAR], 3)
+    a = report(tmp_path, "a.json", [CLEAR])
+    b = report(tmp_path, "b.json", [CLEAR])
     assert compare(a, b).returncode == 0
+
+
+def missing_connection(net):
+    return (f"Pad 1 [{net}] of U1 on F.Cu", f"Pad 2 [{net}] of U2 on F.Cu")
+
+
+def test_compare_ignores_ratsnest_endpoint_changes(tmp_path):
+    a = report(tmp_path, "a.json", unconnected=[missing_connection("GND")])
+    b = report(
+        tmp_path,
+        "b.json",
+        unconnected=[("Track [GND] on B.Cu, length 1.0 mm", "Via [GND]")],
+    )
+    assert compare(a, b).returncode == 0
+
+
+def test_compare_detects_net_regression_at_same_total(tmp_path):
+    a = report(
+        tmp_path, "a.json", unconnected=[missing_connection("GND"), missing_connection("VCC")]
+    )
+    b = report(tmp_path, "b.json", unconnected=[missing_connection("GND")] * 2)
+    r = compare(a, b)
+    assert r.returncode == 1
+    assert "GND" in r.stdout
+    assert "base   1 new   2  <-- WORSE" in r.stdout
+
+
+def test_compare_rejects_unidentified_net(tmp_path):
+    a = report(tmp_path, "a.json", unconnected=[("Pad 1", "Pad 2")])
+    assert compare(a, a).returncode == 2
 
 
 def test_compare_extra_violation_fails(tmp_path):
@@ -313,7 +346,7 @@ def test_gate_worse_footprint_exits_1(tmp_path):
         copy,
         ignore=shutil.ignore_patterns("node_modules", "output", ".venv", ".agents"),
     )
-    mcu = copy / "ergogen/mcu_xiao_nrf52840_plus.js"
+    mcu = copy / "ergogen/mcu_xiao_plus.js"
     text = mcu.read_text()
     assert "(width ${width})" in text
     mcu.write_text(text.replace("(width ${width})", "(width 2)"))

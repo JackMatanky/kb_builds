@@ -69,6 +69,16 @@ def main(base: str, new: str) -> int:
         flag = "  <-- WORSE" if worse else ""
         print(f"{kind:26s} base {cb[kind]:4d} new {cn[kind]:4d}{flag}")
 
+    # Ratsnest endpoints vary between DRC runs of the same board, so compare
+    # unconnected items per net instead of by endpoint signatures.
+    nb = comparison["unconnected_net_counts"]["baseline"]
+    nc = comparison["unconnected_net_counts"]["candidate"]
+    for net in sorted(set(nb) | set(nc)):
+        worse = nc.get(net, 0) > nb.get(net, 0)
+        ok &= not worse
+        flag = "  <-- WORSE" if worse else ""
+        print(f"  net {net:20s} base {nb.get(net, 0):3d} new {nc.get(net, 0):3d}{flag}")
+
     added = comparison["added"]
     print("new signatures:", len(added))
     for entry in added[:15]:

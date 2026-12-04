@@ -31,6 +31,8 @@ from typing import Any
 
 from common import load_json_unique
 
+_NET_NAME = re.compile(r"\[([^\[\]]+)\]")
+
 _TRACK_LENGTH = re.compile(
     r", length [+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?\s*"
     r"(?:mm|mils?|in|inch(?:es)?|µm|um)$"
@@ -179,6 +181,28 @@ def load_report(path: str | Path) -> dict[str, Any]:
         raise ValueError(f"cannot read DRC report {path}: {error}") from error
 
 
+def _unconnected_net(data: dict[str, Any], entry: dict[str, Any]) -> str:
+    """Return the net of an unconnected entry; KiCad endpoints share one net."""
+    nets = {
+        net
+        for item in entry["items"]
+        for net in _NET_NAME.findall(item["description"])
+    }
+    if len(nets) != 1:
+        raise ValueError(
+            "unconnected entry must name exactly one net: "
+            + ", ".join(sorted(nets))
+        )
+    return nets.pop()
+
+
+def _net_counts(data: dict[str, Any]) -> Counter[str]:
+    """Count unconnected entries per net; endpoints vary per DRC run."""
+    return Counter(
+        _unconnected_net(data, entry) for entry in data["unconnected_items"]
+    )
+
+
 def _description(item: dict[str, Any]) -> str:
     """Strip volatile track/arc length suffixes from item descriptions."""
     description: str = item["description"]
@@ -205,11 +229,12 @@ def _signature(section: str, entry: dict[str, Any], units: str) -> ViolationSign
 
 
 def _occurrences(data: dict[str, Any]) -> Counter[ViolationSignature]:
-    """Count all DRC violation occurrences across all tracked sections."""
+    """Count violation occurrences; unconnected entries use per-net counts."""
     units: str = data["coordinate_units"]
     return Counter(
         _signature(section, entry, units)
         for section in _SECTIONS
+        if section != "unconnected_items"
         for entry in data.get(section, [])
     )
 
@@ -278,6 +303,10 @@ def compare_reports(
     result["counts"].update(
         baseline=sum(before.values()), candidate=sum(after.values())
     )
+    result["unconnected_net_counts"] = {
+        "baseline": dict(_net_counts(baseline)),
+        "candidate": dict(_net_counts(candidate)),
+    }
     result["unconnected"] = {
         "baseline": _unconnected(baseline),
         "candidate": _unconnected(candidate),
