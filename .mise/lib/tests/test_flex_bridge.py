@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import json
 import math
+from pathlib import Path
 import shutil
 import subprocess
-from pathlib import Path
 
 import flex_bridge
 import pytest
@@ -174,23 +174,23 @@ def test_audit_live_rufous_flex_configs() -> None:
     e3 = flex_bridge.audit_config_yaml(CONFIG_3I)
     assert [e["outline"] for e in e3] == ["_neck_main"]
     assert e3[0]["legs"] == 2
-    assert math.isclose(float(e3[0]["leg_width"]), 6.5)
+    assert math.isclose(float(e3[0]["leg_width"]), 6.0)
     assert math.isclose(float(e3[0]["slot_width"]), 3.0)
-    assert math.isclose(float(e3[0]["root_flare"]), 1.515)
-    assert e3[0]["leg_lengths"] == [26.89, 26.89]
+    assert math.isclose(float(e3[0]["root_flare"]), 0.93)
+    assert e3[0]["leg_lengths"] == [32.5, 32.5]
 
     e5 = flex_bridge.audit_config_yaml(CONFIG_5I)
     assert [e["outline"] for e in e5] == ["_neck_main", "_neck_thumb"]
-    assert e5[0]["leg_lengths"] == [26.89, 26.89]
+    assert e5[0]["leg_lengths"] == [32.5, 32.5]
     assert e5[1]["legs"] == 4
     assert math.isclose(float(e5[1]["leg_width"]), 4.0)
     assert math.isclose(float(e5[1]["slot_width"]), 2.5)
     assert math.isclose(float(e5[1]["root_flare"]), 0.075)
-    assert e5[1]["leg_lengths"] == [12.4, 12.4, 17.0, 17.0]
+    assert e5[1]["leg_lengths"] == [18.4, 18.4, 23.0, 23.0]
     thumb_bridge = flex_bridge.BridgeSpec(
         legs=4,
         leg_width=4.0,
-        leg_length=17.0,
+        leg_length=23.0,
         thickness=1.2,
         slot_width=2.5,
         fillet=1.2,
@@ -206,13 +206,13 @@ def test_audit_live_rufous_flex_configs() -> None:
         e3sw = flex_bridge.audit_config_yaml(CONFIG_3I_SW)
         assert [e["outline"] for e in e3sw] == ["_neck_main"]
         assert e3sw[0]["legs"] == 2
-        assert math.isclose(float(e3sw[0]["leg_width"]), 6.5)
+        assert math.isclose(float(e3sw[0]["leg_width"]), 6.0)
         assert math.isclose(float(e3sw[0]["slot_width"]), 3.0)
-        assert e3sw[0]["leg_lengths"] == [26.89, 26.89]
+        assert e3sw[0]["leg_lengths"] == [32.5, 32.5]
         main_bridge = flex_bridge.BridgeSpec(
             legs=2,
-            leg_width=6.5,
-            leg_length=26.89,
+            leg_width=6.0,
+            leg_length=32.5,
             thickness=1.2,
             slot_width=3.0,
             fillet=1.44,
@@ -392,6 +392,7 @@ console.log(JSON.stringify({{
     assert data["rightChains"] == 1 and data["rightEndless"] is True
     assert data["mirrorLowHigh"] < 1e-6
     assert data["mirrorHighLow"] < 1e-6
+
 
 def test_flex_bridge_js_dual_angled_funnels_and_mirror() -> None:
     script = f"""

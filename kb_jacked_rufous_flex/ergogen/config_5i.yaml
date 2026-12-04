@@ -594,17 +594,17 @@ units:
   center_half_w: 25.0
   center_h: 50.0
   neck_main_legs: 2
-  neck_main_w: 6.5
+  neck_main_w: 6.0
   neck_main_h: 46.0 # Shortened bottom (-25.5 vs -41.5, +16.0 mm up) to raise thumb bridge & scrollwheels
   neck_slot_w: 3.0
   neck_turn_fillet: 2.5
-  neck_exit_y: 7.14 # Entry at dy=+4.64 (exact c5_r1/c5_r2 midpoint; neck center at y=-2.5)
-  neck_wing_reach: 6.03 # Leg 0 (-44.0) to -22 deg wing edge (-49.98 + 0.05 overlap)
-  neck_wall_fillet: 5.5 # Lower wing funnel flare (bottom at dy=-3.71, center slot uniform 3.0 mm)
-  neck_top_wall_fillet: 9.6 # Upper funnel flare to c5_r1 corner (+16.79) & center top (+17.49)
+  neck_exit_y: 12.5 # Entry at dy=+10.0 (L=32.5 mm; neck center at y=-2.5; safe at 1.2 mm FR-4)
+  neck_wing_reach: 4.86 # Leg 0 (-43.0) to -22 deg wing edge (-47.81 + 0.05 overlap)
+  neck_wall_fillet: 5.0 # Extra-wide lower wing funnel flare (bottom at dy=+2.36, center slot uniform 3.0 mm)
+  neck_top_wall_fillet: 5.5 # Extra-wide upper funnel flare to c5_r1 corner (+18.10) & center top (+18.50)
   neck_thumb_legs: 4
   neck_thumb_w: 4.0
-  neck_thumb_h: 21.0 # 4-leg vertical serpentine (y in [-49.5, -28.5], L3 rises straight into center bottom corner -29.5)
+  neck_thumb_h: 27.0 # 4-leg vertical serpentine (y in [-55.5, -28.5] flush with sw_pad -55.9, L3 into -29.5)
   neck_thumb_slot_w: 2.5 # 2.5 mm slots; L0..L3 at x=-42.5, -36.0, -29.5, -23.0 (L3 flush with center wall -25.0)
   neck_thumb_turn_fillet: 2.0
   neck_thumb_sw_reach: 2.65 # Leg 0 (-44.5) to vertical sw_pad right edge (-47.1 + 0.05 overlap)
@@ -1096,7 +1096,7 @@ points.zones:
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
-      shift: [-32.75, -39.0]
+      shift: [-32.75, -42.0]
 
   # Second thumb mounting hole at the lower-outer corner of the horizontal scrollwheel pad.
   hole_thumb_inner_left:
@@ -1424,7 +1424,7 @@ outlines:
       slot_width: neck_thumb_slot_w
       height: neck_thumb_h
       turn_fillet: neck_thumb_turn_fillet
-      exit_y: 3.9
+      exit_y: 6.9
       left_reach: neck_thumb_sw_reach
       wall_fillet: 0
       top_wall_fillet: 0
