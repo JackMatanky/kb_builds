@@ -1391,36 +1391,37 @@ pcbs:
           include_battery_pads: true
           include_battery_traces: true
 
-          # Signal order from bottom to top across both left pad rows.
-          # The fixed battery-sense pad is not part of this order.
-          D6: INT
-          D5: RE_A
-          D15: RE_B
-          D4: P2
-          D14: P3
-          D3: P5
-          D13: P1
-          D2: P7
-          D12: P6
+          # Left Side
+          # D0:
+          # D11:
           D1: P4
+          D12: P2
+          D2: P3
+          D13: P5
+          D3: P1
+          D14: P7
+          D4: P6
+          D15: RE_B
+          D5: RE_A
+          # BAT_LVL
+          D6: INT
 
-          # nice!view SPI
-          D8: SCK
-          D9: CS
-          D10: MOSI
-
-          # TrackPoint PS/2 on the MCU right side
-          D17: TPD # P1.03, data
+          # Right Side
+          # VBUS
+          GND: GND
+          V3_3: VCC
+          D10: CS # P1.15
+          D19: SCK # P1.07
+          D9: MOSI # P1.14
           D18: TPC # P1.05, clock
-
-          # Spare pads: D0, D7, D11, D19
+          D8: TPD # P1.13, data
+          # D17: # P1.03
+          # D7: # P1.12
 
           # Reset
           RST: RST
 
           # Power
-          V3_3: VCC
-          GND: GND
           BAT_POS: RAW
           BAT_NEG: GND
 
@@ -1521,7 +1522,7 @@ pcbs:
           side: F
           S1: "{{from_net}}" # push switch: from net
           S2: "{{colrow}}" # push switch: diode anode net
-          A: RE_A # scrollwheel channels: MCU D6 / D5
+          A: RE_A # scrollwheel channels: MCU D5 / D15
           B: RE_B
           C: GND # common
 

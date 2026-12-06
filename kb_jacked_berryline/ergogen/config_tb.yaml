@@ -1072,32 +1072,37 @@ pcbs:
           include_battery_pads: true
           include_battery_traces: true
 
-          # VIK I2C
-          D0: SDA
-          D1: SCL
-          # Switch matrix columns
-          D4: C1
-          D5: C2
-          D6: C3
-          D7: C4
+          # Left Side
+          D0: SDA # VIK I2C
           D11: C5
-
-          # nice!view SPI
-          D8: SCK
-          D9: CS
-          D10: MOSI
-
-          # Switch matrix rows (R1-R3 only: single half)
+          D1: SCL # VIK I2C
           D12: R1
+          # D2:
           D13: R2
+          # D3:
           D14: R3
+          D4: C1
+          # D15:
+          D5: C2
+          # BAT_LVL
+          D6: C3
+
+          # Right Side
+          # VBUS
+          GND: GND
+          V3_3: VCC
+          D10: MOSI # nice!view SPI
+          # D19:
+          D9: CS # nice!view SPI
+          # D18:
+          D8: SCK # nice!view SPI
+          # D17:
+          D7: C4
 
           # Reset
           RST: RST
 
           # Power
-          V3_3: VCC
-          GND: GND
           BAT_POS: RAW
           BAT_NEG: GND
 
