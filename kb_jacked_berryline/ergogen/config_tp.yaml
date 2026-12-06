@@ -878,12 +878,14 @@ outlines:
       bound: true
       size: [key_pad_x, key_pad_y]
       where: key
+
   _key_caps:
     # Key outline minus .5mm to show overlapping keys.
     - what: rectangle
       bound: false
       size: [key_cap_x, key_cap_y]
       where: key
+
   _key_cutouts:
     - what: rectangle
       bound: false
@@ -936,9 +938,11 @@ outlines:
         rotate: diode_matrix_rotate
         shift: [diode_shift_x, diode_shift_y]
 
+  # ---------------- Trackpoint ---------------- #
   _trackpoint:
     - what: tp_mount
       where: trackpoint
+      include_mounts: false
       stick_radius: tp_hole_stick_r
       cap_radius: tp_hole_cap_r
   _tp_stick_hole:
@@ -960,6 +964,7 @@ outlines:
     - ^_oled
     - ^_trackpoint
     - ^_trackpoint_reset
+    - ^_trackpoint_ffc
   _components_b:
     - ^_power
     - ^_jst
@@ -967,50 +972,6 @@ outlines:
     - ^_diodes
     - ^_hotswap
     - ^_trackpoint
-    - ^_trackpoint_ffc
-
-  # --------------- Wall Cutouts --------------- #
-  # Each cutout has two outlines: inner and outer. The outer one sits on
-  # a shifted point and reaches through the wall. Cases cut both.
-  # Do not union them in 2D. A 2D union can break the case export.
-  _mcu_cutout_inner:
-    $extends: templates.cutout_outline
-    $args: [mcu_xiao_usb, mcu, mcu_cutout_expand]
-  _mcu_cutout_outer:
-    $extends: templates.cutout_outline
-    $args: [mcu_xiao_usb, mcu_cutout_out, mcu_cutout_expand]
-  _power_cutout_inner:
-    $extends: templates.cutout_outline
-    $args: [power_smd_side_switch, power, power_cutout_expand]
-  _power_cutout_outer:
-    $extends: templates.cutout_outline
-    $args: [power_smd_side_switch, power_cutout_out, power_cutout_expand]
-  _reset_cutout_inner:
-    $extends: templates.cutout_outline
-    $args: [reset_smd_side_button, reset, reset_cutout_expand]
-  _reset_cutout_outer:
-    $extends: templates.cutout_outline
-    $args: [reset_smd_side_button, reset_cutout_out, reset_cutout_expand]
-
-  _wall_cutouts:
-    - what: outline
-      name: _mcu_cutout_inner
-      operation: stack
-    - what: outline
-      name: _mcu_cutout_outer
-      operation: stack
-    - what: outline
-      name: _power_cutout_inner
-      operation: stack
-    - what: outline
-      name: _power_cutout_outer
-      operation: stack
-    - what: outline
-      name: _reset_cutout_inner
-      operation: stack
-    - what: outline
-      name: _reset_cutout_outer
-      operation: stack
 
   # -------------- Mounting Holes -------------- #
   _holes_screw:
@@ -1032,6 +993,29 @@ outlines:
     - ^_holes_mount
     - ^_tp_stick_hole
 
+  # --------------- Wall Cutouts --------------- #
+  # Each cutout has inner and outer outlines. The outer
+  # outline sits on a shifted point to reach through the
+  # wall. Cases cut both. Do not union them in 2D.
+  _mcu_cutout_inner:
+    $extends: templates.cutout_outline
+    $args: [mcu_xiao_usb, mcu, mcu_cutout_expand]
+  _mcu_cutout_outer:
+    $extends: templates.cutout_outline
+    $args: [mcu_xiao_usb, mcu_cutout_out, mcu_cutout_expand]
+  _power_cutout_inner:
+    $extends: templates.cutout_outline
+    $args: [power_smd_side_switch, power, power_cutout_expand]
+  _power_cutout_outer:
+    $extends: templates.cutout_outline
+    $args: [power_smd_side_switch, power_cutout_out, power_cutout_expand]
+  _reset_cutout_inner:
+    $extends: templates.cutout_outline
+    $args: [reset_smd_side_button, reset, reset_cutout_expand]
+  _reset_cutout_outer:
+    $extends: templates.cutout_outline
+    $args: [reset_smd_side_button, reset_cutout_out, reset_cutout_expand]
+
   # ----------------- Battery ------------------ #
   bat_cell:
     - what: rectangle
@@ -1041,10 +1025,27 @@ outlines:
         shift: [bat_cell_shift_x, bat_cell_shift_y]
         rotate: bat_cell_rotate
 
-  # ------------------- Panel ------------------- #
+  # ------------------- Panel ------------------ #
   panel:
     - name: _key_plate
       fillet: 1.5
+
+  # --------------- Switch Plate --------------- #
+  switchplate:
+    - panel
+    - operation: subtract
+      name: _key_cutouts
+      fillet: 0.5
+    - operation: subtract
+      name: _holes_screw
+    - operation: subtract
+      name: _tp_stick_hole
+    - operation: subtract
+      name: _oled_screen
+
+  switchplate_cutout:
+    - _power
+    - _reset
 
   # ------------- Case Perimeters -------------- #
   case_perimeter:
@@ -1053,15 +1054,13 @@ outlines:
       joints: round
       fillet: 1.5
 
-  # ------------ Perimeter Preview ------------- #
   perimeter_preview:
     - name: case_perimeter
     - operation: stack
       name: panel
 
   # ------------- PCB Face Previews ------------ #
-  # Face previews reuse the existing component outlines. Each face shows the
-  # parts whose geometry belongs to that PCB side.
+  # Face previews reuse component outlines per PCB side.
   _preview_base:
     - panel
     - ^_mount_holes
@@ -1078,43 +1077,12 @@ outlines:
     - ^_components_f
     - ^_key_caps
 
-  # demo_switches:
-  #   - panel
-  #   - ^_key_cutouts
-  #   - ^_components
-  #   - ^_holes_screw
-  # demo_keycaps:
-  #   - panel
-  #   - ^_key_caps
-  #   - ^_components
-  #   - ^_mount_holes
-  # demo_key_switch:
-  #   - panel
-  #   - ^_key_cutouts
-  #   - ^_key_caps
-  #   - ^_components
-  #   - ^_mount_holes
   demo_debug:
     - panel
     - ^_key_cutouts
     - what: debug
       where: true
       operation: stack
-  switchplate:
-    - panel
-    - operation: subtract
-      name: _key_cutouts
-      fillet: 0.5
-    - operation: subtract
-      name: _holes_screw
-    - operation: subtract
-      name: _tp_stick_hole
-    - operation: subtract
-      name: _oled_screen
-
-  switchplate_cutout:
-    - _power
-    - _reset
 
 # ---------------------------------------------- #
 #                      PCB                       #
@@ -1133,6 +1101,9 @@ pcbs:
         outline: panel
         layer: Eco2.User
     footprints:
+      # ======================================== #
+      #                FOOTPRINTS                #
+      # ======================================== #
       # ----------------- MCU ------------------ #
       mcu:
         what: mcu_xiao_plus
@@ -1325,60 +1296,6 @@ pcbs:
           p_7: VCC
           p_8: TPC
 
-      # tp_reset_circuit:
-      #   what: infused-kim/smd_0805
-      #   where: trackpoint_reset
-      #   params:
-      #     reverse: false
-      #     space: 1
-      #     mirror: true
-      #     label_at_bottom: true
-      #     swap_pad_direction: true
-      #     components: 4
-
-      #     # TP clock pull up resistor 4.7k
-      #     net_1_from: TPC
-      #     net_1_to: VCC
-      #     label_1: TCR
-
-      #     # TP Reset circuit resistor 100k
-      #     net_2_from: TPR
-      #     net_2_to: GND
-      #     label_2: TRR
-
-      #     # TP Reset circuit capacitor 2.2uF
-      #     net_3_from: TPR
-      #     net_3_to: VCC
-      #     label_3: TRC
-
-      #     # TP data pull up resistor 4.7k
-      #     net_4_from: TPD
-      #     net_4_to: VCC
-      #     label_4: TDR
-
-      # tp_pads:
-      #   what: infused-kim/pads
-      #   where: trackpoint_pads
-      #   params:
-      #     reverse: false
-      #     width: 1
-      #     height: 2
-      #     space: 1
-      #     pads: 5
-
-      #     net_1: TPC
-      #     net_2: GND
-      #     net_3: TPR
-      #     net_4: TPD
-      #     net_5: VCC
-
-      #     label_1: SCL
-      #     label_2: GND
-      #     label_3: RST
-      #     label_4: SDA
-      #     label_5: VCC
-      #     label_at_bottom: true
-
       # -------------- Board Text -------------- #
       text_ref:
         what: ceoloide/utility_text
@@ -1409,6 +1326,23 @@ pcbs:
           from: "{{from_net}}"
           to: "{{colrow}}"
 
+      # ---------------- Diodes ---------------- #
+      diode_f:
+        $extends: templates.key_diode
+        $args: [F, 1]
+      diode_b:
+        $extends: templates.key_diode
+        $args: [B, -1]
+
+      # ------------ M2 Screw Holes ------------ #
+      holes_mount:
+        what: ceoloide/mounting_hole_plated
+        where: hole
+        #include_courtyard: false
+
+      # ======================================== #
+      #                  ROUTES                  #
+      # ======================================== #
       # --------- Column Chains (From) --------- #
       # from = strobe side. from_net feeds these chains.
       key_fnet_r1_route:
@@ -1566,13 +1500,7 @@ pcbs:
               "f(12.125, -5.75)(13.25, -2.75)",
             ]
 
-      # ---------------- Diodes ---------------- #
-      diode_f:
-        $extends: templates.key_diode
-        $args: [F, 1]
-      diode_b:
-        $extends: templates.key_diode
-        $args: [B, -1]
+      # ------------ Diode Routing ------------- #
       diode_tnet_route:
         $extends: templates.to_net_route
         where: key
@@ -1603,12 +1531,6 @@ pcbs:
             - >-
               $concat('b', presets.routes.key_hs_to_pad,
                 presets.routes.diode_colrow_pad_l)
-
-      # ------------ M2 Screw Holes ------------ #
-      holes_mount:
-        what: ceoloide/mounting_hole_plated
-        where: hole
-        #include_courtyard: false
 
 # ---------------------------------------------- #
 #                     CASES                      #

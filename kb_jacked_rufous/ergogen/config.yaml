@@ -1129,7 +1129,6 @@ outlines:
   _oled:
     - what: display_nice_view
       where: oled
-
   _oled_screen:
     - what: display_nice_view_screen
       where: oled
@@ -1200,49 +1199,6 @@ outlines:
     - ^_trackpoint
     - ^_trackpoint_ffc
 
-  # --------------- Wall Cutouts --------------- #
-  # Each cutout has two outlines: inner and outer. The outer one sits on
-  # a shifted point and reaches through the wall. Cases cut both.
-  # Do not union them in 2D. A 2D union can break the case export.
-  _mcu_cutout_inner:
-    $extends: templates.cutout_outline
-    $args: [mcu_xiao_usb, mcu, mcu_cutout_expand]
-  _mcu_cutout_outer:
-    $extends: templates.cutout_outline
-    $args: [mcu_xiao_usb, mcu_cutout_out, mcu_cutout_expand]
-  _power_cutout_inner:
-    $extends: templates.cutout_outline
-    $args: [power_smd_side_switch, power, power_cutout_expand]
-  _power_cutout_outer:
-    $extends: templates.cutout_outline
-    $args: [power_smd_side_switch, power_cutout_out, power_cutout_expand]
-  _reset_cutout_inner:
-    $extends: templates.cutout_outline
-    $args: [reset_smd_side_button, reset, reset_cutout_expand]
-  _reset_cutout_outer:
-    $extends: templates.cutout_outline
-    $args: [reset_smd_side_button, reset_cutout_out, reset_cutout_expand]
-
-  _wall_cutouts:
-    - what: outline
-      name: _mcu_cutout_inner
-      operation: stack
-    - what: outline
-      name: _mcu_cutout_outer
-      operation: stack
-    - what: outline
-      name: _power_cutout_inner
-      operation: stack
-    - what: outline
-      name: _power_cutout_outer
-      operation: stack
-    - what: outline
-      name: _reset_cutout_inner
-      operation: stack
-    - what: outline
-      name: _reset_cutout_outer
-      operation: stack
-
   # -------------- Mounting Holes -------------- #
   _holes_screw:
     - what: circle
@@ -1263,6 +1219,29 @@ outlines:
     - ^_holes_mount
     - ^_tp_stick_hole
 
+  # --------------- Wall Cutouts --------------- #
+  # Each cutout has inner and outer outlines. The outer
+  # outline sits on a shifted point to reach through the
+  # wall. Cases cut both. Do not union them in 2D.
+  _mcu_cutout_inner:
+    $extends: templates.cutout_outline
+    $args: [mcu_xiao_usb, mcu, mcu_cutout_expand]
+  _mcu_cutout_outer:
+    $extends: templates.cutout_outline
+    $args: [mcu_xiao_usb, mcu_cutout_out, mcu_cutout_expand]
+  _power_cutout_inner:
+    $extends: templates.cutout_outline
+    $args: [power_smd_side_switch, power, power_cutout_expand]
+  _power_cutout_outer:
+    $extends: templates.cutout_outline
+    $args: [power_smd_side_switch, power_cutout_out, power_cutout_expand]
+  _reset_cutout_inner:
+    $extends: templates.cutout_outline
+    $args: [reset_smd_side_button, reset, reset_cutout_expand]
+  _reset_cutout_outer:
+    $extends: templates.cutout_outline
+    $args: [reset_smd_side_button, reset_cutout_out, reset_cutout_expand]
+
   # ----------------- Battery ------------------ #
   bat_cell:
     - what: rectangle
@@ -1272,7 +1251,7 @@ outlines:
         shift: [bat_cell_shift_x, bat_cell_shift_y]
         rotate: bat_cell_rotate
 
-  # -------------- Case Clearances ------------- #
+  # -------------- Unibody Bridge -------------- #
   # Unibody bridge between the halves.
   _center_rect:
     - what: polygon
@@ -1298,7 +1277,7 @@ outlines:
             - ref: arc_corner_left
               shift: [0, -4(key_size_y)]
 
-  # ------------------- Panel ------------------- #
+  # ------------------- Panel ------------------ #
   _panel:
     - name: _center_rect
       fillet: 3 # Round the inner corner where the glue meets the top keys
@@ -1306,9 +1285,27 @@ outlines:
     - operation: subtract
       name: _bottom_arc
       fillet: 1.5
+
   panel:
     - name: _panel
       fillet: 1.5
+
+  # --------------- Switch Plate --------------- #
+  switchplate:
+    - panel
+    - operation: subtract
+      name: _key_cutouts
+      fillet: 0.5
+    - operation: subtract
+      name: _holes_screw
+    - operation: subtract
+      name: _tp_stick_hole
+    - operation: subtract
+      name: _oled_screen
+
+  switchplate_cutout:
+    - _power
+    - _reset
 
   # ------------- Case Perimeters -------------- #
   case_perimeter:
@@ -1327,7 +1324,6 @@ outlines:
     - name: _cover_perimeter
       fillet: 0.625
 
-  # ------------ Perimeter Preview ------------- #
   perimeter_preview:
     - name: cover_perimeter
     - operation: stack
@@ -1336,8 +1332,7 @@ outlines:
       name: panel
 
   # ------------- PCB Face Previews ------------ #
-  # Face previews reuse the existing component outlines. Each face shows the
-  # parts whose geometry belongs to that PCB side.
+  # Face previews reuse component outlines per PCB side.
   _preview_base:
     - panel
     - ^_mount_holes
@@ -1354,41 +1349,12 @@ outlines:
     - ^_components_f
     - ^_key_caps
 
-  # demo_switches:
-  #   - panel
-  #   - ^_key_cutouts
-  #   - ^_components
-  #   - ^_holes_screw
-  # demo_keycaps:
-  #   - panel
-  #   - ^_key_caps
-  #   - ^_components
-  #   - ^_mount_holes
-  # demo_key_switch:
-  #   - panel
-  #   - ^_components
-  #   - ^_mount_holes
   demo_debug:
     - panel
     - ^_key_cutouts
     - what: debug
       where: true
       operation: stack
-  switchplate:
-    - panel
-    - operation: subtract
-      name: _key_cutouts
-      fillet: 0.5
-    - operation: subtract
-      name: _holes_screw
-    - operation: subtract
-      name: _tp_stick_hole
-    - operation: subtract
-      name: _oled_screen
-
-  switchplate_cutout:
-    - _power
-    - _reset
 
 # ---------------------------------------------- #
 #                      PCB                       #
@@ -1407,6 +1373,9 @@ pcbs:
         outline: panel
         layer: Eco2.User
     footprints:
+      # ======================================== #
+      #                FOOTPRINTS                #
+      # ======================================== #
       # ----------------- MCU ------------------ #
       mcu:
         what: mcu_xiao_plus
@@ -1441,7 +1410,7 @@ pcbs:
           D10: MOSI
 
           # TrackPoint PS/2 on the MCU right side
-          D17: TPD # P1.07, data
+          D17: TPD # P1.03, data
           D18: TPC # P1.05, clock
 
           # Spare pads: D0, D7, D11, D19
@@ -1584,11 +1553,9 @@ pcbs:
         what: conn_ffc_molex_12p
         where: trackpoint_ffc
         params:
-          # side: F # fingers face the PCB (bottom contact)
-          # Check this against the ribbon.
+          # Bottom-contact FFC. Confirm side with ribbon.
           side: B
-          reversible: false # true
-          include_traces_vias: true
+          reversible: false
           pin_1: VCC
           pin_2: TPD
           pin_3: TPR
@@ -1599,73 +1566,9 @@ pcbs:
         what: trackpoint_reset
         where: trackpoint_reset
         params:
-          reversible: true
+          side: F
+          reversible: false
           include_traces_vias: true
-          # side: F
-          # reversible: true
-          # components: 4
-          # p_1: GND
-          # p_2: TPR
-          # p_3: VCC
-          # p_4: TPR
-          # p_5: VCC
-          # p_6: TPD
-          # p_7: VCC
-          # p_8: TPC
-
-      # tp_reset_circuit:
-      #   what: infused-kim/smd_0805
-      #   where: trackpoint_reset
-      #   params:
-      #     reverse: false
-      #     space: 1
-      #     mirror: true
-      #     label_at_bottom: true
-      #     swap_pad_direction: true
-      #     components: 4
-
-      #     # TP clock pull up resistor 4.7k
-      #     net_1_from: TPC
-      #     net_1_to: VCC
-      #     label_1: TCR
-
-      #     # TP Reset circuit resistor 100k
-      #     net_2_from: TPR
-      #     net_2_to: GND
-      #     label_2: TRR
-
-      #     # TP Reset circuit capacitor 2.2uF
-      #     net_3_from: TPR
-      #     net_3_to: VCC
-      #     label_3: TRC
-
-      #     # TP data pull up resistor 4.7k
-      #     net_4_from: TPD
-      #     net_4_to: VCC
-      #     label_4: TDR
-
-      # tp_pads:
-      #   what: infused-kim/pads
-      #   where: trackpoint_pads
-      #   params:
-      #     reverse: false
-      #     width: 1
-      #     height: 2
-      #     space: 1
-      #     pads: 5
-
-      #     net_1: TPC
-      #     net_2: GND
-      #     net_3: TPR
-      #     net_4: TPD
-      #     net_5: VCC
-
-      #     label_1: SCL
-      #     label_2: GND
-      #     label_3: RST
-      #     label_4: SDA
-      #     label_5: VCC
-      #     label_at_bottom: true
 
       # -------------- Board Text -------------- #
       text_ref:
@@ -1693,6 +1596,37 @@ pcbs:
           from: "{{from_net}}"
           to: "{{colrow}}"
 
+      # ---------------- Diodes ---------------- #
+      key_diode:
+        $extends: templates.key_diode
+        $args: [B, -1]
+
+      # The mirror points flip the sign of adjust.rotate, so the
+      # mirror entries use the opposite angle to match the left side.
+      diode_cp:
+        $extends: templates.diode_arr
+        $args: [cp, 180]
+      diode_cp_mirror:
+        $extends: templates.diode_arr
+        $args: [cp, 0]
+        where: /mirror_diode_array_COL/
+      diode_int:
+        $extends: templates.diode_arr
+        $args: [int, 0]
+      diode_int_mirror:
+        $extends: templates.diode_arr
+        $args: [int, 180]
+        where: /mirror_diode_array_COL/
+
+      # ------------ M2 Screw Holes ------------ #
+      holes_mount:
+        what: ceoloide/mounting_hole_plated
+        where: hole
+        #include_courtyard: false
+
+      # ======================================== #
+      #                  ROUTES                  #
+      # ======================================== #
       # --------- Column Chains (From) --------- #
       # from = strobe side. Left links first, then right
       # exits and links per band. Mirror twins sit per
@@ -2007,7 +1941,6 @@ pcbs:
             - "b(-16.105, 12.025)(-16.925, 12.375)v"
             - "f(-16.925, 12.375)(-22.285, 10.21)"
             - "f(-22.285, 10.21)(-22.65, 9.355)"
-
       key_tnet_diode_arr_r3_route:
         $extends: templates.to_net_route
         where: /thumb_in$/
@@ -2076,7 +2009,6 @@ pcbs:
             - "b(19.645, -29.145)(14.74, -33.775)v"
             - "f(14.74, -33.775)(10.195, -28.9)"
             - "f(10.195, -28.9)(8.74, -28.85)"
-
       # P5 from the left thumb to D35.
       key_fnet_src_thumb_out_p5_route:
         $extends: templates.from_net_route
@@ -2196,10 +2128,7 @@ pcbs:
             - "f(-72.445, 9.845)(-76.53, 8.195)"
             - "f(-76.53, 8.195)(-76.535, 8.175)"
 
-      # ---------------- Diodes ---------------- #
-      key_diode:
-        $extends: templates.key_diode
-        $args: [B, -1]
+      # ------------ Diode Routing ------------- #
       diode_colrow_link_route:
         what: ceoloide/utility_router
         where: key
@@ -2230,23 +2159,6 @@ pcbs:
         params.route: >-
           $concat('b(1.5, -3.5)', presets.routes.diode_via, 'v')
 
-      # The mirror points flip the sign of adjust.rotate, so the
-      # mirror entries use the opposite angle to match the left side.
-      diode_cp:
-        $extends: templates.diode_arr
-        $args: [cp, 180]
-      diode_cp_mirror:
-        $extends: templates.diode_arr
-        $args: [cp, 0]
-        where: /mirror_diode_array_COL/
-      diode_int:
-        $extends: templates.diode_arr
-        $args: [int, 0]
-      diode_int_mirror:
-        $extends: templates.diode_arr
-        $args: [int, 180]
-        where: /mirror_diode_array_COL/
-
       # Diode array routes, in point coordinates. The pads are 3.3 apart.
       # The INT diode is 2.6 outside the charlie diode.
       diode_arr_fnet_anode_route:
@@ -2266,6 +2178,7 @@ pcbs:
           route: "b(1.6, 0.0)(2.6, 0.0)v"
           mirror:
             route: "b(-1.6, 0.0)(-2.6, 0.0)v"
+
       # Back copper starts for the P nets. End above the INT bus.
       diode_arr_tnet_cp_start_route:
         $extends: templates.to_net_route
@@ -2285,6 +2198,7 @@ pcbs:
           route: "b(1.6, 0.0)(2.6, 0.0)v"
           mirror:
             route: "b(-1.6, 0.0)(-2.6, 0.0)v"
+
       # INT bus: each INT diode joins its neighbor toward +x.
       diode_arr_tnet_int_link_route:
         $extends: templates.to_net_route
@@ -2309,6 +2223,7 @@ pcbs:
             - "f(-13.25, -5.9)(6.743, -5.9)"
             - "f(6.743, -5.9)(13.25, -5.9)v"
             - "b(13.25, -5.9)(14.25, -5.9)"
+
       # Ends at the old INT trace. The MCU is front-only, so
       # route INT to MCU D15 (pad 19) by hand.
       diode_arr_int_mcu_route:
@@ -2321,12 +2236,6 @@ pcbs:
           routes:
             - "f(-8.5, -9.6)(-6.5, -9.6)v"
             - "b(-6.5, -9.6)(-6.5, -5.9)v"
-
-      # ------------ M2 Screw Holes ------------ #
-      holes_mount:
-        what: ceoloide/mounting_hole_plated
-        where: hole
-        #include_courtyard: false
 
 # ---------------------------------------------- #
 #                     CASES                      #
