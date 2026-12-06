@@ -1699,6 +1699,41 @@ pcbs:
           MOSI: MOSI # DPD
           SCK: SCK # DPC
           CS: CS # DPE
+      # F.Cu routes from DISP1 header pins (y = 16.70) to MCU1 pad vias
+      # (y = 7.50), ordered top-to-bottom along DISP1 (CS -> MOSI).
+      # CS wraps behind DISP1 GND and VCC pads (0.30 mm pad clearance),
+      # leaving B.Cu completely empty under the MCU/OLED corridor.
+      oled_cs_route:
+        $extends: templates.component_route
+        $args: [oled, CS]
+        params.routes:
+          - "f(5.08, 16.70)(3.81, 17.97)(-0.53, 17.97)"
+          - "f(-0.53, 17.97)(-1.27, 17.23)(-1.27, 16.17)(0.00, 14.90)"
+          - "f(0.00, 14.90)(0.00, 7.50)"
+      oled_gnd_route:
+        $extends: templates.component_route
+        $args: [oled, GND]
+        params.routes:
+          - "f(2.54, 16.70)(5.08, 15.25)"
+          - "f(5.08, 15.25)(5.08, 7.50)"
+      oled_vcc_route:
+        $extends: templates.component_route
+        $args: [oled, VCC]
+        params.routes:
+          - "f(0.00, 16.70)(2.54, 15.25)"
+          - "f(2.54, 15.25)(2.54, 7.50)"
+      oled_sck_route:
+        $extends: templates.component_route
+        $args: [oled, SCK]
+        params.routes:
+          - "f(-2.54, 16.70)(-1.27, 15.25)"
+          - "f(-1.27, 15.25)(-1.27, 7.50)"
+      oled_mosi_route:
+        $extends: templates.component_route
+        $args: [oled, MOSI]
+        params.routes:
+          - "f(-5.08, 16.70)(-2.54, 15.25)"
+          - "f(-2.54, 15.25)(-2.54, 7.50)"
 
       # ------------- Power Switch ------------- #
       power:
