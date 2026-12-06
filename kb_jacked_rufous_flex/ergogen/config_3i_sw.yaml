@@ -760,7 +760,15 @@ units:
 
   # ------------- PCB & Case Holes ------------- #
   # hole_key_shift: key_size_yo + hole_mount_r
+  hole_top_left_shift_x: -1.5
+  hole_top_left_shift_y: 1.5
+  hole_top_right_shift_x: 0.0
+  hole_top_right_shift_y: 0.75(key_size_y)
+  hole_bot_left_shift_x: 0.0
+  hole_bot_left_shift_y: -1.0
   hole_thumb_shift: 0.25(key_col_spread) # 9.25
+  hole_sw_shift_x: 7.8
+  hole_sw_shift_y: 10.5
   hole_center_top_shift_x: -21.5
   hole_center_top_shift_y: 17.5
   hole_center_bot_shift_x: -16.0
@@ -1140,13 +1148,13 @@ points.zones:
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: scrollwheel
-      shift: [7.8, -10.5]
+      shift: [hole_sw_shift_x, -hole_sw_shift_y]
   hole_sw_top:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: scrollwheel
-      shift: [7.8, 10.5]
+      shift: [hole_sw_shift_x, hole_sw_shift_y]
 
   # Center island mounting holes (4-corner stance).
   # The 2 top holes clear DISP1 and MCU1.
@@ -1176,16 +1184,17 @@ points.zones:
     anchor:
       aggregate.parts:
         - ref: matrix_c1_r1
-        - ref: matrix_c1_r1
         - ref: matrix_c2_r1
-        - ref: matrix_c2_r2
+      shift: [hole_top_left_shift_x, hole_top_left_shift_y]
 
   hole_top_right:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
     anchor:
-      ref: matrix_c5_r1
-      shift: [-9.0, 18.58]
+      aggregate.parts:
+        - ref: matrix_c4_r1
+        - ref: matrix_c5_r1
+      shift: [hole_top_right_shift_x, hole_top_right_shift_y]
 
   hole_bot_left:
     mirror.$extends: points.zones.matrix.mirror
@@ -1196,7 +1205,7 @@ points.zones:
         - ref: matrix_c1_r2
         - ref: matrix_c2_r2
         - ref: matrix_c2_r3
-      shift: [0.0, -1.0]
+      shift: [hole_bot_left_shift_x, hole_bot_left_shift_y]
 
   hole_thumb_left:
     mirror.$extends: points.zones.matrix.mirror
@@ -2027,7 +2036,7 @@ pcbs:
         where:
           - [/c1/, /r1/]
         params:
-          route: "f(3.75, -3.5)(5.5, -3.5)(11.375, -8.475)"
+          route: "f(3.75, -3.5)(10.5, -3.5)(12.5, -5.5)(12.5, -7.35)(11.375, -8.475)"
           mirror.route: $unset
           mirror.routes:
             - "f(-12.5, -3.5)(-14, -3.5)"
