@@ -97,17 +97,17 @@ settings:
     tp_reset_size_x: 3.36
     tp_reset_size_y: 7.975
   case:
-    case_floor_thickness: 2
-    case_wall_thickness: 2
-    case_wall_size_h: 12
-    pcb_thickness: 1.6
-    cutout_clearance: 0.25
+    $extends:
+      - presets.case.defaults
+      - presets.case_mount.tray
+    pcb_size_h.$extends: settings.board.thickness
   board:
     # Title block for templates/kb_board.js.
     # Optional keys (defaults match stock kicad8):
     # - paper
-    # - thickness
     # - date
+    thickness.$extends: presets.board.t1_6.pcb_size_h
+    # thickness.$extends: presets.board.t1_2.pcb_size_h
     comments:
       - "$concat(meta.url)"
       - "$concat(meta.full_name)"
@@ -399,11 +399,18 @@ presets:
       hole_standoff_r: 2
       hole_mount_r: 2.6
 
+  # ------------------ Board ------------------- #
+  board:
+    t1_6:
+      pcb_size_h: 1.6
+    t1_2:
+      pcb_size_h: 1.2
+
   # ------------------- Case ------------------- #
   case:
     defaults:
+      $extends: presets.board.t1_6
       cutout_clearance: 0.25
-      pcb_thickness: 1.6
     tray:
       $extends:
         - presets.case.defaults
@@ -577,28 +584,20 @@ units:
     - settings.scrollwheel
   $default_autobind: 0
 
+  # -------------------------------------------- #
+  #            Board Shape & Outline             #
+  # -------------------------------------------- #
+
   # ---------------- Case Stack ---------------- #
   # Z positions from the bottom of the case.
   pcb_bottom_z: case_floor_thickness + hole_standoff_h
-  pcb_top_z: pcb_bottom_z + pcb_thickness
+  pcb_top_z: pcb_bottom_z + pcb_size_h
   # USB plug window. The plug is centered on the receptacle.
   usb_bottom_z: pcb_top_z + mcu_usb_center_h - 0.5(mcu_usb_plug_size_h)
   usb_top_z: usb_bottom_z + mcu_usb_plug_size_h
   # Walls that the cutouts must cross. Power and reset cross the case
   # wall only. The USB cutout also crosses the cover wall.
   wall_stack_thickness: case_wall_thickness
-  # Cutout reach: distance from the panel edge to the unshifted cutout.
-  # Measure it in outlines/_mcu_cutout_inner.dxf after a debug build.
-  mcu_cutout_reach: 2.23
-  # The power cutout already passes the wall. It needs no shift.
-  power_cutout_reach: case_wall_thickness + cutout_clearance
-  reset_cutout_reach: 1.25
-  mcu_cutout_shift: wall_stack_thickness + cutout_clearance - mcu_cutout_reach
-  power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
-  reset_cutout_shift: case_wall_thickness + cutout_clearance - reset_cutout_reach
-  mcu_cutout_expand: 0.5(mcu_usb_plug_size_x - 9)
-  power_cutout_expand: cutout_clearance
-  reset_cutout_expand: cutout_clearance
 
   # ----------- Key Switch Positions ----------- #
   key_rotate: 180
@@ -626,6 +625,11 @@ units:
   # ------------------- MCU -------------------- #
   mcu_shift_x: 1.15(mcu_size_x)
   mcu_shift_y: -1
+  # Cutout reach: distance from the panel edge to the unshifted cutout.
+  # Measure it in outlines/_mcu_cutout_inner.dxf after a debug build.
+  mcu_cutout_reach: 2.23
+  mcu_cutout_shift: wall_stack_thickness + cutout_clearance - mcu_cutout_reach
+  mcu_cutout_expand: 0.5(mcu_usb_plug_size_x - 9)
 
   # --------------- OLED Display --------------- #
   oled_shift_x: 0
@@ -636,11 +640,18 @@ units:
   power_shift_x: 0 # 0.9
   power_shift_y: -(28.5 + power_size_x - 0.5)
   power_rotate: power_rotate_down
+  # The power cutout already passes the wall. It needs no shift.
+  power_cutout_reach: case_wall_thickness + cutout_clearance
+  power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
+  power_cutout_expand: cutout_clearance
 
   # --------------- Reset Switch --------------- #
   reset_shift_x: 0
   reset_shift_y: key_size_yo
   reset_rotate: reset_rotate_up
+  reset_cutout_reach: 1.25
+  reset_cutout_shift: case_wall_thickness + cutout_clearance - reset_cutout_reach
+  reset_cutout_expand: cutout_clearance
 
   # ---------- JST Battery Connector ----------- #
   bat_conn_shift_x: bat_conn_size_x # -(bat_conn_size_x + mcu_size_xo)

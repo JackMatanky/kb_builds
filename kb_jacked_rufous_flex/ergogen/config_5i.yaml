@@ -96,12 +96,14 @@ settings:
     # $extends: presets.screw_mount.m3
   case:
     $extends: presets.case.tray
+    pcb_size_h.$extends: settings.board.thickness
   board:
     # Title block for templates/kb_board.js.
     # Optional keys (defaults match stock kicad8):
     # - paper
     # - date
-    thickness: 1.2
+    # thickness.$extends: presets.board.t1_6.pcb_size_h
+    thickness.$extends: presets.board.t1_2.pcb_size_h
     comments:
       - "$concat(meta.url)"
       - "$concat(meta.full_name)"
@@ -388,11 +390,18 @@ presets:
       hole_standoff_r: 2
       hole_mount_r: 2.6
 
+  # ------------------ Board ------------------- #
+  board:
+    t1_6:
+      pcb_size_h: 1.6
+    t1_2:
+      pcb_size_h: 1.2
+
   # ------------------- Case ------------------- #
   case:
     defaults:
+      $extends: presets.board.t1_6
       cutout_clearance: 0.25
-      pcb_thickness: 1.6
     tray:
       $extends:
         - presets.case.defaults
@@ -579,25 +588,11 @@ units:
     - settings.scrollwheel
   $default_autobind: 0
 
-  # ---------------- Case Stack ---------------- #
-  # Z positions from the bottom of the case.
-  pcb_bottom_z: case_floor_thickness + hole_standoff_h
-  pcb_top_z: pcb_bottom_z + pcb_thickness
-  case_top_z: case_floor_thickness + case_wall_size_h
-  cover_top_z: case_top_z + cover_face_thickness
-  # USB plug window. The plug is centered on the receptacle.
-  usb_bottom_z: pcb_top_z + mcu_usb_center_h - 0.5(mcu_usb_plug_size_h)
-  usb_top_z: usb_bottom_z + mcu_usb_plug_size_h
-  # Walls that the cutouts must cross. Power and reset cross the case
-  # wall only. The USB cutout also crosses the cover wall.
-  wall_stack_thickness: case_wall_thickness + cover_wall_thickness
-
   # -------------------------------------------- #
   #            Board Shape & Outline             #
   # -------------------------------------------- #
 
   # --------------- Board Mirror --------------- #
-  pcb_thickness: 1.2
   mirror_shift: 16
   mirror_shift_o: 0.5(mirror_shift)
   mirror_angle: 22
@@ -625,6 +620,27 @@ units:
   neck_thumb_wall_fillet: 1.5 # Compact curved funnels into center (-25.0) and sw_pad (-47.1)
   neck_thumb_top_wall_fillet: 1.5
 
+  # ---------------- Case Stack ---------------- #
+  # Z positions from the bottom of the case.
+  pcb_bottom_z: case_floor_thickness + hole_standoff_h
+  pcb_top_z: pcb_bottom_z + pcb_size_h
+  case_top_z: case_floor_thickness + case_wall_size_h
+  cover_top_z: case_top_z + cover_face_thickness
+  # USB plug window. The plug is centered on the receptacle.
+  usb_bottom_z: pcb_top_z + mcu_usb_center_h - 0.5(mcu_usb_plug_size_h)
+  usb_top_z: usb_bottom_z + mcu_usb_plug_size_h
+  # Walls that the cutouts must cross. Power and reset cross the case
+  # wall only. The USB cutout also crosses the cover wall.
+  wall_stack_thickness: case_wall_thickness + cover_wall_thickness
+
+  # ------------ Bottom Center Arc ------------- #
+  # Unibody bridge: arc_corner_*, arc_apex, and bridge_top
+  # the arch and the center rectangle. These units tune those points.
+  ref_top_drop: 0.75(key_size_y) # Below the c5_r1 centers
+  ref_bottom_drop: key_size_yo # Below the thumb_in centers
+  arc_sagitta: key_size_y - 0.75 # Arch height above the corner chord; lowered to free routing space under the scrollwheel
+  bridge_top_rise: 0.375 + 0.45 / key_size_y # In key heights above ref_top_center; raised 0.45mm to clear the PWR1 pads
+
   # ----------- Key Switch Positions ----------- #
   key_rotate: 180
 
@@ -644,14 +660,6 @@ units:
   thumb_in_bind_bot: 0
   thumb_in_bind_left: 0
 
-  # ------------ Bottom Center Arc ------------- #
-  # Unibody bridge: arc_corner_*, arc_apex, and bridge_top
-  # the arch and the center rectangle. These units tune those points.
-  ref_top_drop: 0.75(key_size_y) # Below the c5_r1 centers
-  ref_bottom_drop: key_size_yo # Below the thumb_in centers
-  arc_sagitta: key_size_y - 0.75 # Arch height above the corner chord; lowered to free routing space under the scrollwheel
-  bridge_top_rise: 0.375 + 0.45 / key_size_y # In key heights above ref_top_center; raised 0.45mm to clear the PWR1 pads
-
   # -------------------------------------------- #
   #                  Components                  #
   # -------------------------------------------- #
@@ -662,14 +670,8 @@ units:
   # Cutout reach: distance from the panel edge to the unshifted cutout.
   # Measure it in outlines/_mcu_cutout_inner.dxf after a debug build.
   mcu_cutout_reach: 2.25
-  power_cutout_reach: 1.95
-  reset_cutout_reach: 1.25
   mcu_cutout_shift: wall_stack_thickness + cutout_clearance - mcu_cutout_reach
-  power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
-  reset_cutout_shift: case_wall_thickness + cutout_clearance - reset_cutout_reach
   mcu_cutout_expand: 0.5(mcu_usb_plug_size_x - 9)
-  power_cutout_expand: cutout_clearance
-  reset_cutout_expand: cutout_clearance
 
   # --------------- OLED Display --------------- #
   oled_shift_x: -oled_screen_offset_xo
@@ -680,11 +682,17 @@ units:
   power_shift_x: 0 # 0.9
   power_shift_y: 17.78
   power_rotate: power_rotate_up
+  power_cutout_reach: 1.95
+  power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
+  power_cutout_expand: cutout_clearance
 
   # --------------- Reset Switch --------------- #
   reset_shift_x: 0
   reset_shift_y: -27.5
   reset_rotate: reset_rotate_down
+  reset_cutout_reach: 1.25
+  reset_cutout_shift: case_wall_thickness + cutout_clearance - reset_cutout_reach
+  reset_cutout_expand: cutout_clearance
 
   # ---------- JST Battery Connector ----------- #
   bat_conn_shift_x: -18.0
@@ -715,7 +723,6 @@ units:
   sw_rotate: -90 # Pins on top (+Y), wheel on bottom (-Y) rolling horizontally
   sw_diode_shift_x: -5.925
   sw_diode_shift_y: 8.5
-
 
   # --------- Charlieplex Diode Array ---------- #
   diode_array_stagger: -1.9
@@ -2265,7 +2272,7 @@ cases:
       extrude: 1.2
   pcb_preview:
     - name: panel
-      extrude: pcb_thickness
+      extrude: pcb_size_h
     - name: _holes_screw
-      extrude: pcb_thickness
+      extrude: pcb_size_h
       operation: subtract
