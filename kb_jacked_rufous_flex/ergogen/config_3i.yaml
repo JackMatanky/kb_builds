@@ -596,7 +596,8 @@ units:
   mirror_shift: 16
   mirror_shift_o: 0.5(mirror_shift)
   mirror_angle: 22
-  mirror_distance: 5.35(key_size_x) # 96.3 for Choc (original Rufous width)
+  # 96.3 mm for Choc (original Rufous width).
+  mirror_distance: 5.35(key_size_x)
   mirror_distance_o: 0.5(mirror_distance)
 
   # --------------- Flex Bridges --------------- #
@@ -604,13 +605,22 @@ units:
   center_h: 50.0
   neck_main_legs: 2
   neck_main_w: 6.0
-  neck_main_h: 46.0 # Matches 3i_sw & 5i (y in [-25.5, +20.5])
+  # Matches 3i_sw and 5i (y from -25.5 to +20.5 mm).
+  neck_main_h: 46.0
   neck_slot_w: 3.0
   neck_turn_fillet: 2.5
-  neck_exit_y: 12.5 # Entry at dy=+10.0 (L=32.5 mm; neck center at y=-2.5; safe at 1.2 mm FR-4)
-  neck_wing_reach: 4.86 # Leg 0 (-43.0) to -22 deg wing edge (-47.81 + 0.05 overlap)
-  neck_wall_fillet: 5.0 # Extra-wide lower wing funnel flare (bottom at dy=+2.36, center slot uniform 3.0 mm)
-  neck_top_wall_fillet: 5.5 # Extra-wide upper funnel flare to c5_r1 corner (+18.10) & center top (+18.50)
+  # Enters at dy=+10.0 mm (L=32.5 mm, center at y=-2.5 mm).
+  # Safe on 1.2 mm FR-4.
+  neck_exit_y: 12.5
+  # Spans leg 0 (-43.0 mm) to the -22 deg wing edge
+  # (-47.81 mm plus 0.05 mm overlap).
+  neck_wing_reach: 4.86
+  # Wide lower wing funnel (bottom at dy=+2.36 mm).
+  # Keeps a uniform 3.0 mm center slot.
+  neck_wall_fillet: 5.0
+  # Wide upper funnel to the c5_r1 corner (+18.10 mm)
+  # and the center top (+18.50 mm).
+  neck_top_wall_fillet: 5.5
 
   # ---------------- Case Stack ---------------- #
   # Z positions from the bottom of the case.
@@ -630,8 +640,10 @@ units:
   # the arch and the center rectangle. These units tune those points.
   ref_top_drop: 0.75(key_size_y) # Below the c5_r1 centers
   ref_bottom_drop: key_size_yo # Below the thumb_in centers
-  arc_apex_y: -41.5 # Flush with center bottom / RST1
-  bridge_top_y: 20.5 # Flush with center top / MCU1 USB-C & PWR1
+  # Aligns with the center bottom and RST1.
+  arc_apex_y: -41.5
+  # Aligns with the center top, MCU1 USB-C, and PWR1.
+  bridge_top_y: 20.5
 
   # ----------- Key Switch Positions ----------- #
   key_rotate: 180
@@ -658,7 +670,9 @@ units:
 
   # ------------------- MCU -------------------- #
   mcu_shift_x: 0
-  mcu_shift_y: 7.9 # Shifted up +13 mm so swan-necks enter mid-center below DISP1 header
+  # Moves MCU1 up 13 mm so that the flex bridges enter
+  # below the DISP1 header.
+  mcu_shift_y: 7.9
   # Cutout reach: distance from the panel edge to the unshifted cutout.
   # Measure it in outlines/_mcu_cutout_inner.dxf after a debug build.
   mcu_cutout_reach: 2.25
@@ -696,12 +710,15 @@ units:
   tp_shift_y: 0.75
   tp_rotate: 0
 
-  # TP Reset Circuit (centered under diode array, TP signal pads facing CONN1)
+  # TP Reset Circuit sits under the diode array.
+  # TP signal pads face CONN1.
   tp_reset_shift_x: 0
   tp_reset_shift_y: 6.5
   tp_reset_rotate: 90
 
-  # TP FFC connector (Molex 2005280120, parallel to right center wall, pads inward, opening faces +X)
+  # TP FFC connector (Molex 2005280120) runs parallel
+  # to the right center wall. Pads face inward and the
+  # opening faces +X.
   tp_ffc_size_x: ffc_size_x
   tp_ffc_size_y: ffc_size_y
   tp_ffc_shift_x: 20.5
@@ -709,7 +726,8 @@ units:
   tp_ffc_rotate: 90
 
   # --------------- Scrollwheel ---------------- #
-  # Option C: skipped matrix_c5_r3 pocket, rotated -90/+90 so wheel rolls along thumb arc
+  # Option C sits in the empty matrix_c5_r3 pocket.
+  # Rotates -90/+90 deg so that the wheel rolls on the thumb arc.
   sw_shift_x: 1.5
   sw_shift_y: 19.5
   sw_rotate: -90
@@ -720,7 +738,9 @@ units:
   diode_array_stagger: -1.9
   diode_array_spread: -1.8
   diode_array_padding: 4.1
-  diode_array_shift_x: -5.1 # cp_r1 at +-1.30 mm, int_r1 at +-3.20 mm (24.0 mm total width)
+  # Places cp_r1 at +-1.30 mm and int_r1 at +-3.20 mm
+  # (24.0 mm total width).
+  diode_array_shift_x: -5.1
   diode_array_shift_y: -6.0
   diode_array_rotate: 90
   diode_array_key_rotate: -2(diode_array_rotate)
@@ -757,7 +777,8 @@ points.key:
 points.zones:
   # ----------- Base Keyboard Matrix ----------- #
   matrix:
-    anchor.shift: [103.46, -125.18] # Centered on A3 sheet (210.0, 148.5)
+    # Centers the board on the A3 sheet (210.0, 148.5).
+    anchor.shift: [103.46, -125.18]
     rotate: -mirror_angle + pinky_splay + ring_splay
     mirror:
       ref: matrix_c5_r1
@@ -1057,7 +1078,8 @@ points.zones:
         - ref: ref_bottom_center
 
   # --------------- Scrollwheels --------------- #
-  # Mirrored Option C rollers (one per wing, in skipped matrix_c5_r3 pocket).
+  # Mirrored Option C scrollwheels (one per wing, in the empty
+  # matrix_c5_r3 pocket).
   scrollwheel:
     $extends: templates.part
     $args: [sw]
@@ -1089,7 +1111,9 @@ points.zones:
       ref: ref_top_center
       shift: [-(center_half_w + neck_main_w + 1.5(neck_slot_w)), -2.5]
 
-  # Center island mounting holes (4-corner stance: 2 top clearing DISP1/MCU1 + 2 bottom flanking RST1).
+  # Center island mounting holes (4-corner stance).
+  # The 2 top holes clear DISP1 and MCU1.
+  # The 2 bottom holes flank RST1.
   hole_center_top:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
@@ -1104,7 +1128,8 @@ points.zones:
       shift: [hole_center_bot_shift_x, hole_center_bot_shift_y]
 
   # -------------- Mounting Holes -------------- #
-  # 4 mirrored holes per wing (top-outer, top-inner, bottom-outer, thumb).
+  # 4 mirrored holes per wing (top-outer, top-inner,
+  # bottom-outer, and thumb).
   hole_top_left:
     mirror.$extends: points.zones.matrix.mirror
     key:
@@ -1345,9 +1370,9 @@ outlines:
         shift: [bat_cell_shift_x, bat_cell_shift_y]
         rotate: bat_cell_rotate
 
-  # -------------- Flex 3-Island PCB ------------ #
-  # Tight 50x50 center + contoured wings + flush asymmetric mid-entry swan-necks
-  # (zero protrusion above/below center, zero dead PCB in center corners or lower wing).
+  # ------------ Flex 3-Island PCB ------------- #
+  # Combines a 50x50 mm center island, contoured wings, and
+  # flush mid-entry flex bridges with no unused corner PCB.
   _center_island:
     - what: rectangle
       bound: false
@@ -1369,7 +1394,8 @@ outlines:
     - name: _wings_raw
       fillet: 1.5
 
-  # Serpentine flex bridge (uniform slot_width to center + -22 deg curved wing funnel).
+  # Main flex bridge with a uniform slot_width to the center
+  # and a -22 deg curved wing funnel.
   _neck_main:
     - what: flex_bridge
       where: neck_main
@@ -2078,8 +2104,8 @@ pcbs:
       # Node buses: each node chain to its array column
       #   - Front layer: the run ends on a via beside the column
       #   - Back layer: a short stub joins the anode
-      # Cross-bridge routes removed here so Freerouting routes cleanly
-      # through the N=2 swan-neck legs without crossing milled slots.
+      # This config omits cross-bridge routes so that Freerouting
+      # routes through the N=2 flex bridge legs and avoids slots.
 
       # ---------------- Diodes ---------------- #
       key_diode:
@@ -2142,7 +2168,8 @@ pcbs:
           mirror:
             route: "b(-1.65, 0.0)(-0.15, -1.9)"
 
-      # P via below the charlie diode P pad (for F.Cu routing down to keys).
+      # P vias sit below the charlie diode P pads for F.Cu
+      # key routes.
       diode_arr_fnet_cp_via_route:
         $extends: templates.to_net_route
         where: diode_cp
@@ -2171,7 +2198,8 @@ pcbs:
           route: "b(1.65, 0.0)(2.7, 0.0)v"
           mirror:
             route: "b(-1.65, 0.0)(-2.7, 0.0)v"
-      # INT via above each INT diode pad (0.3 mm solder-mask dam), feeding F.Cu bus.
+      # INT vias sit above the INT diode pads (0.3 mm mask dam)
+      # to connect the F.Cu bus.
       diode_arr_tnet_int_bus_via_route:
         $extends: templates.to_net_route
         where: diode_int
@@ -2179,7 +2207,7 @@ pcbs:
           route: "b(-1.65, 0.0)(-2.7, 0.0)v"
           mirror:
             route: "b(1.65, 0.0)(2.7, 0.0)v"
-      # INT bus: straight F.Cu link between adjacent INT vias (4.1 mm pitch).
+      # INT bus connects adjacent INT vias on F.Cu (4.1 mm pitch).
       diode_arr_tnet_int_link_route:
         $extends: templates.to_net_route
         where: /^(mirror_)?diode_array_int_r[12]$/
@@ -2187,7 +2215,8 @@ pcbs:
           route: "f(-2.7, 0.0)(-2.7, 4.1)"
           mirror:
             route: "f(2.7, 0.0)(2.7, 4.1)"
-      # Bridge the center INT diode gap (6.4 mm between left/right int_r1 vias).
+      # Bridges the 6.4 mm INT center gap between the left and
+      # right int_r1 vias.
       diode_arr_tnet_int_gap_route:
         $extends: templates.to_net_route
         where: /^diode_array_int_r1$/
@@ -2203,8 +2232,8 @@ pcbs:
 # ---------------------------------------------- #
 #                     CASES                      #
 # ---------------------------------------------- #
-# Flat switchplate and PCB reference extrusions. The 10-degree tented case
-# will be generated in CadQuery from the Ergogen DXF outlines.
+# Flat switchplate and PCB reference extrusions. CadQuery builds
+# the 10-degree tented case from the Ergogen DXF outlines.
 cases:
   switch_plate:
     - name: switchplate

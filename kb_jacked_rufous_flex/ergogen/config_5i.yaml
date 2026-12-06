@@ -596,7 +596,8 @@ units:
   mirror_shift: 16
   mirror_shift_o: 0.5(mirror_shift)
   mirror_angle: 22
-  mirror_distance: 5.35(key_size_x) # 96.3 for Choc (original Rufous width)
+  # 96.3 mm for Choc (original Rufous width).
+  mirror_distance: 5.35(key_size_x)
   mirror_distance_o: 0.5(mirror_distance)
 
   # --------------- Flex Bridges --------------- #
@@ -604,20 +605,38 @@ units:
   center_h: 50.0
   neck_main_legs: 2
   neck_main_w: 6.0
-  neck_main_h: 46.0 # Shortened bottom (-25.5 vs -41.5, +16.0 mm up) to raise thumb bridge & scrollwheels
+  # Raises the bottom by 16.0 mm (from -41.5 to -25.5 mm)
+  # for the thumb bridge and scrollwheels.
+  neck_main_h: 46.0
   neck_slot_w: 3.0
   neck_turn_fillet: 2.5
-  neck_exit_y: 12.5 # Entry at dy=+10.0 (L=32.5 mm; neck center at y=-2.5; safe at 1.2 mm FR-4)
-  neck_wing_reach: 4.86 # Leg 0 (-43.0) to -22 deg wing edge (-47.81 + 0.05 overlap)
-  neck_wall_fillet: 5.0 # Extra-wide lower wing funnel flare (bottom at dy=+2.36, center slot uniform 3.0 mm)
-  neck_top_wall_fillet: 5.5 # Extra-wide upper funnel flare to c5_r1 corner (+18.10) & center top (+18.50)
+  # Enters at dy=+10.0 mm (L=32.5 mm, center at y=-2.5 mm).
+  # Safe on 1.2 mm FR-4.
+  neck_exit_y: 12.5
+  # Spans leg 0 (-43.0 mm) to the -22 deg wing edge
+  # (-47.81 mm plus 0.05 mm overlap).
+  neck_wing_reach: 4.86
+  # Wide lower wing funnel (bottom at dy=+2.36 mm).
+  # Keeps a uniform 3.0 mm center slot.
+  neck_wall_fillet: 5.0
+  # Wide upper funnel to the c5_r1 corner (+18.10 mm)
+  # and the center top (+18.50 mm).
+  neck_top_wall_fillet: 5.5
   neck_thumb_legs: 4
   neck_thumb_w: 4.0
-  neck_thumb_h: 27.0 # 4-leg vertical serpentine (y in [-55.5, -28.5] flush with sw_pad -55.9, L3 into -29.5)
-  neck_thumb_slot_w: 2.5 # 2.5 mm slots; L0..L3 at x=-42.5, -36.0, -29.5, -23.0 (L3 flush with center wall -25.0)
+  # 4-leg vertical flex bridge (y from -55.5 to -28.5 mm).
+  # Aligns with sw_pad (-55.9 mm) and L3 enters at -29.5 mm.
+  neck_thumb_h: 27.0
+  # 2.5 mm slots with L0..L3 at -42.5, -36.0, -29.5, -23.0 mm.
+  # L3 aligns with the center wall (-25.0 mm).
+  neck_thumb_slot_w: 2.5
   neck_thumb_turn_fillet: 2.0
-  neck_thumb_sw_reach: 2.65 # Leg 0 (-44.5) to vertical sw_pad right edge (-47.1 + 0.05 overlap)
-  neck_thumb_wall_fillet: 1.5 # Compact curved funnels into center (-25.0) and sw_pad (-47.1)
+  # Spans leg 0 (-44.5 mm) to the sw_pad right edge
+  # (-47.1 mm plus 0.05 mm overlap).
+  neck_thumb_sw_reach: 2.65
+  # Curved funnels into the center (-25.0 mm) and sw_pad
+  # (-47.1 mm).
+  neck_thumb_wall_fillet: 1.5
   neck_thumb_top_wall_fillet: 1.5
 
   # ---------------- Case Stack ---------------- #
@@ -666,7 +685,9 @@ units:
 
   # ------------------- MCU -------------------- #
   mcu_shift_x: 0
-  mcu_shift_y: 7.9 # Shifted up +13 mm so swan-necks enter mid-center below DISP1 header
+  # Moves MCU1 up 13 mm so that the flex bridges enter
+  # below the DISP1 header.
+  mcu_shift_y: 7.9
   # Cutout reach: distance from the panel edge to the unshifted cutout.
   # Measure it in outlines/_mcu_cutout_inner.dxf after a debug build.
   mcu_cutout_reach: 2.25
@@ -704,12 +725,15 @@ units:
   tp_shift_y: 0.75
   tp_rotate: 0
 
-  # TP Reset Circuit (centered under diode array, TP signal pads facing CONN1)
+  # TP Reset Circuit sits under the diode array.
+  # TP signal pads face CONN1.
   tp_reset_shift_x: 0
   tp_reset_shift_y: 6.5
   tp_reset_rotate: 90
 
-  # TP FFC connector (Molex 2005280120, parallel to right center wall, pads inward, opening faces +X)
+  # TP FFC connector (Molex 2005280120) runs parallel
+  # to the right center wall. Pads face inward and the
+  # opening faces +X.
   tp_ffc_size_x: ffc_size_x
   tp_ffc_size_y: ffc_size_y
   tp_ffc_shift_x: 20.5
@@ -717,10 +741,15 @@ units:
   tp_ffc_rotate: 90
 
   # --------------- Scrollwheel ---------------- #
-  # Horizontal roller merged onto thumb_in (parallel to center bottom, +13.2 mm higher).
-  sw_shift_x: -58.0 # Pad spans X=[-68.9, -47.1] (overlaps thumb_in by 4.7 mm; vertical right wall at -47.1)
-  sw_shift_y: -44.5 # Pad spans Y=[-55.9, -33.1] (+13.2 mm higher than angled placement)
-  sw_rotate: -90 # Pins on top (+Y), wheel on bottom (-Y) rolling horizontally
+  # Horizontal scrollwheel on thumb_in (+13.2 mm higher,
+  # parallel to the center bottom).
+  # Spans X=[-68.9, -47.1] mm (overlaps thumb_in by 4.7 mm,
+  # right wall at -47.1 mm).
+  sw_shift_x: -58.0
+  # Spans Y=[-55.9, -33.1] mm (+13.2 mm above angled layout).
+  sw_shift_y: -44.5
+  # Pins sit at +Y and the wheel rolls horizontally at -Y.
+  sw_rotate: -90
   sw_diode_shift_x: -5.925
   sw_diode_shift_y: 8.5
 
@@ -728,7 +757,9 @@ units:
   diode_array_stagger: -1.9
   diode_array_spread: -1.8
   diode_array_padding: 4.1
-  diode_array_shift_x: -5.1 # cp_r1 at +-1.30 mm, int_r1 at +-3.20 mm (24.0 mm total width)
+  # Places cp_r1 at +-1.30 mm and int_r1 at +-3.20 mm
+  # (24.0 mm total width).
+  diode_array_shift_x: -5.1
   diode_array_shift_y: -6.0
   diode_array_rotate: 90
   diode_array_key_rotate: -2(diode_array_rotate)
@@ -739,7 +770,7 @@ units:
   hole_center_top_shift_x: -21.5
   hole_center_top_shift_y: 17.5
   hole_center_bot_shift_x: -16.0
-  hole_center_bot_shift_y: 17.5
+  hole_center_bot_shift_y: 21.5
 
   # ------------ Battery Rectangle ------------- #
   bat_cell_size_x: 50
@@ -765,7 +796,8 @@ points.key:
 points.zones:
   # ----------- Base Keyboard Matrix ----------- #
   matrix:
-    anchor.shift: [100.2, -112.04] # Centered on A3 sheet (210.0, 148.5)
+    # Centers the board on the A3 sheet (210.0, 148.5).
+    anchor.shift: [100.2, -112.04]
     rotate: -mirror_angle + pinky_splay + ring_splay
     mirror:
       ref: matrix_c5_r1
@@ -1066,7 +1098,8 @@ points.zones:
         - ref: ref_bottom_center
 
   # --------------- Scrollwheels --------------- #
-  # Mirrored Option B rollers (inner-arc continuation past thumb_in, riding on thumb island).
+  # Mirrored Option B scrollwheels on the thumb islands,
+  # past thumb_in along the inner arc.
   scrollwheel:
     $extends: templates.part
     $args: [sw]
@@ -1084,7 +1117,7 @@ points.zones:
     anchor:
       ref: ref_top_center
 
-  # --------------- Swan-Necks ----------------- #
+  # -------------- Flex Bridges ---------------- #
   center_island_anchor:
     key.$extends: points.zones.ref_top_center.key
     anchor:
@@ -1098,7 +1131,9 @@ points.zones:
       ref: ref_top_center
       shift: [-(center_half_w + neck_main_w + 1.5(neck_slot_w)), -2.5]
 
-  # Center island mounting holes (4-corner stance: 2 top clearing DISP1/MCU1 + 2 bottom flanking RST1).
+  # Center island mounting holes (4-corner stance).
+  # The 2 top holes clear DISP1 and MCU1.
+  # The 2 bottom holes flank RST1.
   hole_center_top:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
@@ -1112,8 +1147,9 @@ points.zones:
       ref: ref_bottom_center
       shift: [hole_center_bot_shift_x, hole_center_bot_shift_y]
 
-  # Compact center-attached vertical 4-leg thumb flex-bridge anchor (auto-mirrored, 3.0 mm below _neck_main).
-  # L0 exits left flush with sw_pad top (-33.1); L3 rises straight into _center_island bottom corner (-29.5).
+  # Mirrored 4-leg vertical thumb flex bridge (3.0 mm below
+  # _neck_main). L0 aligns with the sw_pad top (-33.1 mm).
+  # L3 enters the _center_island bottom corner (-29.5 mm).
   neck_thumb:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.ref_top_center.key
@@ -1121,7 +1157,8 @@ points.zones:
       ref: ref_top_center
       shift: [-32.75, -42.0]
 
-  # Second thumb mounting hole at the lower-outer corner of the horizontal scrollwheel pad.
+  # Second thumb mounting hole at the lower-outer corner
+  # of the scrollwheel pad.
   hole_thumb_inner_left:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
@@ -1130,7 +1167,7 @@ points.zones:
       shift: [4.5, -10.5]
 
   # -------------- Mounting Holes -------------- #
-  # 3 mirrored holes per finger wing + 2 mirrored holes per thumb island.
+  # 3 mirrored holes per finger wing and 2 per thumb island.
   hole_top_left:
     mirror.$extends: points.zones.matrix.mirror
     key:
@@ -1383,9 +1420,9 @@ outlines:
         shift: [bat_cell_shift_x, bat_cell_shift_y]
         rotate: bat_cell_rotate
 
-  # -------------- Flex 5-Island PCB ------------ #
-  # Tight 50x50 center (no drop tabs) + contoured finger wings + shortened main swan-necks
-  # + compact center-attached vertical N=3 thumb swan-necks into horizontal scrollwheel pads.
+  # ------------ Flex 5-Island PCB ------------- #
+  # Combines a 50x50 mm center island, contoured wings, main
+  # flex bridges, and 4-leg thumb flex bridges.
   _center_island:
     - what: rectangle
       bound: false
@@ -1420,7 +1457,8 @@ outlines:
     - name: _thumbs_raw
       fillet: 1.5
 
-  # Serpentine flex bridge (uniform slot_width to center + -22 deg curved wing funnel).
+  # Main flex bridge with a uniform slot_width to the center
+  # and a -22 deg curved wing funnel.
   _neck_main:
     - what: flex_bridge
       where: neck_main
@@ -1436,8 +1474,9 @@ outlines:
       left_reach: neck_wing_reach
       left_wall_angle: mirror_angle
 
-  # 4-leg vertical thumb serpentine: L0 exits flush with sw_pad top (-33.1),
-  # L3 rises straight into _center_island bottom corner (-29.5, outer wall collinear at +-25.0).
+  # 4-leg vertical thumb flex bridge. Bridge leg L0 aligns with
+  # the sw_pad top (-33.1 mm). Bridge leg L3 enters the
+  # _center_island bottom corner (-29.5 mm) at +-25.0 mm.
   _neck_thumb:
     - what: flex_bridge
       where: neck_thumb
@@ -1979,7 +2018,8 @@ pcbs:
         where: /^mirror.*_c4_r[23]$/
         params:
           route: "b(-10.5, 3.0)(-14.0, -0.5)(-15.325, -0.5)"
-      # Removed cross-thumb route (key_fnet_src_c5_thumb_r2_route:) for 5-island thumb swan-neck.
+      # Omits key_fnet_src_c5_thumb_r2_route for the 5-island
+      # thumb flex bridge.
       key_tnet_diode_top_start_route:
         $extends: templates.to_net_route
         where:
@@ -2113,7 +2153,8 @@ pcbs:
         params:
           route: "$concat('f(', units.key_center_stab_x, ', 3.5)(7.125, 7.3)')"
           mirror.route: "f(-10.25, 3.125)(-14.5, 7.25)(-15.875, 7.25)"
-      # Removed cross-thumb route (key_tnet_c4_thumb_r3_route:) for 5-island thumb swan-neck.
+      # Omits key_tnet_c4_thumb_r3_route for the 5-island
+      # thumb flex bridge.
       key_tnet_thumb_link_route:
         $extends: templates.to_net_route
         where:
@@ -2144,8 +2185,8 @@ pcbs:
       # Node buses: each node chain to its array column
       #   - Front layer: the run ends on a via beside the column
       #   - Back layer: a short stub joins the anode
-      # Cross-bridge routes removed here so Freerouting routes cleanly
-      # through the N=2 swan-neck legs without crossing milled slots.
+      # This config omits cross-bridge routes so that Freerouting
+      # routes through the N=2 flex bridge legs and avoids slots.
 
       # ---------------- Diodes ---------------- #
       key_diode:
@@ -2208,7 +2249,8 @@ pcbs:
           mirror:
             route: "b(-1.65, 0.0)(-0.15, -1.9)"
 
-      # P via below the charlie diode P pad (for F.Cu routing down to keys).
+      # P vias sit below the charlie diode P pads for F.Cu
+      # key routes.
       diode_arr_fnet_cp_via_route:
         $extends: templates.to_net_route
         where: diode_cp
@@ -2237,7 +2279,8 @@ pcbs:
           route: "b(1.65, 0.0)(2.7, 0.0)v"
           mirror:
             route: "b(-1.65, 0.0)(-2.7, 0.0)v"
-      # INT via above each INT diode pad (0.3 mm solder-mask dam), feeding F.Cu bus.
+      # INT vias sit above the INT diode pads (0.3 mm mask dam)
+      # to connect the F.Cu bus.
       diode_arr_tnet_int_bus_via_route:
         $extends: templates.to_net_route
         where: diode_int
@@ -2245,7 +2288,7 @@ pcbs:
           route: "b(-1.65, 0.0)(-2.7, 0.0)v"
           mirror:
             route: "b(1.65, 0.0)(2.7, 0.0)v"
-      # INT bus: straight F.Cu link between adjacent INT vias (4.1 mm pitch).
+      # INT bus connects adjacent INT vias on F.Cu (4.1 mm pitch).
       diode_arr_tnet_int_link_route:
         $extends: templates.to_net_route
         where: /^(mirror_)?diode_array_int_r[12]$/
@@ -2253,7 +2296,8 @@ pcbs:
           route: "f(-2.7, 0.0)(-2.7, 4.1)"
           mirror:
             route: "f(2.7, 0.0)(2.7, 4.1)"
-      # Bridge the center INT diode gap (6.4 mm between left/right int_r1 vias).
+      # Bridges the 6.4 mm INT center gap between the left and
+      # right int_r1 vias.
       diode_arr_tnet_int_gap_route:
         $extends: templates.to_net_route
         where: /^diode_array_int_r1$/
@@ -2269,8 +2313,8 @@ pcbs:
 # ---------------------------------------------- #
 #                     CASES                      #
 # ---------------------------------------------- #
-# Flat switchplate and PCB reference extrusions. The 10-degree tented case
-# will be generated in CadQuery from the Ergogen DXF outlines.
+# Flat switchplate and PCB reference extrusions. CadQuery builds
+# the 10-degree tented case from the Ergogen DXF outlines.
 cases:
   switch_plate:
     - name: switchplate
