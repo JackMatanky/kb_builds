@@ -751,7 +751,7 @@ units:
   hole_center_top_shift_x: -21.5
   hole_center_top_shift_y: 17.5
   hole_center_bot_shift_x: -21.5
-  hole_center_bot_shift_y: 17.5
+  hole_center_bot_shift_y: -26.5
 
   # ------------ Battery Rectangle ------------- #
   bat_cell_size_x: 50
@@ -1124,12 +1124,12 @@ points.zones:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
     anchor:
-      ref: ref_bottom_center
+      ref: ref_top_center
       shift: [hole_center_bot_shift_x, hole_center_bot_shift_y]
 
   # -------------- Mounting Holes -------------- #
-  # 4 mirrored holes per wing (top-outer, top-inner,
-  # bottom-outer, and thumb).
+  # 4 mirrored holes per wing (top-left, top-right,
+  # bottom-left, and thumb).
   hole_top_left:
     mirror.$extends: points.zones.matrix.mirror
     key:
@@ -1143,19 +1143,23 @@ points.zones:
         - ref: matrix_c2_r1
         - ref: matrix_c2_r2
 
-  hole_top_inner_left:
+  hole_top_right:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
     anchor:
-      ref: matrix_c4_r1
-      shift: [-4.0, 12.5]
+      ref: matrix_c5_r1
+      shift: [-9.0, 18.58]
 
-  hole_bot_outer_left:
+  hole_bot_left:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
     anchor:
-      ref: matrix_c4_r3
-      shift: [-15.5, -5.5]
+      aggregate.parts:
+        - ref: matrix_c1_r2
+        - ref: matrix_c1_r2
+        - ref: matrix_c2_r2
+        - ref: matrix_c2_r3
+      shift: [0.0, -1.0]
 
   hole_thumb_left:
     mirror.$extends: points.zones.matrix.mirror
@@ -1359,15 +1363,9 @@ outlines:
       where: center_island_anchor
       fillet: 2
 
-  _wing_hole_pads:
-    - what: circle
-      where: /^(mirror_)?hole_(top_inner|bot_outer)_left$/
-      radius: hole_mount_r + 2.5
-
   _wings_raw:
     - _key_plate
     - _scrollwheel_pad
-    - _wing_hole_pads
 
   _wings:
     - name: _wings_raw
