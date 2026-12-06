@@ -1574,8 +1574,8 @@ pcbs:
         $extends: templates.component_route
         $args: [oled, CS]
         params.routes:
-          - "f(5.08, 16.70)(3.81, 17.97)(-0.53, 17.97)"
-          - "f(-0.53, 17.97)(-1.27, 17.23)(-1.27, 16.17)(0.00, 14.90)"
+          - "b(5.08, 16.70)(3.81, 17.97)(-0.53, 17.97)"
+          - "b(-0.53, 17.97)(-1.27, 17.23)(-1.27, 16.17)(0.00, 14.90)v"
           - "f(0.00, 14.90)(0.00, 7.50)"
       oled_gnd_route:
         $extends: templates.component_route
@@ -2129,17 +2129,22 @@ pcbs:
         params:
           route: "b(1.65, 0.0)(2.7, 0.0)v"
 
-      # Back copper starts for the P nets. End above the INT bus.
-      # All rows escape pad 1 up-left; P6/P7 then curve up-right over their R pad,
-      # P1 runs straight up, and P5/P3/P2 cut diagonally up-left through the neighbor INT diode.
+      # Back copper starts for the P nets.
+      # All rows escape pad 1 up-left; r1 rises past R1 for its shelf sweep,
+      # r2 curves over R2, r3 runs straight up, and r4-r6 cut diagonally through neighbor INT diodes.
       diode_arr_tnet_cp_start_route:
         $extends: templates.to_net_route
         where: diode_cp
         params:
           route: "b(1.65, 0)(0.65, 1)"
-      diode_arr_tnet_cp_start_left_route:
+      diode_arr_tnet_cp_start_p6_route:
         $extends: templates.to_net_route
-        where: /^diode_array_cp_r[12]$/
+        where: /^diode_array_cp_r1$/
+        params:
+          route: "b(0.65, 1)(-3.00, 1)"
+      diode_arr_tnet_cp_start_p7_route:
+        $extends: templates.to_net_route
+        where: /^diode_array_cp_r2$/
         params:
           routes:
             - "b(0.65, 1)(-2.40, 1)"
@@ -2157,7 +2162,52 @@ pcbs:
           routes:
             - "b(0.65, 1)(-0.60, 1)"
             - "b(-0.60, 1)(-3.70, 4.10)"
-            - "b(-3.70, 4.10)(-4.95, 4.10)"
+
+      # B.Cu P6-P2 bus from diode array exits to MCU1 left-side vias (x = -6.70).
+      # Vertical trunk at x = -5.59..-3.29 (0.46 mm pitch, 0.21 mm air gap);
+      # reserves x = -6.05 lane left of P6 for RE_L_B/RE_L_A and leaves 1.48 mm open to RAW.
+      mcu_p6_route:
+        $extends: templates.component_route
+        $args: [mcu, P6]
+        params.routes:
+          - "b(-12.20, 12.70)(-9.50, 10.00)(-6.65, 10.00)"
+          - "b(-6.65, 10.00)(-5.59, 8.94)(-5.59, 3.65)"
+          - "b(-5.59, 3.65)(-6.70, 2.54)"
+      mcu_p7_route:
+        $extends: templates.component_route
+        $args: [mcu, P7]
+        params.routes:
+          - "b(-6.20, 10.75)(-6.20, 10.20)(-5.13, 9.13)"
+          - "b(-5.13, 9.13)(-5.13, 1.57)"
+          - "b(-5.13, 1.57)(-6.70, 0.00)"
+      mcu_p1_route:
+        $extends: templates.component_route
+        $args: [mcu, P1]
+        params.routes:
+          - "b(-4.00, 10.75)(-4.67, 10.08)"
+          - "b(-4.67, 10.08)(-4.67, 0.76)"
+          - "b(-4.67, 0.76)(-6.70, -1.27)"
+      mcu_p5_route:
+        $extends: templates.component_route
+        $args: [mcu, P5]
+        params.routes:
+          - "b(-3.00, 12.00)(-3.00, 11.10)(-4.21, 9.89)"
+          - "b(-4.21, 9.89)(-4.21, -0.05)"
+          - "b(-4.21, -0.05)(-6.70, -2.54)"
+      mcu_p3_route:
+        $extends: templates.component_route
+        $args: [mcu, P3]
+        params.routes:
+          - "b(1.10, 12.00)(-0.65, 10.25)(-3.20, 10.25)"
+          - "b(-3.20, 10.25)(-3.75, 9.70)(-3.75, -0.86)"
+          - "b(-3.75, -0.86)(-6.70, -3.81)"
+      mcu_p2_route:
+        $extends: templates.component_route
+        $args: [mcu, P2]
+        params.routes:
+          - "b(5.20, 12.00)(2.99, 9.79)(-3.01, 9.79)"
+          - "b(-3.01, 9.79)(-3.29, 9.51)(-3.29, -1.67)"
+          - "b(-3.29, -1.67)(-6.70, -5.08)"
 
       # R via below the INT diode R pad. The key bus routes (F.Cu)
       # arrive from below and end here.
