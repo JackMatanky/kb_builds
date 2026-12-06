@@ -2227,6 +2227,58 @@ pcbs:
             routes:
               - "b(-1.65, 0)(-0.65, -1)"
               - "b(-0.65, -1)(4.65, -1)"
+
+      # P6-P2 bus from diode array exits to MCU1 left-side vias (x = -6.70).
+      # F.Cu horizontal shelves (v = 9.80, 9.15, 8.50) clear D1 and MCU1 INT,
+      # crossing cleanly over B.Cu scrollwheel (RE_A/RE_B) and INT drops into
+      # a 0.46 mm-pitch B.Cu vertical trunk (x = -5.59..-3.29, 1.48 mm to RAW).
+      mcu_p6_route:
+        $extends: templates.component_route
+        $args: [mcu, P6]
+        params.routes:
+          - "b(-21.95, 10.4325)(-21.95, 9.80)v"
+          - "f(-21.95, 9.80)(-5.59, 9.80)v"
+          - "b(-5.59, 9.80)(-5.59, 3.65)(-6.70, 2.54)"
+      mcu_p7_route:
+        $extends: templates.component_route
+        $args: [mcu, P7]
+        params.routes:
+          - "b(-16.575, 10.4325)(-16.575, 9.15)v"
+          - "f(-16.575, 9.15)(-4.74, 9.15)v"
+          - "b(-4.74, 9.15)(-4.74, 8.75)(-5.13, 8.36)"
+          - "b(-5.13, 8.36)(-5.13, 2.84)(-6.70, 1.27)"
+      mcu_p1_route:
+        $extends: templates.component_route
+        $args: [mcu, P1]
+        params.routes:
+          - "b(-11.20, 10.4325)(-11.20, 8.50)v"
+          - "f(-11.20, 8.50)(-3.89, 8.50)v"
+          - "b(-3.89, 8.50)(-4.67, 7.72)"
+          - "b(-4.67, 7.72)(-4.67, 2.03)(-6.70, 0.00)"
+      mcu_p5_route:
+        $extends: templates.component_route
+        $args: [mcu, P5]
+        params.routes:
+          - "b(11.20, 10.4325)(11.20, 9.80)v"
+          - "f(11.20, 9.80)(-3.04, 9.80)v"
+          - "b(-3.04, 9.80)(-3.04, 8.12)(-4.21, 6.95)"
+          - "b(-4.21, 6.95)(-4.21, 1.22)(-6.70, -1.27)"
+      mcu_p3_route:
+        $extends: templates.component_route
+        $args: [mcu, P3]
+        params.routes:
+          - "b(16.575, 10.4325)(16.575, 9.15)v"
+          - "f(16.575, 9.15)(-2.19, 9.15)v"
+          - "b(-2.19, 9.15)(-2.19, 8.31)(-3.75, 6.75)"
+          - "b(-3.75, 6.75)(-3.75, 0.41)(-6.70, -2.54)"
+      mcu_p2_route:
+        $extends: templates.component_route
+        $args: [mcu, P2]
+        params.routes:
+          - "b(21.95, 10.4325)(21.95, 8.50)v"
+          - "f(21.95, 8.50)(-1.34, 8.50)v"
+          - "b(-1.34, 8.50)(-3.29, 6.55)"
+          - "b(-3.29, 6.55)(-3.29, -0.40)(-6.70, -3.81)"
       diode_arr_tnet_int_via_route:
         $extends: templates.to_net_route
         where: diode_int
