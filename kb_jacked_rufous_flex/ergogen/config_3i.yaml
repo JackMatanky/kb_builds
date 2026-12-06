@@ -1497,6 +1497,7 @@ pcbs:
           reversible: false
 
           include_traces_vias: false
+          include_pad_vias: true
           include_rst: true
           include_swd_traces: true
           include_battery_pads: true
