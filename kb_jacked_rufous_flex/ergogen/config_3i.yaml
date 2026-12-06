@@ -701,9 +701,9 @@ units:
   reset_cutout_expand: cutout_clearance
 
   # ---------- JST Battery Connector ----------- #
-  bat_conn_shift_x: -18.0
-  bat_conn_shift_y: -14.5
-  bat_conn_rotate: 0
+  bat_conn_shift_x: -5.5
+  bat_conn_shift_y: -25.5
+  bat_conn_rotate: 270
 
   # ---------------- Trackpoint ---------------- #
   tp_shift_x: -(key_size_xo)
@@ -1757,7 +1757,7 @@ pcbs:
         what: ceoloide/utility_text
         where:
           ref: ref_top_center
-          shift: [0, -23.0]
+          shift: [0, -12.5]
         params:
           side: B
           mirrored: true

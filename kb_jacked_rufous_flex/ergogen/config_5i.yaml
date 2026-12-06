@@ -716,9 +716,9 @@ units:
   reset_cutout_expand: cutout_clearance
 
   # ---------- JST Battery Connector ----------- #
-  bat_conn_shift_x: -18.0
-  bat_conn_shift_y: -14.5
-  bat_conn_rotate: 0
+  bat_conn_shift_x: -5.5
+  bat_conn_shift_y: -25.5
+  bat_conn_rotate: 270
 
   # ---------------- Trackpoint ---------------- #
   tp_shift_x: -(key_size_xo)
@@ -737,7 +737,7 @@ units:
   tp_ffc_size_x: ffc_size_x
   tp_ffc_size_y: ffc_size_y
   tp_ffc_shift_x: 20.5
-  tp_ffc_shift_y: 11.0
+  tp_ffc_shift_y: 13.0
   tp_ffc_rotate: 90
 
   # --------------- Scrollwheel ---------------- #
@@ -778,8 +778,8 @@ units:
   hole_thumb_inner_shift_y: 4.85
   hole_center_top_shift_x: -21.5
   hole_center_top_shift_y: 17.5
-  hole_center_bot_shift_x: -16.0
-  hole_center_bot_shift_y: -26.5
+  hole_center_bot_shift_x: -21.5
+  hole_center_bot_shift_y: -24.5
 
   # ------------ Battery Rectangle ------------- #
   bat_cell_size_x: 50
@@ -1890,7 +1890,7 @@ pcbs:
         what: ceoloide/utility_text
         where:
           ref: ref_top_center
-          shift: [0, -23.0]
+          shift: [0, -12.5]
         params:
           side: B
           mirrored: true
