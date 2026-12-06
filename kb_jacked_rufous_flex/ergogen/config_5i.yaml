@@ -2232,13 +2232,34 @@ pcbs:
           route: "b(1.65, 0.0)(2.7, 0.0)v"
 
       # Back copper starts for the P nets. End above the INT bus.
+      # All rows escape pad 1 up-left; P6/P7 then curve up-right over their R pad,
+      # P1 runs straight up, and P5/P3/P2 cut diagonally up-left through the neighbor INT diode.
       diode_arr_tnet_cp_start_route:
         $extends: templates.to_net_route
         where: diode_cp
         params:
+          route: "b(1.65, 0)(0.65, 1)"
+      diode_arr_tnet_cp_start_left_route:
+        $extends: templates.to_net_route
+        where: /^diode_array_cp_r[12]$/
+        params:
           routes:
-            - "b(1.65, 0)(0.65, 1)"
-            - "b(0.65, 1)(-4.95, 1)"
+            - "b(0.65, 1)(-2.40, 1)"
+            - "b(-2.40, 1)(-4.30, -0.90)"
+            - "b(-4.30, -0.90)(-4.95, -0.90)"
+      diode_arr_tnet_cp_start_mid_route:
+        $extends: templates.to_net_route
+        where: /^diode_array_cp_r3$/
+        params:
+          route: "b(0.65, 1)(-4.95, 1)"
+      diode_arr_tnet_cp_start_right_route:
+        $extends: templates.to_net_route
+        where: /^diode_array_cp_r[456]$/
+        params:
+          routes:
+            - "b(0.65, 1)(-0.60, 1)"
+            - "b(-0.60, 1)(-3.70, 4.10)"
+            - "b(-3.70, 4.10)(-4.95, 4.10)"
 
       # R via below the INT diode R pad. The key bus routes (F.Cu)
       # arrive from below and end here.
