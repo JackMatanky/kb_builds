@@ -1069,7 +1069,7 @@ points.zones:
     $extends: templates.cutout_point
     $args: [reset, 0, -reset_cutout_shift]
 
-  bat:
+  bat_conn:
     $extends: templates.part
     $args: [bat_conn]
     anchor:
@@ -1276,7 +1276,7 @@ outlines:
 
   _jst:
     - what: jstph
-      where: bat
+      where: bat_conn
 
   _scrollwheel:
     - what: scrollwheel
@@ -1747,7 +1747,7 @@ pcbs:
       # -------- JST Battery Connector --------- #
       bat_connector:
         what: ceoloide/battery_connector_jst_ph_2
-        where: bat
+        where: bat_conn
         params:
           reversible: true
           include_traces: true
@@ -1759,11 +1759,11 @@ pcbs:
           BAT_N: GND
       bat_pos_route:
         $extends: templates.component_route
-        $args: [bat, pos]
+        $args: [bat_conn, pos]
         params.route: "f(-1.0, 2.82)(0, 3.7)v(1.0, 2.82)"
       bat_gnd_route:
         $extends: templates.component_route
-        $args: [bat, GND]
+        $args: [bat_conn, GND]
         params.route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
 
       # ------------ Scrollwheels -------------- #

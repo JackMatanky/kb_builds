@@ -90,8 +90,8 @@ settings:
     $extends: presets.battery_connector.jst_2p_curved
     # $extends: presets.battery_connector.jst_2p_straight
     # $extends: presets.battery_connector.molex_2p
-    bat_size_xo: 0.5(bat_size_x)
-    bat_size_yo: 0.5(bat_size_y)
+    bat_conn_size_xo: 0.5(bat_conn_size_x)
+    bat_conn_size_yo: 0.5(bat_conn_size_y)
   scrollwheel:
     $extends: presets.scrollwheel.evqwgd001
   # ------------------ Mounting ------------------ #
@@ -288,18 +288,18 @@ presets:
       # Dimensions:
       # Dimensions (mm): 4.5 ± 0.2 x 6.1 ± 0.1
       # Footprint: center at (3.45, 1.85)
-      bat_size_x: 6.9
-      bat_size_y: 10.35
+      bat_conn_size_x: 6.9
+      bat_conn_size_y: 10.35
     jst_2p_straight: # JST 2P Straight Needle
       # Dimensions:
       # Dimensions (mm): 4.5 ± 0.2 x 4.5 ± 0.1
       # Footprint: center at (3.45, 1.85)
-      bat_size_x: 6.9
-      bat_size_y: 8.75
+      bat_conn_size_x: 6.9
+      bat_conn_size_y: 8.75
     molex_2p: # Molex PicoBlade 2P
       # Dimensions (mm): 4.5 ± 0.1 x 3.5 ± 0.1
-      bat_size_x: 6.5
-      bat_size_y: 7.25
+      bat_conn_size_x: 6.5
+      bat_conn_size_y: 7.25
 
   # Mounting hole radii by screw size (mm).
   screw_mount:
