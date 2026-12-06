@@ -1091,13 +1091,13 @@ points.zones:
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: ref_top_center
-      shift: [-21.5, 17.0]
+      shift: [-21.5, 17.5]
   hole_center_bot:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
     anchor:
-      ref: ref_top_center
-      shift: [-21.5, -26.0]
+      ref: ref_bottom_center
+      shift: [-16.0, 17.5]
 
   # -------------- Mounting Holes -------------- #
   # 4 mirrored holes per wing (top-outer, top-inner, bottom-outer, thumb).
