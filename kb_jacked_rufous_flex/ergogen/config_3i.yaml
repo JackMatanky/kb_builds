@@ -728,6 +728,10 @@ units:
   # ------------- PCB & Case Holes ------------- #
   # hole_key_shift: key_size_yo + hole_mount_r
   hole_thumb_shift: 0.25(key_col_spread) # 9.25
+  hole_center_top_shift_x: -21.5
+  hole_center_top_shift_y: 17.5
+  hole_center_bot_shift_x: -16.0
+  hole_center_bot_shift_y: 17.5
 
   # ------------ Battery Rectangle ------------- #
   bat_cell_size_x: 50
@@ -1091,13 +1095,13 @@ points.zones:
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: ref_top_center
-      shift: [-21.5, 17.5]
+      shift: [hole_center_top_shift_x, hole_center_top_shift_y]
   hole_center_bot:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: ref_bottom_center
-      shift: [-16.0, 17.5]
+      shift: [hole_center_bot_shift_x, hole_center_bot_shift_y]
 
   # -------------- Mounting Holes -------------- #
   # 4 mirrored holes per wing (top-outer, top-inner, bottom-outer, thumb).
