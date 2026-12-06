@@ -1441,10 +1441,9 @@ pcbs:
           MOSI: MOSI # DPD
           SCK: SCK # DPC
           CS: CS # DPE
-      # F.Cu routes from DISP1 header pins (y = 16.70) to MCU1 pad vias
-      # (y = 7.50), ordered top-to-bottom along DISP1 (CS -> MOSI).
-      # CS wraps behind DISP1 GND and VCC pads (0.30 mm pad clearance),
-      # leaving B.Cu completely empty under the MCU/OLED corridor.
+      # These traces connect the DISP1 header pins (y = 16.70) to the MCU1 pad vias (y = 7.50).
+      # The order matches DISP1 from top to bottom (CS to MOSI).
+      # CS goes around the DISP1 GND and VCC pads on B.Cu and changes to F.Cu at (0.00, 14.90).
       oled_cs_route:
         $extends: templates.component_route
         $args: [oled, CS]
@@ -2228,10 +2227,10 @@ pcbs:
               - "b(-1.65, 0)(-0.65, -1)"
               - "b(-0.65, -1)(4.65, -1)"
 
-      # P6-P2 bus from diode array exits to MCU1 left-side vias (x = -6.70).
-      # F.Cu horizontal shelves (v = 9.80, 9.15, 8.50) clear D1 and MCU1 INT,
-      # crossing cleanly over B.Cu scrollwheel (RE_A/RE_B) and INT drops into
-      # a 0.46 mm-pitch B.Cu vertical trunk (x = -5.59..-3.29, 1.48 mm to RAW).
+      # These traces connect the P6-P2 diode array exits to the MCU1 left vias (x = -6.70).
+      # Horizontal F.Cu runs (v = 9.80, 9.15, 8.50) clear D1 and MCU1 INT.
+      # They cross over the B.Cu scrollwheel and INT drops.
+      # The B.Cu vertical trunk runs at x = -5.59..-3.29 (0.46 mm pitch) with 1.48 mm clearance to RAW.
       mcu_p6_route:
         $extends: templates.component_route
         $args: [mcu, P6]
