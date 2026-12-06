@@ -63,26 +63,26 @@ Rules:
 ## 2. XIAO nRF52840 Plus Pin Assignments
 
 Left and right encoder channels stay on their own physical sides of `MCU1`
-(`D5`/`D15` on the left, `D7`/`D17` on the right). This layout avoids cross-MCU
-encoder routing.
+(`D5`/`D6` on the left, `D7`/`D17` on the right). This layout avoids cross-MCU
+encoder routing and leaves both NFC pads (`D14`/`D15`) unused.
 
 | XIAO Pad | nRF52840 GPIO | Net | Function |
 |---|---|---|---|
-| `D3` (pad 4) | `P0.29` | `P1` | Matrix drive / `R3` sense |
-| `D12` (pad 16) | `P0.19` | `P2` | Matrix drive / `R4` sense |
-| `D2` (pad 3) | `P0.28` | `P3` | Matrix drive / `R5` sense |
-| `D1` (pad 2) | `P0.03` | `P4` | Matrix drive (drive-only) |
-| `D13` (pad 17) | `P1.01` | `P5` | Matrix drive / `R6` sense |
+| `D13` (pad 17) | `P1.01` | `P1` | Matrix drive / `R3` sense |
+| `D1` (pad 2) | `P0.03` | `P2` | Matrix drive / `R4` sense |
+| `D12` (pad 16) | `P0.19` | `P3` | Matrix drive / `R5` sense |
+| `D0` (pad 1) | `P0.02` | `P4` | Matrix drive (drive-only) |
+| `D2` (pad 3) | `P0.28` | `P5` | Matrix drive / `R6` sense |
 | `D4` (pad 5) | `P0.04` | `P6` | Matrix drive / `R1` sense |
-| `D14` (pad 18) | `P0.09` (`NFC1`) | `P7` | Matrix drive / `R2` sense *(requires `nfct-pins-as-gpios`)* |
-| `D6` (pad 7) | `P1.11` | `INT` | Wake interrupt |
-| `D5` (pad 6) | `P0.05` | `RE_L_A` | Left roller encoder channel A (left side) |
-| `D15` (pad 19) | `P0.10` (`NFC2`) | `RE_L_B` | Left roller encoder channel B *(requires `nfct-pins-as-gpios`)* |
+| `D3` (pad 4) | `P0.29` | `P7` | Matrix drive / `R2` sense |
+| `D11` (pad 15) | `P0.15` | `INT` | Wake interrupt |
+| `D6` (pad 7) | `P1.11` | `RE_L_A` | Left roller encoder channel A (left side) |
+| `D5` (pad 6) | `P0.05` | `RE_L_B` | Left roller encoder channel B (left side) |
 | `D7` (pad 8) | `P1.12` | `RE_R_A` | Right roller encoder channel A (right side) |
 | `D17` (pad 21) | `P1.03` | `RE_R_B` | Right roller encoder channel B (right side) |
 | `D10` / `D19` / `D9` (pads 11/23/10) | `P1.15` / `P1.07` / `P1.14` | `CS` / `SCK` / `MOSI` | Horizontal `nice!view` SPI (`pinctrl` remap, active-high `CS`) |
 | `D18` / `D8` (pads 22/9) | `P1.05` / `P1.13` | `TPC` / `TPD` | TrackPoint PS/2 clock / data (`ps2_uart` `UART_RX` on `P1.13`) |
-| `D0` (pad 1), `D11` (pad 15) | `P0.02`, `P0.15` | *(unused)* | Spare top-left pads |
+| `D14` (pad 18), `D15` (pad 19) | `P0.09` (`NFC1`), `P0.10` (`NFC2`) | *(unused)* | Unused NFC pads (no `nfct-pins-as-gpios` needed) |
 
 ## 3. Flex-Bridge Net Budgets & Geometry
 

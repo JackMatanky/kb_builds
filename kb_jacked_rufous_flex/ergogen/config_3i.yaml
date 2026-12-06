@@ -736,14 +736,13 @@ units:
 
   # --------- Charlieplex Diode Array ---------- #
   diode_array_stagger: -1.9
-  diode_array_spread: -1.8
+  diode_array_spread: 1.8
   diode_array_padding: 4.1
-  # Places cp_r1 at +-1.30 mm and int_r1 at +-3.20 mm
-  # (24.0 mm total width).
-  diode_array_shift_x: -5.1
+  # Centers the 6-row array (cp_r1 at -11.20 mm, int_r6 at +11.20 mm;
+  # 22.4 mm span).
+  diode_array_shift_x: -7.4
   diode_array_shift_y: -6.0
-  diode_array_rotate: 90
-  diode_array_key_rotate: -2(diode_array_rotate)
+  diode_array_rotate: -90
 
   # ------------- PCB & Case Holes ------------- #
   # hole_key_shift: key_size_yo + hole_mount_r
@@ -968,9 +967,9 @@ points.zones:
         affect: y
 
   # --------- Charlieplex Diode Array ---------- #
-  # The left group is R1, R2, R3. The zone mirror makes the right
-  # group. Mirror pairs: R1-R4, R2-R5, R3-R6 (names mirror_..._r1-3).
-  # The thumb nodes R3 and R6 are in the middle.
+  # Six non-mirrored rows reading left-to-right: R1, R2, R3 (left
+  # half) followed by R6, R5, R4 (right half), with the thumb nodes
+  # R3 and R6 in the middle.
   # Each charlie diode joins a node to its sense pin:
   #   - R1->P6, R2->P7, R3->P1
   #   - R4->P2, R5->P3, R6->P5
@@ -978,13 +977,12 @@ points.zones:
   #   - P4 is not a sense pin
   #   - No key uses the sense pin of its own node
   #   - Each (from_net, to_net) pair is unique
-  # Interrupt diode: Rn -> INT, outside its charlie diode.
+  # Interrupt diode: Rn -> INT, to the right of its charlie diode.
   diode_array:
     anchor:
       ref: ref_top_center
       shift: [diode_array_shift_x, diode_array_shift_y]
       rotate: diode_array_rotate
-    mirror.$extends: points.zones.matrix.mirror
     key:
       tags: [diode_array]
       width: diode_size_x
@@ -992,31 +990,24 @@ points.zones:
       stagger: diode_array_stagger
       spread: diode_array_spread
       padding: diode_array_padding
-      adjust.rotate: diode_array_key_rotate
     rows:
-      r1:
-        from_net: R3
-        mirror.from_net: R6
-      r2:
-        from_net: R2
-        mirror.from_net: R5
-      r3:
-        from_net: R1
-        mirror.from_net: R4
+      r1.from_net: R1
+      r2.from_net: R2
+      r3.from_net: R3
+      r4.from_net: R6
+      r5.from_net: R5
+      r6.from_net: R4
     columns:
       int.key.to_net: INT
       int.key.tags: [diode_array, diode_int]
       cp.key.tags: [diode_array, diode_cp]
       cp.rows:
-        r1:
-          to_net: P1
-          mirror.to_net: P5
-        r2:
-          to_net: P7
-          mirror.to_net: P3
-        r3:
-          to_net: P6
-          mirror.to_net: P2
+        r1.to_net: P6
+        r2.to_net: P7
+        r3.to_net: P1
+        r4.to_net: P5
+        r5.to_net: P3
+        r6.to_net: P2
 
   # ---------------- Components ---------------- #
   mcu:
@@ -1526,19 +1517,19 @@ pcbs:
           include_battery_traces: true
 
           # Left Side
-          # D0:
-          # D11:
-          D1: P4
-          D12: P2
-          D2: P3
-          D13: P5
-          D3: P1
-          D14: P7
+          D0: P4
+          D11: INT
+          D1: P2
+          D12: P3
+          D2: P5
+          D13: P1
+          D3: P7
+          # D14: NFC1 (unused)
           D4: P6
-          D15: RE_L_B
-          D5: RE_L_A
+          # D15: NFC2 (unused)
+          D5: RE_L_B
           # BAT_LVL
-          D6: INT
+          D6: RE_L_A
 
           # Right Side
           # VBUS
@@ -1758,22 +1749,12 @@ pcbs:
         $extends: templates.key_diode
         $args: [B, -1]
 
-      # The mirror points flip the sign of adjust.rotate, so the
-      # mirror entries use the opposite angle to match the left side.
       diode_cp:
         $extends: templates.diode_arr
         $args: [cp, 180]
-      diode_cp_mirror:
-        $extends: templates.diode_arr
-        $args: [cp, 0]
-        where: /mirror_diode_array_COL/
       diode_int:
         $extends: templates.diode_arr
         $args: [int, 0]
-      diode_int_mirror:
-        $extends: templates.diode_arr
-        $args: [int, 180]
-        where: /mirror_diode_array_COL/
 
       # ------------ M2 Screw Holes ------------ #
       holes_mount:
@@ -2098,14 +2079,12 @@ pcbs:
           $concat('b(1.5, -3.5)', presets.routes.diode_via, 'v')
 
       # Diode array routes, in point coordinates. The pads are 3.3 apart.
-      # The INT diode is 1.9 outside and 1.8 above the charlie diode.
+      # The INT diode is 1.9 right and 1.8 above the charlie diode.
       diode_arr_fnet_anode_route:
         $extends: templates.from_net_route
         where: diode_int
         params:
-          route: "b(1.65, 0.0)(0.15, -1.9)"
-          mirror:
-            route: "b(-1.65, 0.0)(-0.15, -1.9)"
+          route: "b(1.65, 0.0)(0.15, 1.9)"
 
       # P vias sit below the charlie diode P pads for F.Cu
       # key routes.
@@ -2114,8 +2093,6 @@ pcbs:
         where: diode_cp
         params:
           route: "b(1.65, 0.0)(2.7, 0.0)v"
-          mirror:
-            route: "b(-1.65, 0.0)(-2.7, 0.0)v"
 
       # Back copper starts for the P nets. End above the INT bus.
       diode_arr_tnet_cp_start_route:
@@ -2123,12 +2100,8 @@ pcbs:
         where: diode_cp
         params:
           routes:
-            - "b(1.65, 0)(0.65, -1)"
-            - "b(0.65, -1)(-4.95, -1)"
-          mirror:
-            routes:
-              - "b(-1.65, 0)(-0.65, -1)"
-              - "b(-0.65, -1)(4.95, -1)"
+            - "b(1.65, 0)(0.65, 1)"
+            - "b(0.65, 1)(-4.95, 1)"
 
       # R via below the INT diode R pad. The key bus routes (F.Cu)
       # arrive from below and end here.
@@ -2137,8 +2110,6 @@ pcbs:
         where: diode_int
         params:
           route: "b(1.65, 0.0)(2.7, 0.0)v"
-          mirror:
-            route: "b(-1.65, 0.0)(-2.7, 0.0)v"
 
       # INT vias sit above the INT diode pads (0.3 mm mask dam)
       # to connect the F.Cu bus.
@@ -2147,25 +2118,13 @@ pcbs:
         where: diode_int
         params:
           route: "b(-1.65, 0.0)(-2.7, 0.0)v"
-          mirror:
-            route: "b(1.65, 0.0)(2.7, 0.0)v"
 
       # INT bus connects adjacent INT vias on F.Cu (4.1 mm pitch).
       diode_arr_tnet_int_link_route:
         $extends: templates.to_net_route
-        where: /^(mirror_)?diode_array_int_r[12]$/
+        where: /^diode_array_int_r[1-5]$/
         params:
-          route: "f(-2.7, 0.0)(-2.7, 4.1)"
-          mirror:
-            route: "f(2.7, 0.0)(2.7, 4.1)"
-
-      # Bridges the 6.4 mm INT center gap between the left and
-      # right int_r1 vias.
-      diode_arr_tnet_int_gap_route:
-        $extends: templates.to_net_route
-        where: /^diode_array_int_r1$/
-        params:
-          route: "f(-2.7, 0.0)(-2.7, -6.4)"
+          route: "f(-2.7, 0.0)(-2.7, -4.1)"
 
 # ---------------------------------------------- #
 #                     CASES                      #
