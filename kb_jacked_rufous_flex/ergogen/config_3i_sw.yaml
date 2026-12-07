@@ -1605,9 +1605,9 @@ pcbs:
           # D14: NFC1 (unused)
           D4: P6
           # D15: NFC2 (unused)
-          D5: RE_L_B
+          D5: RE_L_A
           # BAT_LVL
-          D6: RE_L_A
+          D6: RE_L_B
 
           # Right Side
           # VBUS
@@ -2323,6 +2323,85 @@ pcbs:
         where: /^diode_array_int_r[1-5]$/
         params:
           route: "f(-2.7, 0.0)(-2.7, -4.1)"
+
+      # Scrollwheel diode stubs connect RE1/RE2 S2 to D1/D2 pad 2 on B.Cu.
+      sw_left_diode_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, scrollwheel_l]
+        params.route: "b(-40.80, 36.00)(-40.08, 36.72)(-38.50, 36.72)"
+      sw_right_diode_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, mirror_scrollwheel_r]
+        params.route: "b(53.20, 36.00)(53.92, 36.72)(55.50, 36.72)"
+
+      # Bottom GND bridge links JST1 to RST1 on F.Cu so both arms share one GND node.
+      center_bottom_gnd_link_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, GND]
+        params.route: "f(-4.25, 25.50)(-4.25, 27.60)(-3.50, 28.35)(-2.62, 28.35)"
+
+      # Scrollwheel routes use Manhattan discipline in the center (F.Cu horizontal, B.Cu vertical).
+      # Left and right arms carry 5 B.Cu traces at 0.50 mm pitch with zero F.Cu copper and zero arm vias.
+      sw_left_re_b_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, RE_L_B]
+        params.routes:
+          - "b(-6.70, -0.28)(-6.70, 0.40)(-7.40, 1.10)(-11.35, 1.10)"
+          - "b(-11.35, 1.10)(-15.10, 4.85)(-15.10, 26.80)(-21.60, 26.80)(-24.90, 30.10)(-45.73, 30.10)(-45.73, 35.38)"
+      sw_left_re_a_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, RE_L_A]
+        params.routes:
+          - "b(-6.70, -2.82)(-6.05, -2.17)(-6.05, 0.80)(-6.85, 1.60)(-11.15, 1.60)"
+          - "b(-11.15, 1.60)(-14.40, 4.85)(-14.40, 27.30)(-21.30, 27.30)(-24.60, 30.60)(-43.19, 30.60)(-43.19, 35.38)"
+      sw_left_p6_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, P6]
+        params.routes:
+          - "f(-11.20, 10.50)(-11.50, 10.80)(-13.70, 10.80)v"
+          - "b(-13.70, 10.80)(-13.70, 27.80)(-21.00, 27.80)(-24.30, 31.10)(-40.80, 31.10)(-40.80, 34.15)"
+      sw_left_r2_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, R2]
+        params.routes:
+          - "f(-5.20, 8.70)(-5.20, 11.80)(-13.00, 11.80)v"
+          - "b(-13.00, 11.80)(-13.00, 28.30)(-20.70, 28.30)(-24.00, 31.60)(-38.50, 31.60)(-38.50, 33.42)"
+      sw_left_gnd_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, GND]
+        params.routes:
+          - "b(0.00, 27.95)(-0.75, 28.35)(-2.62, 28.35)(-11.35, 28.35)(-11.80, 28.80)"
+          - "b(-11.80, 28.80)(-20.40, 28.80)(-23.70, 32.10)(-36.50, 32.10)"
+          - "b(-36.50, 32.10)(-37.00, 32.60)(-37.00, 37.30)(-37.50, 37.80)(-47.77, 37.80)(-48.27, 37.30)(-48.27, 35.38)"
+      sw_right_r5_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, R5]
+        params.routes:
+          - "f(7.10, 8.70)(7.10, 11.80)(14.60, 11.80)v"
+          - "b(14.60, 11.80)(14.60, 26.80)(21.60, 26.80)(24.90, 30.10)(55.50, 30.10)(55.50, 33.42)"
+      sw_right_p2_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, P2]
+        params.routes:
+          - "f(9.30, 10.50)(9.60, 10.80)(13.90, 10.80)v"
+          - "b(13.90, 10.80)(13.90, 27.30)(21.30, 27.30)(24.60, 30.60)(53.20, 30.60)(53.20, 34.15)"
+      sw_right_re_a_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, RE_R_A]
+        params.routes:
+          - "b(6.70, -0.28)(6.70, 0.45)(8.80, 2.55)(8.80, 3.47)(11.13, 5.80)"
+          - "b(11.13, 5.80)(12.40, 5.80)(13.20, 6.60)(13.20, 27.80)(21.00, 27.80)(24.30, 31.10)(50.81, 31.10)(50.81, 35.38)"
+      sw_right_re_b_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, RE_R_B]
+        params.routes:
+          - "b(6.70, -1.55)(6.05, -0.90)(6.05, 0.50)(8.30, 2.75)(8.30, 3.63)"
+          - "b(8.30, 3.63)(10.97, 6.30)(11.75, 6.30)(12.50, 7.05)(12.50, 28.30)(20.70, 28.30)(24.00, 31.60)(48.27, 31.60)(48.27, 35.38)"
+      sw_right_gnd_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, GND]
+        params.routes:
+          - "b(2.62, 28.35)(11.35, 28.35)(11.80, 28.80)(20.40, 28.80)(23.70, 32.10)(45.73, 32.10)(45.73, 35.38)"
 
 # ---------------------------------------------- #
 #                     CASES                      #

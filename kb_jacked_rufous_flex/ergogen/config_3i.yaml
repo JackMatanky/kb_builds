@@ -1527,9 +1527,9 @@ pcbs:
           # D14: NFC1 (unused)
           D4: P6
           # D15: NFC2 (unused)
-          D5: RE_L_B
+          D5: RE_L_A
           # BAT_LVL
-          D6: RE_L_A
+          D6: RE_L_B
 
           # Right Side
           # VBUS
