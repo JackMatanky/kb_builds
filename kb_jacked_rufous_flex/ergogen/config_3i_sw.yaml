@@ -214,6 +214,11 @@ presets:
     key_hs_to_pad_stab_inner: >-
       $concat('(-3.75, ',
         units.key_hs_to_pad_stab_y, ')')
+    thumb_c4_r3_via_path: >-
+      f(2.625, -3.5)(2.95, -2.0)(2.95, 8.0)v(2.95, 16.5)
+    diode_arr_pad_via_path: >-
+      b(1.65, 0.0)(2.7, 0.0)v
+
 
   # ---------------- Components ---------------- #
   mcu:
@@ -2157,19 +2162,11 @@ pcbs:
           - [/c4/, /r3/]
         params:
           routes:
-            - >-
-              $concat('f', presets.routes.diode_via,
-                '(', units.key_center_stab_x,
-                ', -2.0)(', units.key_center_stab_x, ', 8.0)v',
-                '(', units.key_center_stab_x, ', 16.5)')
+            - "$concat(presets.routes.thumb_c4_r3_via_path)"
             - >-
               $concat('b(', units.key_center_stab_x, ', 16.5)(3.5, 19.25)')
           mirror.routes:
-            - >-
-              $concat('f', presets.routes.diode_via,
-                '(', units.key_center_stab_x,
-                ', -2.0)(', units.key_center_stab_x, ', 8.0)v',
-                '(', units.key_center_stab_x, ', 16.5)')
+            - "$concat(presets.routes.thumb_c4_r3_via_path)"
             - >-
               $concat('b(', units.key_center_stab_x, ', 16.5)(2, 18.0)')
       key_tnet_thumb_link_route:
@@ -2250,7 +2247,7 @@ pcbs:
         $extends: templates.to_net_route
         where: diode_cp
         params:
-          route: "b(1.65, 0.0)(2.7, 0.0)v"
+          route: "$concat(presets.routes.diode_arr_pad_via_path)"
 
       # Back copper starts for the P nets.
       # Rows 1 to 5 exit pad 1 up and left, then run straight upward between diodes.
@@ -2354,7 +2351,7 @@ pcbs:
         $extends: templates.from_net_route
         where: diode_int
         params:
-          route: "b(1.65, 0.0)(2.7, 0.0)v"
+          route: "$concat(presets.routes.diode_arr_pad_via_path)"
 
       # INT vias sit above the INT diode pads (0.3 mm mask dam)
       # to connect the F.Cu bus.
