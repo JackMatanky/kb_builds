@@ -45,8 +45,8 @@ kb::export_ref() {
 #######################################
 kb::resolve_ceoloide() {
   local dir="$1"
-  if [[ -z "${dir}" ]] && ! dir="$(mise where http:ceoloide)"; then
-    kb::err "ceoloide footprints not installed; run mise install"
+  if [[ -z "${dir}" ]] && ! dir="$(mise where http:ergogen-footprints)"; then
+    kb::err "ergogen-footprints not installed; run mise install"
     return 2
   fi
   if [[ ! -d "${dir}" ]]; then
