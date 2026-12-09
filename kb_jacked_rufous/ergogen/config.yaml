@@ -538,6 +538,7 @@ templates:
       side: SIDE
       reversible: false
       include_tht: false
+      diode_3dmodel_filename: "${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step"
 
   # Charlieplex Diode Array:
   # - COL: cp or int
@@ -553,6 +554,7 @@ templates:
       side: B
       reversible: false
       include_tht: false
+      diode_3dmodel_filename: "${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step"
 
   # Route trace at a part zone:
   # - PART: zone name
@@ -1429,6 +1431,7 @@ pcbs:
           # Power
           BAT_POS: RAW
           BAT_NEG: GND
+          mcu_3dmodel_filename: "${KB_3DMODEL_DIR}/mcu_xiao_nrf52840_plus.step"
 
       # ------------- OLED Display ------------- #
       oled:
@@ -1446,6 +1449,7 @@ pcbs:
           MOSI: MOSI # DPD
           SCK: SCK # DPC
           CS: CS # DPE
+          niceview_3dmodel_filename: "${KB_3DMODEL_DIR}/display_nice_view.step"
       # These traces connect the DISP1 header pins (y = 16.70) to the MCU1 pad vias (y = 7.50).
       # The order matches DISP1 from top to bottom (CS to MOSI).
       # CS goes around the DISP1 GND and VCC pads on B.Cu and changes to F.Cu at (0.00, 14.90).
@@ -1493,6 +1497,8 @@ pcbs:
           invert_behavior: false
           include_silkscreen: true
           include_courtyard: false
+          switch_3dmodel_filename:
+            "${KB_3DMODEL_DIR}/power_switch_pcm12smtr.step"
       power_pos_route:
         $extends: templates.component_route
         $args: [power, pos]
@@ -1513,6 +1519,8 @@ pcbs:
           include_bosses: true
           include_silkscreen: true
           include_courtyard: false
+          reset_switch_3dmodel_filename:
+            "${KB_3DMODEL_DIR}/reset_switch_evq_p7a01p.step"
       reset_rst_route:
         $extends: templates.component_route
         $args: [reset, RST]
@@ -1543,6 +1551,8 @@ pcbs:
           include_courtyard: false
           BAT_P: pos
           BAT_N: GND
+          battery_connector_3dmodel_filename:
+            "${KB_3DMODEL_DIR}/battery_connector_jst_ph_2_s2b_ph_k.step"
       bat_pos_route:
         $extends: templates.component_route
         $args: [bat_conn, pos]
@@ -1564,6 +1574,8 @@ pcbs:
           A: RE_A # scrollwheel channels: MCU D5 / D15
           B: RE_B
           C: GND # common
+          encoder_3dmodel_filename:
+            "${KB_3DMODEL_DIR}/encoder_roller_panasonic_evqwgd001.step"
 
       scrollwheel_diode:
         what: ceoloide/diode_tht_sod123
@@ -1575,6 +1587,8 @@ pcbs:
           side: "B"
           reversible: false
           include_tht: false
+          diode_3dmodel_filename:
+            "${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step"
 
       # -------------- Trackpoint -------------- #
       tp_stick:
@@ -1588,6 +1602,8 @@ pcbs:
           # reversible: false
           # include_mounting_holes: false
           # include_pads: false # the FFC connector carries the signals now
+          tp_cap_3dmodel_filename:
+            "${KB_3DMODEL_DIR}/trackpoint_cap_red_t460s.step"
 
       tp_ffc:
         what: conn_ffc_molex_12p
@@ -1635,6 +1651,12 @@ pcbs:
           include_stabilizer_pad: false
           from: "{{from_net}}"
           to: "{{colrow}}"
+          hotswap_3dmodel_filename:
+            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_hotswap.step"
+          keycap_3dmodel_filename:
+            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_keycap_mbk.step"
+          switch_3dmodel_filename:
+            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_switch.step"
 
       # ---------------- Diodes ---------------- #
       key_diode:
