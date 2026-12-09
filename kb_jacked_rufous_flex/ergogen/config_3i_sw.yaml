@@ -220,11 +220,10 @@ presets:
       b(1.65, 0.0)(2.7, 0.0)v
     # CP escape shared by the diode-array rows on column 1.
     diode_arr_cp_pad_escape: "b(0.65, 1)"
-    # Hotswap pad to hotswap pad, below the hole. Hole clearance 0.25 mm.
+    # Hotswap pad, below the hole. Hole clearance 0.25 mm. Ends short of the left pad.
     key_fnet_hs_from_pad_r_down_start: >-
       $concat('b', presets.routes.key_hs_from_pad_r,
-        '(1.400, 7.825)(-1.400, 7.825)',
-        presets.routes.key_hs_from_pad_l)
+        '(1.4, 7.825)(-1.4, 7.825)(-3.275, 5.625)')
     # Hotswap pad upward, without the via. Callers add 'v' or continue on B.Cu.
     key_fnet_hs_from_pad_r_up_start: >-
       $concat('b', presets.routes.key_hs_from_pad_r, '(3.25, -4.25)')
@@ -1954,8 +1953,8 @@ pcbs:
         params:
           routes:
             - "$concat(presets.routes.key_fnet_hs_from_pad_r_down_start)"
-            - "b(-3.375, 5.875)(-9.5, 5.875)"
-            - "b(-9.5, 5.875)(-10.5, 4.75)(-10.5, 3.0)"
+            - "b(-3.275, 5.625)(-9.625, 5.625)"
+            - "b(-9.625, 5.625)(-10.5, 4.75)(-10.5, 3.0)"
       key_fnet_src_c1_c2_r1_start_route:
         $extends: templates.from_net_route
         where:
@@ -2006,8 +2005,8 @@ pcbs:
         where: /^mirror.*_c3_r[23]$/
         params:
           routes:
-            - "b(-10.5, 3.0)(-10.5, -0.75)"
-            - "b(-10.5, -0.75)(-14.0, -4.25)(-15.325, -4.25)"
+            - "b(-10.5, 3.0)(-10.5, -0.375)"
+            - "b(-10.5, -0.375)(-14.0, -4.25)(-15.325, -4.25)"
       key_fnet_mir_c4_c5_r2_r3_route:
         $extends: templates.from_net_route
         where: /^mirror.*_c4_r[23]$/
