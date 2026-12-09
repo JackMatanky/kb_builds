@@ -1,14 +1,17 @@
 #!/bin/bash
 #MISE description="Build a board's PCBs with the pinned Ergogen"
 #USAGE arg "<config>" help="Board config file"
-#USAGE arg "<out>" help="Dir that receives the .kicad_pcb files"
+#USAGE arg "[out]" help="Output dir (default: <board>/output/<config stem>, archives the old build first)"
 #USAGE flag "--root <dir>" default="" help="Board dir (default: config dir)"
 #USAGE flag "--ref <ref>" default="" help="Build the board dir at this ref"
 #USAGE flag "--footprints <dir>" default="../kb_footprints"
 #USAGE flag "--ceoloide <dir>" default="" help="ceoloide dir (default: mise)"
 #
-# Assemble the project and run Ergogen on it.
-
+# Codify the output convention for kb_jacked_* and future boards:
+#   <board>/output/<stem>            current build
+#   <board>/output/_archive/<stem>.<YYYYMMDD>-<HHMMSS>  previous builds
+# With an explicit OUT argument, build into OUT without archiving.
+#
 # shellcheck disable=SC2154 # usage_* variables are set by mise.
 set -euo pipefail
 
@@ -16,21 +19,40 @@ set -euo pipefail
 source "${MISE_PROJECT_ROOT}/.mise/lib/kb_builds.sh"
 
 readonly CONFIG="${usage_config}"
-readonly OUT="${usage_out}"
+readonly OUT="${usage_out:-}"
 readonly ROOT="${usage_root:-}"
 readonly REF="${usage_ref:-}"
 readonly FOOTPRINTS="${usage_footprints}"
 readonly CEOLOIDE="${usage_ceoloide:-}"
 
 #######################################
-# Build the PCBs into OUT.
-# Globals:
-#   CONFIG
-#   OUT
-#   ROOT
-#   REF
-#   FOOTPRINTS
-#   CEOLOIDE
+# Move an existing build dir into _archive with a timestamp name.
+# Arguments:
+#   Build dir, config stem.
+# Outputs:
+#   Writes the archive path to STDOUT.
+#######################################
+archive_old_build() {
+  local -r out="$1" stem="$2"
+  if [[ ! -d "${out}" ]]; then
+    return 0
+  fi
+  local archive_dir dest stamp
+  archive_dir="$(dirname "${out}")/_archive"
+  stamp="$(date +%Y%m%d-%H%M%S)"
+  dest="${archive_dir}/${stem}.${stamp}"
+  if [[ -e "${dest}" ]]; then
+    dest="${dest}.$(uuidgen)"
+  fi
+  mkdir -p "${archive_dir}"
+  mv "${out}" "${dest}"
+  echo "archived ${out} -> ${dest}"
+}
+
+#######################################
+#######################################
+# Build into OUT, or into the convention layout. Archive the old
+# build only after the new PCBs are ready.
 # Outputs:
 #   Writes errors to STDERR.
 # Returns:
@@ -43,9 +65,29 @@ main() {
   if [[ -z "${root}" ]]; then
     root="$(dirname "${CONFIG}")"
   fi
+  local out="${OUT}"
+  local staging=""
+  if [[ -z "${out}" ]]; then
+    local stem board
+    stem="$(basename "${CONFIG}" .yaml)"
+    if [[ -n "${ROOT}" ]]; then
+      board="${root}"
+    else
+      board="$(dirname "${root}")"
+    fi
+    out="${board}/output/${stem}"
+    staging="${out}.new.$$"
+  fi
   ceoloide="$(kb::resolve_ceoloide "${CEOLOIDE}")" || return 2
-  kb::build "${CONFIG}" "${root}" "${REF}" "${FOOTPRINTS}/ergogen" \
-    "${ceoloide}" "${OUT}"
+  if ! kb::build "${CONFIG}" "${root}" "${REF}" "${FOOTPRINTS}/ergogen" \
+    "${ceoloide}" "${staging:-${out}}"; then
+    [[ -z "${staging}" ]] || rm -rf "${staging}"
+    return 2
+  fi
+  if [[ -n "${staging}" ]]; then
+    archive_old_build "${out}" "${stem}"
+    mv "${staging}" "${out}"
+  fi
 }
 
 main "$@"

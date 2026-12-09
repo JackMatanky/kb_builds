@@ -5,7 +5,7 @@ The sibling repository `../kb_footprints` supplies the custom footprints.
 
 ## Commands
 
-- `mise run build_output <config>` builds a board to `<board>/output/<config stem>` and archives the old build. Use it for every build.
+- `mise run build <config>` builds a board to `<board>/output/<config stem>` and archives the old build. Use it for every build. Add an output dir argument to build elsewhere.
 - `mise run gate <config>` compares DRC against a baseline.
 - `mise run all` gates every production board. Run it before each commit.
 - `mise run flex` gates the three `kb_jacked_rufous_flex` prototypes.
@@ -25,7 +25,7 @@ The sibling repository `../kb_footprints` supplies the custom footprints.
 
 - Every board under `kb_builds` keeps builds in `<board>/output/`, except `kb_snak`. It is an old board, and the user no longer works on it, so it keeps its `NN_<mcu>/02_output/` layout.
 - The current build of a config lives in `output/<config stem>/`.
-- Before a rebuild, `build_output` moves the old build to `output/_archive/<stem>.<YYYYMMDD>-<HHMMSS>/`.
+- Before a rebuild, `mise run build` moves the old build to `output/_archive/<stem>.<YYYYMMDD>-<HHMMSS>/`.
 - Never edit or delete anything in `output/_archive/`.
 
 ## Pointers
