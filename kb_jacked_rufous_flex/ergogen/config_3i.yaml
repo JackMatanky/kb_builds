@@ -785,6 +785,8 @@ points.key:
   height: key_cap_y
   padding: key_row_padding
   spread: key_col_spread
+  keycap_model: switch_choc_v1_v2_keycap_mbk
+  keycap_model_z: 0
 
 points.zones:
   # ----------- Base Keyboard Matrix ----------- #
@@ -864,9 +866,12 @@ points.zones:
             mirror.from_net: P1
           r2:
             mirror.from_net: P7
+            mirror.keycap_model: trackpoint_keycap_mbk_black_stagger_2.375_small
+            mirror.keycap_model_z: 180
           r1:
             bind: [0, 1, 0, 0]
             mirror.from_net: P6
+            mirror.keycap_model: trackpoint_keycap_mbk_black_stagger_2.375_large
       c5:
         key:
           tags: [key, inner]
@@ -879,6 +884,8 @@ points.zones:
             mirror.from_net: P1
           r1:
             mirror.from_net: P7
+            mirror.keycap_model: trackpoint_keycap_mbk_black_stagger_2.375_large
+            mirror.keycap_model_z: 180
 
   thumb:
     mirror.$extends: points.zones.matrix.mirror
@@ -1557,6 +1564,8 @@ pcbs:
           BAT_POS: RAW
           BAT_NEG: GND
           mcu_3dmodel_filename: "${KB_3DMODEL_DIR}/mcu_xiao_nrf52840_plus.step"
+          mcu_3dmodel_xyz_offset: [6.12, -1.735, 0.2]
+          mcu_3dmodel_xyz_rotation: [-90, 0, -90]
 
       # ------------- OLED Display ------------- #
       oled:
@@ -1575,6 +1584,8 @@ pcbs:
           SCK: SCK # DPC
           CS: CS # DPE
           niceview_3dmodel_filename: "${KB_3DMODEL_DIR}/display_nice_view.step"
+          niceview_3dmodel_xyz_offset: [0, 0, 4]
+          niceview_3dmodel_xyz_rotation: [0, 0, -90]
       # These traces connect the DISP1 header pins (y = 16.70) to the MCU1 pad vias (y = 7.50).
       # The order matches DISP1 from top to bottom (CS to MOSI).
       # CS goes around the DISP1 GND and VCC pads on B.Cu and changes to F.Cu at (0.00, 14.90).
@@ -1624,6 +1635,7 @@ pcbs:
           include_courtyard: false
           switch_3dmodel_filename:
             "${KB_3DMODEL_DIR}/power_switch_pcm12smtr.step"
+          switch_3dmodel_xyz_rotation: [-90, 0, -90]
       power_pos_route:
         $extends: templates.component_route
         $args: [power, pos]
@@ -1646,6 +1658,7 @@ pcbs:
           include_courtyard: false
           reset_switch_3dmodel_filename:
             "${KB_3DMODEL_DIR}/reset_switch_evq_p7a01p.step"
+          reset_switch_3dmodel_xyz_rotation: [-90, 0, 180]
       reset_rst_route:
         $extends: templates.component_route
         $args: [reset, RST]
@@ -1678,6 +1691,7 @@ pcbs:
           BAT_N: GND
           battery_connector_3dmodel_filename:
             "${KB_3DMODEL_DIR}/battery_connector_jst_ph_2_s2b_ph_k.step"
+          battery_connector_3dmodel_xyz_offset: [-1, 0, 0]
       bat_pos_route:
         $extends: templates.component_route
         $args: [bat_conn, pos]
@@ -1700,6 +1714,8 @@ pcbs:
           C: GND
           encoder_3dmodel_filename:
             "${KB_3DMODEL_DIR}/encoder_roller_panasonic_evqwgd001.step"
+          encoder_3dmodel_xyz_offset: [8.3, -7, -3.75]
+          encoder_3dmodel_xyz_rotation: [0, 0, -90]
       scrollwheel_right:
         what: encoder_roller
         where: roller_right
@@ -1713,6 +1729,8 @@ pcbs:
           C: GND
           encoder_3dmodel_filename:
             "${KB_3DMODEL_DIR}/encoder_roller_panasonic_evqwgd001.step"
+          encoder_3dmodel_xyz_offset: [8.3, -7, -3.75]
+          encoder_3dmodel_xyz_rotation: [0, 0, -90]
 
       scrollwheel_diode_left:
         what: ceoloide/diode_tht_sod123
@@ -1755,6 +1773,7 @@ pcbs:
           # include_pads: false # the FFC connector carries the signals now
           tp_cap_3dmodel_filename:
             "${KB_3DMODEL_DIR}/trackpoint_cap_red_t460s.step"
+          tp_cap_3dmodel_xyz_offset: [0, 0, 10.5]
 
       tp_ffc:
         what: conn_ffc_molex_12p
@@ -1799,15 +1818,20 @@ pcbs:
         where: key
         adjust.rotate: key_rotate
         params:
-          hotswap_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_hotswap.step"
-          keycap_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_keycap_mbk.step"
           include_stabilizer_pad: false
           from: "{{from_net}}"
           to: "{{colrow}}"
           switch_3dmodel_filename:
             "${KB_3DMODEL_DIR}/switch_choc_v1_v2_switch.step"
+          switch_3dmodel_xyz_offset: [0, 0, -2.05]
+          switch_3dmodel_xyz_rotation: [0, 180, 0]
+          hotswap_3dmodel_filename:
+            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_hotswap.step"
+          hotswap_3dmodel_xyz_offset: [10, -5.95, 0.6]
+          hotswap_3dmodel_xyz_rotation: [90, 0, 0]
+          keycap_3dmodel_filename: "${KB_3DMODEL_DIR}/{{keycap_model}}.step"
+          keycap_3dmodel_xyz_offset: [0, 0, -7.85]
+          keycap_3dmodel_xyz_rotation: "[180, 0, {{keycap_model_z}}]"
 
       # ---------------- Diodes ---------------- #
       key_diode:

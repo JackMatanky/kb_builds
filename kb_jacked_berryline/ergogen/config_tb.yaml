@@ -1107,6 +1107,8 @@ pcbs:
           BAT_POS: RAW
           BAT_NEG: GND
           mcu_3dmodel_filename: "${KB_3DMODEL_DIR}/mcu_xiao_nrf52840_plus.step"
+          mcu_3dmodel_xyz_offset: [6.12, -1.735, 0.2]
+          mcu_3dmodel_xyz_rotation: [-90, 0, -90]
 
       # ------------- OLED Display ------------- #
       oled:
@@ -1124,6 +1126,8 @@ pcbs:
           SCK: SCK # DPC
           CS: CS # DPE
           niceview_3dmodel_filename: "${KB_3DMODEL_DIR}/display_nice_view.step"
+          niceview_3dmodel_xyz_offset: [0, 0, 4]
+          niceview_3dmodel_xyz_rotation: [0, 0, -90]
 
       # ------------- Power Switch ------------- #
       power:
@@ -1139,6 +1143,7 @@ pcbs:
           include_courtyard: false
           switch_3dmodel_filename:
             "${KB_3DMODEL_DIR}/power_switch_pcm12smtr.step"
+          switch_3dmodel_xyz_rotation: [-90, 0, -90]
       power_pos_route:
         $extends: templates.component_route
         $args: [power, pos]
@@ -1161,6 +1166,7 @@ pcbs:
           include_courtyard: false
           reset_switch_3dmodel_filename:
             "${KB_3DMODEL_DIR}/reset_switch_evq_p7a01p.step"
+          reset_switch_3dmodel_xyz_rotation: [-90, 0, 180]
       reset_rst_route:
         $extends: templates.component_route
         $args: [reset, RST]
@@ -1193,6 +1199,7 @@ pcbs:
           BAT_N: GND
           battery_connector_3dmodel_filename:
             "${KB_3DMODEL_DIR}/battery_connector_jst_ph_2_s2b_ph_k.step"
+          battery_connector_3dmodel_xyz_offset: [-1, 0, 0]
       bat_pos_route:
         $extends: templates.component_route
         $args: [bat_conn, pos]
@@ -1266,16 +1273,22 @@ pcbs:
         where: key
         adjust.rotate: key_rotate
         params:
-          hotswap_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_hotswap.step"
-          keycap_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_keycap_mbk.step"
           reversible: true
           include_stabilizer_pad: false
           from: "{{from_net}}"
           to: "{{colrow}}"
           switch_3dmodel_filename:
             "${KB_3DMODEL_DIR}/switch_choc_v1_v2_switch.step"
+          switch_3dmodel_xyz_offset: [0, 0, -2.05]
+          switch_3dmodel_xyz_rotation: [0, 180, 0]
+          hotswap_3dmodel_filename:
+            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_hotswap.step"
+          hotswap_3dmodel_xyz_offset: [10, -5.95, 0.6]
+          hotswap_3dmodel_xyz_rotation: [90, 0, 0]
+          keycap_3dmodel_filename:
+            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_keycap_mbk.step"
+          keycap_3dmodel_xyz_offset: [0, 0, -7.85]
+          keycap_3dmodel_xyz_rotation: [180, 0, 0]
 
       # ---------------- Diodes ---------------- #
       diode_f:
