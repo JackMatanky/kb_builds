@@ -1636,8 +1636,8 @@ pcbs:
           pin_8: TPC
           conn_3dmodel_filename:
             "${KB_3DMODEL_DIR}/conn_ffc_molex_12p_2005280120.step"
-          conn_3dmodel_xyz_offset: [0, -3.44, 0]
-          conn_3dmodel_xyz_rotation: [90, 0, 180]
+          conn_3dmodel_xyz_offset: [0, -1.46, 0]
+          conn_3dmodel_xyz_rotation: [90, 0, 0]
 
       tp_reset:
         what: trackpoint_reset
