@@ -1,10 +1,9 @@
-"""Unit tests for tp_keycap pose math and OpenSCAD source generation."""
+"""Unit tests for tp_keycap pose math and validation helpers."""
 
 import pytest  # ty: ignore[import-not-found]
 from tp_keycap import (
     Pose,
-    build_scad,
-    check_wall,
+    cut_cap,
     footprint_pose,
     mat_mul,
     mat_vec,
@@ -28,23 +27,6 @@ def test_pose_apply_and_compose_roundtrip() -> None:
         assert got == pytest.approx(want)
 
 
-def test_multmatrix_rows_match_pose_matrix() -> None:
-    pose = Pose(3.0, 4.0, 1.0, mat_mul(rot_z(30.0), rot_x(180.0)))
-    rows = pose.multmatrix_rows()
-    v = (1.0, 2.0, 3.0)
-    got = pose.apply(v)
-    for i in range(3):
-        assert got[i] == pytest.approx(
-            sum(rows[i][j] * v[j] for j in range(3)) + rows[i][3]
-        )
-
-
-def test_back_side_flip_negates_y_and_z() -> None:
-    pose = footprint_pose((10.0, 20.0), 0.0, "B.Cu")
-    got = pose.apply((1.0, 2.0, 3.0))
-    assert got == pytest.approx((11.0, 18.0, -3.0))
-
-
 def test_model_pose_applies_offset_after_rotation() -> None:
     pose = model_pose((0.0, 0.0, 90.0), (5.0, 0.0, 1.0))
     got = pose.apply((1.0, 0.0, 0.0))
@@ -52,26 +34,44 @@ def test_model_pose_applies_offset_after_rotation() -> None:
     assert got == pytest.approx((5.0, -1.0, 1.0))
 
 
-def test_mesh_scad_embeds_multmatrix_and_imports() -> None:
-    pose = Pose(1.0, 2.0, 3.0, rot_z(90.0))
-    source = build_scad(
-        "mesh", "cap.stl", "tp.stl", pose.multmatrix_rows(), (0, 0), 10.0
-    )
-    assert 'import("cap.stl")' in source
-    assert "multmatrix(" in source
-    assert 'import("tp.stl")' in source
-    assert "difference()" in source
+def test_front_footprint_pose_lifts_half_separation() -> None:
+    pose = footprint_pose((10.0, 20.0), 90.0, "F.Cu", 3.2)
+    got = pose.apply((1.0, 2.0, 3.0))
+    assert got[2] == pytest.approx(3.2 / 2.0 + 3.0)
 
 
-def test_bore_scad_embeds_cylinder() -> None:
-    source = build_scad("bore", "cap.stl", "unused", [[0]], (1.0, 2.0), 10.4)
-    assert "cylinder(h = 40.0000, d = 10.4000" in source
-    assert "translate([1.0000, 2.0000," in source
+def test_back_side_flip_negates_y_and_z() -> None:
+    pose = footprint_pose((10.0, 20.0), 0.0, "B.Cu", 3.2)
+    got = pose.apply((1.0, 2.0, 3.0))
+    assert got == pytest.approx((11.0, -22.0, -3.0 - 3.2 / 2.0))
 
 
-def test_check_wall_flags_and_passes() -> None:
-    assert check_wall((0.0, 0.0), 5.0, 1.0) == []
-    assert len(check_wall((8.0, 0.0), 5.0, 1.0)) == 1
+def test_footprint_pose_rejects_unknown_layer() -> None:
+    with pytest.raises(Exception, match="layer"):
+        footprint_pose((0.0, 0.0), 0.0, "Cu", 1.6)
+
+
+def test_cut_cap_subtracts_cylinder_and_rejects_bad_cuts() -> None:
+    import trimesh  # ty: ignore[import-not-found]
+
+    cap = trimesh.creation.box(extents=[20, 20, 4])
+    # A cutter far from the cap leaves it unchanged.
+    away = [(50.0, 50.0)]
+    assert cut_cap(cap, away, diameter=4.0, z_lo=-2, z_hi=2) is None
+    # A cutter that reaches a protected volume raises.
+    with pytest.raises(Exception, match="protected"):
+        cut_cap(
+            cap,
+            [(0.0, 0.0)],
+            diameter=8.0,
+            z_lo=-2,
+            z_hi=2,
+            protected=[((-2, -2, -2), (2, 2, 2))],
+        )
+    cut = cut_cap(cap, [(0.0, 0.0)], diameter=8.0, z_lo=-2, z_hi=2)
+    assert cut is not None
+    assert cut.volume < cap.volume
+    assert cut.is_volume and cut.body_count == 1
 
 
 def test_validate_binary_stl_counts_and_rejects() -> None:

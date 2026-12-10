@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.13"
-# dependencies = []
+# dependencies = ["trimesh>=4", "manifold3d>=0.3", "numpy", "scipy>=1.14"]
 # [tool.ruff]
 # line-length = 80
 # [tool.ruff.lint]
@@ -13,16 +13,10 @@
 # quote-style = "double"
 # indent-style = "space"
 # ///
-"""Cut TrackPoint clearance into the marked keycaps of a built PCB.
+"""Cut TrackPoint clearance into neutral keycaps for a built PCB.
 
-The task reads footprint poses from a built board, finds every keycap
-whose 3D model path contains ``trackpoint_keycap_``, and subtracts the
-TrackPoint cap solid from each of them with OpenSCAD. It writes an STL
-per key plus a manifest with hashes and supplier values.
-
-Mode ``bore`` cuts a vertical cylinder at the TrackPoint axis instead.
-The pilot showed the axis lands outside the neighboring caps, so the
-default is the mesh cut.
+Check every compatible Choc switch against the swept envelope of the
+TrackPoint cap and extension. Publish prototype STLs and a manifest.
 """
 
 from __future__ import annotations
@@ -32,9 +26,8 @@ from dataclasses import dataclass, field
 import hashlib
 import json
 import math
-import os
 from pathlib import Path
-import shutil
+import re
 import subprocess
 import sys
 import tempfile
@@ -71,8 +64,6 @@ SUPPLIERS: dict[str, dict[str, Any]] = {
     },
 }
 
-DEFAULT_TP_DIAMETER = 9.5  # Kim gen_mbk.scad tp_diameter.
-CAP_RIM_HALF_Y = 8.23  # MBK 1u mesh half width, for the rim wall check.
 
 
 class TpKeycapError(RuntimeError):
@@ -153,41 +144,24 @@ class Pose:
         t = self.apply((inner.x, inner.y, inner.z))
         return Pose(t[0], t[1], t[2], q)
 
-    def multmatrix_rows(self) -> list[list[float]]:
-        """Return a 3x4 OpenSCAD multmatrix of the pose.
-
-        OpenSCAD transforms mesh vertices given in this pose's local
-        frame into the parent frame with these rows. Callers pass the
-        composed pose that maps mesh coordinates to the target frame.
-        """
-        t = [self.x, self.y, self.z]
-        return [
-            [
-                self.rot[i][0],
-                self.rot[i][1],
-                self.rot[i][2],
-                t[i],
-            ]
-            for i in range(3)
-        ]
 
 
 Vec2 = tuple[float, float]
 
 
-def footprint_pose(at_xy: Vec2, at_rot: float, layer: str) -> Pose:
-    """Map a footprint placement to a board-frame pose.
-
-    KiCad stores the rotation of a B.Cu footprint as seen from the
-    back, so the board-frame yaw is negated there. The 3D model of a
-    B.Cu footprint is mirrored into board space by a 180 degree flip
-    about X (y and z negate). That flip is part of the rotation.
-    """
+def footprint_pose(
+    at_xy: Vec2, at_rot: float, layer: str, separation: float
+) -> Pose:
+    """Map KiCad board coordinates to the STEP export frame."""
+    rot = rot_z(at_rot)
     if layer == "F.Cu":
-        return Pose(at_xy[0], at_xy[1], rot=rot_z(at_rot))
-    if layer != "B.Cu":
+        z = separation / 2.0
+    elif layer == "B.Cu":
+        rot = mat_mul(rot, rot_x(180.0))
+        z = -separation / 2.0
+    else:
         raise TpKeycapError(f"unsupported layer {layer!r}")
-    return Pose(at_xy[0], at_xy[1], rot=mat_mul(rot_z(-at_rot), rot_x(180.0)))
+    return Pose(at_xy[0], -at_xy[1], z, rot)
 
 
 def model_pose(rotate_xyz: Vec3, offset_xyz: Vec3) -> Pose:
@@ -238,37 +212,32 @@ def _xyz(node: Any) -> Vec3:
 
 @dataclass
 class KeycapTarget:
-    """One keycap the task must cut."""
+    """One Choc switch whose cap may need a cut."""
 
     ref: str
-    footprint: str
-    stl_in: str  # Mesh path recorded on the footprint.
-    pose: Pose  # Cap pose in board frame.
-    bore_center: Vec2  # TrackPoint axis point in cap coordinates.
-    model_rotate: Vec3
-    model_offset: Vec3
+    pose: Pose  # Cap pose in board frame, origin at the cap underside.
 
 
 @dataclass
 class BoardInfo:
-    """Cut targets plus the TrackPoint cap model of the board."""
+    """The TrackPoint mount pose plus every switch target."""
 
     tp_ref: str
-    tp_cap_stl: str  # TrackPoint cap mesh path in board coordinates.
-    tp_cap_pose: Pose
+    tp_pose: Pose
     targets: list[KeycapTarget]
-
 
 def _read_models(fp: Any) -> list[dict[str, Any]]:
     models = []
     for model in _find(fp, "model"):
         offset_node = _first(model, "offset")
         rotate_node = _first(model, "rotate")
+        scale_node = _first(model, "scale")
         models.append(
             {
                 "path": _unquote(model[1]),
                 "rotate": _xyz(rotate_node) if rotate_node else (0.0, 0.0, 0.0),
                 "offset": _xyz(offset_node) if offset_node else (0.0, 0.0, 0.0),
+                "scale": _xyz(scale_node) if scale_node else (1.0, 1.0, 1.0),
             }
         )
     return models
@@ -284,195 +253,146 @@ def _props(fp: Any) -> dict[str, str]:
 
 def _at(fp: Any) -> tuple[Vec2, float]:
     at = _req(fp, "at")
-    return (float(at[1]), float(at[2])), float(at[3])
+    return (float(at[1]), float(at[2])), float(at[3]) if len(at) > 3 else 0.0
 
 
-def read_board(pcb: Path, tp_ref: str | None = None) -> BoardInfo:
-    """Collect cut targets and the TrackPoint cap model.
-
-    A footprint is a cut target when its 3D model path contains
-    ``trackpoint_keycap_``. The TrackPoint mount supplies the cap
-    solid to subtract and the bore axis.
-    """
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+def read_board(
+    pcb: Path, tp_ref: str, separation: float, keycap_pose: Pose
+) -> BoardInfo:
+    """Read the TrackPoint mount and every compatible Choc switch pose."""
     from sexpr import parse_sexpr  # ty: ignore[import-not-found]
 
     root = parse_sexpr(pcb.read_text(encoding="utf-8"))
     footprints = _find(root, "footprint")
-    if not footprints:
-        raise TpKeycapError(f"no footprints in {pcb}")
+    mounts = [fp for fp in footprints if _props(fp).get("Reference") == tp_ref]
+    if len(mounts) != 1 or "trackpoint_mount" not in _unquote(mounts[0][1]):
+        raise TpKeycapError(f"expected one TrackPoint mount named {tp_ref}")
 
-    tp_fp = None
-    for fp in footprints:
-        ref = _props(fp).get("Reference", "")
-        name = _unquote(fp[1])
-        if ref == (tp_ref or "") or (
-            tp_ref is None and "trackpoint" in name.lower()
-        ):
-            tp_fp = fp
-            break
-    if tp_fp is None:
-        raise TpKeycapError(
-            f"TrackPoint mount {tp_ref or '(auto)'} not found in {pcb}"
-        )
-
-    tp_props = _props(tp_fp)
-    actual_tp_ref = tp_props.get("Reference", "?")
-
-    def cap_pose(fp: Any, model: dict[str, Any]) -> Pose:
-        xy, rot = _at(fp)
+    def placement(fp: Any) -> Pose:
+        xy, angle = _at(fp)
         layer = _unquote(_req(fp, "layer")[1])
-        return footprint_pose(xy, rot, layer).compose(
-            model_pose(model["rotate"], model["offset"])
-        )
+        return footprint_pose(xy, angle, layer, separation)
 
-    tp_caps = [m for m in _read_models(tp_fp) if "trackpoint_cap" in m["path"]]
-    if not tp_caps:
-        raise TpKeycapError(f"no trackpoint_cap model on {actual_tp_ref}")
-    tp_cap = tp_caps[0]
-
+    mount = mounts[0]
+    caps = [m for m in _read_models(mount) if "trackpoint_cap" in m["path"]]
+    if len(caps) != 1 or caps[0]["scale"] != (1.0, 1.0, 1.0):
+        raise TpKeycapError(f"expected one unit-scale cap model on {tp_ref}")
+    tp_pose = placement(mount).compose(
+        model_pose(caps[0]["rotate"], caps[0]["offset"])
+    )
     targets: list[KeycapTarget] = []
+    refs: set[str] = set()
     for fp in footprints:
-        caps = [
-            m for m in _read_models(fp) if "trackpoint_keycap_" in m["path"]
-        ]
-        if not caps:
+        if _unquote(fp[1]).split(":")[-1] != "switch_choc_v1_v2":
             continue
-        model = caps[0]
-        pose = cap_pose(fp, model)
-        tp_axis_board = cap_pose(tp_fp, tp_cap).apply((0.0, 0.0, 0.0))
-        axis_cap = pose.inverse().apply(tp_axis_board)
-        targets.append(
-            KeycapTarget(
-                ref=_props(fp).get("Reference", "?"),
-                footprint=_unquote(fp[1]),
-                stl_in=model["path"],
-                pose=pose,
-                bore_center=(axis_cap[0], axis_cap[1]),
-                model_rotate=model["rotate"],
-                model_offset=model["offset"],
-            )
-        )
-    if not targets:
-        raise TpKeycapError("no trackpoint_keycap_ models on the board")
-    return BoardInfo(
-        tp_ref=actual_tp_ref,
-        tp_cap_stl=tp_cap["path"],
-        tp_cap_pose=cap_pose(tp_fp, tp_cap),
-        targets=targets,
-    )
-
-
-def default_clearance(supplier: str) -> float:
-    """Start from two times the small-part tolerance of the supplier."""
-    return round(2.0 * float(SUPPLIERS[supplier]["tolerance_small"]), 3)
-
-
-def build_scad(
-    mode: str,
-    cap_stl: str,
-    tp_stl: str,
-    tp_rows: list[list[float]],
-    bore_xy: Vec2,
-    bore_d: float,
-    z_min: float = -20.0,
-    z_max: float = 20.0,
-) -> str:
-    """Return the OpenSCAD source that cuts the cap.
-
-    Mode ``mesh`` subtracts the TrackPoint cap solid, transformed from
-    board coordinates into the cap frame. Mode ``bore`` subtracts a
-    vertical cylinder at the given cap coordinates.
-    """
-    if mode == "mesh":
-        rows = ", ".join(
-            "[" + ", ".join(f"{v:.6f}" for v in row) + "]" for row in tp_rows
-        )
-        cutter = f'multmatrix([{rows}]) import("{tp_stl}");'
-    else:
-        x, y = bore_xy
-        cutter = (
-            f"translate([{x:.4f}, {y:.4f}, {z_min:.4f}])\n"
-            f"    cylinder(h = {z_max - z_min:.4f}, d = {bore_d:.4f}, "
-            "$fn = 128);"
-        )
-    return f'difference() {{\n  import("{cap_stl}");\n  {cutter}\n}}\n'
-
-
-def resolve_mesh(path_str: str, refresh: bool = False) -> Path:
-    """Return a mesh OpenSCAD can read, converting STEP to STL.
-
-    A .step source converts to a binary STL next to it, once. With
-    ``refresh`` an existing conversion is replaced.
-    """
-    path = Path(path_str)
-    if not path.exists():
-        raise TpKeycapError(f"cap mesh not found: {path}")
-    if path.suffix.lower() != ".step":
-        return path
-    stl = path.with_suffix(".stl")
-    if stl.exists() and not refresh:
-        return stl
-    proc = subprocess.run(
-        [
-            "uv",
-            "run",
-            "--no-project",
-            "--with",
-            "cadquery",
-            "--python",
-            "3.12",
-            "python",
-            "-c",
-            "import cadquery as cq, sys; "
-            "cq.importers.importStep(sys.argv[1])"
-            ".val().exportStl(sys.argv[2]);",
-            str(path),
-            str(stl),
-        ],
-        capture_output=True,
-        text=True,
-        timeout=600,
-        check=False,
-    )
-    if proc.returncode != 0 or not stl.exists():
-        raise TpKeycapError(
-            f"STEP conversion failed ({proc.returncode}): "
-            f"{proc.stderr.strip()[-400:]}"
-        )
-    return stl
-
-
-def render(scad_source: str, openscad: str, out_stl: Path) -> int:
-    """Render the source to a binary STL in a scratch directory."""
-    with tempfile.TemporaryDirectory(prefix="tp_keycap_") as tmp:
-        scad_file = Path(tmp) / "cut.scad"
-        stl_file = Path(tmp) / "cut.stl"
-        scad_file.write_text(scad_source, encoding="utf-8")
-        proc = subprocess.run(
-            [
-                openscad,
-                "--export-format",
-                "binstl",
-                "-o",
-                str(stl_file),
-                str(scad_file),
-            ],
-            capture_output=True,
-            text=True,
-            timeout=600,
-            check=False,
-        )
-        if proc.returncode != 0 or not stl_file.exists():
+        ref = _props(fp).get("Reference", "")
+        if not ref.isascii() or not ref.isalnum() or ref in refs:
             raise TpKeycapError(
-                f"openscad failed ({proc.returncode}): "
-                f"{proc.stderr.strip()[-400:]}"
+                f"invalid or duplicate switch reference: {ref!r}"
             )
-        data = stl_file.read_bytes()
-        triangles = validate_binary_stl(data)
-        out_stl.parent.mkdir(parents=True, exist_ok=True)
-        out_stl.write_bytes(data)
-        return triangles
+        refs.add(ref)
+        targets.append(KeycapTarget(ref, placement(fp).compose(keycap_pose)))
+    if not targets:
+        raise TpKeycapError("no compatible Choc switches found")
+    return BoardInfo(tp_ref, tp_pose, targets)
+
+
+
+
+
+
+
+def cut_cap(
+    cap: Any,
+    centers: list[tuple[float, float]],
+    diameter: float,
+    z_lo: float,
+    z_hi: float,
+    protected: list[tuple[Vec3, Vec3]] | None = None,
+) -> Any | None:
+    """Cut circular notches from the cap mesh with trimesh booleans.
+
+    Returns ``None`` when no cylinder touches the cap. Raise when a cylinder
+    reaches a protected volume, such as a switch stem support.
+    """
+    import trimesh  # ty: ignore[import-not-found]
+
+    radius = diameter / 2.0
+    mid_z = (z_lo + z_hi) / 2.0
+    height = z_hi - z_lo
+    cut_any = False
+
+    for cx, cy in centers:
+        cyl = trimesh.creation.cylinder(
+            radius=radius, height=height, sections=64
+        )
+        cyl.apply_translation((cx, cy, mid_z))
+
+        cyl_lo, cyl_hi = cyl.bounds
+        cap_lo, cap_hi = cap.bounds
+        if any(
+            cyl_hi[i] <= cap_lo[i] or cyl_lo[i] >= cap_hi[i] for i in range(3)
+        ):
+            continue
+
+        for plo, phi in protected or []:
+            dx = max(plo[0] - cx, 0.0, cx - phi[0])
+            dy = max(plo[1] - cy, 0.0, cy - phi[1])
+            z_overlap = min(cyl_hi[2], phi[2]) > max(cyl_lo[2], plo[2])
+            if math.hypot(dx, dy) < radius and z_overlap:
+                raise TpKeycapError(
+                    "cutter reaches a protected volume "
+                    f"near {plo}"
+                )
+
+        cut = cap.difference(cyl, engine="manifold")
+        if cut is None or len(cut.faces) == 0:
+            raise TpKeycapError("cutter removes the entire keycap")
+        if cut.volume >= cap.volume - 1e-6:
+            continue
+        if not cut.is_volume or cut.body_count != 1:
+            raise TpKeycapError("cut must leave one closed solid")
+        cap = cut
+        cut_any = True
+
+    if not cut_any:
+        return None
+    return cap
+
+
+def stl_mesh(path: Path) -> Any:
+    """Load a binary STL and reject a malformed or empty file."""
+    import trimesh  # ty: ignore[import-not-found]
+
+    data = path.read_bytes()
+    validate_binary_stl(data)
+    mesh = trimesh.load_mesh(path, file_type="stl")
+    if not mesh.is_volume or mesh.body_count != 1:
+        raise TpKeycapError(
+            f"mesh must be one closed positive-volume solid: {path}"
+        )
+    return mesh
+
+def resolve_mesh(path: Path, converted: Path) -> Path:
+    """Convert a STEP source to STL within the run's private directory."""
+    if path.suffix.lower() == ".stl":
+        return path
+    if path.suffix.lower() not in {".step", ".stp"}:
+        raise TpKeycapError(f"unsupported mesh source: {path}")
+    if not converted.exists():
+        subprocess.run(
+            [
+                "uv", "run", "--no-project", "--python", "3.12",
+                "--with", "cadquery==2.8.0", "python", "-c",
+                "import cadquery as c, sys; "
+                "c.exporters.export(c.importers.importStep(sys.argv[1]), "
+                "sys.argv[2], tolerance=0.01, angularTolerance=0.1)",
+                str(path), str(converted),
+            ],
+            check=True,
+            timeout=180,
+        )
+    return converted
 
 
 def validate_binary_stl(data: bytes) -> int:
@@ -491,16 +411,6 @@ def validate_binary_stl(data: bytes) -> int:
     return count
 
 
-def check_wall(bore_xy: Vec2, bore_d: float, min_wall: float) -> list[str]:
-    """Warn when the bore could breach the cap rim."""
-    x, y = bore_xy
-    rim = CAP_RIM_HALF_Y - (math.hypot(x, y) + bore_d / 2.0)
-    if rim >= min_wall:
-        return []
-    return [
-        f"bore rim wall {rim:.2f} mm < min wall {min_wall:.2f} mm "
-        f"for bore at ({x:.2f}, {y:.2f})"
-    ]
 
 
 def sha256_file(path: Path) -> str:
@@ -509,168 +419,297 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def write_manifest(
-    out_dir: Path,
-    supplier: str,
-    mode: str,
-    clearance: float,
-    min_wall: float,
-    board: dict[str, Any],
-    board_info: BoardInfo,
-    stls: dict[str, Path],
-    warnings: list[str],
-) -> Path:
-    bore_d = float(board.get("tp_diameter", DEFAULT_TP_DIAMETER)) + (
-        2.0 * clearance
+def number(value: Any, name: str, *, signed: bool = False) -> float:
+    if (type(value) not in (int, float) or not math.isfinite(value)
+            or (not signed and value < 0)):
+        raise TpKeycapError(f"invalid {name}: {value!r}")
+    return float(value)
+
+
+def vector(value: Any, name: str, *, signed: bool = False) -> Vec3:
+    if not isinstance(value, list) or len(value) != 3:
+        raise TpKeycapError(f"{name} must contain three numbers")
+    return (
+        number(value[0], name, signed=signed),
+        number(value[1], name, signed=signed),
+        number(value[2], name, signed=signed),
     )
-    manifest = {
-        "supplier": SUPPLIERS[supplier],
-        "supplier_fetched": SUPPLIER_FETCHED,
-        "mode": mode,
-        "trackpoint_ref": board_info.tp_ref,
-        "trackpoint_cap_stl": board_info.tp_cap_stl,
-        "clearance_mm": clearance,
-        "min_wall_mm": min_wall,
-        "board_overrides": board,
-        "warnings": warnings,
-        "caps": [
-            {
-                "ref": t.ref,
-                "footprint": t.footprint,
-                "stl_in": t.stl_in,
-                "stl_out": stls[t.ref].name,
-                "bore_center_cap_xy": [
-                    round(t.bore_center[0], 4),
-                    round(t.bore_center[1], 4),
-                ],
-                "bore_diameter_mm": round(bore_d, 4),
-                "model_rotate_xyz": list(t.model_rotate),
-                "model_offset_xyz": list(t.model_offset),
-                "sha256": sha256_file(stls[t.ref]),
-            }
-            for t in board_info.targets
-        ],
-    }
-    path = out_dir / "manifest.json"
-    path.write_text(
-        json.dumps(manifest, indent=2, sort_keys=True) + "\n",
+
+
+def export_kicad_model(mesh: Any, path: Path) -> Path:
+    """Write a VRML model in KiCad's 2.54 mm units."""
+    vertices = "\n".join(
+        " ".join(f"{float(value) / 2.54:.9g}" for value in vertex) + ","
+        for vertex in mesh.vertices
+    )
+    faces = "\n".join(
+        " ".join(str(int(index)) for index in face) + " -1,"
+        for face in mesh.faces
+    )
+    model = path.with_suffix(".wrl")
+    model.write_text(
+        "#VRML V2.0 utf8\nShape {\n"
+        " appearance Appearance {\n"
+        "  material Material { diffuseColor 0.2 0.2 0.2 }\n }\n"
+        " geometry IndexedFaceSet { solid TRUE\n"
+        f"  coord Coordinate {{ point [\n{vertices}\n  ] }}\n"
+        f"  coordIndex [\n{faces}\n  ]\n }}\n}}\n",
         encoding="utf-8",
     )
-    return path
+    return model
 
 
-def resolve_board_overrides(board_path: Path | None) -> dict[str, Any]:
-    if board_path is None:
-        return {}
+def generate(pcb: Path, spec: Path, out: Path) -> Path:
     try:
-        data = json.loads(board_path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as err:
-        raise TpKeycapError(f"invalid JSON in {board_path}") from err
+        data = json.loads(spec.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise TpKeycapError(f"cannot read spec {spec}: {exc}") from exc
     if not isinstance(data, dict):
-        raise TpKeycapError(f"{board_path} must hold a JSON object")
-    return data
+        raise TpKeycapError("spec must contain one JSON object")
+    supplier = data["supplier"]
+    if supplier not in SUPPLIERS:
+        raise TpKeycapError(f"unknown supplier: {supplier}")
+    clearance = vector(data["clearance_mm"], "clearance_mm")
+    travel = number(data["key_travel_mm"], "key_travel_mm")
+    deflection = number(data["tp_deflection_mm"], "tp_deflection_mm")
+    separation = number(data["copper_separation_mm"], "copper_separation_mm")
+    wall = number(data["min_wall_mm"], "min_wall_mm")
+    if min(*clearance, travel, deflection, separation, wall) <= 0:
+        raise TpKeycapError(
+            "clearance, motion, separation and wall must be positive"
+        )
+    protected = [
+        (vector(box[0], "protected minimum", signed=True),
+         vector(box[1], "protected maximum", signed=True))
+        for box in data["protected_boxes_mm"]
+        if isinstance(box, list) and len(box) == 2
+    ]
+    if (not protected or len(protected) != len(data["protected_boxes_mm"])
+            or any(any(a >= b for a, b in zip(lo, hi, strict=True))
+                   for lo, hi in protected)):
+        raise TpKeycapError(
+            "provide valid boxes around the stem and its supports"
+        )
+    if not isinstance(data["tp_ref"], str) or not data["tp_ref"]:
+        raise TpKeycapError("tp_ref must identify the TrackPoint mount")
+    parts = data["trackpoint_parts"]
+    if not isinstance(parts, dict) or not {"cap", "extension"} <= parts.keys():
+        raise TpKeycapError(
+            "spec must define TrackPoint cap and extension models"
+        )
+    cap_pose = model_pose(
+        vector(data["keycap_rotation_deg"], "keycap rotation", signed=True),
+        vector(data["keycap_offset_mm"], "keycap offset", signed=True),
+    )
+    if any(abs(cap_pose.rot[i][2]) > 1e-8 for i in (0, 1)):
+        raise TpKeycapError("keycap travel must lie on the local Z axis")
+    board = read_board(pcb, data["tp_ref"], separation, cap_pose)
+    if out.exists() or out.is_symlink():
+        raise TpKeycapError(
+            f"output already exists: {out}; choose a new directory"
+        )
+    out.parent.mkdir(parents=True, exist_ok=True)
 
+    with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
+        work = Path(tmp)
+        stage = work / "output"
+        stage.mkdir()
+        meshes: dict[Path, Any] = {}
+        sources: dict[str, str] = {}
+
+        def load_mesh(source: str) -> Any:
+            path = (spec.parent / source).resolve()
+            if path not in meshes:
+                digest = sha256_file(path)
+                converted = work / f"{digest}.stl"
+                meshes[path] = stl_mesh(resolve_mesh(path, converted))
+                sources[str(path)] = digest
+            return meshes[path]
+
+        cap = load_mesh(data["uncut_keycap"])
+        tp_parts = []
+        for part in parts.values():
+            transform = board.tp_pose.compose(model_pose(
+                vector(part["rotation_deg"], "part rotation", signed=True),
+                vector(part["offset_mm"], "part offset", signed=True),
+            ))
+            tp_parts.append([
+                transform.apply((float(x), float(y), float(z)))
+                for x, y, z in load_mesh(part["model"]).vertices
+            ])
+
+        tp_all_points = [p for points in tp_parts for p in points]
+
+        cuts: dict[str, dict[str, str | float | list[Any]]] = {}
+        for target in board.targets:
+            inverse = target.pose.inverse()
+            local_points = [inverse.apply(p) for p in tp_all_points]
+            zs = [p[2] for p in local_points]
+            axis = inverse.apply(
+                (board.tp_pose.x, board.tp_pose.y, board.tp_pose.z)
+            )
+            center = (axis[0], axis[1])
+            max_xy_reach = max(
+                math.hypot(p[0] - center[0], p[1] - center[1])
+                for p in local_points
+            )
+            diameter = (
+                2 * max_xy_reach
+                + clearance[0]
+                + clearance[1]
+                + 2 * deflection
+            )
+            z_lo = min(zs) - clearance[2] - deflection
+            z_hi = max(zs) + clearance[2] + deflection + travel
+            try:
+                cut = cut_cap(cap, [center], diameter, z_lo, z_hi, protected)
+            except TpKeycapError as exc:
+                raise TpKeycapError(f"{target.ref}: {exc}") from exc
+            if cut is None:
+                continue
+            stl = stage / f"tp_keycap_{target.ref}.stl"
+            cut.export(stl)
+            checked = stl_mesh(stl)
+            model = export_kicad_model(cut, stage / f"tp_keycap_{target.ref}")
+            cuts[target.ref] = {
+                "file": stl.name,
+                "kicad_model": model.name,
+                "removed_volume_mm3": float(cap.volume - checked.volume),
+                "cutter_center_mm": [round(center[0], 3), round(center[1], 3)],
+                "cutter_diameter_mm": round(diameter, 3),
+                "cutter_z_lo_mm": round(z_lo, 3),
+                "cutter_z_hi_mm": round(z_hi, 3),
+            }
+
+        manifest = {
+            "status": "prototype_only",
+            "supplier_reference": SUPPLIERS[supplier],
+            "supplier_reference_date": SUPPLIER_FETCHED,
+            "manual_checks": [
+                f"Check wall thickness against {wall:g} mm.",
+                "Test full key and TrackPoint movement on a physical sample.",
+            ],
+            "pcb_sha256": sha256_file(pcb),
+            "spec_sha256": sha256_file(spec),
+            "sources": sources,
+            "inputs": data,
+            "checked_refs": [target.ref for target in board.targets],
+            "cuts": cuts,
+        }
+        if cuts:
+            models = {
+                ref: str(cuts[ref]["kicad_model"]) for ref in cuts
+            }
+            preview = make_preview(
+                pcb.read_text(encoding="utf-8"),
+                models,
+                vector(
+                    data["keycap_rotation_deg"], "keycap rotation", signed=True,
+                ),
+                vector(
+                    data["keycap_offset_mm"], "keycap offset", signed=True,
+                ),
+            )
+            (stage / (out.stem + "_preview.kicad_pcb")).write_text(
+                preview, encoding="utf-8",
+            )
+        (stage / "manifest.json").write_text(
+            json.dumps(manifest, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        if out.exists() or out.is_symlink():
+            raise TpKeycapError(f"output already exists: {out}")
+        stage.rename(out)
+    return out / "manifest.json"
+
+
+def _child_spans(source: str):
+    """Yield immediate child lists without changing the source text."""
+    from sexpr import TOKEN  # ty: ignore[import-not-found]
+
+    depth = start = 0
+    for token in TOKEN.finditer(source):
+        if token.group(1) == "(":
+            if depth == 1:
+                start = token.start(1)
+            depth += 1
+        elif token.group(1) == ")":
+            depth -= 1
+            if depth == 1:
+                yield start, token.end(1)
+
+
+def make_preview(
+    pcb_text: str,
+    models: dict[str, str],
+    rotate: Vec3,
+    offset: Vec3,
+) -> str:
+    from sexpr import parse_sexpr  # ty: ignore[import-not-found]
+
+    edits: list[tuple[int, int, str]] = []
+    found: set[str] = set()
+    for start, end in _child_spans(pcb_text):
+        block = pcb_text[start:end]
+        if not re.match(r"\(\s*footprint\b", block):
+            continue
+        ref = None
+        caps: list[tuple[int, int]] = []
+        for left, right in _child_spans(block):
+            child = block[left:right]
+            if not re.match(r"\(\s*(property|model)\b", child):
+                continue
+            node = parse_sexpr(child)
+            if node[:2] == ["property", '"Reference"']:
+                ref = node[2].strip('"')
+            if node[0] == "model" and "keycap" in Path(
+                node[1].strip('"')
+            ).name:
+                caps.append((left, right))
+        if ref not in models:
+            continue
+        if ref in found or len(caps) != 1:
+            raise TpKeycapError(f"{ref}: expected exactly one keycap model")
+        left, right = caps[0]
+        path = json.dumps(f"${{KIPRJMOD}}/{models[ref]}", ensure_ascii=False)
+        xyz_offset = " ".join(map(str, offset))
+        xyz_rotate = " ".join(map(str, rotate))
+        entry = (
+            f"(model {path} (offset (xyz {xyz_offset})) "
+            f"(scale (xyz 1 1 1)) (rotate (xyz {xyz_rotate})))"
+        )
+        edits.append((start + left, start + right, entry))
+        found.add(ref)
+    missing = sorted(models.keys() - found)
+    if missing:
+        raise TpKeycapError(f"preview refs not found: {', '.join(missing)}")
+    out: list[str] = []
+    cursor = 0
+    for start, end, entry in edits:
+        out.extend((pcb_text[cursor:start], entry))
+        cursor = end
+    out.append(pcb_text[cursor:])
+    return "".join(out)
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Cut TrackPoint clearance into marked keycaps."
-    )
-    parser.add_argument("pcb", type=Path, help="built .kicad_pcb input")
+    parser = argparse.ArgumentParser(description="Cut TrackPoint clearance.")
+    parser.add_argument("pcb", type=Path, help="built KiCad PCB")
     parser.add_argument(
-        "--mode",
-        choices=("mesh", "bore"),
-        default="mesh",
-        help="mesh subtracts the TP cap solid; bore cuts a cylinder",
+        "--spec", required=True, type=Path, help="measured JSON inputs"
     )
     parser.add_argument(
-        "--supplier", choices=sorted(SUPPLIERS), default="jlcpcb"
-    )
-    parser.add_argument(
-        "--clearance",
-        type=float,
-        default=None,
-        help="radial assembly clearance in mm (default: 2x tolerance)",
-    )
-    parser.add_argument("--min-wall", type=float, default=1.0)
-    parser.add_argument(
-        "--board",
-        type=Path,
-        default=None,
-        help="JSON board file with overrides (tp_diameter, tp_ref)",
-    )
-    parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--openscad", default="openscad")
-    parser.add_argument("--tp-ref", default=None)
-    parser.add_argument(
-        "--refresh-conversions",
-        action="store_true",
-        help="reconvert cached STEP to STL files",
+        "--out", type=Path, help="new directory for the results"
     )
     args = parser.parse_args(argv)
-
-    if shutil.which(args.openscad) is None and not Path(args.openscad).exists():
-        raise TpKeycapError(f"openscad not found: {args.openscad}")
-
-    board = resolve_board_overrides(args.board)
-    clearance = args.clearance
-    if clearance is None:
-        clearance = float(
-            board.get("clearance", default_clearance(args.supplier))
-        )
-    tp_diameter = float(board.get("tp_diameter", DEFAULT_TP_DIAMETER))
-    tp_ref = args.tp_ref or board.get("tp_ref")
-    bore_d = tp_diameter + 2.0 * clearance
-
-    board_info = read_board(args.pcb, tp_ref=tp_ref)
-    tp_stl = str(
-        resolve_mesh(
-            os.path.expandvars(board_info.tp_cap_stl),
-            refresh=args.refresh_conversions,
-        ).resolve()
-    )
-    warnings: list[str] = []
-    stls: dict[str, Path] = {}
-    for t in board_info.targets:
-        mesh = resolve_mesh(
-            os.path.expandvars(t.stl_in), refresh=args.refresh_conversions
-        )
-        warnings.extend(check_wall(t.bore_center, bore_d, args.min_wall))
-        source = build_scad(
-            args.mode,
-            str(mesh.resolve()),
-            tp_stl,
-            t.pose.inverse().compose(board_info.tp_cap_pose).multmatrix_rows(),
-            t.bore_center,
-            bore_d,
-        )
-        out = args.out / f"tp_keycap_{t.ref}.stl"
-        triangles = render(source, args.openscad, out)
-        stls[t.ref] = out
-        print(
-            f"wrote {out} ({triangles} triangles, mode {args.mode}, "
-            f"axis at {t.bore_center[0]:.2f},{t.bore_center[1]:.2f})"
-        )
-    manifest = write_manifest(
-        args.out,
-        args.supplier,
-        args.mode,
-        clearance,
-        args.min_wall,
-        board,
-        board_info,
-        stls,
-        warnings,
-    )
-    if args.mode == "bore":
-        for w in warnings:
-            print(f"warning: {w}", file=sys.stderr)
-    print(f"manifest: {manifest}")
+    try:
+        out = args.out or args.pcb.parent / "tp_keycaps"
+        print(generate(args.pcb, args.spec, out))
+    except (TpKeycapError, ValueError, OSError, KeyError, TypeError,
+            subprocess.SubprocessError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     return 0
 
 
 if __name__ == "__main__":
-    try:
-        raise SystemExit(main())
-    except TpKeycapError as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        raise SystemExit(2) from None
+    raise SystemExit(main())

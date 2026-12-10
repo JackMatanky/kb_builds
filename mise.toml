@@ -48,9 +48,8 @@ depends = [
 
 [tasks.test]
 description = "Run kb_builds tests"
+run = "uv run --with pytest --with trimesh --with manifold3d --with numpy --with scipy pytest .mise/lib/tests"
 
-tools = { pytest = "latest", ruff = "latest" }
-run = "uv run --with pytest pytest .mise/lib/tests/test_tp_keycap.py"
 [tasks.lint]
 description = "shellcheck + shfmt"
 tools = { shellcheck = "latest", shfmt = "latest" }

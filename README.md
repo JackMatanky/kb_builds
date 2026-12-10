@@ -243,28 +243,56 @@ A test compares the recorded hash in the file with the pinned `kicad8.js`.
 If you change the Ergogen pin and `kicad8.js` changes, that test fails.
 Port the change to `kb_board.js` and update the hash.
 
-## Repository layout
 ## TrackPoint keycap clearance (`tp_keycap`)
 
-The `tp_keycap` task cuts TrackPoint clearance into the keycaps that sit
-next to the TrackPoint. It reads a built `.kicad_pcb`, finds every keycap
-whose 3D model path contains `trackpoint_keycap_`, and subtracts the
-TrackPoint cap solid with OpenSCAD (mode `mesh`, the default). Mode
-`bore` cuts a plain cylinder instead. Each cut cap becomes one STL, next
-to a `manifest.json` with hashes and supplier tolerances.
+Use this task to make prototype STL files for the Rufous Flex 3i SW.
+The task reads switch poses from a built PCB. It checks all compatible
+Choc switches and cuts only the caps that intersect the TrackPoint
+clearance envelope. It uses separate envelopes for the cap and extension.
 
 ```sh
-export KB_3DMODEL_DIR=/path/to/kb_footprints/3d_models
-mise run tp_keycap kb_jacked_rufous_flex/output/config_3i_sw/jacked_rufous_flex_3i_sw.kicad_pcb
+mise run tp_keycap path/to/board.kicad_pcb --spec path/to/measured.json
 ```
 
-Flags: `--mode bore`, `--supplier jlcpcb|pcbway`, `--clearance mm`,
-`--min-wall mm`, `--tp-diameter mm`, `--tp-ref Sxx`, `--openscad path`,
-`--out dir`, and `--refresh-conversions` to reconvert cached STEP files.
-OpenSCAD must be on `PATH`. The task converts STEP models to STL with
-CadQuery under Python 3.12 and caches the results next to the STEP files.
-Unit tests cover the pose math: `mise run test`.
+Use a fresh output directory with `--out`. The default is `tp_keycaps`
+next to the PCB. The task publishes the STLs and `manifest.json` together.
+It does not write converted meshes next to the model files.
 
+The JSON spec needs these fields:
+
+| Field | Value |
+| --- | --- |
+| `supplier` | `jlcpcb` or `pcbway`, for the manifest |
+| `clearance_mm` | Positive XYZ margins in the neutral keycap frame |
+| `key_travel_mm` | Positive full switch travel along keycap Z |
+| `tp_deflection_mm` | Positive maximum displacement of the TrackPoint parts |
+| `copper_separation_mm` | Positive distance between the outer copper faces |
+| `min_wall_mm` | Positive wall target for manual inspection |
+| `protected_boxes_mm` | List of `[[xmin,ymin,zmin],[xmax,ymax,zmax]]` boxes for the stems and supports |
+| `tp_ref` | TrackPoint footprint reference, such as `TP1` |
+| `trackpoint_parts` | Object with `cap` and `extension` entries. Each has `model`, `offset_mm`, and `rotation_deg` |
+| `uncut_keycap` | Path to a neutral, closed, one-solid keycap STL or STEP |
+| `keycap_offset_mm` | XYZ offset of the neutral cap in the switch footprint frame |
+| `keycap_rotation_deg` | XYZ KiCad model rotation for the neutral cap |
+
+Mesh paths are relative to the spec file. Each TrackPoint part pose uses the
+PCB TrackPoint cap model frame, not the footprint origin. Rotations use
+KiCad model conventions. The neutral cap's positive Z axis points away
+from the switch.
+
+Use a source mesh that you have permission to manufacture.
+Infused Kim's [neutral MBK STL][kim-mbk] passes the solid check.
+The existing MBK visualization STEP does not pass that check.
+Check the source license before you use its mesh for manufacturing.
+
+Boxes are conservative and can remove more material than the rounded
+parts need. The task rejects cuts that reach the protected regions.
+It does not certify wall thickness or fit. Measure the walls and test
+a printed sample through full key and TrackPoint movement before ordering.
+
+[kim-mbk]: https://github.com/infused-kim/kb_keycaps_trackpoint/tree/main/keycaps/mbk
+
+## Repository layout
 
 One git repo. It holds the board folders, each imported with its full history,
 and the build tooling: `mise.toml`, `.mise/` (tasks and library) and `tests/`.
