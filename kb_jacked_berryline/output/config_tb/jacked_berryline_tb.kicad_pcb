@@ -1597,6 +1597,7 @@
   (fp_line (start -4.2 2.025) (end 4.2 2.025) (stroke (width 0.12) (type solid)) (layer "B.SilkS"))
   (fp_text user "1" (at 2.75 -3.61 -8) (layer "B.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
   (fp_text user "12" (at -2.75 -3.61 -8) (layer "B.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
+  (model "${KB_3DMODEL_DIR}/conn_ffc_vik_kb_12p_horizontal_mini.step" (offset (xyz 0 0.35 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )
 (segment (start 184.0653 144.0575) (end 184.1133 143.7159) (width 0.2) (layer "F.Cu") (net 10))
 (segment (start 184.1133 143.7159) (end 183.6026 143.0382) (width 0.2) (layer "F.Cu") (net 10))

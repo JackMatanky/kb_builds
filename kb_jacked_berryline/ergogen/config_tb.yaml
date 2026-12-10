@@ -1247,6 +1247,9 @@ pcbs:
           MISO: MISO
           SCLK: SCK
           shield: GND
+          conn_3dmodel_filename:
+            "${KB_3DMODEL_DIR}/conn_ffc_vik_kb_12p_horizontal_mini.step"
+          conn_3dmodel_xyz_offset: [0, 0.35, 0]
 
       # -------------- Board Text -------------- #
       text_ref:

@@ -1316,6 +1316,7 @@
   (fp_line (start 4.738 -4.736) (end 5.5 -3.72) (stroke (width 0.1) (type solid)) (layer "B.Fab"))
   (fp_line (start 6.262 -4.736) (end 5.5 -3.72) (stroke (width 0.1) (type solid)) (layer "B.Fab"))
   (fp_rect (start -10.27 -3.92) (end 10.27 3.92) (stroke (width 0.05) (type solid)) (fill none) (layer "B.CrtYd"))
+  (model "${KB_3DMODEL_DIR}/conn_ffc_molex_12p_2005280120.step" (offset (xyz 0 -3.44 0)) (scale (xyz 1 1 1)) (rotate (xyz 90 0 180)))
 )
 
 (footprint "ceoloide:trackpoint_reset"
