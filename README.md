@@ -244,6 +244,27 @@ If you change the Ergogen pin and `kicad8.js` changes, that test fails.
 Port the change to `kb_board.js` and update the hash.
 
 ## Repository layout
+## TrackPoint keycap clearance (`tp_keycap`)
+
+The `tp_keycap` task cuts TrackPoint clearance into the keycaps that sit
+next to the TrackPoint. It reads a built `.kicad_pcb`, finds every keycap
+whose 3D model path contains `trackpoint_keycap_`, and subtracts the
+TrackPoint cap solid with OpenSCAD (mode `mesh`, the default). Mode
+`bore` cuts a plain cylinder instead. Each cut cap becomes one STL, next
+to a `manifest.json` with hashes and supplier tolerances.
+
+```sh
+export KB_3DMODEL_DIR=/path/to/kb_footprints/3d_models
+mise run tp_keycap kb_jacked_rufous_flex/output/config_3i_sw/jacked_rufous_flex_3i_sw.kicad_pcb
+```
+
+Flags: `--mode bore`, `--supplier jlcpcb|pcbway`, `--clearance mm`,
+`--min-wall mm`, `--tp-diameter mm`, `--tp-ref Sxx`, `--openscad path`,
+`--out dir`, and `--refresh-conversions` to reconvert cached STEP files.
+OpenSCAD must be on `PATH`. The task converts STEP models to STL with
+CadQuery under Python 3.12 and caches the results next to the STEP files.
+Unit tests cover the pose math: `mise run test`.
+
 
 One git repo. It holds the board folders, each imported with its full history,
 and the build tooling: `mise.toml`, `.mise/` (tasks and library) and `tests/`.
