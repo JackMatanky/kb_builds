@@ -31,25 +31,32 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from common import (
+from common import (  # ty: ignore[import-not-found]
     require_file as require_artifact,
 )
-from common import (
+from common import (  # ty: ignore[import-not-found]
     sha256 as sha,
 )
-from common import (
+from common import (  # ty: ignore[import-not-found]
     write_json as dump,
 )
-from container import (
+from container import (  # ty: ignore[import-not-found]
     FREEROUTING_VERSION,
     PINNED_IMAGE,
     ROUTER_ARGS,
     check_podman,
     route_container,
 )
-from route_report import BoardOutcome, compare_reports, grade, load_report
-from route_rules import assess_coverage
-from toolchain import (
+from route_report import (  # ty: ignore[import-not-found]
+    BoardOutcome,
+    compare_reports,
+    grade,
+    load_report,
+)
+from route_rules import (  # ty: ignore[import-not-found]
+    assess_coverage,
+)
+from toolchain import (  # ty: ignore[import-not-found]
     CommandError,
     command,
     copy_rules,

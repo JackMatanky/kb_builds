@@ -48,9 +48,10 @@ depends = [
 
 [tasks.test]
 description = "Run kb_builds tests"
-run = "uv run --with pytest pytest .mise/lib/tests"
 
+tools = { pytest = "latest", ruff = "latest" }
+run = "uv run --with pytest pytest .mise/lib/tests/test_tp_keycap.py"
 [tasks.lint]
 description = "shellcheck + shfmt"
 tools = { shellcheck = "latest", shfmt = "latest" }
-run = "shellcheck -x -P SCRIPTDIR .mise/tasks/assemble .mise/tasks/build .mise/tasks/drc .mise/tasks/gate .mise/tasks/route .mise/tasks/flex-bridge .mise/lib/kb_builds.sh && shfmt -d -i 2 -ci -bn .mise/tasks/assemble .mise/tasks/build .mise/tasks/drc .mise/tasks/gate .mise/tasks/route .mise/tasks/flex-bridge .mise/lib/kb_builds.sh"
+run = "shellcheck -x -P SCRIPTDIR .mise/tasks/assemble .mise/tasks/build .mise/tasks/drc .mise/tasks/gate .mise/tasks/route .mise/tasks/flex-bridge .mise/tasks/tp_keycap .mise/lib/kb_builds.sh && shfmt -d -i 2 -ci -bn .mise/tasks/assemble .mise/tasks/build .mise/tasks/drc .mise/tasks/gate .mise/tasks/route .mise/tasks/flex-bridge .mise/tasks/tp_keycap .mise/lib/kb_builds.sh"

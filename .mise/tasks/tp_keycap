@@ -1,0 +1,51 @@
+#!/bin/bash
+#MISE description="Cut TrackPoint bores into the marked keycaps of a built PCB"
+#USAGE arg "<pcb>" help="Built .kicad_pcb file"
+#USAGE arg "[out]" help="Output dir (default: <pcb dir>/tp_keycaps)"
+#USAGE flag "--supplier <name>" default="jlcpcb" help="jlcpcb or pcbway"
+#USAGE flag "--clearance <mm>" default="" help="Radial clearance (default: 2x supplier tolerance)"
+#USAGE flag "--min-wall <mm>" default="1.0" help="Minimum cap rim wall"
+#USAGE flag "--tp-diameter <mm>" default="" help="TrackPoint stem diameter (default: 9.5)"
+#USAGE flag "--tp-ref <ref>" default="" help="TrackPoint footprint reference (default: auto)"
+#USAGE flag "--openscad <path>" default="openscad" help="OpenSCAD binary"
+#
+# Reads the built PCB, finds every keycap whose 3D model path contains
+# trackpoint_keycap_, and cuts a vertical bore at the TrackPoint axis.
+# Writes one STL per key plus manifest.json with supplier values.
+#
+# shellcheck disable=SC2154 # usage_* variables are set by mise.
+set -euo pipefail
+
+readonly PCB="${usage_pcb}"
+readonly OUT="${usage_out:-}"
+readonly SUPPLIER="${usage_supplier}"
+readonly CLEARANCE="${usage_clearance:-}"
+readonly MIN_WALL="${usage_min_wall}"
+readonly TP_DIAMETER="${usage_tp_diameter:-}"
+readonly TP_REF="${usage_tp_ref:-}"
+readonly OPENSCAD="${usage_openscad}"
+
+#######################################
+# Run the cutter library on the resolved arguments.
+# Returns:
+#   The library exit code (0 clean, 1 with warnings).
+#######################################
+main() {
+  cd "${MISE_PROJECT_ROOT}"
+  if [[ ! -f "${PCB}" ]]; then
+    echo "error: PCB not found: ${PCB}" >&2
+    return 2
+  fi
+  local out_dir="${OUT}"
+  if [[ -z "${out_dir}" ]]; then
+    out_dir="$(dirname "${PCB}")/tp_keycaps"
+  fi
+  local -a args=("${PCB}" --supplier "${SUPPLIER}" --min-wall "${MIN_WALL}"
+    --openscad "${OPENSCAD}" --out "${out_dir}")
+  [[ -n "${CLEARANCE}" ]] && args+=(--clearance "${CLEARANCE}")
+  [[ -n "${TP_DIAMETER}" ]] && args+=(--board <(printf '{"tp_diameter": %s, "tp_ref": "%s"}' \
+    "${TP_DIAMETER:-9.5}" "${TP_REF}"))
+  uv run --script .mise/lib/tp_keycap.py "${args[@]}"
+}
+
+main "$@"
