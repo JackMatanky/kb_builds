@@ -80,7 +80,7 @@ main() {
   fi
   ceoloide="$(kb::resolve_ceoloide "${CEOLOIDE}")" || return 2
   if ! kb::build "${CONFIG}" "${root}" "${REF}" "${FOOTPRINTS}/ergogen" \
-    "${ceoloide}" "${staging:-${out}}"; then
+    "${ceoloide}" "${staging:-${out}}" preview; then
     [[ -z "${staging}" ]] || rm -rf "${staging}"
     return 2
   fi
@@ -88,6 +88,11 @@ main() {
     archive_old_build "${out}" "${stem}"
     mv "${staging}" "${out}"
   fi
+  local preview
+  for preview in "${out}"/tp_keycaps/*_preview.kicad_pcb; do
+    [[ -f "${preview}" ]] || continue
+    echo "TrackPoint preview: ${preview}"
+  done
 }
 
 main "$@"

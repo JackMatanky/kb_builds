@@ -178,6 +178,7 @@ kb::stage() {
     kb::export_board "${root}" "${ref}" "${src_root}" || return 2
     src_config="${src_root}/${abs_config#"${abs_root}"/}"
   fi
+  printf '%s\n' "${src_config}" >"${work}/config.path" || return 2
   if ! cp "${src_config}" "${work}/config.in"; then
     kb::err "cannot read ${src_config}"
     return 2
@@ -254,7 +255,7 @@ kb::assemble() {
 kb::run_ergogen() {
   local -r dest="$1" out="$2"
   local -r log="${dest}/ergogen.log"
-  local -a cmd=(ergogen . -o "${out}" --clean)
+  local -a cmd=(ergogen . -o "${out}" --clean --debug)
   if ! command -v ergogen >/dev/null; then
     kb::err "ergogen not on PATH; run mise install"
     return 2
@@ -312,6 +313,10 @@ kb::build_in() {
   kb::stage "${config}" "${root}" "${ref}" "${kb_src}" "${ceoloide}" \
     "${work}" "${work}/proj" || return 2
   kb::run_ergogen "${work}/proj" "${work}/out" || return 2
+  if [[ "${8:-}" == preview ]]; then
+    uv run --script "${MISE_PROJECT_ROOT}/.mise/lib/tp_keycap.py" \
+      "${work}/out/pcbs" --build "${work}/out" || return 2
+  fi
   rm -rf "${out}"
   mkdir -p "$(dirname "${out}")"
   mv "${work}/out/pcbs" "${out}"

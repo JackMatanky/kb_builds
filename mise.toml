@@ -48,7 +48,7 @@ depends = [
 
 [tasks.test]
 description = "Run kb_builds tests"
-run = "uv run --with pytest --with trimesh --with manifold3d --with numpy --with scipy pytest .mise/lib/tests"
+run = "uv run --with pytest --with trimesh --with manifold3d --with numpy --with scipy --with pyyaml pytest .mise/lib/tests"
 
 [tasks.lint]
 description = "shellcheck + shfmt"

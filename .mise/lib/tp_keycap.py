@@ -1,7 +1,9 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["trimesh>=4", "manifold3d>=0.3", "numpy", "scipy>=1.14"]
+# dependencies = [
+#   "trimesh>=4", "manifold3d>=0.3", "numpy", "scipy>=1.14", "PyYAML>=6",
+# ]
 # [tool.ruff]
 # line-length = 80
 # [tool.ruff.lint]
@@ -302,6 +304,16 @@ def read_board(
 
 
 
+def radius_cutter(
+    inverse: Pose, axis: Vec3, radius: float, z_bounds: tuple[float, float]
+) -> tuple[tuple[float, float], float, float, float]:
+    """Map the TrackPoint axis to the cap and span its full height."""
+    if not math.isfinite(radius) or radius <= 0:
+        raise TpKeycapError("cut radius must be positive and finite")
+    local = inverse.apply(axis)
+    return (local[0], local[1]), 2 * radius, z_bounds[0] - 1, z_bounds[1] + 1
+
+
 def cut_cap(
     cap: Any,
     centers: list[tuple[float, float]],
@@ -459,7 +471,11 @@ def export_kicad_model(mesh: Any, path: Path) -> Path:
     return model
 
 
-def generate(pcb: Path, spec: Path, out: Path) -> Path:
+def generate(
+    pcb: Path, spec: Path, out: Path, *,
+    radius: float | None = None, tp_ref: str | None = None,
+) -> Path:
+    """Publish measured or radius-based prototype parts and a preview."""
     try:
         data = json.loads(spec.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -469,9 +485,12 @@ def generate(pcb: Path, spec: Path, out: Path) -> Path:
     supplier = data["supplier"]
     if supplier not in SUPPLIERS:
         raise TpKeycapError(f"unknown supplier: {supplier}")
-    clearance = vector(data["clearance_mm"], "clearance_mm")
-    travel = number(data["key_travel_mm"], "key_travel_mm")
-    deflection = number(data["tp_deflection_mm"], "tp_deflection_mm")
+    if radius is None:
+        clearance = vector(data["clearance_mm"], "clearance_mm")
+        travel = number(data["key_travel_mm"], "key_travel_mm")
+        deflection = number(data["tp_deflection_mm"], "tp_deflection_mm")
+    else:
+        clearance, travel, deflection = (1.0, 1.0, 1.0), 1.0, 1.0
     separation = number(data["copper_separation_mm"], "copper_separation_mm")
     wall = number(data["min_wall_mm"], "min_wall_mm")
     if min(*clearance, travel, deflection, separation, wall) <= 0:
@@ -490,10 +509,14 @@ def generate(pcb: Path, spec: Path, out: Path) -> Path:
         raise TpKeycapError(
             "provide valid boxes around the stem and its supports"
         )
+    if tp_ref is not None:
+        data["tp_ref"] = tp_ref
     if not isinstance(data["tp_ref"], str) or not data["tp_ref"]:
         raise TpKeycapError("tp_ref must identify the TrackPoint mount")
-    parts = data["trackpoint_parts"]
-    if not isinstance(parts, dict) or not {"cap", "extension"} <= parts.keys():
+    parts = data.get("trackpoint_parts", {})
+    if radius is None and (
+        not isinstance(parts, dict) or not {"cap", "extension"} <= parts.keys()
+    ):
         raise TpKeycapError(
             "spec must define TrackPoint cap and extension models"
         )
@@ -528,7 +551,7 @@ def generate(pcb: Path, spec: Path, out: Path) -> Path:
 
         cap = load_mesh(data["uncut_keycap"])
         tp_parts = []
-        for part in parts.values():
+        for part in (parts.values() if radius is None else ()):
             transform = board.tp_pose.compose(model_pose(
                 vector(part["rotation_deg"], "part rotation", signed=True),
                 vector(part["offset_mm"], "part offset", signed=True),
@@ -541,26 +564,25 @@ def generate(pcb: Path, spec: Path, out: Path) -> Path:
         tp_all_points = [p for points in tp_parts for p in points]
 
         cuts: dict[str, dict[str, str | float | list[Any]]] = {}
+        axis = (board.tp_pose.x, board.tp_pose.y, board.tp_pose.z)
         for target in board.targets:
             inverse = target.pose.inverse()
-            local_points = [inverse.apply(p) for p in tp_all_points]
-            zs = [p[2] for p in local_points]
-            axis = inverse.apply(
-                (board.tp_pose.x, board.tp_pose.y, board.tp_pose.z)
-            )
-            center = (axis[0], axis[1])
-            max_xy_reach = max(
-                math.hypot(p[0] - center[0], p[1] - center[1])
-                for p in local_points
-            )
-            diameter = (
-                2 * max_xy_reach
-                + clearance[0]
-                + clearance[1]
-                + 2 * deflection
-            )
-            z_lo = min(zs) - clearance[2] - deflection
-            z_hi = max(zs) + clearance[2] + deflection + travel
+            if radius is not None:
+                center, diameter, z_lo, z_hi = radius_cutter(
+                    inverse, axis, radius,
+                    (float(cap.bounds[0][2]), float(cap.bounds[1][2])),
+                )
+            else:
+                local_points = [inverse.apply(p) for p in tp_all_points]
+                zs = [p[2] for p in local_points]
+                center = inverse.apply(axis)[:2]
+                reach = max(
+                    math.hypot(p[0] - center[0], p[1] - center[1])
+                    for p in local_points
+                )
+                diameter = 2 * reach + sum(clearance[:2]) + 2 * deflection
+                z_lo = min(zs) - clearance[2] - deflection
+                z_hi = max(zs) + clearance[2] + deflection + travel
             try:
                 cut = cut_cap(cap, [center], diameter, z_lo, z_hi, protected)
             except TpKeycapError as exc:
@@ -610,7 +632,8 @@ def generate(pcb: Path, spec: Path, out: Path) -> Path:
                     data["keycap_offset_mm"], "keycap offset", signed=True,
                 ),
             )
-            (stage / (out.stem + "_preview.kicad_pcb")).write_text(
+            stem = pcb.stem if radius is not None else out.stem
+            (stage / f"{stem}_preview.kicad_pcb").write_text(
                 preview, encoding="utf-8",
             )
         (stage / "manifest.json").write_text(
@@ -691,19 +714,76 @@ def make_preview(
     out.append(pcb_text[cursor:])
     return "".join(out)
 
+def resolved_cap_radius(output: Path) -> float | None:
+    """Read the selected TrackPoint radius from Ergogen debug output."""
+    import yaml  # ty: ignore[import-not-found]
+
+    canonical = yaml.safe_load((output / "source/canonical.yaml").read_text())
+    settings = canonical.get("settings", {}).get("trackpoint", {})
+    if not isinstance(settings, dict) or "tp_cap_cutout_r" not in settings:
+        return None
+    units = yaml.safe_load((output / "points/units.yaml").read_text())
+    value = units.get("tp_cap_cutout_r")
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TpKeycapError("tp_cap_cutout_r must be a number")
+    if not math.isfinite(value) or value <= 0:
+        raise TpKeycapError("tp_cap_cutout_r must be positive and finite")
+    return float(value)
+
+
+TP_REF = "TP1"
+RADIAL_ALLOWANCE_MM = 1.10
+DEFAULT_PROFILE = (
+    Path(__file__).resolve().parents[2]
+    / "kb_jacked_rufous_flex/ergogen/tp_keycap/mbk.json"
+)
+
+
+def generate_from_build(pcb: Path, build: Path) -> Path | None:
+    """Publish preview parts when the resolved board selects a cap size."""
+    radius = resolved_cap_radius(build)
+    if radius is None:
+        return None
+    ref = TP_REF
+    if pcb.is_dir():
+        from sexpr import parse_sexpr  # ty: ignore[import-not-found]
+
+        matches = []
+        for candidate in pcb.glob("*.kicad_pcb"):
+            root = parse_sexpr(candidate.read_text(encoding="utf-8"))
+            if any(
+                _props(fp).get("Reference") == ref
+                and "trackpoint_mount" in _unquote(fp[1])
+                for fp in _find(root, "footprint")
+            ):
+                matches.append(candidate)
+        if len(matches) != 1:
+            raise TpKeycapError(f"expected one PCB containing {ref}")
+        pcb = matches[0]
+    return generate(
+        pcb, DEFAULT_PROFILE, pcb.parent / "tp_keycaps",
+        radius=radius + RADIAL_ALLOWANCE_MM, tp_ref=ref,
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Cut TrackPoint clearance.")
     parser.add_argument("pcb", type=Path, help="built KiCad PCB")
-    parser.add_argument(
-        "--spec", required=True, type=Path, help="measured JSON inputs"
-    )
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--build", type=Path, help="Ergogen debug output")
+    mode.add_argument("--spec", type=Path, help="measured JSON inputs")
     parser.add_argument(
         "--out", type=Path, help="new directory for the results"
     )
     args = parser.parse_args(argv)
+    if args.build and args.out:
+        parser.error("--out is only available with --spec")
     try:
         out = args.out or args.pcb.parent / "tp_keycaps"
-        print(generate(args.pcb, args.spec, out))
+        if args.build:
+            generate_from_build(args.pcb, args.build)
+        else:
+            print(generate(args.pcb, args.spec, out))
     except (TpKeycapError, ValueError, OSError, KeyError, TypeError,
             subprocess.SubprocessError) as exc:
         print(f"error: {exc}", file=sys.stderr)
