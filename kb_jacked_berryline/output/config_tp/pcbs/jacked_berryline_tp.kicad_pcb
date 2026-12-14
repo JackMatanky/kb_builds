@@ -11,7 +11,7 @@
   (paper "A3")
   (title_block
     (title "jacked_berryline_tp")
-    (date "2026-12-10")
+    (date "2026-12-13")
     (rev "0.1.0")
     (company "JackMatanky")
     (comment 1 "https://codeberg.org/JackMatanky/kb_builds/src/branch/main/kb_jacked_berryline")

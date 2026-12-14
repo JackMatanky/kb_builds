@@ -47,3 +47,8 @@ out/
 
 # ----------------------- Git Worktrees ----------------------- #
 .worktrees/
+output/*/points/
+output/*/outlines/
+output/*/cases/
+output/*/source/
+output/*/models/
