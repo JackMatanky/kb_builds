@@ -1593,9 +1593,9 @@ pcbs:
         outline: panel
         layer: Eco2.User
     footprints:
-      # ======================================== #
+      # ---------------------------------------- #
       #                FOOTPRINTS                #
-      # ======================================== #
+      # ---------------------------------------- #
       # ----------------- MCU ------------------ #
       mcu:
         what: mcu_xiao_plus
@@ -1667,14 +1667,13 @@ pcbs:
           niceview_3dmodel_filename: "${KB_3DMODEL_DIR}/display_nice_view.step"
           niceview_3dmodel_xyz_offset: [0, 0, 4]
           niceview_3dmodel_xyz_rotation: [0, 0, -90]
-      # These traces connect the DISP1 header pins (y = 16.70) to the MCU1 pad vias (y = 7.50).
-      # The order matches DISP1 from top to bottom (CS to MOSI).
-      # CS goes around the DISP1 GND and VCC pads on B.Cu and changes to F.Cu at (0.00, 14.90).
+      # Traces connecting DISP1 header pins (y = 16.70) to the MCU1 pad vias (y = 7.50).
       oled_cs_route:
         $extends: templates.component_route
         $args: [oled, CS]
         params.routes:
           - "b(5.08, 16.70)(3.81, 17.97)(-0.53, 17.97)"
+          # Curve around VCC
           - "b(-0.53, 17.97)(-1.27, 17.23)(-1.27, 16.17)(0.00, 14.90)v"
           - "f(0.00, 14.90)(0.00, 7.50)"
       oled_gnd_route:
@@ -1917,9 +1916,9 @@ pcbs:
         where: hole
         #include_courtyard: false
 
-      # ======================================== #
+      # ---------------------------------------- #
       #                  ROUTES                  #
-      # ======================================== #
+      # ---------------------------------------- #
       # --------- Column Chains (From) --------- #
       # from = strobe side. Left links first, then right
       # exits and links per band. Mirror twins sit per
