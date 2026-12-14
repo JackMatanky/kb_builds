@@ -53,7 +53,8 @@ def report(tmp_path, name, violations=(), unconnected=()):
                         "severity": "error",
                         "description": t,
                         "items": [
-                            {"description": d, "pos": {"x": 0, "y": 0}} for d in items
+                            {"description": d, "pos": {"x": 0, "y": 0}}
+                            for d in items
                         ],
                     }
                     for t, items in violations
@@ -105,7 +106,9 @@ def test_compare_ignores_ratsnest_endpoint_changes(tmp_path):
 
 def test_compare_detects_net_regression_at_same_total(tmp_path):
     a = report(
-        tmp_path, "a.json", unconnected=[missing_connection("GND"), missing_connection("VCC")]
+        tmp_path,
+        "a.json",
+        unconnected=[missing_connection("GND"), missing_connection("VCC")],
     )
     b = report(tmp_path, "b.json", unconnected=[missing_connection("GND")] * 2)
     r = compare(a, b)
@@ -136,8 +139,12 @@ def test_compare_new_signature_with_same_counts_fails(tmp_path):
 
 
 def test_compare_ignores_track_length_in_signature(tmp_path):
-    a = report(tmp_path, "a.json", [("clearance", ["Track, length 1.0mm", "Pad 1"])])
-    b = report(tmp_path, "b.json", [("clearance", ["Track, length 9.9mm", "Pad 1"])])
+    a = report(
+        tmp_path, "a.json", [("clearance", ["Track, length 1.0mm", "Pad 1"])]
+    )
+    b = report(
+        tmp_path, "b.json", [("clearance", ["Track, length 9.9mm", "Pad 1"])]
+    )
     assert compare(a, b).returncode == 0
 
 
@@ -344,7 +351,9 @@ def test_gate_worse_footprint_exits_1(tmp_path):
     shutil.copytree(
         src,
         copy,
-        ignore=shutil.ignore_patterns("node_modules", "output", ".venv", ".agents"),
+        ignore=shutil.ignore_patterns(
+            "node_modules", "output", ".venv", ".agents"
+        ),
     )
     mcu = copy / "ergogen/mcu_xiao_plus.js"
     text = mcu.read_text()

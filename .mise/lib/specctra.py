@@ -80,7 +80,9 @@ def rules_state(board_path: str | Path) -> dict[str, str | None]:
         path = board_file.with_suffix(extension)
         result[extension] = sha256(path) if path.exists() else None
     if result[".kicad_dru"] and not result[".kicad_pro"]:
-        raise BridgeError(f"custom rules require a matching .kicad_pro: {board_file}")
+        raise BridgeError(
+            f"custom rules require a matching .kicad_pro: {board_file}"
+        )
     return result
 
 
@@ -106,7 +108,9 @@ def load_board(path: str | Path, pcbnew: Any) -> Any:
     if project is not None and board.GetProject() != project:
         raise BridgeError(f"KiCad loaded a different project for {resolved}")
     if rules_state(resolved) != rules:
-        raise BridgeError(f"KiCad changed project/rules while loading {resolved}")
+        raise BridgeError(
+            f"KiCad changed project/rules while loading {resolved}"
+        )
     return board
 
 
@@ -165,8 +169,12 @@ def snapshot(board: Any, board_path: str | Path, pcbnew: Any) -> dict[str, Any]:
         for item, signature in copper_items(board, pcbnew)
     ]
     if Counter(serialized_copper) != Counter(item["key"] for item in copper):
-        raise BridgeError("KiCad API did not expose every serialized copper item")
-    nets = sorted(str(net.GetNetname()) for net in board.GetNetsByNetcode().values())
+        raise BridgeError(
+            "KiCad API did not expose every serialized copper item"
+        )
+    nets = sorted(
+        str(net.GetNetname()) for net in board.GetNetsByNetcode().values()
+    )
     pad_geometry = sorted(
         (
             [
@@ -213,9 +221,9 @@ def check_preservation(
         if original[field] != candidate[field]:
             detail = ""
             if field == "board_state":
-                missing = Counter(key(item) for item in original[field]) - Counter(
-                    key(item) for item in candidate[field]
-                )
+                missing = Counter(
+                    key(item) for item in original[field]
+                ) - Counter(key(item) for item in candidate[field])
                 labels: list[str] = []
                 for encoded in missing:
                     item = json.loads(encoded)
@@ -264,7 +272,9 @@ def distinct_paths(*paths: str | Path) -> None:
     for left, path in enumerate(resolved):
         for other in resolved[left + 1 :]:
             if path.exists() and other.exists() and path.samefile(other):
-                raise BridgeError("source and output artifacts must not be hard links")
+                raise BridgeError(
+                    "source and output artifacts must not be hard links"
+                )
 
 
 def export_board(board_path: str | Path, dsn: str | Path, pcbnew: Any) -> None:
@@ -292,7 +302,9 @@ def import_session(
         raise BridgeError(f"refusing to overwrite existing candidate: {output}")
     board = load_board(board_path, pcbnew)
     if rules_state(board_path) != rules_state(output):
-        raise BridgeError("candidate requires identical same-stem project/rules copies")
+        raise BridgeError(
+            "candidate requires identical same-stem project/rules copies"
+        )
     if pcbnew.ImportSpecctraSES(board, str(ses)) is not True:
         raise BridgeError(f"KiCad SES import failed: {ses}")
     save_board(board, output, pcbnew)
@@ -308,7 +320,9 @@ def prepare(
     """Lock original tracks, verify round-trip preservation, write snapshot."""
     distinct_paths(source, working, snapshot_path)
     if Path(working).exists() or Path(snapshot_path).exists():
-        raise BridgeError("prepare requires new working board and snapshot paths")
+        raise BridgeError(
+            "prepare requires new working board and snapshot paths"
+        )
     source_hash = sha256(source)
     board = load_board(source, pcbnew)
     before = snapshot(board, source, pcbnew)
@@ -336,7 +350,9 @@ def prepare(
     write_json(snapshot_path, before)
 
 
-def board_metrics(board: Any, pcbnew: Any, original: dict[str, Any]) -> dict[str, Any]:
+def board_metrics(
+    board: Any, pcbnew: Any, original: dict[str, Any]
+) -> dict[str, Any]:
     """Compute copper, via, and connectivity metrics for a verified board."""
     vias = sum(isinstance(item, pcbnew.PCB_VIA) for item in board.GetTracks())
     original_vias = sum(
@@ -347,7 +363,9 @@ def board_metrics(board: Any, pcbnew: Any, original: dict[str, Any]) -> dict[str
         for item in board.GetTracks()
         if not isinstance(item, pcbnew.PCB_VIA)
     )
-    references = [str(footprint.GetReference()) for footprint in board.GetFootprints()]
+    references = [
+        str(footprint.GetReference()) for footprint in board.GetFootprints()
+    ]
     return {
         "preservation_verified": True,
         "refill_verified": True,
@@ -357,7 +375,9 @@ def board_metrics(board: Any, pcbnew: Any, original: dict[str, Any]) -> dict[str
         "added_via_count": vias - original_vias,
         "via_count": vias,
         "total_track_length_mm": float(pcbnew.ToMM(length)),
-        "unconnected_count": int(board.GetConnectivity().GetUnconnectedCount(False)),
+        "unconnected_count": int(
+            board.GetConnectivity().GetUnconnectedCount(False)
+        ),
         "manual_review": [
             "power",
             "USB",
@@ -378,19 +398,28 @@ def verify(
     """Verify candidate board against snapshot, restore locks, save metrics."""
     distinct_paths(original_path, candidate_path, snapshot_path, metrics_path)
     original_hash = sha256(original_path)
-    original = json.loads(require_file(snapshot_path).read_text(encoding="utf-8"))
-    if original.get("schema") != 1 or original.get("source_sha256") != original_hash:
+    original = json.loads(
+        require_file(snapshot_path).read_text(encoding="utf-8")
+    )
+    if (
+        original.get("schema") != 1
+        or original.get("source_sha256") != original_hash
+    ):
         raise BridgeError("snapshot does not belong to the original board")
     if not original.get("refill_verified") or not original.get(
         "project_association_verified"
     ):
-        raise BridgeError("snapshot lacks verified baseline refill/project association")
+        raise BridgeError(
+            "snapshot lacks verified baseline refill/project association"
+        )
     source = snapshot(load_board(original_path, pcbnew), original_path, pcbnew)
     check_preservation(original, source)
     if Counter(key(item) for item in original["copper"]) != Counter(
         key(item) for item in source["copper"]
     ):
-        raise BridgeError("snapshot original copper multiset does not match source")
+        raise BridgeError(
+            "snapshot original copper multiset does not match source"
+        )
     candidate = load_board(candidate_path, pcbnew)
     check_preservation(
         original, snapshot(candidate, candidate_path, pcbnew), check_locks=False

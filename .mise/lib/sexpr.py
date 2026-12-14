@@ -38,7 +38,9 @@ def parse_sexpr(text: str) -> list[Any]:
         if not match:
             if not text[offset:].strip():
                 break
-            raise BridgeError(f"unrepresentable KiCad serialization at offset {offset}")
+            raise BridgeError(
+                f"unrepresentable KiCad serialization at offset {offset}"
+            )
         token = match.group(1)
         offset = match.end()
         if token == "(":
@@ -70,7 +72,9 @@ def normalize(node: Any, copper: bool = False) -> Any:
     if not node or not isinstance(node[0], str):
         raise BridgeError("unrepresentable KiCad item")
     if node[0] in {"group", "members", "generated"}:
-        raise BridgeError("UUID-linked groups/generators cannot be verified safely")
+        raise BridgeError(
+            "UUID-linked groups/generators cannot be verified safely"
+        )
     result: list[Any] = [node[0]]
     for child in node[1:]:
         if isinstance(child, list):

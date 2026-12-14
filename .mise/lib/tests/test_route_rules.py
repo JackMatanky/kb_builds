@@ -80,7 +80,9 @@ def test_missing_artifacts_never_verify(supported, extension):
         (".kicad_pcb", "()"),
     ],
 )
-def test_empty_unknown_and_malformed_rules_fail_closed(supported, extension, text):
+def test_empty_unknown_and_malformed_rules_fail_closed(
+    supported, extension, text
+):
     supported[0].with_suffix(extension).write_text(text)
     result = assess(supported)
     assert not result["verified"]

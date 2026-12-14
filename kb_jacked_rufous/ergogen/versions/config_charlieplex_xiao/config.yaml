@@ -197,14 +197,11 @@ presets:
   # the referenced shift must be a positive literal.
   routes:
     key_hs_to_pad: >-
-      $concat('(-', units.key_hs_to_pad_x, ', ',
-      units.key_hs_to_pad_y, ')')
+      $concat('(-', units.key_hs_to_pad_x, ', ', units.key_hs_to_pad_y, ')')
     key_hs_from_pad_l: >-
-      $concat('(-', units.key_hs_from_pad_x, ', ',
-      units.key_hs_from_pad_y, ')')
+      $concat('(-', units.key_hs_from_pad_x, ', ', units.key_hs_from_pad_y, ')')
     key_hs_from_pad_r: >-
-      $concat('(', units.key_hs_from_pad_x, ', ',
-      units.key_hs_from_pad_y, ')')
+      $concat('(', units.key_hs_from_pad_x, ', ', units.key_hs_from_pad_y, ')')
     # Hotswap pad to hotswap hole, above the hole. Hole clearance 0.30 mm.
     key_fnet_bot_start: >-
       $concat('b', presets.routes.key_hs_from_pad_r,
@@ -670,7 +667,8 @@ units:
   # Offset from bottom: ref_bottom_drop + power_body_size_x + 0.5
   power_rotate: power_rotate_up
   power_cutout_reach: 1.95
-  power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
+  power_cutout_shift:
+    case_wall_thickness + cutout_clearance - power_cutout_reach
   power_cutout_expand: cutout_clearance
 
   # --------------- Reset Switch --------------- #
@@ -680,7 +678,8 @@ units:
   # mcu_size_yo - mcu_usb_conn_overhang - reset_size_y - 1
   reset_rotate: reset_rotate_up
   reset_cutout_reach: 1.25
-  reset_cutout_shift: case_wall_thickness + cutout_clearance - reset_cutout_reach
+  reset_cutout_shift:
+    case_wall_thickness + cutout_clearance - reset_cutout_reach
   reset_cutout_expand: cutout_clearance
 
   # ---------- JST Battery Connector ----------- #
@@ -1508,8 +1507,7 @@ pcbs:
           invert_behavior: false
           include_silkscreen: true
           include_courtyard: false
-          switch_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/power_switch_pcm12smtr.step"
+          switch_3dmodel_filename: "${KB_3DMODEL_DIR}/power_switch_pcm12smtr.step"
           switch_3dmodel_xyz_rotation: [-90, 0, -90]
       power_pos_route:
         $extends: templates.component_route
@@ -1531,8 +1529,7 @@ pcbs:
           include_bosses: true
           include_silkscreen: true
           include_courtyard: false
-          reset_switch_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/reset_switch_evq_p7a01p.step"
+          reset_switch_3dmodel_filename: "${KB_3DMODEL_DIR}/reset_switch_evq_p7a01p.step"
           reset_switch_3dmodel_xyz_rotation: [-90, 0, 180]
       reset_rst_route:
         $extends: templates.component_route
@@ -1564,8 +1561,7 @@ pcbs:
           include_courtyard: false
           BAT_P: pos
           BAT_N: GND
-          battery_connector_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/battery_connector_jst_ph_2_s2b_ph_k.step"
+          battery_connector_3dmodel_filename: "${KB_3DMODEL_DIR}/battery_connector_jst_ph_2_s2b_ph_k.step"
           battery_connector_3dmodel_xyz_offset: [-1, 0, 0]
       bat_pos_route:
         $extends: templates.component_route
@@ -1574,7 +1570,8 @@ pcbs:
       bat_gnd_route:
         $extends: templates.component_route
         $args: [bat_conn, GND]
-        params.route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
+        params.route:
+          "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
 
       # ------------- Scrollwheel -------------- #
       scrollwheel:
@@ -1588,8 +1585,7 @@ pcbs:
           A: RE_A # scrollwheel channels: MCU D5 / D15
           B: RE_B
           C: GND # common
-          encoder_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/encoder_roller_panasonic_evqwgd001.step"
+          encoder_3dmodel_filename: "${KB_3DMODEL_DIR}/encoder_roller_panasonic_evqwgd001.step"
           encoder_3dmodel_xyz_offset: [8.3, -7, -3.75]
           encoder_3dmodel_xyz_rotation: [0, 0, -90]
 
@@ -1603,8 +1599,7 @@ pcbs:
           side: "B"
           reversible: false
           include_tht: false
-          diode_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step"
+          diode_3dmodel_filename: "${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step"
 
       # -------------- Trackpoint -------------- #
       tp_stick:
@@ -1618,8 +1613,7 @@ pcbs:
           # reversible: false
           # include_mounting_holes: false
           # include_pads: false # the FFC connector carries the signals now
-          tp_cap_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/trackpoint_cap_red_t460s.step"
+          tp_cap_3dmodel_filename: "${KB_3DMODEL_DIR}/trackpoint_cap_red_t460s.step"
           tp_cap_3dmodel_xyz_offset: [0, 0, 10.5]
 
       tp_ffc:
@@ -1634,8 +1628,7 @@ pcbs:
           pin_3: TPR
           pin_7: GND
           pin_8: TPC
-          conn_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/conn_ffc_molex_12p_2005280120.step"
+          conn_3dmodel_filename: "${KB_3DMODEL_DIR}/conn_ffc_molex_12p_2005280120.step"
           conn_3dmodel_xyz_offset: [0, -1.46, 0]
           conn_3dmodel_xyz_rotation: [90, 0, 0]
 
@@ -1672,12 +1665,10 @@ pcbs:
           include_stabilizer_pad: false
           from: "{{from_net}}"
           to: "{{colrow}}"
-          switch_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_switch.step"
+          switch_3dmodel_filename: "${KB_3DMODEL_DIR}/switch_choc_v1_v2_switch.step"
           switch_3dmodel_xyz_offset: [0, 0, -2.05]
           switch_3dmodel_xyz_rotation: [0, 180, 0]
-          hotswap_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_hotswap.step"
+          hotswap_3dmodel_filename: "${KB_3DMODEL_DIR}/switch_choc_v1_v2_hotswap.step"
           hotswap_3dmodel_xyz_offset: [10, -5.95, 0.6]
           hotswap_3dmodel_xyz_rotation: [90, 0, 0]
           keycap_3dmodel_filename: "${KB_3DMODEL_DIR}/{{keycap_model}}.step"
@@ -1729,8 +1720,7 @@ pcbs:
           - /^matrix_c[2-4]_r2/
         params:
           route: >-
-            $concat('b', presets.routes.key_hs_from_pad_r,
-            '(3.275, 22.875)')
+            $concat('b', presets.routes.key_hs_from_pad_r, '(3.275, 22.875)')
       key_fnet_mir_c3_c4_r2_r3_start_route:
         $extends: templates.from_net_route
         where: /^mirror.*_c[34]_r[23]$/
@@ -1747,8 +1737,7 @@ pcbs:
         params:
           routes:
             - >-
-              $concat('b', presets.routes.key_hs_from_pad_r,
-              '(3.25, -4.25)v')
+              $concat('b', presets.routes.key_hs_from_pad_r, '(3.25, -4.25)v')
             - "f(3.25, -4.25)(-6.75, -4.25)"
       key_fnet_mir_c1_c2_r2_route:
         $extends: templates.from_net_route
@@ -2054,8 +2043,7 @@ pcbs:
         params:
           routes:
             - >-
-              $concat('b', presets.routes.key_hs_from_pad_r,
-              '(1.03, 2.995)v')
+              $concat('b', presets.routes.key_hs_from_pad_r, '(1.03, 2.995)v')
             - "f(1.03, 2.995)(-2.235, 2.88)"
             - "f(-2.235, 2.88)(-3.825, 5.72)"
             - "f(-3.825, 5.72)(-11.803, 5.55)"
@@ -2078,8 +2066,7 @@ pcbs:
         params:
           routes:
             - >-
-              $concat('b', presets.routes.key_hs_from_pad_r,
-              '(2.735, 5.37)')
+              $concat('b', presets.routes.key_hs_from_pad_r, '(2.735, 5.37)')
             - "b(2.735, 5.37)(2.965, -1.115)v"
             - "f(2.965, -1.115)(1.16, -3.05)"
             - "f(1.16, -3.05)(-7.165, -2.955)"
@@ -2092,8 +2079,7 @@ pcbs:
         params:
           routes:
             - >-
-              $concat('b', presets.routes.key_hs_from_pad_r,
-              '(3.275, -2.75)v')
+              $concat('b', presets.routes.key_hs_from_pad_r, '(3.275, -2.75)v')
             - "f(3.275, -2.75)(7.125, -2.75)"
             - "f(7.125, -2.75)(19.645, -29.145)v"
             - "b(19.645, -29.145)(14.74, -33.775)v"
@@ -2106,8 +2092,7 @@ pcbs:
         params:
           routes:
             - >-
-              $concat('b', presets.routes.key_hs_from_pad_r,
-              '(5.275, 5.95)v')
+              $concat('b', presets.routes.key_hs_from_pad_r, '(5.275, 5.95)v')
             - "f(5.275, 5.95)(11.655, 6.29)"
             - "f(11.655, 6.29)(14.37, 7.005)"
             - "f(14.37, 7.005)(16.945, 4.735)"
@@ -2134,8 +2119,7 @@ pcbs:
           net: P1
           routes:
             - >-
-              $concat('b', presets.routes.key_hs_from_pad_r,
-              '(3.645, 7.74)')
+              $concat('b', presets.routes.key_hs_from_pad_r, '(3.645, 7.74)')
             - "b(3.645, 7.74)(3.72, 16.635)"
             - "b(3.72, 16.635)(2.585, 18.535)"
             - "b(2.585, 18.535)(3.275, 22.355)"
@@ -2172,8 +2156,7 @@ pcbs:
           net: P7
           routes:
             - >-
-              $concat('b', presets.routes.key_hs_from_pad_r,
-              '(3.539, 7.486)')
+              $concat('b', presets.routes.key_hs_from_pad_r, '(3.539, 7.486)')
             - "b(3.539, 7.486)(3.529, 20.565)"
             - "b(3.529, 20.565)(5.047, 21.879)"
             - "b(5.047, 21.879)(5.082, 24.73)"

@@ -387,7 +387,10 @@ def audit_config_yaml(path: Path) -> list[dict[str, object]]:
             left_reach = float(br.get("left_reach", reach))
             fillet = round(0.48 * min(slot_width, width), 4)
             root_flare = round(
-                max(0.0, 0.5 * ((left_reach - slot_width) + (reach - slot_width))),
+                max(
+                    0.0,
+                    0.5 * ((left_reach - slot_width) + (reach - slot_width)),
+                ),
                 4,
             )
 
@@ -399,16 +402,20 @@ def audit_config_yaml(path: Path) -> list[dict[str, object]]:
                 middle = [full_c2c] * max(0, legs - 2)
                 c2c_lengths = sorted([exit_c2c, *middle, exit_c2c])
 
-            entries.append({
-                "outline": outline_name,
-                "legs": legs,
-                "leg_width": width,
-                "leg_length": max(c2c_lengths),
-                "leg_lengths": c2c_lengths if len(c2c_lengths) > 1 else None,
-                "slot_width": slot_width,
-                "fillet": fillet,
-                "root_flare": root_flare,
-            })
+            entries.append(
+                {
+                    "outline": outline_name,
+                    "legs": legs,
+                    "leg_width": width,
+                    "leg_length": max(c2c_lengths),
+                    "leg_lengths": c2c_lengths
+                    if len(c2c_lengths) > 1
+                    else None,
+                    "slot_width": slot_width,
+                    "fillet": fillet,
+                    "root_flare": root_flare,
+                }
+            )
     return entries
 
 

@@ -68,7 +68,6 @@ SUPPLIERS: dict[str, dict[str, Any]] = {
 }
 
 
-
 class TpKeycapError(RuntimeError):
     """Fatal task error with a stable message."""
 
@@ -146,7 +145,6 @@ class Pose:
         q = mat_mul(self.rot, inner.rot)
         t = self.apply((inner.x, inner.y, inner.z))
         return Pose(t[0], t[1], t[2], q)
-
 
 
 Vec2 = tuple[float, float]
@@ -229,6 +227,7 @@ class BoardInfo:
     tp_pose: Pose
     targets: list[KeycapTarget]
 
+
 def _read_models(fp: Any) -> list[dict[str, Any]]:
     models = []
     for model in _find(fp, "model"):
@@ -300,11 +299,6 @@ def read_board(
     return BoardInfo(tp_ref, tp_pose, targets)
 
 
-
-
-
-
-
 def radius_cutter(
     inverse: Pose, axis: Vec3, radius: float, z_bounds: tuple[float, float]
 ) -> tuple[tuple[float, float], float, float, float]:
@@ -354,8 +348,7 @@ def cut_cap(
             z_overlap = min(cyl_hi[2], phi[2]) > max(cyl_lo[2], plo[2])
             if math.hypot(dx, dy) < radius and z_overlap:
                 raise TpKeycapError(
-                    "cutter reaches a protected volume "
-                    f"near {plo}"
+                    f"cutter reaches a protected volume near {plo}"
                 )
 
         cut = cap.difference(cyl, engine="manifold")
@@ -386,6 +379,7 @@ def stl_mesh(path: Path) -> Any:
         )
     return mesh
 
+
 def resolve_mesh(path: Path, converted: Path) -> Path:
     """Convert a STEP source to STL within the run's private directory."""
     if path.suffix.lower() == ".stl":
@@ -395,12 +389,20 @@ def resolve_mesh(path: Path, converted: Path) -> Path:
     if not converted.exists():
         subprocess.run(
             [
-                "uv", "run", "--no-project", "--python", "3.12",
-                "--with", "cadquery==2.8.0", "python", "-c",
+                "uv",
+                "run",
+                "--no-project",
+                "--python",
+                "3.12",
+                "--with",
+                "cadquery==2.8.0",
+                "python",
+                "-c",
                 "import cadquery as c, sys; "
                 "c.exporters.export(c.importers.importStep(sys.argv[1]), "
                 "sys.argv[2], tolerance=0.01, angularTolerance=0.1)",
-                str(path), str(converted),
+                str(path),
+                str(converted),
             ],
             check=True,
             timeout=180,
@@ -424,8 +426,6 @@ def validate_binary_stl(data: bytes) -> int:
     return count
 
 
-
-
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     digest.update(path.read_bytes())
@@ -433,8 +433,11 @@ def sha256_file(path: Path) -> str:
 
 
 def number(value: Any, name: str, *, signed: bool = False) -> float:
-    if (type(value) not in (int, float) or not math.isfinite(value)
-            or (not signed and value < 0)):
+    if (
+        type(value) not in (int, float)
+        or not math.isfinite(value)
+        or (not signed and value < 0)
+    ):
         raise TpKeycapError(f"invalid {name}: {value!r}")
     return float(value)
 
@@ -473,8 +476,12 @@ def export_kicad_model(mesh: Any, path: Path) -> Path:
 
 
 def generate(
-    pcb: Path, spec: Path, out: Path, *,
-    radius: float | None = None, tp_ref: str | None = None,
+    pcb: Path,
+    spec: Path,
+    out: Path,
+    *,
+    radius: float | None = None,
+    tp_ref: str | None = None,
 ) -> Path:
     """Publish measured or radius-based prototype parts and a preview."""
     try:
@@ -499,14 +506,21 @@ def generate(
             "clearance, motion, separation and wall must be positive"
         )
     protected = [
-        (vector(box[0], "protected minimum", signed=True),
-         vector(box[1], "protected maximum", signed=True))
+        (
+            vector(box[0], "protected minimum", signed=True),
+            vector(box[1], "protected maximum", signed=True),
+        )
         for box in data["protected_boxes_mm"]
         if isinstance(box, list) and len(box) == 2
     ]
-    if (not protected or len(protected) != len(data["protected_boxes_mm"])
-            or any(any(a >= b for a, b in zip(lo, hi, strict=True))
-                   for lo, hi in protected)):
+    if (
+        not protected
+        or len(protected) != len(data["protected_boxes_mm"])
+        or any(
+            any(a >= b for a, b in zip(lo, hi, strict=True))
+            for lo, hi in protected
+        )
+    ):
         raise TpKeycapError(
             "provide valid boxes around the stem and its supports"
         )
@@ -552,15 +566,19 @@ def generate(
 
         cap = load_mesh(data["uncut_keycap"])
         tp_parts = []
-        for part in (parts.values() if radius is None else ()):
-            transform = board.tp_pose.compose(model_pose(
-                vector(part["rotation_deg"], "part rotation", signed=True),
-                vector(part["offset_mm"], "part offset", signed=True),
-            ))
-            tp_parts.append([
-                transform.apply((float(x), float(y), float(z)))
-                for x, y, z in load_mesh(part["model"]).vertices
-            ])
+        for part in parts.values() if radius is None else ():
+            transform = board.tp_pose.compose(
+                model_pose(
+                    vector(part["rotation_deg"], "part rotation", signed=True),
+                    vector(part["offset_mm"], "part offset", signed=True),
+                )
+            )
+            tp_parts.append(
+                [
+                    transform.apply((float(x), float(y), float(z)))
+                    for x, y, z in load_mesh(part["model"]).vertices
+                ]
+            )
 
         tp_all_points = [p for points in tp_parts for p in points]
 
@@ -570,7 +588,9 @@ def generate(
             inverse = target.pose.inverse()
             if radius is not None:
                 center, diameter, z_lo, z_hi = radius_cutter(
-                    inverse, axis, radius,
+                    inverse,
+                    axis,
+                    radius,
                     (float(cap.bounds[0][2]), float(cap.bounds[1][2])),
                 )
             else:
@@ -630,11 +650,14 @@ def generate(
                     pcb.read_text(encoding="utf-8"),
                     models,
                     vector(
-                        data["keycap_rotation_deg"], "keycap rotation",
+                        data["keycap_rotation_deg"],
+                        "keycap rotation",
                         signed=True,
                     ),
                     vector(
-                        data["keycap_offset_mm"], "keycap offset", signed=True,
+                        data["keycap_offset_mm"],
+                        "keycap offset",
+                        signed=True,
                     ),
                 ),
                 encoding="utf-8",
@@ -689,9 +712,7 @@ def make_preview(
             node = parse_sexpr(child)
             if node[:2] == ["property", '"Reference"']:
                 ref = node[2].strip('"')
-            if node[0] == "model" and "keycap" in Path(
-                node[1].strip('"')
-            ).name:
+            if node[0] == "model" and "keycap" in Path(node[1].strip('"')).name:
                 caps.append((left, right))
         if ref not in models:
             continue
@@ -717,6 +738,7 @@ def make_preview(
         cursor = end
     out.append(pcb_text[cursor:])
     return "".join(out)
+
 
 def resolved_cap_radius(output: Path) -> float | None:
     """Read the selected TrackPoint radius from Ergogen debug output."""
@@ -765,8 +787,11 @@ def generate_from_build(pcb: Path, build: Path) -> Path | None:
             raise TpKeycapError(f"expected one PCB containing {ref}")
         pcb = matches[0]
     return generate(
-        pcb, DEFAULT_PROFILE, build / "models",
-        radius=radius + RADIAL_ALLOWANCE_MM, tp_ref=ref,
+        pcb,
+        DEFAULT_PROFILE,
+        build / "models",
+        radius=radius + RADIAL_ALLOWANCE_MM,
+        tp_ref=ref,
     )
 
 
@@ -788,8 +813,14 @@ def main(argv: list[str] | None = None) -> int:
             generate_from_build(args.pcb, args.build)
         else:
             print(generate(args.pcb, args.spec, out))
-    except (TpKeycapError, ValueError, OSError, KeyError, TypeError,
-            subprocess.SubprocessError) as exc:
+    except (
+        TpKeycapError,
+        ValueError,
+        OSError,
+        KeyError,
+        TypeError,
+        subprocess.SubprocessError,
+    ) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     return 0

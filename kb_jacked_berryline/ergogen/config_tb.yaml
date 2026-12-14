@@ -643,7 +643,8 @@ units:
   power_rotate: power_rotate_up
   # The power cutout already passes the wall. It needs no shift.
   power_cutout_reach: case_wall_thickness + cutout_clearance
-  power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
+  power_cutout_shift:
+    case_wall_thickness + cutout_clearance - power_cutout_reach
   power_cutout_expand: cutout_clearance
 
   # --------------- Reset Switch --------------- #
@@ -651,7 +652,8 @@ units:
   reset_shift_y: -(key_size_yo + 2)
   reset_rotate: reset_rotate_down
   reset_cutout_reach: 1.25
-  reset_cutout_shift: case_wall_thickness + cutout_clearance - reset_cutout_reach
+  reset_cutout_shift:
+    case_wall_thickness + cutout_clearance - reset_cutout_reach
   reset_cutout_expand: cutout_clearance
 
   # ---------- JST Battery Connector ----------- #
@@ -1142,13 +1144,15 @@ pcbs:
         params.routes:
           - f(2.54, 19.35)(2.0, 19.2)(1.425, 19.05)v(1.025, 19.125)
           - b(1.025, 19.125)(-0.975, 19.125)
-          - b(-0.975, 19.125)(-1.2, 19.025)(-1.7, 19.025)(-2.0, 19.175)(-2.54, 19.35)
+          - b(-0.975, 19.125)(-1.2, 19.025)(-1.7, 19.025)(-2.0, 19.175)(-2.54,
+            19.35)
       oled_cs_route:
         $extends: templates.component_route
         $args: [oled, CS]
         params.routes:
           - f(-5.08, 19.35)(-3.95, 19.35)v(-3.35, 19.975)
-          - b(-3.35, 19.975)(-2.05, 19.975)(-1.65, 20.275)(-1.15, 20.275)(-0.875, 20.05)
+          - b(-3.35, 19.975)(-2.05, 19.975)(-1.65, 20.275)(-1.15,
+            20.275)(-0.875, 20.05)
           - b(-0.875, 20.05)(0.825, 20.05)(1.1, 20.13)(1.8, 20.13)(2.15, 19.975)
           - b(2.15, 19.975)(3.35, 19.975)
           - b(3.35, 19.975)(3.875, 19.275)(5.08, 19.275)
@@ -1239,7 +1243,8 @@ pcbs:
       bat_gnd_route:
         $extends: templates.component_route
         $args: [bat_conn, GND]
-        params.route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
+        params.route:
+          "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
 
       # ------------- Scrollwheel -------------- #
       # scrollwheel:

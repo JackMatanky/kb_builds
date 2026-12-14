@@ -136,9 +136,9 @@ def verify_source_integrity(
 ) -> None:
     """Confirm source board and rule files did not mutate during processing."""
     try:
-        summary["source_unchanged"] = summary["source_sha256"] is not None and sha(
-            board
-        ) == summary["source_sha256"] == sha(source)
+        summary["source_unchanged"] = summary[
+            "source_sha256"
+        ] is not None and sha(board) == summary["source_sha256"] == sha(source)
         if not summary["source_unchanged"]:
             raise ValueError("source PCB changed or could not be copied")
         summary["rules_unchanged"] = all(
@@ -282,7 +282,9 @@ def process_board(
             log=dirs.logs / "preservation.log",
         )
         summary["preservation_verified"] = True
-        metrics_text = (dirs.reports / "metrics.json").read_text(encoding="utf-8")
+        metrics_text = (dirs.reports / "metrics.json").read_text(
+            encoding="utf-8"
+        )
         summary["metrics"] = json.loads(metrics_text)
         shell_function(
             "kb::run_drc",
@@ -305,7 +307,9 @@ def process_board(
             re.IGNORECASE,
         )
         summary["constraint_diagnostics"] = [
-            line for line in diagnostic_logs.splitlines() if diag_re.search(line)
+            line
+            for line in diagnostic_logs.splitlines()
+            if diag_re.search(line)
         ]
         coverage = assess_coverage(
             source, dsn_dir / "board.dsn", summary["constraint_diagnostics"]
@@ -313,7 +317,9 @@ def process_board(
         summary["rule_coverage"] = coverage
         summary["rule_coverage_verified"] = coverage["verified"]
         summary["unverified_rules"] = coverage["reasons"]
-        summary["outcome"] = grade(comparison, True, summary["rule_coverage_verified"])
+        summary["outcome"] = grade(
+            comparison, True, summary["rule_coverage_verified"]
+        )
         summary["candidate"] = str(candidate)
         summary["candidate_sha256"] = sha(candidate)
     except (ValueError, OSError, KeyError, subprocess.SubprocessError) as exc:
@@ -331,7 +337,9 @@ def process_board(
             try:
                 dump(summary_path, summary)
             except OSError as fallback_error:
-                summary["summary_write_error"] += f"; fallback: {fallback_error}"
+                summary["summary_write_error"] += (
+                    f"; fallback: {fallback_error}"
+                )
                 print(summary["summary_write_error"], file=sys.stderr)
         print(f"{stem}: {summary['outcome']} — {summary_path}", flush=True)
     return summary
@@ -346,7 +354,9 @@ def execute(args: argparse.Namespace) -> int:
         config_name = str(args.config)
     parent = PROJECT / "out/routes" / config_name.replace("/", "_")
     parent.mkdir(parents=True, exist_ok=True)
-    run = Path(tempfile.mkdtemp(prefix=time.strftime("%Y%m%dT%H%M%S-"), dir=parent))
+    run = Path(
+        tempfile.mkdtemp(prefix=time.strftime("%Y%m%dT%H%M%S-"), dir=parent)
+    )
     metadata: dict[str, Any] = {
         "config": str(args.config),
         "root": str(args.root),
@@ -370,7 +380,9 @@ def execute(args: argparse.Namespace) -> int:
     tool_configuration = PROJECT / "mise.toml"
     metadata["check_only"] = bool(getattr(args, "check_only", False))
     if tool_configuration.is_file():
-        metadata["tool_configuration"] = tool_configuration.read_text(encoding="utf-8")
+        metadata["tool_configuration"] = tool_configuration.read_text(
+            encoding="utf-8"
+        )
         metadata["tool_configuration_sha256"] = sha(tool_configuration)
     metadata["reproducible_sources"] = not args.ceoloide_override and all(
         state["commit"] and state["dirty"] is False
@@ -440,9 +452,15 @@ def execute(args: argparse.Namespace) -> int:
             metadata["boards"].append(
                 process_board(board, run, args, tools, image, preflight_error)
             )
-        outcomes = {BoardOutcome(board["outcome"]) for board in metadata["boards"]}
+        outcomes = {
+            BoardOutcome(board["outcome"]) for board in metadata["boards"]
+        }
         if getattr(args, "check_only", False):
-            return BoardOutcome.ERROR.exit_code if BoardOutcome.ERROR in outcomes else 0
+            return (
+                BoardOutcome.ERROR.exit_code
+                if BoardOutcome.ERROR in outcomes
+                else 0
+            )
         if BoardOutcome.ERROR in outcomes:
             return BoardOutcome.ERROR.exit_code
         if BoardOutcome.INCOMPLETE in outcomes:

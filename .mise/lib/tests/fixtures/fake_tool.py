@@ -45,7 +45,9 @@ elif name == "route-fake-build":
     for relative in json.loads(os.environ["ROUTE_TEST_BOARDS"]):
         target = output / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(Path(os.environ["ROUTE_TEST_INPUTS"]) / relative, target)
+        shutil.copyfile(
+            Path(os.environ["ROUTE_TEST_INPUTS"]) / relative, target
+        )
 elif name == "fake-kicad":
     if args == ["--version"]:
         print("10.0.8")
@@ -73,7 +75,9 @@ elif name == "fake-kicad":
                 "type": kind,
                 "severity": "error",
                 "description": "fixture finding",
-                "items": [{"description": "Pad 1 [GND]", "pos": {"x": 1, "y": 2}}],
+                "items": [
+                    {"description": "Pad 1 [GND]", "pos": {"x": 1, "y": 2}}
+                ],
             }
             section = "unconnected_items" if mode == "open" else "violations"
             report[section].append(entry)
@@ -100,7 +104,9 @@ elif name == "fake-kicad-python":
             print("unsupported custom rule: fixture_constraint")
     elif stage == "import":
         source, session, output = map(Path, args[1:])
-        if not session.is_file() or not session.read_text().startswith("(session "):
+        if not session.is_file() or not session.read_text().startswith(
+            "(session "
+        ):
             fail("invalid SES fixture")
         mode = fault(stage, source.stem)
         if mode == "failure":
@@ -132,9 +138,15 @@ elif name == "podman":
     elif args[0] == "rm":
         print("removed fixture container")
     elif args[0] == "run":
-        mounts = [args[index + 1] for index, value in enumerate(args) if value == "-v"]
-        source = Path(next(v.rsplit(":", 2)[0] for v in mounts if ":/input:" in v))
-        output = Path(next(v.rsplit(":", 2)[0] for v in mounts if ":/output:" in v))
+        mounts = [
+            args[index + 1] for index, value in enumerate(args) if value == "-v"
+        ]
+        source = Path(
+            next(v.rsplit(":", 2)[0] for v in mounts if ":/input:" in v)
+        )
+        output = Path(
+            next(v.rsplit(":", 2)[0] for v in mounts if ":/output:" in v)
+        )
         if "--entrypoint" in args:
             if fault("mount", source.parent.name):
                 fail("VM mount is not writable")
@@ -144,7 +156,9 @@ elif name == "podman":
                 fail("router exited nonzero")
             if not (source / "board.dsn").read_text().startswith("(pcb "):
                 fail("invalid DSN fixture")
-            artifact(output / "board.ses", "(session fixture)\n", fault("ses", stem))
+            artifact(
+                output / "board.ses", "(session fixture)\n", fault("ses", stem)
+            )
     else:
         fail("unexpected Podman operation")
 else:

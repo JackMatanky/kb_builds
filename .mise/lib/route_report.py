@@ -156,7 +156,9 @@ def load_report(path: str | Path) -> dict[str, Any]:
                 _text(entry["description"], "entry description")
                 severity = _text(entry["severity"], "entry severity")
                 if severity not in severities:
-                    raise ValueError("entry severity not in included_severities")
+                    raise ValueError(
+                        "entry severity not in included_severities"
+                    )
                 for item in _list(entry["items"], "entry items"):
                     _object(item, "item")
                     _text(item["description"], "item description")
@@ -168,7 +170,9 @@ def load_report(path: str | Path) -> dict[str, Any]:
                             or not isinstance(value, (int, float))
                             or not math.isfinite(value)
                         ):
-                            raise ValueError(f"item pos.{axis} must be finite numeric")
+                            raise ValueError(
+                                f"item pos.{axis} must be finite numeric"
+                            )
         return data
     except (
         OSError,
@@ -211,7 +215,9 @@ def _description(item: dict[str, Any]) -> str:
     return description
 
 
-def _signature(section: str, entry: dict[str, Any], units: str) -> ViolationSignature:
+def _signature(
+    section: str, entry: dict[str, Any], units: str
+) -> ViolationSignature:
     """Build a canonical ViolationSignature for one DRC entry."""
     items = tuple(
         sorted(
@@ -285,7 +291,9 @@ def compare_reports(
     candidate = load_report(candidate_path)
     if baseline["coordinate_units"] != candidate["coordinate_units"]:
         raise ValueError("DRC coordinate_units differ")
-    if set(baseline["included_severities"]) != set(candidate["included_severities"]):
+    if set(baseline["included_severities"]) != set(
+        candidate["included_severities"]
+    ):
         raise ValueError("DRC included_severities differ")
     if Counter(check["key"] for check in baseline["ignored_checks"]) != Counter(
         check["key"] for check in candidate["ignored_checks"]
@@ -298,8 +306,12 @@ def compare_reports(
         "removed": before - after,
         "unchanged": before & after,
     }
-    result: dict[str, Any] = {name: _details(group) for name, group in groups.items()}
-    result["counts"] = {name: sum(group.values()) for name, group in groups.items()}
+    result: dict[str, Any] = {
+        name: _details(group) for name, group in groups.items()
+    }
+    result["counts"] = {
+        name: sum(group.values()) for name, group in groups.items()
+    }
     result["counts"].update(
         baseline=sum(before.values()), candidate=sum(after.values())
     )

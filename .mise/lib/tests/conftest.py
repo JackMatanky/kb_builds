@@ -58,7 +58,9 @@ def workflow(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
     )
     for name in tool_names:
         executable = binaries / name
-        executable.write_text(f"#!{sys.executable}\n{fake_tool_src}", encoding="utf-8")
+        executable.write_text(
+            f"#!{sys.executable}\n{fake_tool_src}", encoding="utf-8"
+        )
         executable.chmod(0o755)
     config = root / "keyboard/ergogen/config.yaml"
     config.parent.mkdir(parents=True)
@@ -149,7 +151,9 @@ def workflow(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
             self, stem: str = "alpha", run: Path | None = None
         ) -> dict[str, Any]:
             """Load summary.json for a board in the given or latest run."""
-            target = (run or self.runs()[-1]) / "reports" / stem / "summary.json"
+            target = (
+                (run or self.runs()[-1]) / "reports" / stem / "summary.json"
+            )
             return json.loads(target.read_text(encoding="utf-8"))
 
         def calls(self) -> list[list[str]]:

@@ -55,7 +55,8 @@ def test_runs_are_unique_and_preserve_previous_artifacts(workflow):
     assert len(runs) == 2
     assert runs[0] != runs[1]
     assert all(
-        (first / name).read_bytes() == contents for name, contents in before.items()
+        (first / name).read_bytes() == contents
+        for name, contents in before.items()
     )
     assert (
         workflow.metadata(first)["run"]
@@ -73,7 +74,9 @@ def test_source_config_boards_and_rules_never_change(workflow):
         ]
     }
     assert workflow.execute() == 1
-    assert all(path.read_bytes() == content for path, content in originals.items())
+    assert all(
+        path.read_bytes() == content for path, content in originals.items()
+    )
     run = workflow.runs()[0]
     for location in ("input", "work", "candidates"):
         directory = run / location / "alpha"
@@ -155,7 +158,8 @@ def test_invalid_artifacts_and_external_failures_are_errors(
     assert summary["source_unchanged"] is True
     if stage == "baseline":
         assert not any(
-            call[0] == "podman" and call[1] == "run" for call in workflow.calls()
+            call[0] == "podman" and call[1] == "run"
+            for call in workflow.calls()
         )
     if stage == "router":
         assert summary["router"]["exit_status"] != 0
@@ -171,11 +175,15 @@ def test_router_timeout_removes_container_and_rejects_partial_session(
     def timeout_router(args, log=None, timeout=60, env=None):
         if args[:2] == ["podman", "run"] and "--name" in args:
             mounts = [
-                args[index + 1] for index, value in enumerate(args) if value == "-v"
+                args[index + 1]
+                for index, value in enumerate(args)
+                if value == "-v"
             ]
             output = Path(
                 next(
-                    value.rsplit(":", 2)[0] for value in mounts if ":/output:" in value
+                    value.rsplit(":", 2)[0]
+                    for value in mounts
+                    if ":/output:" in value
                 )
             )
             (output / "board.ses").write_text("(session partial)\n")
@@ -198,7 +206,9 @@ def test_router_timeout_removes_container_and_rejects_partial_session(
         call[0] == "fake-kicad-python" and call[2] == "import"
         for call in workflow.calls()
     )
-    assert not (workflow.runs()[0] / "candidates/alpha/alpha.kicad_pcb").exists()
+    assert not (
+        workflow.runs()[0] / "candidates/alpha/alpha.kicad_pcb"
+    ).exists()
 
 
 def test_unsupported_custom_rules_are_recorded_and_never_complete(workflow):
@@ -229,7 +239,9 @@ def test_missing_matching_rules_remains_a_draft(workflow):
 
 
 @pytest.mark.parametrize("mode", ["open", "outline", "regression"])
-def test_readable_preserved_candidate_with_findings_is_incomplete(workflow, mode):
+def test_readable_preserved_candidate_with_findings_is_incomplete(
+    workflow, mode
+):
     workflow.faults(candidate=mode)
     assert workflow.execute() == 1
     summary = workflow.summary()
@@ -276,7 +288,8 @@ def test_failed_prepare_retains_non_authoritative_baseline_and_continues(
     assert (run / "work/alpha/alpha.kicad_pcb").read_bytes() == BOARD
     assert not (run / "candidates/alpha/alpha.kicad_pcb").exists()
     assert (
-        "round-trip preservation failed" in (run / "logs/alpha/prepare.log").read_text()
+        "round-trip preservation failed"
+        in (run / "logs/alpha/prepare.log").read_text()
     )
     assert workflow.summary("beta")["outcome"] == "incomplete"
     assert workflow.summary("beta")["baseline"]["authoritative"] is True
@@ -285,13 +298,17 @@ def test_failed_prepare_retains_non_authoritative_baseline_and_continues(
 
 def test_container_uses_only_isolated_mounts_and_no_network_or_pull(workflow):
     assert workflow.execute() == 1
-    runs = [call[1:] for call in workflow.calls() if call[:2] == ["podman", "run"]]
+    runs = [
+        call[1:] for call in workflow.calls() if call[:2] == ["podman", "run"]
+    ]
     assert len(runs) == 2
     for args in runs:
         assert args[args.index("--network") + 1] == "none"
         assert args[args.index("--pull") + 1] == "never"
         assert "--rm" in args
-        mounts = [args[index + 1] for index, value in enumerate(args) if value == "-v"]
+        mounts = [
+            args[index + 1] for index, value in enumerate(args) if value == "-v"
+        ]
         assert len(mounts) == 2
         assert any(value.endswith(":/input:ro") for value in mounts)
         assert any(value.endswith(":/output:rw") for value in mounts)

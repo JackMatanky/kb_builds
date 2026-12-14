@@ -7,12 +7,12 @@ case outlines.
 
 ## Boards
 
-| Board | Folder | What it is |
-|---|---|---|
-| Jacked Rufous | `kb_jacked_rufous/` | "A Rufous style keyboard, on steroids". Choc v1 switches, a TrackPoint with its own reset switch, an FFC connector, a roller encoder, a nice!view display, and a battery connector and power switch. |
+| Board              | Folder                   | What it is                                                                                                                                                                                                                                                                 |
+| ------------------ | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Jacked Rufous      | `kb_jacked_rufous/`      | "A Rufous style keyboard, on steroids". Choc v1 switches, a TrackPoint with its own reset switch, an FFC connector, a roller encoder, a nice!view display, and a battery connector and power switch.                                                                       |
 | Jacked Rufous Flex | `kb_jacked_rufous_flex/` | Flexible `1.2 mm` FR-4 tented prototypes of Jacked Rufous with serpentine PCB flex bridges (`outlines/flex_bridge.js`) and dual roller encoders. Active variant: `config_3i_sw.yaml`. Earlier variants live in `ergogen/versions/`: `config_3i.yaml` and `config_5i.yaml`. |
-| Jacked Berryline | `kb_jacked_berryline/` | The same Rufous-style layout with a Seeed XIAO nRF52840 Plus, a nice!view display, a TrackPoint, and a battery connector and power switch. Two variants: `config_tp.yaml` and `config_tb.yaml`. |
-| SNAK | `kb_snak/` | "Sisyphus Needed a Keyboard". An older line of 28, 30 and 34 key boards for the nice!nano with a nice!view, and a XIAO version. Each size has its own folder. |
+| Jacked Berryline   | `kb_jacked_berryline/`   | The same Rufous-style layout with a Seeed XIAO nRF52840 Plus, a nice!view display, a TrackPoint, and a battery connector and power switch. Two variants: `config_tp.yaml` and `config_tb.yaml`.                                                                            |
+| SNAK               | `kb_snak/`               | "Sisyphus Needed a Keyboard". An older line of 28, 30 and 34 key boards for the nice!nano with a nice!view, and a XIAO version. Each size has its own folder.                                                                                                              |
 
 Each board folder has its `ergogen/` input: the config (and, for some boards,
 local footprints). The PCBs are generated from it, so they are not stored in the
@@ -68,12 +68,12 @@ That writes the Ergogen output tree to `out/rufous/`: `points/`,
 and `models/` when the build generates keycap models. `build`, `assemble`
 and `gate` take the same flags:
 
-| Flag | Default | Meaning |
-|---|---|---|
-| `--root <dir>` | the config's folder | Board folder copied into the Ergogen input. |
-| `--ref <ref>` | working tree | Build the board folder as it is at this git ref. |
-| `--footprints <dir>` | `../kb_footprints` | `kb_footprints` repo; its `ergogen/*.js` are injected. |
-| `--ceoloide <dir>` | the mise tool | ceoloide footprints. |
+| Flag                 | Default             | Meaning                                                |
+| -------------------- | ------------------- | ------------------------------------------------------ |
+| `--root <dir>`       | the config's folder | Board folder copied into the Ergogen input.            |
+| `--ref <ref>`        | working tree        | Build the board folder as it is at this git ref.       |
+| `--footprints <dir>` | `../kb_footprints`  | `kb_footprints` repo; its `ergogen/*.js` are injected. |
+| `--ceoloide <dir>`   | the mise tool       | ceoloide footprints.                                   |
 
 `kb_snak` is not wired into the tasks yet; see "Adding a board".
 
@@ -178,11 +178,11 @@ generated PCB remains untouched. DRC comparison uses occurrence multisets,
 including coordinates and all reported severities, not only violation counts.
 Changed coordinates or an extra occurrence count as new violations.
 
-| Outcome | Exit | Meaning |
-|---|---|---|
-| `complete` | 0 | All boards preserve data, verify rule coverage, have valid outlines, no opens and no new DRC instances. |
-| `incomplete` | 1 | A preserved candidate exists, but opens, outline/DRC problems or unverified rules remain. |
-| `error` | 2 | Inputs, tooling, router, exchange, preservation or report comparison failed. |
+| Outcome      | Exit | Meaning                                                                                                 |
+| ------------ | ---- | ------------------------------------------------------------------------------------------------------- |
+| `complete`   | 0    | All boards preserve data, verify rule coverage, have valid outlines, no opens and no new DRC instances. |
+| `incomplete` | 1    | A preserved candidate exists, but opens, outline/DRC problems or unverified rules remain.               |
+| `error`      | 2    | Inputs, tooling, router, exchange, preservation or report comparison failed.                            |
 
 Errors take precedence; other boards continue after a per-board failure.
 Invalid outlines disqualify completion but do not suppress DRC reports.
@@ -283,20 +283,20 @@ It does not write converted meshes next to the model files.
 
 The JSON spec needs these fields:
 
-| Field | Value |
-| --- | --- |
-| `supplier` | `jlcpcb` or `pcbway`, for the manifest |
-| `clearance_mm` | Positive XYZ margins in the neutral keycap frame |
-| `key_travel_mm` | Positive full switch travel along keycap Z |
-| `tp_deflection_mm` | Positive maximum displacement of the TrackPoint parts |
-| `copper_separation_mm` | Positive distance between the outer copper faces |
-| `min_wall_mm` | Positive wall target for manual inspection |
-| `protected_boxes_mm` | List of `[[xmin,ymin,zmin],[xmax,ymax,zmax]]` boxes for the stems and supports |
-| `tp_ref` | TrackPoint footprint reference, such as `TP1` |
-| `trackpoint_parts` | Object with `cap` and `extension` entries. Each has `model`, `offset_mm`, and `rotation_deg` |
-| `uncut_keycap` | Path to a neutral, closed, one-solid keycap STL or STEP |
-| `keycap_offset_mm` | XYZ offset of the neutral cap in the switch footprint frame |
-| `keycap_rotation_deg` | XYZ KiCad model rotation for the neutral cap |
+| Field                  | Value                                                                                        |
+| ---------------------- | -------------------------------------------------------------------------------------------- |
+| `supplier`             | `jlcpcb` or `pcbway`, for the manifest                                                       |
+| `clearance_mm`         | Positive XYZ margins in the neutral keycap frame                                             |
+| `key_travel_mm`        | Positive full switch travel along keycap Z                                                   |
+| `tp_deflection_mm`     | Positive maximum displacement of the TrackPoint parts                                        |
+| `copper_separation_mm` | Positive distance between the outer copper faces                                             |
+| `min_wall_mm`          | Positive wall target for manual inspection                                                   |
+| `protected_boxes_mm`   | List of `[[xmin,ymin,zmin],[xmax,ymax,zmax]]` boxes for the stems and supports               |
+| `tp_ref`               | TrackPoint footprint reference, such as `TP1`                                                |
+| `trackpoint_parts`     | Object with `cap` and `extension` entries. Each has `model`, `offset_mm`, and `rotation_deg` |
+| `uncut_keycap`         | Path to a neutral, closed, one-solid keycap STL or STEP                                      |
+| `keycap_offset_mm`     | XYZ offset of the neutral cap in the switch footprint frame                                  |
+| `keycap_rotation_deg`  | XYZ KiCad model rotation for the neutral cap                                                 |
 
 Mesh paths are relative to the spec file. Each TrackPoint part pose uses the
 PCB TrackPoint cap model frame, not the footprint origin. Rotations use

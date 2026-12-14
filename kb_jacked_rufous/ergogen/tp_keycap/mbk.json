@@ -2,7 +2,12 @@
   "supplier": "jlcpcb",
   "copper_separation_mm": 1.28,
   "min_wall_mm": 1.0,
-  "protected_boxes_mm": [[[-3.2, -3.2, -1.0], [3.2, 3.2, 6.0]]],
+  "protected_boxes_mm": [
+    [
+      [-3.2, -3.2, -1.0],
+      [3.2, 3.2, 6.0]
+    ]
+  ],
   "uncut_keycap": "mbk_keycap_1u.stl",
   "keycap_rotation_deg": [0, 180, 0],
   "keycap_offset_mm": [0, 0, -7.85]

@@ -14,7 +14,8 @@ def violation(x=1.0, kind="clearance", severity="error", description=None):
         "description": "Clearance violation",
         "items": [
             {
-                "description": description or "Track [GND] on F.Cu, length 1.0000 mm",
+                "description": description
+                or "Track [GND] on F.Cu, length 1.0000 mm",
                 "pos": {"x": x, "y": 2.0},
                 "uuid": "not-an-identity",
             },
@@ -33,7 +34,9 @@ def report(violations=(), unconnected=()):
         "$schema": "https://schemas.kicad.org/drc.v1.json",
         "coordinate_units": "mm",
         "kicad_version": "10.0.8",
-        "ignored_checks": [{"key": "missing_courtyard", "description": "No courtyard"}],
+        "ignored_checks": [
+            {"key": "missing_courtyard", "description": "No courtyard"}
+        ],
         "included_severities": ["error", "warning", "exclusion"],
         "violations": list(violations),
         "unconnected_items": list(unconnected),
@@ -85,7 +88,9 @@ def test_removed_duplicates_keep_occurrence_counts(tmp_path):
 def test_only_track_length_and_uuid_and_item_order_are_ignored(tmp_path):
     original = violation()
     changed = copy.deepcopy(original)
-    changed["items"][0]["description"] = "Track [GND] on F.Cu, length 999.0000 mm"
+    changed["items"][0]["description"] = (
+        "Track [GND] on F.Cu, length 999.0000 mm"
+    )
     changed["items"][0]["uuid"] = "regenerated"
     changed["items"].reverse()
     result = compare(tmp_path, report([original]), report([changed]))
@@ -241,7 +246,9 @@ def test_missing_file_is_a_value_error(tmp_path):
         ("ignored_checks", []),
     ],
 )
-def test_different_report_coverage_or_units_is_indeterminate(tmp_path, field, value):
+def test_different_report_coverage_or_units_is_indeterminate(
+    tmp_path, field, value
+):
     candidate = report()
     candidate[field] = value
     with pytest.raises(ValueError, match="differ"):

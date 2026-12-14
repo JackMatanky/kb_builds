@@ -67,9 +67,13 @@ def check_podman(
             "Start the existing VM with podman machine start."
         ) from exc
     try:
-        inspected = json.loads(run_command(["podman", "image", "inspect", image]))
+        inspected = json.loads(
+            run_command(["podman", "image", "inspect", image])
+        )
     except (ValueError, subprocess.SubprocessError) as exc:
-        raise ValueError(f"Pinned image unavailable. Run: podman pull {image}") from exc
+        raise ValueError(
+            f"Pinned image unavailable. Run: podman pull {image}"
+        ) from exc
     if (
         not isinstance(inspected, list)
         or len(inspected) != 1
@@ -96,7 +100,9 @@ def route_container(
     output.chmod(0o777)
     mounts = ["-v", f"{dsn_dir}:/input:ro", "-v", f"{output}:/output:rw"]
     common = ["podman", "run", "--rm", "--network", "none", "--pull", "never"]
-    check_cmd = "id && java -version && test -r /input/board.dsn && test -w /output"
+    check_cmd = (
+        "id && java -version && test -r /input/board.dsn && test -w /output"
+    )
     run_command(
         common + mounts + ["--entrypoint", "/bin/sh", image, "-c", check_cmd],
         log_dir / "mount-check.log",

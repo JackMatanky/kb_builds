@@ -643,7 +643,8 @@ units:
   power_rotate: power_rotate_right
   # The power cutout already passes the wall. It needs no shift.
   power_cutout_reach: case_wall_thickness + cutout_clearance
-  power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
+  power_cutout_shift:
+    case_wall_thickness + cutout_clearance - power_cutout_reach
   power_cutout_expand: cutout_clearance
 
   # --------------- Reset Switch --------------- #
@@ -651,7 +652,8 @@ units:
   reset_shift_y: key_size_yo # -(29 + reset_size_y)
   reset_rotate: reset_rotate_up
   reset_cutout_reach: 1.25
-  reset_cutout_shift: case_wall_thickness + cutout_clearance - reset_cutout_reach
+  reset_cutout_shift:
+    case_wall_thickness + cutout_clearance - reset_cutout_reach
   reset_cutout_expand: cutout_clearance
 
   # ---------- JST Battery Connector ----------- #
@@ -1196,8 +1198,7 @@ pcbs:
           invert_behavior: false
           include_silkscreen: true
           include_courtyard: false
-          switch_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/power_switch_pcm12smtr.step"
+          switch_3dmodel_filename: "${KB_3DMODEL_DIR}/power_switch_pcm12smtr.step"
           switch_3dmodel_xyz_rotation: [-90, 0, -90]
       power_pos_route:
         $extends: templates.component_route
@@ -1224,8 +1225,7 @@ pcbs:
           include_bosses: true
           include_silkscreen: true
           include_courtyard: false
-          reset_switch_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/reset_switch_evq_p7a01p.step"
+          reset_switch_3dmodel_filename: "${KB_3DMODEL_DIR}/reset_switch_evq_p7a01p.step"
           reset_switch_3dmodel_xyz_rotation: [-90, 0, 180]
       reset_rst_route:
         $extends: templates.component_route
@@ -1257,8 +1257,7 @@ pcbs:
           include_courtyard: false
           BAT_P: pos
           BAT_N: GND
-          battery_connector_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/battery_connector_jst_ph_2_s2b_ph_k.step"
+          battery_connector_3dmodel_filename: "${KB_3DMODEL_DIR}/battery_connector_jst_ph_2_s2b_ph_k.step"
           battery_connector_3dmodel_xyz_offset: [-1, 0, 0]
       bat_pos_route:
         $extends: templates.component_route
@@ -1267,7 +1266,8 @@ pcbs:
       bat_gnd_route:
         $extends: templates.component_route
         $args: [bat_conn, GND]
-        params.route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
+        params.route:
+          "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
 
       # ------------- Scrollwheel -------------- #
       # scrollwheel:
@@ -1297,8 +1297,7 @@ pcbs:
           # reversible: false
           include_mounting_holes: false
           # include_pads: false # the FFC connector carries the signals now
-          tp_cap_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/trackpoint_cap_red_t460s.step"
+          tp_cap_3dmodel_filename: "${KB_3DMODEL_DIR}/trackpoint_cap_red_t460s.step"
           tp_cap_3dmodel_xyz_offset: [0, 0, 10.5]
 
       tp_ffc:
@@ -1312,8 +1311,7 @@ pcbs:
           pin_3: TPR
           pin_7: GND
           pin_8: TPC
-          conn_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/conn_ffc_molex_12p_2005280120.step"
+          conn_3dmodel_filename: "${KB_3DMODEL_DIR}/conn_ffc_molex_12p_2005280120.step"
           conn_3dmodel_xyz_offset: [0, 1.46, 0]
           conn_3dmodel_xyz_rotation: [90, 0, 180]
 
@@ -1362,16 +1360,13 @@ pcbs:
           include_stabilizer_pad: false
           from: "{{from_net}}"
           to: "{{colrow}}"
-          switch_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_switch.step"
+          switch_3dmodel_filename: "${KB_3DMODEL_DIR}/switch_choc_v1_v2_switch.step"
           switch_3dmodel_xyz_offset: [0, 0, -2.05]
           switch_3dmodel_xyz_rotation: [0, 180, 0]
-          hotswap_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_hotswap.step"
+          hotswap_3dmodel_filename: "${KB_3DMODEL_DIR}/switch_choc_v1_v2_hotswap.step"
           hotswap_3dmodel_xyz_offset: [10, -5.95, 0.6]
           hotswap_3dmodel_xyz_rotation: [90, 0, 0]
-          keycap_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/{{keycap_model}}.step"
+          keycap_3dmodel_filename: "${KB_3DMODEL_DIR}/{{keycap_model}}.step"
           keycap_3dmodel_xyz_offset: [0, 0, -7.85]
           keycap_3dmodel_xyz_rotation: "[180, 0, {{keycap_model_z}}]"
 

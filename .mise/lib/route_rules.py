@@ -307,17 +307,24 @@ def check_project(project: dict[str, Any]) -> None:
     for name in ("netclass_assignments", "netclass_patterns", "net_colors"):
         require(nets.get(name) in (None, {}, []), f"{name} must be empty")
     if "meta" in nets:
-        require(nets["meta"] == {"version": 5}, "unsupported net_settings schema")
+        require(
+            nets["meta"] == {"version": 5}, "unsupported net_settings schema"
+        )
     if "meta" in project:
         allowed(project["meta"], {"filename", "version"}, "project.meta")
-        require(project["meta"].get("version") == 1, "unsupported project schema")
+        require(
+            project["meta"].get("version") == 1, "unsupported project schema"
+        )
 
 
 def check_board(board: list[Any]) -> set[str]:
     """Verify .kicad_pcb uses only supported two-layer THT geometry."""
     require(board[0] == "kicad_pcb", "not a KiCad PCB")
     require(
-        all(isinstance(item, list) and item[0] in ROOT_HEADS for item in board[1:]),
+        all(
+            isinstance(item, list) and item[0] in ROOT_HEADS
+            for item in board[1:]
+        ),
         "unsupported board-level settings or objects",
     )
     setup = one(board, "setup")
@@ -326,7 +333,9 @@ def check_board(board: list[Any]) -> set[str]:
         "unsupported board setup settings",
     )
     layers = one(board, "layers")
-    copper = [atom(layer[1]) for layer in layers[1:] if atom(layer[1]).endswith(".Cu")]
+    copper = [
+        atom(layer[1]) for layer in layers[1:] if atom(layer[1]).endswith(".Cu")
+    ]
     require(copper == ["F.Cu", "B.Cu"], "only two-layer copper is supported")
     for node in walk(board):
         if node is layers or node in layers[1:]:
@@ -347,7 +356,10 @@ def check_board(board: list[Any]) -> set[str]:
             )
         if node[0] == "via":
             require(
-                all(isinstance(item, list) or item == "locked" for item in node[1:]),
+                all(
+                    isinstance(item, list) or item == "locked"
+                    for item in node[1:]
+                ),
                 "blind/micro vias are unsupported",
             )
             require(
@@ -432,7 +444,8 @@ def _check_dsn_structure(dsn: list[Any]) -> list[Any]:
         "unsupported DSN structural constraints",
     )
     require(
-        [atom(item[1]) for item in children(structure, "layer")] == ["F.Cu", "B.Cu"],
+        [atom(item[1]) for item in children(structure, "layer")]
+        == ["F.Cu", "B.Cu"],
         "DSN layer mismatch",
     )
     require(
@@ -488,7 +501,9 @@ def _check_dsn_library(dsn: list[Any]) -> None:
     """Verify the default via padstack geometry in the DSN library."""
     library = one(dsn, "library")
     vias = [
-        item for item in children(library, "padstack") if atom(item[1]) == PROFILE.via
+        item
+        for item in children(library, "padstack")
+        if atom(item[1]) == PROFILE.via
     ]
     require(len(vias) == 1, "missing or duplicate DSN default via padstack")
     require(
@@ -516,7 +531,10 @@ def check_dsn(dsn: list[Any], board_nets: set[str]) -> None:
         "wiring",
     }
     require(
-        all(isinstance(item, list) and item[0] in top_sections for item in dsn[2:]),
+        all(
+            isinstance(item, list) and item[0] in top_sections
+            for item in dsn[2:]
+        ),
         "unsupported DSN top-level settings",
     )
     _check_dsn_parser(dsn)
@@ -583,7 +601,9 @@ def assess_coverage(
             "diagnostics must be text or a list of text",
         )
         lines = (
-            diagnostics.splitlines() if isinstance(diagnostics, str) else diagnostics
+            diagnostics.splitlines()
+            if isinstance(diagnostics, str)
+            else diagnostics
         )
         require(
             all(isinstance(line, str) for line in lines),

@@ -26,17 +26,25 @@ def test_final_hash_failure_does_not_skip_other_boards(workflow, monkeypatch):
 
     def fail_input(path):
         path = Path(path)
-        if path.name == "alpha.kicad_pcb" and path.parent.parent.name == "input":
+        if (
+            path.name == "alpha.kicad_pcb"
+            and path.parent.parent.name == "input"
+        ):
             raise OSError("cannot read retained input")
         return sha(path)
 
     monkeypatch.setattr(workflow.route, "sha", fail_input)
     assert workflow.execute() == 2
-    assert "cannot read retained input" in workflow.summary("alpha")["integrity_error"]
+    assert (
+        "cannot read retained input"
+        in workflow.summary("alpha")["integrity_error"]
+    )
     assert Path(workflow.summary("beta")["candidate"]).is_file()
 
 
-def test_unwritable_report_directory_uses_fallback_and_continues(workflow, monkeypatch):
+def test_unwritable_report_directory_uses_fallback_and_continues(
+    workflow, monkeypatch
+):
     workflow.boards("alpha.kicad_pcb", "beta.kicad_pcb")
     mkdir = Path.mkdir
 
@@ -95,7 +103,9 @@ def test_check_only_still_rejects_roundtrip_damage(workflow):
     assert workflow.summary()["outcome"] == "error"
 
 
-def test_summary_write_failure_uses_fallback_and_continues(workflow, monkeypatch):
+def test_summary_write_failure_uses_fallback_and_continues(
+    workflow, monkeypatch
+):
     workflow.boards("alpha.kicad_pcb", "beta.kicad_pcb")
     dump = workflow.route.dump
 
@@ -107,7 +117,10 @@ def test_summary_write_failure_uses_fallback_and_continues(workflow, monkeypatch
     monkeypatch.setattr(workflow.route, "dump", deny_summary)
     assert workflow.execute() == 2
     assert (workflow.runs()[0] / "alpha.summary.json").is_file()
-    assert "summary denied" in workflow.metadata()["boards"][0]["summary_write_error"]
+    assert (
+        "summary denied"
+        in workflow.metadata()["boards"][0]["summary_write_error"]
+    )
     assert Path(workflow.summary("beta")["candidate"]).is_file()
 
 

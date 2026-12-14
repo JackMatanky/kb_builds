@@ -76,7 +76,8 @@ settings:
     oled_jumper_y: 2.66
     oled_jumper_yo: 0.5(oled_jumper_y)
     oled_screen_shift_x: 0
-    oled_screen_shift_y: oled_size_yo - (oled_screen_size_yo + oled_screen_offset_top_y)
+    oled_screen_shift_y:
+      oled_size_yo - (oled_screen_size_yo + oled_screen_offset_top_y)
   power:
     $extends: presets.power.smd_side
     power_size_xo: 0.5(power_size_x)

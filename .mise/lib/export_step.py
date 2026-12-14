@@ -23,8 +23,11 @@ def freecad(job, path, log):
     env = dict(os.environ, KB_FREECAD_JOB=str(path))
     with log.open("ab") as stream:
         status = subprocess.run(
-            [executable, str(MACRO)], env=env, stdout=stream,
-            stderr=subprocess.STDOUT, check=False,
+            [executable, str(MACRO)],
+            env=env,
+            stdout=stream,
+            stderr=subprocess.STDOUT,
+            check=False,
         )
     # FreeCAD can return zero even when a macro raises an exception.
     if status.returncode or not result.is_file():
@@ -44,7 +47,9 @@ def prepare(pcb, manifest, directory, job, log):
     if len(manifest["sources"]) != 1 or sha256_file(source) != digest:
         raise ValueError("neutral keycap mesh does not match manifest")
     board = read_board(
-        pcb, inputs["tp_ref"], inputs["copper_separation_mm"],
+        pcb,
+        inputs["tp_ref"],
+        inputs["copper_separation_mm"],
         model_pose(inputs["keycap_rotation_deg"], inputs["keycap_offset_mm"]),
     )
     poses = {target.ref: target.pose for target in board.targets}
@@ -55,10 +60,17 @@ def prepare(pcb, manifest, directory, job, log):
             raise ValueError(f"invalid keycap manifest entry: {ref}")
         if not (directory / wrl).is_file():
             raise ValueError(f"missing preview model: {wrl}")
-    models = freecad({
-        "operation": "cut", "source": mesh, "cuts": cuts,
-        "directory": str(directory), "protected": inputs["protected_boxes_mm"],
-    }, job, log)
+    models = freecad(
+        {
+            "operation": "cut",
+            "source": mesh,
+            "cuts": cuts,
+            "directory": str(directory),
+            "protected": inputs["protected_boxes_mm"],
+        },
+        job,
+        log,
+    )
     for ref, model in models.items():
         pose = poses[ref]
         cut = cuts[ref]
@@ -110,19 +122,34 @@ def export(directory: Path):
                     options = ["--subst-models"]
                 with log.open("ab") as stream:
                     subprocess.run(
-                        ["kicad-cli", "pcb", "export", "step", *options,
-                         "-o", str(output), str(pcb)],
-                        stdout=stream, stderr=subprocess.STDOUT, check=True,
+                        [
+                            "kicad-cli",
+                            "pcb",
+                            "export",
+                            "step",
+                            *options,
+                            "-o",
+                            str(output),
+                            str(pcb),
+                        ],
+                        stdout=stream,
+                        stderr=subprocess.STDOUT,
+                        check=True,
                         env=env,
                     )
                 with output.open("rb") as stream:
                     if not stream.read(14).startswith(b"ISO-10303-21;"):
                         raise ValueError("KiCad did not write a STEP file")
                 if pcb == cut_board:
-                    freecad({
-                        "operation": "verify", "assembly": str(output),
-                        "models": models,
-                    }, job, log)
+                    freecad(
+                        {
+                            "operation": "verify",
+                            "assembly": str(output),
+                            "models": models,
+                        },
+                        job,
+                        log,
+                    )
             except (OSError, ValueError, subprocess.CalledProcessError):
                 if log.is_file():
                     message = log.read_text(errors="replace")[-6000:]
@@ -133,8 +160,14 @@ def export(directory: Path):
 def main():
     try:
         export(Path(sys.argv[1]))
-    except (OSError, ValueError, KeyError, TypeError, StopIteration,
-            subprocess.CalledProcessError) as exc:
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        StopIteration,
+        subprocess.CalledProcessError,
+    ) as exc:
         print(f"STEP export failed: {exc}", file=sys.stderr)
         return 2
     return 0

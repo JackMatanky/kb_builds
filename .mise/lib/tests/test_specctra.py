@@ -61,7 +61,9 @@ def test_normalization_drops_only_uuid_lock_and_fill_cache():
         ["polygon", ["pts", ["xy", "1", "2"]]],
         ["fill", "yes", ["thermal_gap", "0.3"]],
     ]
-    copper = bridge.parse_sexpr('(segment (uuid "b") (locked yes) (width 0.25))')
+    copper = bridge.parse_sexpr(
+        '(segment (uuid "b") (locked yes) (width 0.25))'
+    )
     assert bridge.normalize(copper, copper=True) == [
         "segment",
         ["width", "0.25"],
@@ -95,7 +97,9 @@ def test_original_copper_is_a_multiset():
 )
 def test_changed_copper_fails(change):
     with pytest.raises(bridge.BridgeError, match="moved, changed or removed"):
-        bridge.check_preservation(state([("via", True)]), state([(change, True)]))
+        bridge.check_preservation(
+            state([("via", True)]), state([(change, True)])
+        )
 
 
 def test_lock_state_is_checked_after_restoration():
@@ -149,14 +153,18 @@ def test_export_requires_true_api_result(tmp_path, monkeypatch, result):
     monkeypatch.setattr(bridge, "load_board", lambda *args: object())
     api = SimpleNamespace(ExportSpecctraDSN=lambda *args: result)
     with pytest.raises(bridge.BridgeError, match="DSN export failed"):
-        bridge.export_board(tmp_path / "input.kicad_pcb", tmp_path / "output.dsn", api)
+        bridge.export_board(
+            tmp_path / "input.kicad_pcb", tmp_path / "output.dsn", api
+        )
 
 
 def test_export_rejects_missing_artifact_after_success(tmp_path, monkeypatch):
     monkeypatch.setattr(bridge, "load_board", lambda *args: object())
     api = SimpleNamespace(ExportSpecctraDSN=lambda *args: True)
     with pytest.raises(bridge.BridgeError, match="missing or empty"):
-        bridge.export_board(tmp_path / "input.kicad_pcb", tmp_path / "output.dsn", api)
+        bridge.export_board(
+            tmp_path / "input.kicad_pcb", tmp_path / "output.dsn", api
+        )
 
 
 def test_export_dsn_parser_quote_is_not_misparsed(tmp_path, monkeypatch):
@@ -342,7 +350,9 @@ m.save_board(b,sys.argv[2],p)
     snapshot, metrics = tmp_path / "snapshot.json", tmp_path / "metrics.json"
     real_command(python, "prepare", original, working, snapshot)
     real_command(python, "export", working, tmp_path / "roundtrip.dsn")
-    real_command(python, "import", working, FIXTURES / "roundtrip.ses", candidate)
+    real_command(
+        python, "import", working, FIXTURES / "roundtrip.ses", candidate
+    )
     real_command(python, "verify", original, candidate, snapshot, metrics)
     assert bridge.sha256(original) == source_hash
     return python, original, candidate, snapshot, metrics
@@ -370,7 +380,9 @@ def test_real_ses_roundtrip_preserves_locked_segment_via_and_restores_unlocked(
 
 
 @pytest.mark.parametrize("mutation", ["move", "remove"])
-def test_real_ses_roundtrip_rejects_moved_or_removed_via(ses_roundtrip, mutation):
+def test_real_ses_roundtrip_rejects_moved_or_removed_via(
+    ses_roundtrip, mutation
+):
     python, original, candidate, snapshot, metrics = ses_roundtrip
     real_script(
         python,
@@ -428,8 +440,12 @@ def project_roundtrip(tmp_path, matching_kicad):
     snapshot, metrics = tmp_path / "snapshot.json", tmp_path / "metrics.json"
     real_command(matching_kicad, "prepare", original, working, snapshot)
     real_command(matching_kicad, "export", working, tmp_path / "project.dsn")
-    real_command(matching_kicad, "import", working, FIXTURES / "project.ses", candidate)
-    real_command(matching_kicad, "verify", original, candidate, snapshot, metrics)
+    real_command(
+        matching_kicad, "import", working, FIXTURES / "project.ses", candidate
+    )
+    real_command(
+        matching_kicad, "verify", original, candidate, snapshot, metrics
+    )
     for path in paths:
         for extension in (".kicad_pro", ".kicad_dru"):
             assert (
@@ -449,7 +465,11 @@ def test_real_project_roundtrip_preserves_zones_rules_and_refills(
     assert len(zones) == 2
     assert (
         sum(
-            any(child[0] == "keepout" for child in zone[1:] if isinstance(child, list))
+            any(
+                child[0] == "keepout"
+                for child in zone[1:]
+                if isinstance(child, list)
+            )
             for zone in zones
         )
         == 1
@@ -569,7 +589,9 @@ def test_real_project_drc_uses_original_clearance_and_custom_rules(
     } == original_rules
 
 
-@pytest.mark.parametrize("mutation", ["zone", "keepout", "project", "custom rules"])
+@pytest.mark.parametrize(
+    "mutation", ["zone", "keepout", "project", "custom rules"]
+)
 def test_real_project_roundtrip_rejects_zone_keepout_and_rule_changes(
     project_roundtrip, mutation
 ):
@@ -617,7 +639,9 @@ m.save_board(b,sys.argv[2],p)
     assert result.returncode == 2
     assert (
         "preservation failed: {} changed".format(
-            "rules" if mutation in {"project", "custom rules"} else "board_state"
+            "rules"
+            if mutation in {"project", "custom rules"}
+            else "board_state"
         )
         in result.stderr
     )

@@ -19,7 +19,7 @@ PARAMS = {
     "version": "1.2.3",
     "author": "Tester",
     "nets": ['(net 0 "")', '(net 1 "GND")'],
-    "footprints": ['(footprint "a")', '(segment (start 1 2) (end 3 4))'],
+    "footprints": ['(footprint "a")', "(segment (start 1 2) (end 3 4))"],
     "outlines": {"main": "(gr_line (start 0 0) (end 1 1))"},
 }
 DATE = re.compile(r'\(date "[^"]*"\)')
@@ -30,7 +30,9 @@ def ergogen_dir() -> Path:
     """Directory of the pinned Ergogen install, or skip."""
     r = subprocess.run(
         ["mise", "where", "http:ergogen"],
-        cwd=REPO, capture_output=True, text=True,
+        cwd=REPO,
+        capture_output=True,
+        text=True,
     )
     path = Path(r.stdout.strip())
     if r.returncode != 0 or not (path / "src/templates/kicad8.js").is_file():
@@ -38,12 +40,25 @@ def ergogen_dir() -> Path:
     return path
 
 
-def run_harness(ergogen_dir: Path, source: str, mode: str, payload: dict) -> dict:
+def run_harness(
+    ergogen_dir: Path, source: str, mode: str, payload: dict
+) -> dict:
     """Run the harness with the pinned node and return its JSON answer."""
     r = subprocess.run(
-        ["mise", "exec", "--", "node", str(HARNESS), str(ergogen_dir),
-         source, mode, json.dumps(payload)],
-        cwd=REPO, capture_output=True, text=True,
+        [
+            "mise",
+            "exec",
+            "--",
+            "node",
+            str(HARNESS),
+            str(ergogen_dir),
+            source,
+            mode,
+            json.dumps(payload),
+        ],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
     )
     assert r.returncode == 0, r.stderr
     return json.loads(r.stdout)
@@ -68,7 +83,9 @@ def test_stock_hash_matches_pinned_file(ergogen_dir):
 
 
 def test_outline_matches_stock(ergogen_dir):
-    mine = run_harness(ergogen_dir, str(TEMPLATE), "outline", {"layer": "Edge.Cuts"})
+    mine = run_harness(
+        ergogen_dir, str(TEMPLATE), "outline", {"layer": "Edge.Cuts"}
+    )
     stock = run_harness(ergogen_dir, "stock", "outline", {"layer": "Edge.Cuts"})
     assert mine["ok"] and stock["ok"]
     assert mine["text"] == stock["text"]
@@ -90,7 +107,10 @@ def test_body_matches_stock_without_params(ergogen_dir, custom):
 
 def test_header_params(ergogen_dir):
     r = body(
-        ergogen_dir, paper="A4", thickness=1.2, date="2026-01-01",
+        ergogen_dir,
+        paper="A4",
+        thickness=1.2,
+        date="2026-01-01",
         comments=["first", "second"],
     )
     assert r["ok"], r
@@ -98,7 +118,10 @@ def test_header_params(ergogen_dir):
     assert '(paper "A4")' in text
     assert "(thickness 1.2)" in text
     assert '(date "2026-01-01")' in text
-    assert '    (company "Tester")\n    (comment 1 "first")\n    (comment 2 "second")\n  )' in text
+    assert (
+        '    (company "Tester")\n    (comment 1 "first")\n    (comment 2 "second")\n  )'
+        in text
+    )
 
 
 def test_header_params_change_only_header(ergogen_dir):

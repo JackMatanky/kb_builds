@@ -166,7 +166,9 @@ def validate(args: argparse.Namespace) -> None:
     # A standalone DRU has no trustworthy KiCad project association.
     for rules in args.rules_dir.glob("*.kicad_dru"):
         if not rules.with_suffix(".kicad_pro").is_file():
-            raise ValueError(f"custom rules without matching .kicad_pro: {rules}")
+            raise ValueError(
+                f"custom rules without matching .kicad_pro: {rules}"
+            )
 
 
 def _darwin_kicad_python(cli: str) -> str | None:

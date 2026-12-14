@@ -39,7 +39,9 @@ depends = [
 [tasks.route-flex]
 description = "Autoroute the active Rufous Flex 3i SW board"
 depends = [
-  { task = "route", args = ["kb_jacked_rufous_flex/ergogen/config_3i_sw.yaml"] },
+  { task = "route", args = [
+    "kb_jacked_rufous_flex/ergogen/config_3i_sw.yaml",
+  ] },
 ]
 
 [tasks.test]

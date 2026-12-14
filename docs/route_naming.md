@@ -126,19 +126,19 @@ exceptions MUST use a documented component-specific pattern.
 The `component` token identifies the component or component category associated
 with the route.
 
-| Token | Meaning |
-|---|---|
-| `key` | Keyboard switch |
-| `diode` | Individual diode |
-| `diode_f` | Front-side individual diode |
-| `diode_b` | Back-side individual diode |
-| `diode_arr` | Diode array |
-| `mcu` | Microcontroller |
-| `reset` | Reset switch or reset circuit |
-| `power` | Power switch or power circuit |
-| `bat` | Battery or battery connector |
-| `oled` | Display |
-| `tp` | Trackpoint-related component |
+| Token       | Meaning                       |
+| ----------- | ----------------------------- |
+| `key`       | Keyboard switch               |
+| `diode`     | Individual diode              |
+| `diode_f`   | Front-side individual diode   |
+| `diode_b`   | Back-side individual diode    |
+| `diode_arr` | Diode array                   |
+| `mcu`       | Microcontroller               |
+| `reset`     | Reset switch or reset circuit |
+| `power`     | Power switch or power circuit |
+| `bat`       | Battery or battery connector  |
+| `oled`      | Display                       |
+| `tp`        | Trackpoint-related component  |
 
 Rules:
 
@@ -158,15 +158,15 @@ electrical net.
 The `net` token identifies the electrical net or the Ergogen parameter that
 supplies it.
 
-| Token | Meaning |
-|---|---|
+| Token  | Meaning                    |
+| ------ | -------------------------- |
 | `fnet` | Net supplied by `from_net` |
-| `tnet` | Net supplied by `to_net` |
-| `vcc` | VCC supply |
-| `gnd` | Ground |
-| `rst` | Reset |
-| `bat` | Battery supply |
-| `raw` | Raw power supply |
+| `tnet` | Net supplied by `to_net`   |
+| `vcc`  | VCC supply                 |
+| `gnd`  | Ground                     |
+| `rst`  | Reset                      |
+| `bat`  | Battery supply             |
+| `raw`  | Raw power supply           |
 
 Rules:
 
@@ -186,9 +186,9 @@ geometry.
 The `side` token identifies the relation between the route and Ergogen's
 original geometry.
 
-| Token | Meaning |
-|---|---|
-| `src` | Source geometry |
+| Token | Meaning           |
+| ----- | ----------------- |
+| `src` | Source geometry   |
 | `mir` | Mirrored geometry |
 
 Rules:
@@ -229,14 +229,14 @@ A group can identify:
 
 Examples:
 
-| Group | Meaning |
-|---|---|
-| `thumb` | Thumb-cluster routes |
-| `c1_c2` | Routes associated with columns 1 and 2 |
-| `c2_c3` | Routes associated with columns 2 and 3 |
-| `matrix` | General matrix routing, when needed |
-| `main` | Main connection group |
-| `aux` | Auxiliary connection group |
+| Group    | Meaning                                |
+| -------- | -------------------------------------- |
+| `thumb`  | Thumb-cluster routes                   |
+| `c1_c2`  | Routes associated with columns 1 and 2 |
+| `c2_c3`  | Routes associated with columns 2 and 3 |
+| `matrix` | General matrix routing, when needed    |
+| `main`   | Main connection group                  |
+| `aux`    | Auxiliary connection group             |
 
 Rules:
 
@@ -266,15 +266,15 @@ A group does not necessarily describe the physical trace path.
 The `position` token describes the route's local position relative to a
 component or reference geometry.
 
-| Token | Meaning |
-|---|---|
-| `top` | Upper position |
-| `bottom` | Lower position |
-| `left` | Left position |
-| `right` | Right position |
+| Token    | Meaning          |
+| -------- | ---------------- |
+| `top`    | Upper position   |
+| `bottom` | Lower position   |
+| `left`   | Left position    |
+| `right`  | Right position   |
 | `center` | Central position |
-| `inner` | Inward position |
-| `outer` | Outward position |
+| `inner`  | Inward position  |
+| `outer`  | Outward position |
 
 Rules:
 
@@ -315,11 +315,11 @@ Here, `thumb` is the group. `top` and `left` are positions within that group.
 
 The `segment` token identifies a distinct part of a routing pattern.
 
-| Token | Meaning |
-|---|---|
-| `start` | Initial segment |
-| `mid` | Intermediate segment |
-| `end` | Final segment |
+| Token   | Meaning              |
+| ------- | -------------------- |
+| `start` | Initial segment      |
+| `mid`   | Intermediate segment |
+| `end`   | Final segment        |
 
 Use segment names when a routing pattern has distinct parts.
 
@@ -351,14 +351,14 @@ It can identify a row, column, key, or another meaningful subdivision.
 
 Examples:
 
-| Scope | Meaning |
-|---|---|
-| `r1` | Row 1 |
-| `r2` | Row 2 |
-| `r3` | Row 3 |
-| `c1` | Column 1 |
-| `c2` | Column 2 |
-| `thumb_in` | Inner thumb key |
+| Scope       | Meaning         |
+| ----------- | --------------- |
+| `r1`        | Row 1           |
+| `r2`        | Row 2           |
+| `r3`        | Row 3           |
+| `c1`        | Column 1        |
+| `c2`        | Column 2        |
+| `thumb_in`  | Inner thumb key |
 | `thumb_out` | Outer thumb key |
 
 Rules:
@@ -403,12 +403,12 @@ key_fnet_src_c1_c2_r3_route:
 
 Interpretation:
 
-| Identifier | Meaning |
-|---|---|
+| Identifier                       | Meaning                        |
+| -------------------------------- | ------------------------------ |
 | `key_fnet_src_c1_c2_start_route` | Shared initial routing segment |
-| `key_fnet_src_c1_c2_r1_route` | Complete row-1-specific route |
-| `key_fnet_src_c1_c2_r2_route` | Complete row-2-specific route |
-| `key_fnet_src_c1_c2_r3_route` | Complete row-3-specific route |
+| `key_fnet_src_c1_c2_r1_route`    | Complete row-1-specific route  |
+| `key_fnet_src_c1_c2_r2_route`    | Complete row-2-specific route  |
+| `key_fnet_src_c1_c2_r3_route`    | Complete row-3-specific route  |
 
 The row-specific routes MAY reuse the `start` segment, but they do not inherit
 its name.
@@ -828,30 +828,30 @@ Before adding or renaming a route, verify all applicable conditions.
 
 The following invariants are mandatory.
 
-| Invariant | Rule |
-|---|---|
-| Electrical identity | The net token identifies electrical connectivity, not routing geometry. |
-| Component identity | The component token identifies the associated hardware. |
-| Geometry | `src` and `mir` identify original and mirrored geometries. |
-| Mirror symmetry | Corresponding mirrored identifiers differ only in the side token. |
-| Grouping | A group identifies related routes, not necessarily a physical path. |
-| Position | A position identifies local placement, not the keyboard half. |
-| Segmentation | A segment identifies a part of the named route. |
-| Scope | A scope identifies a specific application or specialization. |
-| Reuse | Names do not expose implementation dependencies. |
-| Selection | The `where` expression, not the identifier, defines exact point selection. |
-| Conciseness | Optional tokens are used only when they add necessary information. |
-| Uniqueness | Every identifier identifies one routing definition. |
+| Invariant           | Rule                                                                       |
+| ------------------- | -------------------------------------------------------------------------- |
+| Electrical identity | The net token identifies electrical connectivity, not routing geometry.    |
+| Component identity  | The component token identifies the associated hardware.                    |
+| Geometry            | `src` and `mir` identify original and mirrored geometries.                 |
+| Mirror symmetry     | Corresponding mirrored identifiers differ only in the side token.          |
+| Grouping            | A group identifies related routes, not necessarily a physical path.        |
+| Position            | A position identifies local placement, not the keyboard half.              |
+| Segmentation        | A segment identifies a part of the named route.                            |
+| Scope               | A scope identifies a specific application or specialization.               |
+| Reuse               | Names do not expose implementation dependencies.                           |
+| Selection           | The `where` expression, not the identifier, defines exact point selection. |
+| Conciseness         | Optional tokens are used only when they add necessary information.         |
+| Uniqueness          | Every identifier identifies one routing definition.                        |
 
 ## 13. Final Naming Reference
 
-| Routing type | Naming pattern |
-|---|---|
-| Component route | `<component>_<net>_<side>_[<group>_][<position>_]<identifier>_route` |
-| Reusable segment | `<component>_<net>_<side>_[<group>_][<position>_]<segment>_route` |
-| Scoped route | `<component>_<net>_<side>_[<group>_][<position>_]<scope>_route` |
-| Scoped segment | `<component>_<net>_<side>_[<group>_][<position>_]<scope>_<segment>_route` |
-| Standalone net route | `net_<net>_[<group>_][<scope>_][<segment>_]route` |
+| Routing type         | Naming pattern                                                            |
+| -------------------- | ------------------------------------------------------------------------- |
+| Component route      | `<component>_<net>_<side>_[<group>_][<position>_]<identifier>_route`      |
+| Reusable segment     | `<component>_<net>_<side>_[<group>_][<position>_]<segment>_route`         |
+| Scoped route         | `<component>_<net>_<side>_[<group>_][<position>_]<scope>_route`           |
+| Scoped segment       | `<component>_<net>_<side>_[<group>_][<position>_]<scope>_<segment>_route` |
+| Standalone net route | `net_<net>_[<group>_][<scope>_][<segment>_]route`                         |
 
 For component routes, omit `<side>` when one definition serves both geometries.
 For specialized component types, omit `<net>` only when its identity is fixed

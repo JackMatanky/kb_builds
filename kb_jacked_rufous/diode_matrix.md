@@ -41,14 +41,14 @@ and 2 roller encoder push switches).
 
 ## 1. Sense Nodes
 
-| Node | Sense Pin | Keys on Node |
-|---|---|---|
-| `R1` | `P6` | Left row `r1` (`c1`–`c5`) |
-| `R2` | `P7` | Left row `r2` (`c1`–`c5`) and **left encoder click (`P6`, `R2`)** |
-| `R3` | `P1` | Left row `r3` (`c2`–`c4`, `thumb_out`, `thumb_in`) |
-| `R4` | `P2` | Right row `r1` (`c1`–`c5`) |
-| `R5` | `P3` | Right row `r2` (`c1`–`c5`) and **right encoder click (`P2`, `R5`)** |
-| `R6` | `P5` | Right row `r3` (`c2`–`c4`, `mirror_thumb_out`, `mirror_thumb_in`) |
+| Node | Sense Pin | Keys on Node                                                        |
+| ---- | --------- | ------------------------------------------------------------------- |
+| `R1` | `P6`      | Left row `r1` (`c1`–`c5`)                                           |
+| `R2` | `P7`      | Left row `r2` (`c1`–`c5`) and **left encoder click (`P6`, `R2`)**   |
+| `R3` | `P1`      | Left row `r3` (`c2`–`c4`, `thumb_out`, `thumb_in`)                  |
+| `R4` | `P2`      | Right row `r1` (`c1`–`c5`)                                          |
+| `R5` | `P3`      | Right row `r2` (`c1`–`c5`) and **right encoder click (`P2`, `R5`)** |
+| `R6` | `P5`      | Right row `r3` (`c2`–`c4`, `mirror_thumb_out`, `mirror_thumb_in`)   |
 
 Rules:
 
@@ -66,23 +66,23 @@ Left and right encoder channels stay on their own physical sides of `MCU1`
 (`D5`/`D6` on the left, `D7`/`D17` on the right). This layout avoids cross-MCU
 encoder routing and leaves both NFC pads (`D14`/`D15`) unused.
 
-| XIAO Pad | nRF52840 GPIO | Net | Function |
-|---|---|---|---|
-| `D13` (pad 17) | `P1.01` | `P1` | Matrix drive / `R3` sense |
-| `D1` (pad 2) | `P0.03` | `P2` | Matrix drive / `R4` sense |
-| `D12` (pad 16) | `P0.19` | `P3` | Matrix drive / `R5` sense |
-| `D0` (pad 1) | `P0.02` | `P4` | Matrix drive (drive-only) |
-| `D2` (pad 3) | `P0.28` | `P5` | Matrix drive / `R6` sense |
-| `D4` (pad 5) | `P0.04` | `P6` | Matrix drive / `R1` sense |
-| `D3` (pad 4) | `P0.29` | `P7` | Matrix drive / `R2` sense |
-| `D11` (pad 15) | `P0.15` | `INT` | Wake interrupt |
-| `D6` (pad 7) | `P1.11` | `RE_L_A` | Left roller encoder channel A (left side) |
-| `D5` (pad 6) | `P0.05` | `RE_L_B` | Left roller encoder channel B (left side) |
-| `D7` (pad 8) | `P1.12` | `RE_R_A` | Right roller encoder channel A (right side) |
-| `D17` (pad 21) | `P1.03` | `RE_R_B` | Right roller encoder channel B (right side) |
-| `D10` / `D19` / `D9` (pads 11/23/10) | `P1.15` / `P1.07` / `P1.14` | `CS` / `SCK` / `MOSI` | Horizontal `nice!view` SPI (`pinctrl` remap, active-high `CS`) |
-| `D18` / `D8` (pads 22/9) | `P1.05` / `P1.13` | `TPC` / `TPD` | TrackPoint PS/2 clock / data (`ps2_uart` `UART_RX` on `P1.13`) |
-| `D14` (pad 18), `D15` (pad 19) | `P0.09` (`NFC1`), `P0.10` (`NFC2`) | *(unused)* | Unused NFC pads (no `nfct-pins-as-gpios` needed) |
+| XIAO Pad                             | nRF52840 GPIO                      | Net                   | Function                                                       |
+| ------------------------------------ | ---------------------------------- | --------------------- | -------------------------------------------------------------- |
+| `D13` (pad 17)                       | `P1.01`                            | `P1`                  | Matrix drive / `R3` sense                                      |
+| `D1` (pad 2)                         | `P0.03`                            | `P2`                  | Matrix drive / `R4` sense                                      |
+| `D12` (pad 16)                       | `P0.19`                            | `P3`                  | Matrix drive / `R5` sense                                      |
+| `D0` (pad 1)                         | `P0.02`                            | `P4`                  | Matrix drive (drive-only)                                      |
+| `D2` (pad 3)                         | `P0.28`                            | `P5`                  | Matrix drive / `R6` sense                                      |
+| `D4` (pad 5)                         | `P0.04`                            | `P6`                  | Matrix drive / `R1` sense                                      |
+| `D3` (pad 4)                         | `P0.29`                            | `P7`                  | Matrix drive / `R2` sense                                      |
+| `D11` (pad 15)                       | `P0.15`                            | `INT`                 | Wake interrupt                                                 |
+| `D6` (pad 7)                         | `P1.11`                            | `RE_L_A`              | Left roller encoder channel A (left side)                      |
+| `D5` (pad 6)                         | `P0.05`                            | `RE_L_B`              | Left roller encoder channel B (left side)                      |
+| `D7` (pad 8)                         | `P1.12`                            | `RE_R_A`              | Right roller encoder channel A (right side)                    |
+| `D17` (pad 21)                       | `P1.03`                            | `RE_R_B`              | Right roller encoder channel B (right side)                    |
+| `D10` / `D19` / `D9` (pads 11/23/10) | `P1.15` / `P1.07` / `P1.14`        | `CS` / `SCK` / `MOSI` | Horizontal `nice!view` SPI (`pinctrl` remap, active-high `CS`) |
+| `D18` / `D8` (pads 22/9)             | `P1.05` / `P1.13`                  | `TPC` / `TPD`         | TrackPoint PS/2 clock / data (`ps2_uart` `UART_RX` on `P1.13`) |
+| `D14` (pad 18), `D15` (pad 19)       | `P0.09` (`NFC1`), `P0.10` (`NFC2`) | _(unused)_            | Unused NFC pads (no `nfct-pins-as-gpios` needed)               |
 
 ## 3. Flex-Bridge Net Budgets & Geometry
 
@@ -113,21 +113,21 @@ flex bridge. Only low-current signals and encoder `GND` cross the bridges.
 
 Audit any config with `mise run flex-bridge --config <config.yaml>`.
 
-| Flex Bridge | Nets | Max / Layer | Leg Width | Stagger Min | Leg Length(s) | Legs | Gap |
-|---|---|---:|---:|---:|---|---:|---:|
-| `3i` Left main | `P1`–`P6`, `R1`–`R3`, `RE_L_A`, `RE_L_B`, `GND` (**12**) | 6 | `6.0 mm` | `3.55 mm` | `32.5 mm` | 2 | `22.86 mm` |
-| `3i` Right main | `P1`–`P7`, `R4`–`R6`, `RE_R_A`, `RE_R_B`, `GND` (**13**) | 7 | `6.0 mm` | `3.95 mm` | `32.5 mm` | 2 | `22.86 mm` |
-| `3i_sw` Left main | `P1`–`P6`, `R1`–`R3` (**9**) | 5 | `6.0 mm` | `3.00 mm` | `32.5 mm` | 2 | `22.86 mm` |
-| `3i_sw` Right main | `P1`–`P7`, `R4`–`R6` (**10**) | 5 | `6.0 mm` | `3.00 mm` | `32.5 mm` | 2 | `22.86 mm` |
-| `5i` Left main | `P1`–`P5`, `R1`–`R3` (**8**) | 4 | `6.0 mm` | `2.60 mm` | `32.5 mm` | 2 | `22.86 mm` |
-| `5i` Right main | `P1`, `P3`–`P7`, `R4`–`R6` (**9**) | 5 | `6.0 mm` | `3.00 mm` | `32.5 mm` | 2 | `22.86 mm` |
-| `5i` Left thumb | `P5`, `P6`, `R3`, `R2`, `RE_L_A`, `RE_L_B`, `GND` (**7**) | 4 | `4.0 mm` | `2.75 mm` | `18.4 / 23.0 mm` | 4 | `28.65 mm` |
-| `5i` Right thumb | `P2`, `P3`, `R6`, `R5`, `RE_R_A`, `RE_R_B`, `GND` (**7**) | 4 | `4.0 mm` | `2.75 mm` | `18.4 / 23.0 mm` | 4 | `28.65 mm` |
+| Flex Bridge        | Nets                                                      | Max / Layer | Leg Width | Stagger Min | Leg Length(s)    | Legs |        Gap |
+| ------------------ | --------------------------------------------------------- | ----------: | --------: | ----------: | ---------------- | ---: | ---------: |
+| `3i` Left main     | `P1`–`P6`, `R1`–`R3`, `RE_L_A`, `RE_L_B`, `GND` (**12**)  |           6 |  `6.0 mm` |   `3.55 mm` | `32.5 mm`        |    2 | `22.86 mm` |
+| `3i` Right main    | `P1`–`P7`, `R4`–`R6`, `RE_R_A`, `RE_R_B`, `GND` (**13**)  |           7 |  `6.0 mm` |   `3.95 mm` | `32.5 mm`        |    2 | `22.86 mm` |
+| `3i_sw` Left main  | `P1`–`P6`, `R1`–`R3` (**9**)                              |           5 |  `6.0 mm` |   `3.00 mm` | `32.5 mm`        |    2 | `22.86 mm` |
+| `3i_sw` Right main | `P1`–`P7`, `R4`–`R6` (**10**)                             |           5 |  `6.0 mm` |   `3.00 mm` | `32.5 mm`        |    2 | `22.86 mm` |
+| `5i` Left main     | `P1`–`P5`, `R1`–`R3` (**8**)                              |           4 |  `6.0 mm` |   `2.60 mm` | `32.5 mm`        |    2 | `22.86 mm` |
+| `5i` Right main    | `P1`, `P3`–`P7`, `R4`–`R6` (**9**)                        |           5 |  `6.0 mm` |   `3.00 mm` | `32.5 mm`        |    2 | `22.86 mm` |
+| `5i` Left thumb    | `P5`, `P6`, `R3`, `R2`, `RE_L_A`, `RE_L_B`, `GND` (**7**) |           4 |  `4.0 mm` |   `2.75 mm` | `18.4 / 23.0 mm` |    4 | `28.65 mm` |
+| `5i` Right thumb   | `P2`, `P3`, `R6`, `R5`, `RE_R_A`, `RE_R_B`, `GND` (**7**) |           4 |  `4.0 mm` |   `2.75 mm` | `18.4 / 23.0 mm` |    4 | `28.65 mm` |
 
 ## 4. Mounting Holes
 
-| Prototype | Center Island | Scrollwheel Pads (per side) | Finger Wings (per side) | Thumb Islands (per side) | Total |
-|---|---:|---:|---:|---:|---:|
-| 3-island (`versions/config_3i.yaml`) | 4 (`43 × 43 mm`) | — | 4 (`top_left`, `top_inner`, `bot_outer`, `thumb`) | — | **12** |
-| 3-island + center rollers (`config_3i_sw.yaml`) | 4 (`43 × 43 mm`) | 2 (`sw_top`, `sw_bot`) | 4 (`top_left`, `top_inner`, `bot_outer`, `thumb`) | — | **16** |
-| 5-island (`versions/config_5i.yaml`) | 4 (`43 × 43 mm`) | — | 3 (`top_left`, `top_inner`, `bot_outer`) | 2 (`thumb`, `thumb_inner`) | **14** |
+| Prototype                                       |    Center Island | Scrollwheel Pads (per side) |                           Finger Wings (per side) |   Thumb Islands (per side) |  Total |
+| ----------------------------------------------- | ---------------: | --------------------------: | ------------------------------------------------: | -------------------------: | -----: |
+| 3-island (`versions/config_3i.yaml`)            | 4 (`43 × 43 mm`) |                           — | 4 (`top_left`, `top_inner`, `bot_outer`, `thumb`) |                          — | **12** |
+| 3-island + center rollers (`config_3i_sw.yaml`) | 4 (`43 × 43 mm`) |      2 (`sw_top`, `sw_bot`) | 4 (`top_left`, `top_inner`, `bot_outer`, `thumb`) |                          — | **16** |
+| 5-island (`versions/config_5i.yaml`)            | 4 (`43 × 43 mm`) |                           — |          3 (`top_left`, `top_inner`, `bot_outer`) | 2 (`thumb`, `thumb_inner`) | **14** |
