@@ -2,7 +2,20 @@
 # Default yamllint rules, but allow long lines in generated route configs.
 extends: default
 
+ignore: |
+  .agents/
+  .cache/
+  .venv/
+  .worktrees/
+  out/
+  output/
+  **/output/
+  kb_snak/
+
 rules:
+  comments:
+    # Match oxfmt's single-space inline comment style.
+    min-spaces-from-content: 1
   line-length:
     ignore:
       - kb_jacked_rufous/ergogen/config.yaml
