@@ -639,12 +639,11 @@ units:
 
   # --------------- Power Switch --------------- #
   power_shift_x: 0 # 0.9
-  power_shift_y: key_size_yo #-(28.5 + power_size_x - 0.5)
+  power_shift_y: key_size_yo
   power_rotate: power_rotate_up
   # The power cutout already passes the wall. It needs no shift.
   power_cutout_reach: case_wall_thickness + cutout_clearance
-  power_cutout_shift:
-    case_wall_thickness + cutout_clearance - power_cutout_reach
+  power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
   power_cutout_expand: cutout_clearance
 
   # --------------- Reset Switch --------------- #
@@ -652,8 +651,7 @@ units:
   reset_shift_y: -(key_size_yo + 2)
   reset_rotate: reset_rotate_down
   reset_cutout_reach: 1.25
-  reset_cutout_shift:
-    case_wall_thickness + cutout_clearance - reset_cutout_reach
+  reset_cutout_shift: case_wall_thickness + cutout_clearance - reset_cutout_reach
   reset_cutout_expand: cutout_clearance
 
   # ---------- JST Battery Connector ----------- #
@@ -785,20 +783,17 @@ points.zones:
   oled:
     $extends: templates.part
     $args: [oled]
-    anchor:
-      ref: mcu
+    anchor.ref: mcu
 
   power:
     $extends: templates.part
     $args: [power]
-    anchor:
-      ref: matrix_c1_r1
+    anchor.ref: matrix_c1_r1
 
   reset:
     $extends: templates.part
     $args: [reset]
-    anchor:
-      ref: matrix_c1_r2
+    anchor.ref: matrix_c1_r2
 
   # Cutout anchors. They use templates.cutout_point.
   mcu_cutout_out:
@@ -814,14 +809,12 @@ points.zones:
   bat_conn:
     $extends: templates.part
     $args: [bat_conn]
-    anchor:
-      ref: mcu
+    anchor.ref: mcu
 
   vik:
     $extends: templates.part
     $args: [vik]
-    anchor:
-      ref: matrix_c5_r2
+    anchor.ref: matrix_c5_r2
 
   # -------------- Mounting Holes -------------- #
   hole_top_left:
@@ -952,8 +945,6 @@ outlines:
 
   _mount_holes:
     - ^_holes_mount
-    # - operation: stack
-    #   name: _tp_stick_hole
 
   # --------------- Wall Cutouts --------------- #
   # Each cutout has inner and outer outlines. The outer
@@ -1207,19 +1198,11 @@ pcbs:
       reset_rst_route:
         $extends: templates.component_route
         $args: [reset, RST]
-        params.routes:
-          [
-            "f(-2.5, 0.8)(-0.75, 0.8)(0, 0.45)v",
-            "b(0, 0.45)(0.75, 0.8)(2.5, 0.8)",
-          ]
+        params.route: "f(-2.5, 0.8)(-0.75, 0.8)(0, 0.45)v(0.75, 0.8)(2.5, 0.8)"
       reset_gnd_route:
         $extends: templates.component_route
         $args: [reset, GND]
-        params.routes:
-          [
-            "b(-2.5, -0.8)(-0.75, -0.8)(0, -0.45)v",
-            "f(0, -0.45)(0.75, -0.8)(2.5, -0.8)",
-          ]
+        params.route: "f(2.5, -0.8)(0.75, -0.8)(0, -0.45)v(-0.75, -0.8)(-2.5, -0.8)"
 
       # -------- JST Battery Connector --------- #
       bat_connector:
@@ -1243,8 +1226,7 @@ pcbs:
       bat_gnd_route:
         $extends: templates.component_route
         $args: [bat_conn, GND]
-        params.route:
-          "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
+        params.route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
 
       # ------------- Scrollwheel -------------- #
       # scrollwheel:
