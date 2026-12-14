@@ -192,7 +192,7 @@ presets:
       diode_via_y: $concat(presets.key_diode.single.diode_shift_y)
     double: # One diode per side, next to side stabilizers
       $extends: presets.key_diode.1N4148W
-      diode_shift_x: 7.375
+      diode_shift_x: 7.5
       diode_shift_y: 0.5
       diode_matrix_rotate: 270
       diode_pad_x: $concat(presets.key_diode.double.diode_shift_x)
@@ -639,8 +639,8 @@ units:
 
   # --------------- Power Switch --------------- #
   power_shift_x: 0 # 0.9
-  power_shift_y: -(28.5 + power_size_x - 0.5)
-  power_rotate: power_rotate_down
+  power_shift_y: key_size_yo #-(28.5 + power_size_x - 0.5)
+  power_rotate: power_rotate_up
   # The power cutout already passes the wall. It needs no shift.
   power_cutout_reach: case_wall_thickness + cutout_clearance
   power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
@@ -648,8 +648,8 @@ units:
 
   # --------------- Reset Switch --------------- #
   reset_shift_x: 0
-  reset_shift_y: key_size_yo
-  reset_rotate: reset_rotate_up
+  reset_shift_y: -(key_size_yo + 2)
+  reset_rotate: reset_rotate_down
   reset_cutout_reach: 1.25
   reset_cutout_shift: case_wall_thickness + cutout_clearance - reset_cutout_reach
   reset_cutout_expand: cutout_clearance
@@ -657,13 +657,13 @@ units:
   # ---------- JST Battery Connector ----------- #
   bat_conn_shift_x: bat_conn_size_x # -(bat_conn_size_x + mcu_size_xo)
   # -(mcu_size_yo + oled_jumper_y + bat_conn_size_x)
-  bat_conn_shift_y: -mcu_size_y
+  bat_conn_shift_y: -0.75(mcu_size_y)
   bat_conn_rotate: 270
 
   # ------------------- VIK -------------------- #
   vik_shift_x: 0
-  vik_shift_y: -(key_size_yo + vik_size_yo)
-  vik_rotate: 0
+  vik_shift_y: -key_size_y
+  vik_rotate: 90
 
   # ------------- PCB & Case Holes ------------- #
   hole_thumb_shift: 18.5/4 # 9.25
@@ -704,6 +704,7 @@ points.zones:
           from_net: C1
         rows:
           r3.skip: true
+          r2.bind: [0, 0, 2, 0]
       c2:
         key:
           tags: [key, ring, non_tp]
@@ -789,13 +790,13 @@ points.zones:
     $extends: templates.part
     $args: [power]
     anchor:
-      ref: mcu
+      ref: matrix_c1_r1
 
   reset:
     $extends: templates.part
     $args: [reset]
     anchor:
-      ref: matrix_c1_r1
+      ref: matrix_c1_r2
 
   # Cutout anchors. They use templates.cutout_point.
   mcu_cutout_out:
@@ -818,7 +819,7 @@ points.zones:
     $extends: templates.part
     $args: [vik]
     anchor:
-      ref: matrix_c3_r3
+      ref: matrix_c5_r2
 
   # -------------- Mounting Holes -------------- #
   hole_top_left:
@@ -1119,7 +1120,7 @@ pcbs:
           include_traces: true
           gnd_trace_width: 0.25
           signal_trace_width: 0.25
-          invert_jumpers_position: false
+          invert_jumpers_position: true
           include_labels: true
           invert_labels_position: true
           MOSI: MOSI # DPD
@@ -1128,6 +1129,40 @@ pcbs:
           niceview_3dmodel_filename: "${KB_3DMODEL_DIR}/display_nice_view.step"
           niceview_3dmodel_xyz_offset: [0, 0, 4]
           niceview_3dmodel_xyz_rotation: [0, 0, -90]
+      oled_gnd_route:
+        $extends: templates.component_route
+        $args: [oled, GND]
+        params.routes:
+          - f(-2.54, 19.35)(-2.0, 19.2)(-1.425, 19.05)v(-1.025, 19.125)
+          - b(-1.025, 19.125)(0.975, 19.125)
+          - b(0.975, 19.125)(1.2, 19.025)(1.7, 19.025)(2.0, 19.175)(2.54, 19.35)
+      oled_sck_route:
+        $extends: templates.component_route
+        $args: [oled, SCK]
+        params.routes:
+          - f(2.54, 19.35)(2.0, 19.5)(1.425, 19.65)v(1.025, 19.575)
+          - b(1.025, 19.575)(-0.975, 19.575)
+          - b(-0.975, 19.575)(-1.2, 19.675)(-1.7, 19.675)(-2.0, 19.525)(-2.54, 19.35)
+      oled_cs_route:
+        $extends: templates.component_route
+        $args: [oled, CS]
+        params.routes:
+          - f(-5.08, 19.35)(-3.95, 19.35)v(-3.35, 19.975)
+          - b(-3.35, 19.975)(-2.05, 19.975)(-1.65, 20.275)(-1.15, 20.275)(-0.875, 20.05)
+          - b(-0.8, 20.05)(0.825, 20.05)(1.1, 20.13)(1.8, 20.13)(2.15, 19.975)
+          - b(2.15, 19.975)(3.35, 19.975)
+          - b(3.35, 19.975)(3.875, 19.275)(5.08, 19.275)
+      oled_mosi_route:
+        $extends: templates.component_route
+        $args: [oled, MOSI]
+        params.routes:
+          - f(5.08, 19.275)(4.35, 20.15)v(4.075, 20.425)
+          - b(4.075, 20.425)(2.275, 20.425)
+          - b(2.275, 20.425)(2.0, 20.58)(1.0, 20.58)(0.7, 20.5)
+          - b(0.7, 20.5)(-0.65, 20.5)
+          - b(-0.65, 20.5)(-0.875, 20.725)(-1.9, 20.725)(-2.2, 20.425)
+          - b(-2.2, 20.425)(-3.75, 20.425)
+          - b(-3.75, 20.425)(-4.95, 19.275)(-5.08, 19.275)
 
       # ------------- Power Switch ------------- #
       power:
@@ -1141,8 +1176,7 @@ pcbs:
           invert_behavior: false
           include_silkscreen: true
           include_courtyard: false
-          switch_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/power_switch_pcm12smtr.step"
+          switch_3dmodel_filename: "${KB_3DMODEL_DIR}/power_switch_pcm12smtr.step"
           switch_3dmodel_xyz_rotation: [-90, 0, -90]
       power_pos_route:
         $extends: templates.component_route
@@ -1164,8 +1198,7 @@ pcbs:
           include_bosses: true
           include_silkscreen: true
           include_courtyard: false
-          reset_switch_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/reset_switch_evq_p7a01p.step"
+          reset_switch_3dmodel_filename: "${KB_3DMODEL_DIR}/reset_switch_evq_p7a01p.step"
           reset_switch_3dmodel_xyz_rotation: [-90, 0, 180]
       reset_rst_route:
         $extends: templates.component_route
@@ -1197,8 +1230,7 @@ pcbs:
           include_courtyard: false
           BAT_P: pos
           BAT_N: GND
-          battery_connector_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/battery_connector_jst_ph_2_s2b_ph_k.step"
+          battery_connector_3dmodel_filename: "${KB_3DMODEL_DIR}/battery_connector_jst_ph_2_s2b_ph_k.step"
           battery_connector_3dmodel_xyz_offset: [-1, 0, 0]
       bat_pos_route:
         $extends: templates.component_route
@@ -1247,8 +1279,7 @@ pcbs:
           MISO: MISO
           SCLK: SCK
           shield: GND
-          conn_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/conn_ffc_vik_kb_12p_horizontal_mini.step"
+          conn_3dmodel_filename: "${KB_3DMODEL_DIR}/conn_ffc_vik_kb_12p_horizontal.step"
           conn_3dmodel_xyz_offset: [0, 0.35, 0]
 
       # -------------- Board Text -------------- #
@@ -1280,16 +1311,13 @@ pcbs:
           include_stabilizer_pad: false
           from: "{{from_net}}"
           to: "{{colrow}}"
-          switch_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_switch.step"
+          switch_3dmodel_filename: "${KB_3DMODEL_DIR}/switch_choc_v1_v2_switch.step"
           switch_3dmodel_xyz_offset: [0, 0, -2.05]
           switch_3dmodel_xyz_rotation: [0, 180, 0]
-          hotswap_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_hotswap.step"
+          hotswap_3dmodel_filename: "${KB_3DMODEL_DIR}/switch_choc_v1_v2_hotswap.step"
           hotswap_3dmodel_xyz_offset: [10, -5.95, 0.6]
           hotswap_3dmodel_xyz_rotation: [90, 0, 0]
-          keycap_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_keycap_mbk.step"
+          keycap_3dmodel_filename: "${KB_3DMODEL_DIR}/switch_choc_v1_v2_keycap_mbk.step"
           keycap_3dmodel_xyz_offset: [0, 0, -7.85]
           keycap_3dmodel_xyz_rotation: [180, 0, 0]
 
