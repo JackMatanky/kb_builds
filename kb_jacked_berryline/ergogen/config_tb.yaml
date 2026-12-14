@@ -222,6 +222,11 @@ presets:
     diode_via_r: >-
       $concat('(', units.diode_via_x, ', -', units.diode_via_y, ')')
     diode_via_center: $concat('(0, -', units.diode_via_y, ')')
+    # Shared junctions used as starts or mid exits by several routes.
+    col_r2_exit: '(10.5, 19.5)'
+    row_exit_l: '(-10.0, 2.25)'
+    row_exit_r: '(10.0, 2.25)'
+    row_mid_c1c2: '(-11.25, 7.75)'
 
   # ---------------- Components ---------------- #
   mcu:
@@ -1365,9 +1370,7 @@ pcbs:
           routes:
             [
               "b(8.25, 9.75)(8.25, 13.75)",
-              "b(8.25, 13.75)(8.5, 14.0)",
-              "b(8.5, 14.0)(8.5, 17.75)",
-              "b(8.5, 17.75)(10.5, 19.5)",
+              "$concat('b(8.25, 13.75)(8.5, 17.75)', presets.routes.col_r2_exit)",
             ]
       key_fnet_c1_c2_r3_end_route:
         $extends: templates.from_net_route
@@ -1386,7 +1389,8 @@ pcbs:
         where:
           - [/c2/, /r2/]
         params:
-          route: "b(10.5, 19.5)(20.25, 20.0)(22.0, 17.875)"
+          route: >-
+            $concat('b', presets.routes.col_r2_exit, '(20.25, 20.0)(22.0, 17.875)')
       key_fnet_c3_c4_r3_end_route:
         $extends: templates.from_net_route
         where:
@@ -1394,9 +1398,9 @@ pcbs:
         params:
           routes:
             [
-              "b(10.5, 19.5)(11.0, 20.0)",
+              "$concat('b', presets.routes.col_r2_exit, '(11.0, 20.0)')",
               "b(11.0, 20.0)(20.25, 20.0)",
-              "b(20.25, 20.0)(21.500000, 22.700000)(21.500000, 30.650000)(21.775000, 30.650000)",
+              "b(20.25, 20.0)(21.5, 22.7)(21.5, 30.65)(21.775, 30.65)",
             ]
       key_fnet_thumb_out_end_route:
         $extends: templates.from_net_route
@@ -1405,7 +1409,7 @@ pcbs:
         params:
           routes:
             [
-              "b(10.5, 19.5)(10.5, 23.25)",
+              "$concat('b', presets.routes.col_r2_exit, '(10.5, 23.25)')",
               "b(10.5, 23.25)(2.75, 41.75)",
               "b(2.75, 41.75)(1.5, 46.75)",
             ]
@@ -1430,7 +1434,7 @@ pcbs:
             [
               "$concat('f', presets.routes.diode_via_l, '(-8.375, -2.2)')",
               "f(-8.375, -2.2)(-8.375, 1.2)",
-              "f(-8.375, 1.2)(-10.0, 2.25)",
+              "$concat('f(-8.375, 1.2)', presets.routes.row_exit_l)",
             ]
       key_tnet_right_start_route:
         $extends: templates.to_net_route
@@ -1442,59 +1446,69 @@ pcbs:
             [
               "$concat('f', presets.routes.diode_via_r, '(8.5, -2.2)')",
               "f(8.5, -2.2)(8.5, 1.2)",
-              "f(8.5, 1.2)(10.0, 2.25)",
+              "$concat('f(8.5, 1.2)', presets.routes.row_exit_r)",
             ]
       key_tnet_c1_c2_mid_route:
         $extends: templates.to_net_route
         where: /c2_r[12]/
         params:
-          route: "f(-10.0, 2.25)(-10.0, 5.25)(-11.25, 7.75)"
+          route: >-
+            $concat('f', presets.routes.row_exit_l, '(-10.0, 5.25)',
+              presets.routes.row_mid_c1c2)
       key_tnet_c1_c2_r1_route:
         $extends: templates.to_net_route
         where:
           - [/c2/, /r1/]
         params:
-          route: "f(-11.25, 7.75)(-13.601140, 8.749109)"
+          route: >-
+            $concat('f', presets.routes.row_mid_c1c2, '(-13.60114, 8.749109)')
       key_tnet_c1_c2_r2_route:
         $extends: templates.to_net_route
         where:
           - [/c2/, /r2/]
         params:
-          route: "f(-11.25, 7.75)(-12.075914, 8.682516)"
+          route: >-
+            $concat('f', presets.routes.row_mid_c1c2, '(-12.075914, 8.682516)')
       key_tnet_c2_c3_r1_route:
         $extends: templates.to_net_route
         where:
           - [/c3/, /r1/]
         params:
-          route: "f(-10.0, 2.25)(-13.084905, 3.505685)"
+          route: >-
+            $concat('f', presets.routes.row_exit_l, '(-13.084905, 3.505685)')
       key_tnet_c2_c3_r2_route:
         $extends: templates.to_net_route
         where:
           - [/c3/, /r2/]
         params:
-          route: "f(-10.0, 2.25)(-12.169026, 3.481702)"
+          route: >-
+            $concat('f', presets.routes.row_exit_l, '(-12.169026, 3.481702)')
       key_tnet_c2_c3_r3_route:
         $extends: templates.to_net_route
         where:
           - [/c3/, /r3/]
         params:
-          route: "f(-10.0, 2.25)(-11.253147, 3.457719)"
+          route: >-
+            $concat('f', presets.routes.row_exit_l, '(-11.253147, 3.457719)')
       key_tnet_c3_c4_end_route:
         $extends: templates.to_net_route
         where: /c3/
         params:
-          route: "f(10.0, 2.25)(11.000000, 4.075000)"
+          route: >-
+            $concat('f', presets.routes.row_exit_r, '(11.0, 4.075)')
       key_tnet_c4_c5_end_route:
         $extends: templates.to_net_route
         where: /c4_r[12]$/
         params:
-          route: "f(10.0, 2.25)(10.0, 5.25)(11.000000, 7.675000)"
+          route: >-
+            $concat('f', presets.routes.row_exit_r, '(10.0, 5.25)(11.0, 7.675)')
       key_tnet_thumb_out_end_route:
         $extends: templates.to_net_route
         where:
           - [/c4/, /r3/]
         params:
-          route: "f(10.0, 2.25)(10.25, 18.075)"
+          route: >-
+            $concat('f', presets.routes.row_exit_r, '(10.25, 18.075)')
       key_tnet_thumb_out_start_route:
         $extends: templates.to_net_route
         where: /thumb_out/
