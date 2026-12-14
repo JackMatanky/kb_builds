@@ -1161,7 +1161,8 @@ pcbs:
           include_traces: true
           gnd_trace_width: 0.25
           signal_trace_width: 0.25
-          invert_jumpers_position: false
+          # The crossover routes connect to the lower jumper row.
+          invert_jumpers_position: true
           include_labels: true
           invert_labels_position: true
           MOSI: MOSI # DPD
@@ -1199,13 +1200,8 @@ pcbs:
         $extends: templates.component_route
         $args: [oled, MOSI]
         params.routes:
-          - f(5.08, 19.275)(4.35, 20.15)v(4.075, 20.425)
-          - b(4.075, 20.425)(2.275, 20.425)
-          - b(2.275, 20.425)(2.0, 20.58)(1.0, 20.58)(0.7, 20.5)
-          - b(0.7, 20.5)(-0.65, 20.5)
-          - b(-0.65, 20.5)(-0.875, 20.725)(-1.9, 20.725)(-2.2, 20.425)
-          - b(-2.2, 20.425)(-3.75, 20.425)
-          - b(-3.75, 20.425)(-4.95, 19.275)(-5.08, 19.275)
+          - f(5.08, 19.275)(4.3, 20.125)(1.0, 20.125)(-3.0, 20.9)v(-4.0, 20.9)
+          - b(-4.0, 20.9)(-4.95, 19.275)(-5.08, 19.275)
 
       # ------------- Power Switch ------------- #
       power:
@@ -1396,12 +1392,12 @@ pcbs:
       # ---------------------------------------- #
       # --------- Column Chains (From) --------- #
       # from = strobe side. from_net feeds these chains.
-      key_fnet_r1_route:
+      key_fnet_r1_start_route:
         $extends: templates.from_net_route
         where: /r1/
         params:
           route: >-
-            $concat('b', presets.routes.key_hs_from_pad_r, '(3.125, 23.5)')
+            $concat('b', presets.routes.key_hs_from_pad_r, '(3.0, 16.0)(3.0, 23.45)(3.275, 23.45)')
       key_fnet_r2_start_route:
         $extends: templates.from_net_route
         where: /c[1-4]_r2/
@@ -1419,7 +1415,7 @@ pcbs:
               "b(8.5, 14.0)(8.5, 17.75)",
               "b(8.5, 17.75)(10.5, 19.5)",
             ]
-      key_fnet_c1_r2_r3_route:
+      key_fnet_c1_c2_r3_end_route:
         $extends: templates.from_net_route
         where:
           - [/c1/, /r2/]
@@ -1431,13 +1427,13 @@ pcbs:
               "b(11.25, 14.25)(20.0, 15.125)",
               "b(20.0, 15.125)(21.75, 13.25)",
             ]
-      key_fnet_c2_r2_r3_route:
+      key_fnet_c2_c3_r3_end_route:
         $extends: templates.from_net_route
         where:
           - [/c2/, /r2/]
         params:
           route: "b(10.5, 19.5)(20.25, 20.0)(22.0, 17.875)"
-      key_fnet_c3_r2_r3_route:
+      key_fnet_c3_c4_r3_end_route:
         $extends: templates.from_net_route
         where:
           - [/c3/, /r2/]
@@ -1446,10 +1442,9 @@ pcbs:
             [
               "b(10.5, 19.5)(11.0, 20.0)",
               "b(11.0, 20.0)(20.25, 20.0)",
-              "b(20.25, 20.0)(21.5, 21.75)",
-              "b(21.5, 21.75)(21.75, 30.75)",
+              "b(20.25, 20.0)(21.500000, 22.700000)(21.500000, 30.650000)(21.775000, 30.650000)",
             ]
-      key_fnet_c4_thumb_r2_route:
+      key_fnet_thumb_out_end_route:
         $extends: templates.from_net_route
         where:
           - [/c4/, /r2/]
@@ -1460,7 +1455,7 @@ pcbs:
               "b(10.5, 23.25)(2.75, 41.75)",
               "b(2.75, 41.75)(1.5, 46.75)",
             ]
-      key_fnet_c5_thumb_r2_route:
+      key_fnet_thumb_in_end_route:
         $extends: templates.from_net_route
         where:
           - [/c5/, /r2/]
@@ -1471,7 +1466,7 @@ pcbs:
 
       # ----------- Row Chains (to) ------------ #
       # to = read side. The key diode joins colrow to to_net.
-      key_tnet_c2_c3_start_route:
+      key_tnet_left_start_route:
         $extends: templates.to_net_route
         where:
           - /c[23]_r[12]/
@@ -1481,9 +1476,9 @@ pcbs:
             [
               "$concat('f', presets.routes.diode_via_l, '(-8.375, -2.2)')",
               "f(-8.375, -2.2)(-8.375, 1.2)",
-              "f(-8.375, 1.2)(-10.125, 2.25)",
+              "f(-8.375, 1.2)(-10.0, 2.25)",
             ]
-      key_tnet_c3_c4_start_route:
+      key_tnet_right_start_route:
         $extends: templates.to_net_route
         where:
           - /c3/
@@ -1491,56 +1486,62 @@ pcbs:
         params:
           routes:
             [
-              "$concat('f', presets.routes.diode_via_r, '(8.375, -2.2)')",
-              "f(8.375, -2.2)(8.375, 1.2)",
-              "f(8.375, 1.2)(10.25, 2.25)",
+              "$concat('f', presets.routes.diode_via_r, '(9.25, -2.2)')",
+              "f(9.25, -2.2)(9.25, 1.2)",
+              "f(9.25, 1.2)(10.0, 2.25)",
             ]
-      key_tnet_c1_c2_r1_r2_route:
+      key_tnet_c1_c2_mid_route:
         $extends: templates.to_net_route
         where: /c2_r[12]/
         params:
-          route: "f(-10.25, 2.25)(-10.25, 5.25)(-12.25, 7.75)"
+          route: "f(-10.0, 2.25)(-10.0, 5.25)(-11.25, 7.75)"
       key_tnet_c1_c2_r1_route:
         $extends: templates.to_net_route
         where:
           - [/c2/, /r1/]
         params:
-          route: "f(-12.25, 7.75)(-13.75, 7.875)"
+          route: "f(-11.25, 7.75)(-13.601140, 8.749109)"
+      key_tnet_c1_c2_r2_route:
+        $extends: templates.to_net_route
+        where:
+          - [/c2/, /r2/]
+        params:
+          route: "f(-11.25, 7.75)(-12.075914, 8.682516)"
       key_tnet_c2_c3_r1_route:
         $extends: templates.to_net_route
         where:
           - [/c3/, /r1/]
         params:
-          route: "f(-10.25, 2.25)(-13, 2.65)"
+          route: "f(-10.0, 2.25)(-13.084905, 3.505685)"
       key_tnet_c2_c3_r2_route:
         $extends: templates.to_net_route
         where:
           - [/c3/, /r2/]
         params:
-          route: "f(-10.25, 2.25)(-11.85, 2.55)"
+          route: "f(-10.0, 2.25)(-12.169026, 3.481702)"
       key_tnet_c2_c3_r3_route:
         $extends: templates.to_net_route
         where:
           - [/c3/, /r3/]
         params:
-          route: "f(-10.25, 2.25)(-11.0, 2.5)"
-      key_tnet_c3_c4_r1_r3_route:
+          route: "f(-10.0, 2.25)(-11.253147, 3.457719)"
+      key_tnet_c3_c4_end_route:
         $extends: templates.to_net_route
         where: /c3/
         params:
-          route: "f(10.25, 2.25)(11, 3.2)"
-      key_tnet_c4_c5_r1_r2_route:
+          route: "f(10.0, 2.25)(11.000000, 4.075000)"
+      key_tnet_c4_c5_end_route:
         $extends: templates.to_net_route
         where: /c4_r[12]$/
         params:
-          route: "f(10.25, 2.25)(10.25, 5.25)(11.0, 6.75)"
-      key_tnet_c4_thumb_r3_route:
+          route: "f(10.0, 2.25)(10.0, 5.25)(11.000000, 7.675000)"
+      key_tnet_thumb_out_end_route:
         $extends: templates.to_net_route
         where:
           - [/c4/, /r3/]
         params:
-          route: "f(10.25, 2.25)(10.25, 18.075)"
-      key_tnet_thumb_out_route:
+          route: "f(10.0, 2.25)(10.25, 18.075)"
+      key_tnet_thumb_out_start_route:
         $extends: templates.to_net_route
         where: /thumb_out/
         params:
