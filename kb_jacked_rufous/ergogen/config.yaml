@@ -718,8 +718,7 @@ units:
   power_shift_y: 17.78
   power_rotate: power_rotate_up
   power_cutout_reach: 1.95
-  power_cutout_shift:
-    case_wall_thickness + cutout_clearance - power_cutout_reach
+  power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
   power_cutout_expand: cutout_clearance
 
   # --------------- Reset Switch --------------- #
@@ -727,8 +726,7 @@ units:
   reset_shift_y: -27.5
   reset_rotate: reset_rotate_down
   reset_cutout_reach: 1.25
-  reset_cutout_shift:
-    case_wall_thickness + cutout_clearance - reset_cutout_reach
+  reset_cutout_shift: case_wall_thickness + cutout_clearance - reset_cutout_reach
   reset_cutout_expand: cutout_clearance
 
   # ---------- JST Battery Connector ----------- #
@@ -849,10 +847,8 @@ points.zones:
           from_net: P1
         rows:
           r3.skip: true
-          r2:
-            mirror.from_net: P4
-          r1:
-            mirror.from_net: P3
+          r2.mirror.from_net: P4
+          r1.mirror.from_net: P3
       c2:
         key:
           tags: [key, ring, non_tp]
@@ -861,12 +857,9 @@ points.zones:
           splay: -pinky_splay
           origin: [0, pinky_adj]
         rows:
-          r3:
-            mirror.from_net: P6
-          r2:
-            mirror.from_net: P5
-          r1:
-            mirror.from_net: P4
+          r3.mirror.from_net: P6
+          r2.mirror.from_net: P5
+          r1.mirror.from_net: P4
       c3:
         key:
           tags: [key, middle, non_tp]
@@ -920,8 +913,7 @@ points.zones:
 
   thumb:
     mirror.$extends: points.zones.matrix.mirror
-    key:
-      tags: [key, key, thumb, non_tp]
+    key.tags: [key, key, thumb, non_tp]
     anchor:
       ref: matrix_c4_r3
       shift: [thumb_offset_x, thumb_offset_y]
@@ -1065,20 +1057,17 @@ points.zones:
   oled:
     $extends: templates.part
     $args: [oled]
-    anchor:
-      ref: mcu
+    anchor.ref: mcu
 
   power:
     $extends: templates.part
     $args: [power]
-    anchor:
-      ref: ref_top_center # ref_bottom_center
+    anchor.ref: ref_top_center # ref_bottom_center
 
   reset:
     $extends: templates.part
     $args: [reset]
-    anchor:
-      ref: ref_top_center
+    anchor.ref: ref_top_center
 
   # Cutout anchors. They use templates.cutout_point.
   mcu_cutout_out:
@@ -1094,8 +1083,7 @@ points.zones:
   bat_conn:
     $extends: templates.part
     $args: [bat_conn]
-    anchor:
-      ref: ref_top_center
+    anchor.ref: ref_top_center
 
   trackpoint:
     $extends: templates.part
@@ -1136,8 +1124,7 @@ points.zones:
       mirror.colrow: scrollwheel_r
       mirror.from_net: P2
       mirror.to_net: R5
-    anchor:
-      ref: ref_top_center
+    anchor.ref: ref_top_center
 
   # -------------- Flex Bridges ---------------- #
   center_island_anchor:
@@ -1754,19 +1741,11 @@ pcbs:
       reset_rst_route:
         $extends: templates.component_route
         $args: [reset, RST]
-        params.routes:
-          [
-            "f(-2.5, 0.8)(-0.75, 0.8)(0, 0.45)v",
-            "b(0, 0.45)(0.75, 0.8)(2.5, 0.8)",
-          ]
+        params.route: "f(-2.5, 0.8)(-0.75, 0.8)(0, 0.45)v(0.75, 0.8)(2.5, 0.8)"
       reset_gnd_route:
         $extends: templates.component_route
         $args: [reset, GND]
-        params.routes:
-          [
-            "b(-2.5, -0.8)(-0.75, -0.8)(0, -0.45)v",
-            "f(0, -0.45)(0.75, -0.8)(2.5, -0.8)",
-          ]
+        params.route: "f(2.5, -0.8)(0.75, -0.8)(0, -0.45)v(-0.75, -0.8)(-2.5, -0.8)"
 
       # -------- JST Battery Connector --------- #
       bat_connector:
@@ -1790,8 +1769,7 @@ pcbs:
       bat_gnd_route:
         $extends: templates.component_route
         $args: [bat_conn, GND]
-        params.route:
-          "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
+        params.route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
 
       # ------------ Scrollwheels -------------- #
       scrollwheel_left:
@@ -2433,8 +2411,7 @@ pcbs:
       center_bottom_gnd_link_route:
         $extends: templates.component_route
         $args: [ref_top_center, GND]
-        params.route:
-          "f(-4.25, 25.50)(-4.25, 27.60)(-3.50, 28.35)(-2.62, 28.35)"
+        params.route: "f(-4.25, 25.50)(-4.25, 27.60)(-3.50, 28.35)(-2.62, 28.35)"
 
       # Scrollwheel routes use Manhattan discipline in the center (F.Cu horizontal, B.Cu vertical).
       # Left and right arms carry 5 B.Cu traces at 0.50 mm pitch with zero F.Cu copper and zero arm vias.
@@ -2934,8 +2911,7 @@ pcbs:
       wing_l_R2:
         $extends: templates.component_route
         $args: [ref_top_center, R2]
-        params.route:
-          "f(-46.000, -9.000)(-49.900, -9.000)(-60.114, 1.214)(-61.375, 1.214)"
+        params.route: "f(-46.000, -9.000)(-49.900, -9.000)(-60.114, 1.214)(-61.375, 1.214)"
       wing_l_R3:
         $extends: templates.component_route
         $args: [ref_top_center, R3]
@@ -3024,20 +3000,17 @@ pcbs:
       wing_r_R4:
         $extends: templates.component_route
         $args: [ref_top_center, R4]
-        params.route:
-          "f(46.000, -9.295)(51.150, -9.295)(51.550, -9.695)(51.550,
+        params.route: "f(46.000, -9.295)(51.150, -9.295)(51.550, -9.695)(51.550,
           -11.500)(52.900, -12.850)(54.023, -14.690)(55.863, -15.433)"
       wing_r_P1:
         $extends: templates.component_route
         $args: [ref_top_center, P1]
-        params.route:
-          "f(46.000, -8.825)(48.450, -8.825)(50.330, -7.620)(51.174,
+        params.route: "f(46.000, -8.825)(48.450, -8.825)(50.330, -7.620)(51.174,
           -5.928)(54.580, 2.503)(55.361, 2.835)(66.542, -1.682)"
       wing_r_R5:
         $extends: templates.component_route
         $args: [ref_top_center, R5]
-        params.route:
-          "f(46.000, -8.355)(48.100, -8.355)(49.880, -7.220)(50.710,
+        params.route: "f(46.000, -8.355)(48.100, -8.355)(49.880, -7.220)(50.710,
           -5.740)(54.397, 3.386)(55.178, 3.718)(62.418, 0.793)"
       wing_r_R6:
         $extends: templates.component_route
