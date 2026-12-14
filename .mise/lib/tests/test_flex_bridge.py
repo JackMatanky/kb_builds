@@ -5,19 +5,19 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
+from typing import Any
 import shutil
 import subprocess
 
 import flex_bridge
-import pytest
+import pytest  # ty: ignore[import-not-found]
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 FLEX_BRIDGE_JS = REPO_ROOT / "outlines" / "flex_bridge.js"
-CONFIG_3I = REPO_ROOT / "kb_jacked_rufous_flex" / "ergogen" / "config_3i.yaml"
-CONFIG_5I = REPO_ROOT / "kb_jacked_rufous_flex" / "ergogen" / "config_5i.yaml"
-CONFIG_3I_SW = (
-    REPO_ROOT / "kb_jacked_rufous_flex" / "ergogen" / "config_3i_sw.yaml"
-)
+FLEX_CONFIGS = REPO_ROOT / "kb_jacked_rufous_flex" / "ergogen"
+CONFIG_3I = FLEX_CONFIGS / "versions" / "config_3i.yaml"
+CONFIG_5I = FLEX_CONFIGS / "versions" / "config_5i.yaml"
+CONFIG_3I_SW = FLEX_CONFIGS / "config_3i_sw.yaml"
 
 
 def _find_ergogen_node_modules() -> Path | None:
@@ -160,7 +160,7 @@ outlines:
     )
     entries = flex_bridge.audit_config_yaml(cfg)
     assert len(entries) == 1
-    e = entries[0]
+    e: dict[str, Any] = entries[0]
     assert e["outline"] == "_bridge"
     assert e["legs"] == 2
     assert math.isclose(float(e["leg_width"]), 6.0)
@@ -171,7 +171,7 @@ outlines:
 
 
 def test_audit_live_rufous_flex_configs() -> None:
-    e3 = flex_bridge.audit_config_yaml(CONFIG_3I)
+    e3: list[dict[str, Any]] = flex_bridge.audit_config_yaml(CONFIG_3I)
     assert [e["outline"] for e in e3] == ["_neck_main"]
     assert e3[0]["legs"] == 2
     assert math.isclose(float(e3[0]["leg_width"]), 6.0)
@@ -179,7 +179,7 @@ def test_audit_live_rufous_flex_configs() -> None:
     assert math.isclose(float(e3[0]["root_flare"]), 0.93)
     assert e3[0]["leg_lengths"] == [32.5, 32.5]
 
-    e5 = flex_bridge.audit_config_yaml(CONFIG_5I)
+    e5: list[dict[str, Any]] = flex_bridge.audit_config_yaml(CONFIG_5I)
     assert [e["outline"] for e in e5] == ["_neck_main", "_neck_thumb"]
     assert e5[0]["leg_lengths"] == [32.5, 32.5]
     assert e5[1]["legs"] == 4
@@ -203,7 +203,7 @@ def test_audit_live_rufous_flex_configs() -> None:
     assert thumb_res.safe
 
     if CONFIG_3I_SW.exists():
-        e3sw = flex_bridge.audit_config_yaml(CONFIG_3I_SW)
+        e3sw: list[dict[str, Any]] = flex_bridge.audit_config_yaml(CONFIG_3I_SW)
         assert [e["outline"] for e in e3sw] == ["_neck_main"]
         assert e3sw[0]["legs"] == 2
         assert math.isclose(float(e3sw[0]["leg_width"]), 6.0)

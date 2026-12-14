@@ -10,7 +10,7 @@ case outlines.
 | Board | Folder | What it is |
 |---|---|---|
 | Jacked Rufous | `kb_jacked_rufous/` | "A Rufous style keyboard, on steroids". Choc v1 switches, a TrackPoint with its own reset switch, an FFC connector, a roller encoder, a nice!view display, and a battery connector and power switch. |
-| Jacked Rufous Flex | `kb_jacked_rufous_flex/` | Flexible `1.2 mm` FR-4 tented prototypes of Jacked Rufous with serpentine PCB flex bridges (`outlines/flex_bridge.js`) and dual roller encoders. Three variants: `config_3i.yaml`, `config_3i_sw.yaml`, and `config_5i.yaml`. |
+| Jacked Rufous Flex | `kb_jacked_rufous_flex/` | Flexible `1.2 mm` FR-4 tented prototypes of Jacked Rufous with serpentine PCB flex bridges (`outlines/flex_bridge.js`) and dual roller encoders. Active variant: `config_3i_sw.yaml`. Earlier variants live in `ergogen/versions/`: `config_3i.yaml` and `config_5i.yaml`. |
 | Jacked Berryline | `kb_jacked_berryline/` | The same Rufous-style layout with a Seeed XIAO nRF52840 Plus, a nice!view display, a TrackPoint, and a battery connector and power switch. Two variants: `config_tp.yaml` and `config_tb.yaml`. |
 | SNAK | `kb_snak/` | "Sisyphus Needed a Keyboard". An older line of 28, 30 and 34 key boards for the nice!nano with a nice!view, and a XIAO version. Each size has its own folder. |
 
@@ -219,7 +219,7 @@ both and compares them.
 
 ```sh
 mise run -c all                                         # every board; -c keeps going after a failure
-mise run -c flex                                        # flexible Rufous prototypes (3i, 3i_sw, 5i)
+mise run -c flex                                        # active Rufous Flex 3i SW prototype
 mise run gate kb_jacked_rufous/ergogen/config.yaml --base HEAD~3
 ```
 

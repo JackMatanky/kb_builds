@@ -4,14 +4,14 @@ This document records the switch matrix, encoder pinout, flex-bridge sizing, and
 mechanical layout for the three flexible (`1.2 mm` FR-4, `10°` tented)
 prototypes in `ergogen/`:
 
-- `config_3i.yaml`: 3-island board with a `50 × 50 mm` center island, contoured
+- `versions/config_3i.yaml`: 3-island board with a `50 × 50 mm` center island, contoured
   wings with mirrored roller encoders in the thumb pockets, and Extra-Wide main
   flex bridges (`legs = 2`, `width = 6.0 mm`, `slot_width = 3.0 mm`,
   `L = 32.5 mm`, `exit_y = 12.5 mm`).
 - `config_3i_sw.yaml`: 3-island board with the same `50 × 50 mm` center island
   and Extra-Wide main flex bridges, plus coplanar scrollwheel pads attached to
   the lower center island by rigid L-arms (`_sw_arms`).
-- `config_5i.yaml`: 5-island board with the same `50 × 50 mm` center island and
+- `versions/config_5i.yaml`: 5-island board with the same `50 × 50 mm` center island and
   Extra-Wide main flex bridges, plus decoupled thumb-and-scrollwheel islands
   attached to the lower center island by `N = 4` thumb flex bridges
   (`width = 4.0 mm`, `slot_width = 2.5 mm`, `H = 27.0 mm`,
@@ -128,6 +128,6 @@ Audit any config with `mise run flex-bridge --config <config.yaml>`.
 
 | Prototype | Center Island | Scrollwheel Pads (per side) | Finger Wings (per side) | Thumb Islands (per side) | Total |
 |---|---:|---:|---:|---:|---:|
-| 3-island (`config_3i.yaml`) | 4 (`43 × 43 mm`) | — | 4 (`top_left`, `top_inner`, `bot_outer`, `thumb`) | — | **12** |
+| 3-island (`versions/config_3i.yaml`) | 4 (`43 × 43 mm`) | — | 4 (`top_left`, `top_inner`, `bot_outer`, `thumb`) | — | **12** |
 | 3-island + center rollers (`config_3i_sw.yaml`) | 4 (`43 × 43 mm`) | 2 (`sw_top`, `sw_bot`) | 4 (`top_left`, `top_inner`, `bot_outer`, `thumb`) | — | **16** |
-| 5-island (`config_5i.yaml`) | 4 (`43 × 43 mm`) | — | 3 (`top_left`, `top_inner`, `bot_outer`) | 2 (`thumb`, `thumb_inner`) | **14** |
+| 5-island (`versions/config_5i.yaml`) | 4 (`43 × 43 mm`) | — | 3 (`top_left`, `top_inner`, `bot_outer`) | 2 (`thumb`, `thumb_inner`) | **14** |

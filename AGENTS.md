@@ -1,6 +1,6 @@
 # kb_builds
 
-Builds, checks, and autoroutes the ergogen keyboard boards: `kb_jacked_rufous`, `kb_jacked_rufous_flex` (3i, 3i_sw, and 5i), `kb_jacked_berryline` (tb and tp), and `kb_snak`.
+Builds, checks, and autoroutes the ergogen keyboard boards: `kb_jacked_rufous`, `kb_jacked_rufous_flex` (active 3i_sw; older 3i and 5i in `ergogen/versions/`), `kb_jacked_berryline` (tb and tp), and `kb_snak`.
 The sibling repository `../kb_footprints` supplies the custom footprints.
 
 ## Commands
