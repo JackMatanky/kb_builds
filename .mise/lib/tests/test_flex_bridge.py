@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
-from typing import Any
 import shutil
 import subprocess
+from typing import Any
 
 import flex_bridge
 import pytest  # ty: ignore[import-not-found]
