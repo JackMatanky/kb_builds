@@ -667,6 +667,8 @@ units:
 
   # ------------- PCB & Case Holes ------------- #
   hole_thumb_shift: 18.5/4 # 9.25
+  hole_top_right_shift_x: -(hole_screw_r)
+  hole_top_right_shift_y: 0.75(key_size_y) + 0.375
 
   # ------------ Battery Rectangle ------------- #
   bat_cell_size_x: 50
@@ -829,6 +831,15 @@ points.zones:
         - ref: matrix_c2_r1
         - ref: matrix_c2_r2
 
+  # Pins the inner top corner under the display and MCU island.
+  hole_top_right:
+    key.$extends: points.zones.hole_top_left.key
+    anchor:
+      aggregate.parts:
+        - ref: matrix_c4_r1
+        - ref: matrix_c5_r1
+      shift: [hole_top_right_shift_x, hole_top_right_shift_y]
+
   hole_thumb_left:
     key.$extends: points.zones.hole_top_left.key
     anchor:
@@ -847,6 +858,13 @@ outlines:
       bound: true
       size: [key_pad_x, key_pad_y]
       where: key
+    # Border bulge so the OLED MOSI route clears the edge.
+    - what: rectangle
+      bound: false
+      size: [5.2, 3.6]
+      where: oled
+      adjust:
+        shift: [3.42, -20.82]
 
   _key_caps:
     # Key outline minus .5mm to show overlapping keys.
@@ -1152,8 +1170,13 @@ pcbs:
         $extends: templates.component_route
         $args: [oled, MOSI]
         params.routes:
-          - f(5.08, 19.275)(4.3, 20.125)(1.0, 20.125)(-3.0, 20.9)v(-4.0, 20.9)
-          - b(-4.0, 20.9)(-4.95, 19.275)(-5.08, 19.275)
+          - f(5.08, 19.275)(4.35, 20.15)v(4.075, 20.425)
+          - b(4.075, 20.425)(2.275, 20.425)
+          - b(2.275, 20.425)(2.0, 20.58)(1.0, 20.58)(0.7, 20.5)
+          - b(0.7, 20.5)(-0.65, 20.5)
+          - b(-0.65, 20.5)(-0.875, 20.725)(-1.9, 20.725)(-2.2, 20.425)
+          - b(-2.2, 20.425)(-3.75, 20.425)
+          - b(-3.75, 20.425)(-4.95, 19.275)(-5.08, 19.275)
 
       # ------------- Power Switch ------------- #
       power:
@@ -1417,9 +1440,9 @@ pcbs:
         params:
           routes:
             [
-              "$concat('f', presets.routes.diode_via_r, '(9.25, -2.2)')",
-              "f(9.25, -2.2)(9.25, 1.2)",
-              "f(9.25, 1.2)(10.0, 2.25)",
+              "$concat('f', presets.routes.diode_via_r, '(8.5, -2.2)')",
+              "f(8.5, -2.2)(8.5, 1.2)",
+              "f(8.5, 1.2)(10.0, 2.25)",
             ]
       key_tnet_c1_c2_mid_route:
         $extends: templates.to_net_route
