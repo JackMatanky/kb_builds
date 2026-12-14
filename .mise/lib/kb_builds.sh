@@ -318,8 +318,11 @@ kb::build_in() {
       "${work}/out/pcbs" --build "${work}/out" || return 2
   fi
   rm -rf "${out}"
-  mkdir -p "$(dirname "${out}")"
-  mv "${work}/out/pcbs" "${out}"
+  mkdir -p "${out}"
+  local artifact
+  for artifact in "${work}/out"/*; do
+    mv "${artifact}" "${out}/"
+  done
 }
 
 #######################################
@@ -357,7 +360,7 @@ kb::run_drc() {
 kb::drc_dir() {
   local -r pcb_dir="$1" report_dir="$2"
   local pcb stem
-  local -a pcbs=("${pcb_dir}"/*.kicad_pcb)
+  local -a pcbs=("${pcb_dir}"/pcbs/*.kicad_pcb)
   if [[ ! -e "${pcbs[0]}" ]]; then
     kb::err "no .kicad_pcb in ${pcb_dir}"
     return 2

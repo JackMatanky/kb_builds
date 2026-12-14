@@ -6,6 +6,7 @@
 #USAGE flag "--ref <ref>" default="" help="Build the board dir at this ref"
 #USAGE flag "--footprints <dir>" default="../kb_footprints"
 #USAGE flag "--ceoloide <dir>" default="" help="ceoloide dir (default: mise)"
+#USAGE flag "--step" help="Export and verify STEP assemblies"
 #
 # Codify the output convention for kb_jacked_* and future boards:
 #   <board>/output/<stem>            current build
@@ -24,6 +25,7 @@ readonly ROOT="${usage_root:-}"
 readonly REF="${usage_ref:-}"
 readonly FOOTPRINTS="${usage_footprints}"
 readonly CEOLOIDE="${usage_ceoloide:-}"
+readonly STEP="${usage_step:-false}"
 
 #######################################
 # Move an existing build dir into _archive with a timestamp name.
@@ -33,19 +35,16 @@ readonly CEOLOIDE="${usage_ceoloide:-}"
 #   Writes the archive path to STDOUT.
 #######################################
 archive_old_build() {
-  local -r out="$1" stem="$2"
-  if [[ ! -d "${out}" ]]; then
-    return 0
-  fi
+  local -r backup="$1" out="$2" stem="$3"
   local archive_dir dest stamp
   archive_dir="$(dirname "${out}")/_archive"
-  stamp="$(date +%Y%m%d-%H%M%S)"
+  stamp="$(date +%Y%m%d-%H%M%S)" || return 2
   dest="${archive_dir}/${stem}.${stamp}"
   if [[ -e "${dest}" ]]; then
-    dest="${dest}.$(uuidgen)"
+    dest="${dest}.$(uuidgen)" || return 2
   fi
-  mkdir -p "${archive_dir}"
-  mv "${out}" "${dest}"
+  mkdir -p "${archive_dir}" || return 2
+  mv "${backup}" "${dest}" || return 2
   echo "archived ${out} -> ${dest}"
 }
 
@@ -65,10 +64,9 @@ main() {
   if [[ -z "${root}" ]]; then
     root="$(dirname "${CONFIG}")"
   fi
-  local out="${OUT}"
-  local staging=""
+  local out="${OUT}" stem board staging
+  local -a steps=()
   if [[ -z "${out}" ]]; then
-    local stem board
     stem="$(basename "${CONFIG}" .yaml)"
     if [[ -n "${ROOT}" ]]; then
       board="${root}"
@@ -76,23 +74,55 @@ main() {
       board="$(dirname "${root}")"
     fi
     out="${board}/output/${stem}"
-    staging="${out}.new.$$"
   fi
-  ceoloide="$(kb::resolve_ceoloide "${CEOLOIDE}")" || return 2
-  if ! kb::build "${CONFIG}" "${root}" "${REF}" "${FOOTPRINTS}/ergogen" \
-    "${ceoloide}" "${staging:-${out}}" preview; then
-    [[ -z "${staging}" ]] || rm -rf "${staging}"
+  local out_name
+  out_name="$(basename "${out}")"
+  if [[ "${out_name}" == . || "${out_name}" == .. || "${out_name}" == / ]]; then
+    kb::err "invalid output directory: ${out}"
     return 2
   fi
-  if [[ -n "${staging}" ]]; then
-    archive_old_build "${out}" "${stem}"
-    mv "${staging}" "${out}"
+  out="$(dirname "${out}")/${out_name}"
+  if [[ -L "${out}" || (-e "${out}" && ! -d "${out}") ]]; then
+    kb::err "output is not a regular directory: ${out}"
+    return 2
   fi
-  local preview
-  for preview in "${out}"/tp_keycaps/*_preview.kicad_pcb; do
-    [[ -f "${preview}" ]] || continue
-    echo "TrackPoint preview: ${preview}"
-  done
+  ceoloide="$(kb::resolve_ceoloide "${CEOLOIDE}")" || return 2
+  mkdir -p "$(dirname "${out}")" || return 2
+  staging="$(mktemp -d "$(dirname "${out}")/.build.XXXXXXXX")" || return 2
+  if ! kb::build "${CONFIG}" "${root}" "${REF}" "${FOOTPRINTS}/ergogen" \
+    "${ceoloide}" "${staging}/new" preview; then
+    rm -rf "${staging}"
+    return 2
+  fi
+  if [[ "${STEP}" == true ]]; then
+    if ! KB_3DMODEL_DIR="${KB_3DMODEL_DIR:-${FOOTPRINTS}/3d_models}" \
+      python3 "${MISE_PROJECT_ROOT}/.mise/lib/export_step.py" "${staging}/new"; then
+      rm -rf "${staging}"
+      return 2
+    fi
+  fi
+  if [[ -d "${out}" ]] && ! mv "${out}" "${staging}/old"; then
+    rm -rf "${staging}"
+    return 2
+  fi
+  if ! mv "${staging}/new" "${out}"; then
+    if [[ -d "${staging}/old" ]]; then
+      mv "${staging}/old" "${out}" || return 2
+    fi
+    rm -rf "${staging}"
+    return 2
+  fi
+  if [[ -z "${OUT}" && -d "${staging}/old" ]] \
+    && ! archive_old_build "${staging}/old" "${out}" "${stem}"; then
+    mv "${out}" "${staging}/new" && mv "${staging}/old" "${out}" || return 2
+    rm -rf "${staging}"
+    return 2
+  fi
+  rm -rf "${staging}"
+  if [[ "${STEP}" == true ]]; then
+    steps=("${out}"/models/*.step)
+    printf 'STEP assembly: %s\n' "${steps[@]}"
+  fi
 }
 
 main "$@"

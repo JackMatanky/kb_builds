@@ -1,0 +1,93 @@
+"""FreeCAD worker for staged STEP builds."""
+import json
+import os
+from pathlib import Path
+
+import FreeCAD as App
+import Mesh
+import Part
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def solid_ok(shape):
+    return (not shape.isNull() and len(shape.Solids) == 1
+            and shape.isValid() and shape.isClosed() and shape.Volume > 0)
+
+
+def cut_models(job):
+    mesh = Mesh.Mesh(job['source'])
+    require(mesh.isSolid() and mesh.countComponents() == 1, 'invalid neutral mesh')
+    shape = Part.Shape()
+    shape.makeShapeFromMesh(mesh.Topology, 0.0001)
+    solid = Part.makeSolid(shape)
+    require(solid_ok(solid), 'neutral mesh is not one valid solid')
+    result = {}
+    for ref, cut in job['cuts'].items():
+        doc = App.newDocument(ref)
+        try:
+            cap = doc.addObject('Part::Feature', 'NeutralCap')
+            cap.Shape = solid
+            tool = doc.addObject('Part::Cylinder', 'Cutter')
+            x, y = cut['cutter_center_mm']
+            lo, hi = cut['cutter_z_lo_mm'], cut['cutter_z_hi_mm']
+            tool.Radius = cut['cutter_diameter_mm'] / 2
+            tool.Height = hi - lo
+            tool.Placement.Base = App.Vector(x, y, lo)
+            require(lo < solid.BoundBox.ZMin and hi > solid.BoundBox.ZMax,
+                    'cutter must span the keycap')
+            doc.recompute()
+            for lower, upper in job['protected']:
+                box = Part.makeBox(*(b-a for a, b in zip(lower, upper)), App.Vector(*lower))
+                require(tool.Shape.common(box).Volume < 1e-8, 'protected stem collision')
+            feature = doc.addObject('Part::Cut', 'NotchedCap')
+            feature.Base, feature.Tool = cap, tool
+            doc.recompute()
+            result_shape = feature.Shape
+            require(solid_ok(result_shape) and result_shape.Volume < solid.Volume - 1e-6,
+                    'invalid or missing keycap cut')
+            dest = Path(job['directory']) / ('tp_keycap_' + ref)
+            doc.saveAs(str(dest.with_suffix('.FCStd')))
+            Part.export([feature], str(dest.with_suffix('.step')))
+            step = Part.read(str(dest.with_suffix('.step')))
+            require(solid_ok(step) and abs(step.Volume-result_shape.Volume) < 0.25,
+                    'invalid STEP keycap')
+            center = step.Solids[0].CenterOfMass
+            result[ref] = dict(volume=step.Volume, centroid=[center.x, center.y, center.z],
+                               radius=tool.Radius.Value)
+        finally:
+            App.closeDocument(doc.Name)
+    return result
+
+
+def verify(job):
+    assembly = Part.read(job['assembly'])
+    require(not assembly.isNull() and assembly.Solids, 'empty STEP assembly')
+    for ref, model in job['models'].items():
+        found = []
+        for solid in assembly.Solids:
+            if abs(solid.Volume-model['volume']) > 0.01:
+                continue
+            centroid = solid.CenterOfMass
+            if abs(centroid.x-model['centroid'][0]) > 0.01 or abs(centroid.y-model['centroid'][1]) > 0.01:
+                continue
+            for face in solid.Faces:
+                surface = face.Surface
+                if isinstance(surface, Part.Cylinder):
+                    center = surface.Center
+                    if (abs(surface.Radius-model['radius']) < 0.01
+                            and abs(center.x-model['axis'][0]) < 0.01
+                            and abs(center.y-model['axis'][1]) < 0.01):
+                        found.append(solid)
+                        break
+        require(len(found) == 1, f'{ref}: missing or ambiguous assembly keycap')
+    return {'verified': list(job['models'])}
+
+
+job_path = Path(os.environ['KB_FREECAD_JOB'])
+job = json.loads(job_path.read_text())
+result = cut_models(job) if job['operation'] == 'cut' else verify(job)
+job_path.with_name('result.json').write_text(json.dumps(result))

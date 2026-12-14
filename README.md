@@ -63,7 +63,9 @@ mise install                                               # Ergogen, ceoloide f
 mise run build kb_jacked_rufous/ergogen/config.yaml out/rufous
 ```
 
-That writes the board's `.kicad_pcb` file to `out/rufous/`. `build`, `assemble`
+That writes the Ergogen output tree to `out/rufous/`: `points/`,
+`outlines/`, `cases/`, `source/`, `pcbs/` (one `.kicad_pcb` per board),
+and `models/` when the build generates keycap models. `build`, `assemble`
 and `gate` take the same flags:
 
 | Flag | Default | Meaning |
@@ -74,6 +76,26 @@ and `gate` take the same flags:
 | `--ceoloide <dir>` | the mise tool | ceoloide footprints. |
 
 `kb_snak` is not wired into the tasks yet; see "Adding a board".
+
+### STEP assembly export
+
+```sh
+mise run build kb_jacked_rufous_flex/ergogen/config_3i_sw.yaml --step
+```
+
+Use `--step` to add one STEP assembly and export log per PCB. Find them in
+`models/`. The built PCB shows the notched keycaps in the KiCad 3D viewer.
+The build keeps the STL files, WRL models, STEP models, and editable
+`.FCStd` files in `models/`. Each board produces exactly one `.kicad_pcb`.
+The flag needs `kicad-cli` on `PATH`. Boards with notched keycaps also need
+FreeCAD. The task uses the macOS application bundle or `freecadcmd` on `PATH`.
+Set `FREECAD_CMD` to select a different executable. The task uses the selected
+footprint repository for 3D models unless you set `KB_3DMODEL_DIR`.
+
+The task checks the notched keycaps in the assembly before it publishes the
+build. If export or verification fails, the current build and archives stay
+unchanged. This also applies to explicit output paths. The normal build skips
+STEP export.
 
 ## Autorouting (separate from the footprint gate)
 
@@ -255,6 +277,7 @@ mise run tp_keycap path/to/board.kicad_pcb --spec path/to/measured.json
 ```
 
 Use a fresh output directory with `--out`. The default is `tp_keycaps`
+Use a fresh output directory with `--out`. The default is `models`
 next to the PCB. The task publishes the STLs and `manifest.json` together.
 It does not write converted meshes next to the model files.
 

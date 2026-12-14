@@ -24,15 +24,16 @@ TrackPoint cap and extension. Publish prototype STLs and a manifest.
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass, field
 import hashlib
 import json
 import math
-from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
+from dataclasses import dataclass, field
+from os.path import relpath
+from pathlib import Path
 from typing import Any
 
 # ISO date of the last fetch of the supplier values below.
@@ -597,10 +598,10 @@ def generate(
                 "file": stl.name,
                 "kicad_model": model.name,
                 "removed_volume_mm3": float(cap.volume - checked.volume),
-                "cutter_center_mm": [round(center[0], 3), round(center[1], 3)],
-                "cutter_diameter_mm": round(diameter, 3),
-                "cutter_z_lo_mm": round(z_lo, 3),
-                "cutter_z_hi_mm": round(z_hi, 3),
+                "cutter_center_mm": list(center),
+                "cutter_diameter_mm": diameter,
+                "cutter_z_lo_mm": z_lo,
+                "cutter_z_hi_mm": z_hi,
             }
 
         manifest = {
@@ -619,23 +620,26 @@ def generate(
             "cuts": cuts,
         }
         if cuts:
+            prefix = Path(relpath(out, pcb.parent))
             models = {
-                ref: str(cuts[ref]["kicad_model"]) for ref in cuts
+                ref: (prefix / str(cut["kicad_model"])).as_posix()
+                for ref, cut in cuts.items()
             }
-            preview = make_preview(
-                pcb.read_text(encoding="utf-8"),
-                models,
-                vector(
-                    data["keycap_rotation_deg"], "keycap rotation", signed=True,
+            pcb.write_text(
+                make_preview(
+                    pcb.read_text(encoding="utf-8"),
+                    models,
+                    vector(
+                        data["keycap_rotation_deg"], "keycap rotation",
+                        signed=True,
+                    ),
+                    vector(
+                        data["keycap_offset_mm"], "keycap offset", signed=True,
+                    ),
                 ),
-                vector(
-                    data["keycap_offset_mm"], "keycap offset", signed=True,
-                ),
+                encoding="utf-8",
             )
-            stem = pcb.stem if radius is not None else out.stem
-            (stage / f"{stem}_preview.kicad_pcb").write_text(
-                preview, encoding="utf-8",
-            )
+        manifest["pcb_sha256"] = sha256_file(pcb)
         (stage / "manifest.json").write_text(
             json.dumps(manifest, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
@@ -761,7 +765,7 @@ def generate_from_build(pcb: Path, build: Path) -> Path | None:
             raise TpKeycapError(f"expected one PCB containing {ref}")
         pcb = matches[0]
     return generate(
-        pcb, DEFAULT_PROFILE, pcb.parent / "tp_keycaps",
+        pcb, DEFAULT_PROFILE, build / "models",
         radius=radius + RADIAL_ALLOWANCE_MM, tp_ref=ref,
     )
 

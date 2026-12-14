@@ -25,6 +25,7 @@ The sibling repository `../kb_footprints` supplies the custom footprints.
 
 - Every board under `kb_builds` keeps builds in `<board>/output/`, except `kb_snak`. It is an old board, and the user no longer works on it, so it keeps its `NN_<mcu>/02_output/` layout.
 - The current build of a config lives in `output/<config stem>/`.
+- A build holds the Ergogen output tree: `points/`, `outlines/`, `cases/`, `source/`, `pcbs/` with one `.kicad_pcb` per board, and `models/` for generated keycap STL, WRL, STEP, and `.FCStd` files. `--step` adds a PCB STEP assembly to `models/`.
 - Before a rebuild, `mise run build` moves the old build to `output/_archive/<stem>.<YYYYMMDD>-<HHMMSS>/`.
 - Never edit or delete anything in `output/_archive/`.
 
