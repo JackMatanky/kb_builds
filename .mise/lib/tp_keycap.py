@@ -739,7 +739,7 @@ TP_REF = "TP1"
 RADIAL_ALLOWANCE_MM = 1.10
 DEFAULT_PROFILE = (
     Path(__file__).resolve().parents[2]
-    / "kb_jacked_rufous_flex/ergogen/tp_keycap/mbk.json"
+    / "kb_jacked_rufous/ergogen/tp_keycap/mbk.json"
 )
 
 

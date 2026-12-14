@@ -14,10 +14,10 @@ meta:
   title: Jacked Rufous
   tagline: A Rufous Style Keyboard, on Steroids
   ref: &kb_ref "$concat(meta.title, ' v', meta.version)"
-  full_name: &kb_full_name "$concat(meta.title, ': ', meta.tagline)"
+  full_name: "$concat(meta.title, ': ', meta.tagline)"
   kb_repo: https://codeberg.org/JackMatanky/kb_builds
   kb_dir: kb_jacked_rufous
-  url: &kb_url "$concat(meta.kb_repo, '/src/branch/main/', meta.kb_dir)"
+  url: "$concat(meta.kb_repo, '/src/branch/main/', meta.kb_dir)"
 
 # ---------------------------------------------- #
 #                    SETTINGS                    #
@@ -102,8 +102,8 @@ settings:
     # Optional keys (defaults match stock kicad8):
     # - paper
     # - date
-    thickness.$extends: presets.board.t1_6.pcb_size_h
-    # thickness.$extends: presets.board.t1_2.pcb_size_h
+    # thickness.$extends: presets.board.t1_6.pcb_size_h
+    thickness.$extends: presets.board.t1_2.pcb_size_h
     comments:
       - "$concat(meta.url)"
       - "$concat(meta.full_name)"
@@ -205,11 +205,6 @@ presets:
     key_hs_from_pad_r: >-
       $concat('(', units.key_hs_from_pad_x, ', ',
       units.key_hs_from_pad_y, ')')
-    # Hotswap pad to hotswap hole, above the hole. Hole clearance 0.30 mm.
-    key_fnet_bot_start: >-
-      $concat('b', presets.routes.key_hs_from_pad_r,
-        '(1.625, 7.875)(-1.625, 7.875)',
-        presets.routes.key_hs_from_pad_l)
     diode_via: "$concat('(', units.diode_via_x, ', -', units.diode_via_y, ')')"
     key_center_stab_x_l: >-
       $concat('-', units.key_center_stab_x)
@@ -219,6 +214,19 @@ presets:
     key_hs_to_pad_stab_inner: >-
       $concat('(-3.75, ',
         units.key_hs_to_pad_stab_y, ')')
+    thumb_c4_r3_via_path: >-
+      f(2.625, -3.5)(2.95, -2.0)(2.95, 8.0)v(2.95, 16.5)
+    diode_arr_pad_via_path: >-
+      b(1.65, 0.0)(2.7, 0.0)v
+    # CP escape shared by the diode-array rows on column 1.
+    diode_arr_cp_pad_escape: "b(0.65, 1)"
+    # Hotswap pad, below the hole. Hole clearance 0.25 mm. Ends short of the left pad.
+    key_fnet_hs_from_pad_r_down_start: >-
+      $concat('b', presets.routes.key_hs_from_pad_r,
+        '(1.4, 7.825)(-1.4, 7.825)(-3.275, 5.625)')
+    # Hotswap pad upward, without the via. Callers add 'v' or continue on B.Cu.
+    key_fnet_hs_from_pad_r_up_start: >-
+      $concat('b', presets.routes.key_hs_from_pad_r, '(3.25, -4.25)')
 
   # ---------------- Components ---------------- #
   mcu:
@@ -321,8 +329,17 @@ presets:
       ffc_size_x: 18
       ffc_size_y: 5.3
 
+  trackpoint_cap:
+    radius_4_0:
+      tp_cap_cutout_r: 4.0
+    radius_4_25:
+      tp_cap_cutout_r: 4.25
+    radius_4_5:
+      tp_cap_cutout_r: 4.5
+
   trackpoint:
     t460s: # ThinkPad T460s trackpoint module
+      $extends: presets.trackpoint_cap.radius_4_25
       # Dimensions (mm): 12.5 x 23.0 (3.5 mm center hole)
       tp_size_x: 12.5
       tp_size_y: 23.3
@@ -603,8 +620,38 @@ units:
   mirror_shift: 16
   mirror_shift_o: 0.5(mirror_shift)
   mirror_angle: 22
-  mirror_distance: 2.25(key_size_x) # 40.5 for Choc (first design: 23)
+  # 96.3 mm for Choc (original Rufous width).
+  mirror_distance: 5.35(key_size_x)
   mirror_distance_o: 0.5(mirror_distance)
+
+  # --------------- Flex Bridges --------------- #
+  center_half_w: 25.0
+  center_h: 50.0
+  neck_main_legs: 2
+  neck_main_w: 6.0
+  # Raises the bottom by 16.0 mm (from -41.5 to -25.5 mm)
+  # for the center scrollwheels.
+  neck_main_h: 46.0
+  neck_slot_w: 3.0
+  neck_turn_fillet: 2.5
+  # Enters at dy=+10.0 mm (L=32.5 mm, center at y=-2.5 mm).
+  # Safe on 1.2 mm FR-4.
+  neck_exit_y: 12.5
+  # Spans leg 0 (-43.0 mm) to the -22 deg wing edge
+  # (-47.81 mm plus 0.05 mm overlap).
+  neck_wing_reach: 4.86
+  # Wide lower wing funnel (bottom at dy=+2.36 mm).
+  # Keeps a uniform 3.0 mm center slot.
+  neck_wall_fillet: 5.0
+  # Wide upper funnel to the c5_r1 corner (+18.10 mm)
+  # and the center top (+18.50 mm).
+  neck_top_wall_fillet: 5.5
+  # Horizontal flex bridge from the scrollwheel pad to
+  # _center_island (safe flex <=5 deg).
+  # Bridges x=-36.1 mm to the circular corner elbow (-22.6 mm).
+  sw_arm_w: 15.5
+  # Aligns with the pad top (y from -33.1 to -29.1 mm).
+  sw_arm_h: 4.0
 
   # ---------------- Case Stack ---------------- #
   # Z positions from the bottom of the case.
@@ -624,8 +671,10 @@ units:
   # the arch and the center rectangle. These units tune those points.
   ref_top_drop: 0.75(key_size_y) # Below the c5_r1 centers
   ref_bottom_drop: key_size_yo # Below the thumb_in centers
-  arc_sagitta: key_size_y - 0.75 # Arch height above the corner chord; lowered to free routing space under the scrollwheel
-  bridge_top_rise: 0.375 + 0.45 / key_size_y # In key heights above ref_top_center; raised 0.45mm to clear the PWR1 pads
+  # Aligns with the center bottom and RST1.
+  arc_apex_y: -41.5
+  # Aligns with the center top, MCU1 USB-C, and PWR1.
+  bridge_top_y: 20.5
 
   # ----------- Key Switch Positions ----------- #
   key_rotate: 180
@@ -641,8 +690,9 @@ units:
   thumb_out_splay: -12
   thumb_in_splay: -13
   thumb_in_spread: key_size_x + 1.75
-  thumb_in_bind_top: 1.5(key_size_y)
-  thumb_in_bind_right: key_size_x
+  # Keeps a 4.8 mm air gap to the center scrollwheel.
+  thumb_in_bind_top: 0
+  thumb_in_bind_right: 0
   thumb_in_bind_bot: 0
   thumb_in_bind_left: 0
 
@@ -652,7 +702,9 @@ units:
 
   # ------------------- MCU -------------------- #
   mcu_shift_x: 0
-  mcu_shift_y: -0.4(ref_top_drop) # -0.375(ref_top_drop)
+  # Moves MCU1 up 13 mm so that the flex bridges enter
+  # below the DISP1 header.
+  mcu_shift_y: 7.9
   # Cutout reach: distance from the panel edge to the unshifted cutout.
   # Measure it in outlines/_mcu_cutout_inner.dxf after a debug build.
   mcu_cutout_reach: 2.25
@@ -666,26 +718,23 @@ units:
 
   # --------------- Power Switch --------------- #
   power_shift_x: 0 # 0.9
-  power_shift_y: 0.375(ref_top_drop)
-  # Offset from bottom: ref_bottom_drop + power_body_size_x + 0.5
+  power_shift_y: 17.78
   power_rotate: power_rotate_up
   power_cutout_reach: 1.95
   power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
   power_cutout_expand: cutout_clearance
 
   # --------------- Reset Switch --------------- #
-  reset_shift_x: 0 # power_size_y
-  reset_shift_y: key_size_yo
-  # Offset above MCU:
-  # mcu_size_yo - mcu_usb_conn_overhang - reset_size_y - 1
-  reset_rotate: reset_rotate_up
+  reset_shift_x: 0
+  reset_shift_y: -27.5
+  reset_rotate: reset_rotate_down
   reset_cutout_reach: 1.25
   reset_cutout_shift: case_wall_thickness + cutout_clearance - reset_cutout_reach
   reset_cutout_expand: cutout_clearance
 
   # ---------- JST Battery Connector ----------- #
-  bat_conn_shift_x: -bat_conn_size_xo
-  bat_conn_shift_y: 0
+  bat_conn_shift_x: -5.5
+  bat_conn_shift_y: -25.5
   bat_conn_rotate: 270
 
   # ---------------- Trackpoint ---------------- #
@@ -693,38 +742,60 @@ units:
   tp_shift_y: 0.75
   tp_rotate: 0
 
-  # TP Reset Circuit
-  tp_reset_shift_x: 0 # mcu_size_x
-  tp_reset_shift_y: 0.75(key_size_y) # mcu_size_y/3
-  tp_reset_rotate: 180
+  # TP Reset Circuit sits below the lower diode-array bus (5.5 mm lower).
+  # TP signal pads face CONN1.
+  tp_reset_shift_x: 0
+  tp_reset_shift_y: 1.0
+  tp_reset_rotate: 90
 
-  # TP FFC connector (Molex 2005280120)
+  # TP FFC connector (Molex 2005280120) runs parallel
+  # to the right center wall. Pads face inward and the
+  # opening faces +X.
   tp_ffc_size_x: ffc_size_x
   tp_ffc_size_y: ffc_size_y
-  tp_ffc_shift_x: 1.5(ffc_size_x)
-  tp_ffc_shift_y: 2.25(ffc_size_y)
-  tp_ffc_rotate: -17.5 - 180
-  # connector +y (ribbon side) must face the stick
+  tp_ffc_shift_x: 20.5
+  tp_ffc_shift_y: 11.0
+  tp_ffc_rotate: 90
 
   # --------------- Scrollwheel ---------------- #
-  sw_shift_x: 0
-  sw_shift_y: 1.2(key_size_y)
-  sw_rotate: 0
+  # Horizontal pad parallel to the center bottom. Connects to
+  # the center with a 4.0 x 11.1 mm flex bridge.
+  # Spans X=[-57.9, -36.1] mm (5.45 mm from the wing and
+  # 11.1 mm span to -25.0 mm).
+  sw_shift_x: -47.0
+  # Spans Y=[-52.9, -29.1] mm (+16.4 mm higher and 3.6 mm
+  # below _neck_main at -25.5 mm).
+  sw_shift_y: -41.0
+  # Pins sit on top and the wheel rolls parallel to the center.
+  sw_rotate: -90
   sw_diode_shift_x: -5.925
-  sw_diode_shift_y: key_size_yo - 0.5
+  sw_diode_shift_y: 8.5
 
   # --------- Charlieplex Diode Array ---------- #
-  diode_array_stagger: -diode_size_xo # -2.15
-  diode_array_spread: -(diode_size_xo) # -3.3
-  diode_array_padding: 1.25(diode_size_x) # 5.375
-  diode_array_shift_x: -(key_size_x - 1.5)
-  diode_array_shift_y: 0.25(key_size_y)
-  diode_array_rotate: 90
-  diode_array_key_rotate: -2(diode_array_rotate)
+  diode_array_stagger: -1.9
+  diode_array_spread: 1.8
+  diode_array_padding: 4.1
+  # Centers the 6-row array (cp_r1 at -11.20 mm, int_r6 at +11.20 mm;
+  # 22.4 mm span).
+  diode_array_shift_x: -7.4
+  diode_array_shift_y: -6.0
+  diode_array_rotate: -90
 
   # ------------- PCB & Case Holes ------------- #
   # hole_key_shift: key_size_yo + hole_mount_r
+  hole_top_left_shift_x: -1.5
+  hole_top_left_shift_y: 1.5
+  hole_top_right_shift_x: 0.0
+  hole_top_right_shift_y: 0.75(key_size_y)
+  hole_bot_left_shift_x: 0.0
+  hole_bot_left_shift_y: -1.0
   hole_thumb_shift: 0.25(key_col_spread) # 9.25
+  hole_sw_shift_x: 7.8
+  hole_sw_shift_y: 10.5
+  hole_center_top_shift_x: -21.5
+  hole_center_top_shift_y: 17.5
+  hole_center_bot_shift_x: -21.5
+  hole_center_bot_shift_y: -24.5
 
   # ------------ Battery Rectangle ------------- #
   bat_cell_size_x: 50
@@ -752,7 +823,8 @@ points.key:
 points.zones:
   # ----------- Base Keyboard Matrix ----------- #
   matrix:
-    anchor.shift: [125, -125] # KiCad workspace center
+    # Centers the board on the A3 sheet (210.0, 148.5).
+    anchor.shift: [103.46, -125.18]
     rotate: -mirror_angle + pinky_splay + ring_splay
     mirror:
       ref: matrix_c5_r1
@@ -920,15 +992,13 @@ points.zones:
   arc_apex:
     key.$extends: points.zones.ref_top_center.key
     anchor:
-      aggregate.parts:
-        - ref: arc_corner_left
-        - ref: arc_corner_right
-      shift: [0, arc_sagitta]
+      ref: ref_top_center
+      shift: [0, arc_apex_y]
   bridge_top:
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
-      shift: [0, bridge_top_rise * key_size_y]
+      shift: [0, bridge_top_y]
   bridge_top_right:
     key.$extends: points.zones.ref_top_center.key
     anchor:
@@ -943,9 +1013,9 @@ points.zones:
         affect: y
 
   # --------- Charlieplex Diode Array ---------- #
-  # The left group is R1, R2, R3. The zone mirror makes the right
-  # group. Mirror pairs: R1-R4, R2-R5, R3-R6 (names mirror_..._r1-3).
-  # The thumb nodes R3 and R6 are in the middle.
+  # Six non-mirrored rows reading left-to-right: R1, R2, R3 (left
+  # half) followed by R6, R5, R4 (right half), with the thumb nodes
+  # R3 and R6 in the middle.
   # Each charlie diode joins a node to its sense pin:
   #   - R1->P6, R2->P7, R3->P1
   #   - R4->P2, R5->P3, R6->P5
@@ -953,16 +1023,12 @@ points.zones:
   #   - P4 is not a sense pin
   #   - No key uses the sense pin of its own node
   #   - Each (from_net, to_net) pair is unique
-  # Interrupt diode: Rn -> INT, outside its charlie diode.
+  # Interrupt diode: Rn -> INT, to the right of its charlie diode.
   diode_array:
     anchor:
-      # ref: ref_top_center
-      aggregate.parts:
-        - ref: ref_top_center
-        - ref: ref_bottom_center
+      ref: ref_top_center
       shift: [diode_array_shift_x, diode_array_shift_y]
       rotate: diode_array_rotate
-    mirror.$extends: points.zones.matrix.mirror
     key:
       tags: [diode_array]
       width: diode_size_x
@@ -970,31 +1036,24 @@ points.zones:
       stagger: diode_array_stagger
       spread: diode_array_spread
       padding: diode_array_padding
-      adjust.rotate: diode_array_key_rotate
     rows:
-      r1:
-        from_net: R3
-        mirror.from_net: R6
-      r2:
-        from_net: R2
-        mirror.from_net: R5
-      r3:
-        from_net: R1
-        mirror.from_net: R4
+      r1.from_net: R1
+      r2.from_net: R2
+      r3.from_net: R3
+      r4.from_net: R6
+      r5.from_net: R5
+      r6.from_net: R4
     columns:
       int.key.to_net: INT
       int.key.tags: [diode_array, diode_int]
       cp.key.tags: [diode_array, diode_cp]
       cp.rows:
-        r1:
-          to_net: P1
-          mirror.to_net: P5
-        r2:
-          to_net: P7
-          mirror.to_net: P3
-        r3:
-          to_net: P6
-          mirror.to_net: P2
+        r1.to_net: P6
+        r2.to_net: P7
+        r3.to_net: P1
+        r4.to_net: P5
+        r5.to_net: P3
+        r6.to_net: P2
 
   # ---------------- Components ---------------- #
   mcu:
@@ -1020,7 +1079,7 @@ points.zones:
     $extends: templates.part
     $args: [reset]
     anchor:
-      ref: matrix_c1_r1 # ref_top_center
+      ref: ref_top_center
 
   # Cutout anchors. They use templates.cutout_point.
   mcu_cutout_out:
@@ -1031,17 +1090,13 @@ points.zones:
     $args: [power, power_cutout_shift, 0]
   reset_cutout_out:
     $extends: templates.cutout_point
-    $args: [reset, 0, reset_cutout_shift]
+    $args: [reset, 0, -reset_cutout_shift]
 
   bat_conn:
     $extends: templates.part
     $args: [bat_conn]
     anchor:
-      aggregate.parts:
-        # - ref: mirror_matrix_c5_r2
-        - ref: mirror_matrix_c4_r3
-        - ref: mirror_thumb_out
-        # - ref: mirror_thumb_in
+      ref: ref_top_center
 
   trackpoint:
     $extends: templates.part
@@ -1054,27 +1109,94 @@ points.zones:
     $extends: templates.part
     $args: [tp_reset]
     anchor:
-      ref: mirror_thumb_in
+      aggregate.parts:
+        - ref: ref_top_center
+        - ref: ref_bottom_center
   trackpoint_ffc:
     $extends: templates.part
     $args: [tp_ffc]
     anchor:
-      ref: ref_bottom_center
+      aggregate.parts:
+        - ref: ref_top_center
+        - ref: ref_bottom_center
 
-  # --------------- Scrollwheel ---------------- #
+  # --------------- Scrollwheels --------------- #
+  # Horizontal scrollwheels parallel to the center bottom and
+  # coplanar with the flat center island (warped30 style).
   scrollwheel:
     $extends: templates.part
     $args: [sw]
+    mirror.$extends: points.zones.matrix.mirror
     key:
+      tags: [part, roller_left, roller]
       name: scrollwheel
-      colrow: scrollwheel
+      colrow: scrollwheel_l
       from_net: P6
       to_net: R2
+      mirror.tags: [part, roller_right, roller]
+      mirror.colrow: scrollwheel_r
+      mirror.from_net: P2
+      mirror.to_net: R5
     anchor:
-      ref: ref_bottom_center
+      ref: ref_top_center
+
+  # -------------- Flex Bridges ---------------- #
+  center_island_anchor:
+    key.$extends: points.zones.ref_top_center.key
+    anchor:
+      ref: ref_top_center
+      shift: [0, -4.5]
+
+  neck_main:
+    mirror.$extends: points.zones.matrix.mirror
+    key.$extends: points.zones.ref_top_center.key
+    anchor:
+      ref: ref_top_center
+      shift: [-(center_half_w + neck_main_w + 1.5(neck_slot_w)), -2.5]
+
+  # Horizontal 4.0 mm flex bridge from _scrollwheel_pad
+  # (-36.1 mm) to the circular bottom-corner elbow.
+  sw_arm_horiz:
+    mirror.$extends: points.zones.matrix.mirror
+    key.$extends: points.zones.ref_top_center.key
+    anchor:
+      ref: ref_top_center
+      shift: [-30.25, -31.1]
+
+  # Mounting holes at the lower corners of each scrollwheel
+  # (21 mm stance). Round ears extend past the pad bottom.
+  hole_sw_bot:
+    mirror.$extends: points.zones.matrix.mirror
+    key.$extends: points.zones.hole_top_left.key
+    anchor:
+      ref: scrollwheel
+      shift: [hole_sw_shift_x, -hole_sw_shift_y]
+  hole_sw_top:
+    mirror.$extends: points.zones.matrix.mirror
+    key.$extends: points.zones.hole_top_left.key
+    anchor:
+      ref: scrollwheel
+      shift: [hole_sw_shift_x, hole_sw_shift_y]
+
+  # Center island mounting holes (4-corner stance).
+  # The 2 top holes clear DISP1 and MCU1.
+  # The 2 bottom holes flank RST1.
+  hole_center_top:
+    mirror.$extends: points.zones.matrix.mirror
+    key.$extends: points.zones.hole_top_left.key
+    anchor:
+      ref: ref_top_center
+      shift: [hole_center_top_shift_x, hole_center_top_shift_y]
+  hole_center_bot:
+    mirror.$extends: points.zones.matrix.mirror
+    key.$extends: points.zones.hole_top_left.key
+    anchor:
+      ref: ref_top_center
+      shift: [hole_center_bot_shift_x, hole_center_bot_shift_y]
 
   # -------------- Mounting Holes -------------- #
-  # Each hole zone mirrors itself: mirror_hole_top_left, mirror_hole_thumb_left.
+  # 4 mirrored holes per wing (top-left, top-right,
+  # bottom-left, and thumb).
   hole_top_left:
     mirror.$extends: points.zones.matrix.mirror
     key:
@@ -1084,9 +1206,28 @@ points.zones:
     anchor:
       aggregate.parts:
         - ref: matrix_c1_r1
-        - ref: matrix_c1_r1
         - ref: matrix_c2_r1
+      shift: [hole_top_left_shift_x, hole_top_left_shift_y]
+
+  hole_top_right:
+    mirror.$extends: points.zones.matrix.mirror
+    key.$extends: points.zones.hole_top_left.key
+    anchor:
+      aggregate.parts:
+        - ref: matrix_c4_r1
+        - ref: matrix_c5_r1
+      shift: [hole_top_right_shift_x, hole_top_right_shift_y]
+
+  hole_bot_left:
+    mirror.$extends: points.zones.matrix.mirror
+    key.$extends: points.zones.hole_top_left.key
+    anchor:
+      aggregate.parts:
+        - ref: matrix_c1_r2
+        - ref: matrix_c1_r2
         - ref: matrix_c2_r2
+        - ref: matrix_c2_r3
+      shift: [hole_bot_left_shift_x, hole_bot_left_shift_y]
 
   hole_thumb_left:
     mirror.$extends: points.zones.matrix.mirror
@@ -1107,6 +1248,12 @@ outlines:
       bound: true
       size: [key_pad_x, key_pad_y]
       where: key
+
+  _scrollwheel_pad:
+    - what: rectangle
+      bound: false
+      size: [sw_size_x + 7, sw_size_y + 8]
+      where: roller
 
   _key_caps:
     # Key outline minus .5mm to show overlapping keys.
@@ -1161,7 +1308,10 @@ outlines:
 
   _scrollwheel:
     - what: scrollwheel
-      where: scrollwheel
+      where: roller_left
+    - what: scrollwheel
+      where: roller_right
+      adjust.rotate: 180
 
   _diodes:
     - what: diode_tht_sod123
@@ -1171,9 +1321,15 @@ outlines:
         rotate: diode_matrix_rotate
         shift: [diode_shift_x, diode_shift_y]
     - what: diode_tht_sod123
-      where: scrollwheel
+      where: roller_left
       operation: stack
       adjust.shift: [sw_diode_shift_x, sw_diode_shift_y]
+    - what: diode_tht_sod123
+      where: roller_right
+      operation: stack
+      adjust:
+        rotate: 180
+        shift: [sw_diode_shift_x, -sw_diode_shift_y]
     - what: diode_tht_sod123
       where: diode_array
       operation: stack
@@ -1265,48 +1421,89 @@ outlines:
         shift: [bat_cell_shift_x, bat_cell_shift_y]
         rotate: bat_cell_rotate
 
-  # -------------- Unibody Bridge -------------- #
-  # Unibody bridge between the halves.
+  # ------------ Flex 3-Island PCB ------------- #
+  # Combines a 50x50 mm center island, contoured wings, and
+  # flush mid-entry flex bridges with no unused corner PCB.
   _center_rect:
-    - what: polygon
-      points:
-        - ref: arc_corner_left
-        - ref: arc_corner_right
-        - ref: bridge_top_right
-        - ref: bridge_top_left
+    - what: rectangle
+      bound: false
+      size: [2(center_half_w), center_h]
+      where: center_island_anchor
 
-  # The arch is the circle through both corners and arc_apex. The shape
-  # below the chord is open, so it extends down by four key heights.
-  _bottom_arc:
-    - what: path
-      segments:
-        - type: arc
-          points:
-            - ref: arc_corner_left
-            - ref: arc_apex
-            - ref: arc_corner_right
-        - type: line
-          points:
-            - shift: [0, -4(key_size_y)]
-            - ref: arc_corner_left
-              shift: [0, -4(key_size_y)]
+  _sw_elbow_raw:
+    - what: rectangle
+      bound: false
+      size: [6.5, 8.6]
+      where:
+        ref: ref_top_center
+        shift: [-21.75, -28.8]
+    - what: rectangle
+      bound: false
+      size: [6.5, 8.6]
+      where:
+        ref: ref_top_center
+        shift: [21.75, -28.8]
+
+  _sw_elbows:
+    - name: _sw_elbow_raw
+      fillet: 3.2
+
+  _sw_arms:
+    - what: rectangle
+      bound: false
+      size: [sw_arm_w, sw_arm_h]
+      where: sw_arm_horiz
+      asym: both
+    - name: _sw_elbows
+
+  _sw_hole_pads:
+    - what: circle
+      where: /^(mirror_)?hole_sw_(bot|top)$/
+      radius: hole_mount_r + 2.5
+
+  _center_island_raw:
+    - _center_rect
+    - _sw_arms
+    - _scrollwheel_pad
+    - _sw_hole_pads
+
+  _center_island:
+    - name: _center_island_raw
+      fillet: 2
+
+  _wings_raw:
+    - _key_plate
+
+  _wings:
+    - name: _wings_raw
+      fillet: 1.5
+
+  # Main flex bridge with a uniform slot_width to the center
+  # and a -22 deg curved wing funnel.
+  _neck_main:
+    - what: flex_bridge
+      where: neck_main
+      asym: both
+      legs: neck_main_legs
+      width: neck_main_w
+      slot_width: neck_slot_w
+      height: neck_main_h
+      turn_fillet: neck_turn_fillet
+      exit_y: neck_exit_y
+      wall_fillet: neck_wall_fillet
+      top_wall_fillet: neck_top_wall_fillet
+      left_reach: neck_wing_reach
+      left_wall_angle: mirror_angle
 
   # ------------------- Panel ------------------ #
-  _panel:
-    - name: _center_rect
-      fillet: 3 # Round the inner corner where the glue meets the top keys
-    - _key_plate
-    - operation: subtract
-      name: _bottom_arc
-      fillet: 1.5
-
   panel:
-    - name: _panel
-      fillet: 1.5
+    - name: _center_island
+    - name: _neck_main
+    - name: _wings
 
   # --------------- Switch Plate --------------- #
   switchplate:
-    - panel
+    - _wings
     - operation: subtract
       name: _key_cutouts
       fillet: 0.5
@@ -1322,21 +1519,44 @@ outlines:
     - _reset
 
   # ------------- Case Perimeters -------------- #
-  case_perimeter:
-    - name: panel
+  # Per-island perimeters keep flex bridges open.
+  _case_center:
+    - name: _center_island
+      expand: case_wall_thickness
+      joints: round
+      fillet: 1.5
+  _case_wings:
+    - name: _wings
       expand: case_wall_thickness
       joints: round
       fillet: 1.5
 
-  _cover_perimeter:
-    - name: panel
-      expand: case_wall_thickness + cover_wall_thickness
+  case_perimeter:
+    - name: _case_center
+    - operation: stack
+      name: _case_wings
+
+  _cover_center_raw:
+    - name: _case_center
+      expand: cover_wall_thickness
       joints: round
       fillet: 1.5
+  _cover_center:
+    - name: _cover_center_raw
+      fillet: 0.625
+  _cover_wings_raw:
+    - name: _case_wings
+      expand: cover_wall_thickness
+      joints: round
+      fillet: 1.5
+  _cover_wings:
+    - name: _cover_wings_raw
+      fillet: 0.625
 
   cover_perimeter:
-    - name: _cover_perimeter
-      fillet: 0.625
+    - name: _cover_center
+    - operation: stack
+      name: _cover_wings
 
   perimeter_preview:
     - name: cover_perimeter
@@ -1406,19 +1626,19 @@ pcbs:
           include_battery_traces: true
 
           # Left Side
-          # D0:
-          # D11:
-          D1: P4
-          D12: P2
-          D2: P3
-          D13: P5
-          D3: P1
-          D14: P7
+          D0: P4
+          D11: INT
+          D1: P2
+          D12: P3
+          D2: P5
+          D13: P1
+          D3: P7
+          # D14: NFC1 (unused)
           D4: P6
-          D15: RE_B
-          D5: RE_A
+          # D15: NFC2 (unused)
+          D5: RE_L_A
           # BAT_LVL
-          D6: INT
+          D6: RE_L_B
 
           # Right Side
           # VBUS
@@ -1429,8 +1649,8 @@ pcbs:
           D9: MOSI # P1.14
           D18: TPC # P1.05, clock
           D8: TPD # P1.13, data
-          # D17: # P1.03
-          # D7: # P1.12
+          D17: RE_R_B # P1.03
+          D7: RE_R_A # P1.12
 
           # Reset
           RST: RST
@@ -1508,8 +1728,7 @@ pcbs:
           invert_behavior: false
           include_silkscreen: true
           include_courtyard: false
-          switch_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/power_switch_pcm12smtr.step"
+          switch_3dmodel_filename: "${KB_3DMODEL_DIR}/power_switch_pcm12smtr.step"
           switch_3dmodel_xyz_rotation: [-90, 0, -90]
       power_pos_route:
         $extends: templates.component_route
@@ -1531,8 +1750,7 @@ pcbs:
           include_bosses: true
           include_silkscreen: true
           include_courtyard: false
-          reset_switch_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/reset_switch_evq_p7a01p.step"
+          reset_switch_3dmodel_filename: "${KB_3DMODEL_DIR}/reset_switch_evq_p7a01p.step"
           reset_switch_3dmodel_xyz_rotation: [-90, 0, 180]
       reset_rst_route:
         $extends: templates.component_route
@@ -1564,8 +1782,7 @@ pcbs:
           include_courtyard: false
           BAT_P: pos
           BAT_N: GND
-          battery_connector_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/battery_connector_jst_ph_2_s2b_ph_k.step"
+          battery_connector_3dmodel_filename: "${KB_3DMODEL_DIR}/battery_connector_jst_ph_2_s2b_ph_k.step"
           battery_connector_3dmodel_xyz_offset: [-1, 0, 0]
       bat_pos_route:
         $extends: templates.component_route
@@ -1576,26 +1793,38 @@ pcbs:
         $args: [bat_conn, GND]
         params.route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
 
-      # ------------- Scrollwheel -------------- #
-      scrollwheel:
+      # ------------ Scrollwheels -------------- #
+      scrollwheel_left:
         what: encoder_roller
-        where: scrollwheel
+        where: roller_left
         params:
-          # reversible: true
           side: F
-          S1: "{{from_net}}" # push switch: from net
-          S2: "{{colrow}}" # push switch: diode anode net
-          A: RE_A # scrollwheel channels: MCU D5 / D15
-          B: RE_B
-          C: GND # common
-          encoder_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/encoder_roller_panasonic_evqwgd001.step"
+          S1: "{{from_net}}"
+          S2: "{{colrow}}"
+          A: RE_L_A
+          B: RE_L_B
+          C: GND
+          encoder_3dmodel_filename: "${KB_3DMODEL_DIR}/encoder_roller_panasonic_evqwgd001.step"
+          encoder_3dmodel_xyz_offset: [8.3, -7, -3.75]
+          encoder_3dmodel_xyz_rotation: [0, 0, -90]
+      scrollwheel_right:
+        what: encoder_roller
+        where: roller_right
+        adjust.rotate: 180
+        params:
+          side: F
+          S1: "{{from_net}}"
+          S2: "{{colrow}}"
+          A: RE_R_A
+          B: RE_R_B
+          C: GND
+          encoder_3dmodel_filename: "${KB_3DMODEL_DIR}/encoder_roller_panasonic_evqwgd001.step"
           encoder_3dmodel_xyz_offset: [8.3, -7, -3.75]
           encoder_3dmodel_xyz_rotation: [0, 0, -90]
 
-      scrollwheel_diode:
+      scrollwheel_diode_left:
         what: ceoloide/diode_tht_sod123
-        where: scrollwheel
+        where: roller_left
         adjust.shift: [sw_diode_shift_x, sw_diode_shift_y]
         params:
           from: "{{colrow}}"
@@ -1603,8 +1832,20 @@ pcbs:
           side: "B"
           reversible: false
           include_tht: false
-          diode_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step"
+          diode_3dmodel_filename: "${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step"
+      scrollwheel_diode_right:
+        what: ceoloide/diode_tht_sod123
+        where: roller_right
+        adjust:
+          rotate: 180
+          shift: [sw_diode_shift_x, -sw_diode_shift_y]
+        params:
+          from: "{{colrow}}"
+          to: "{{to_net}}"
+          side: "B"
+          reversible: false
+          include_tht: false
+          diode_3dmodel_filename: "${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step"
 
       # -------------- Trackpoint -------------- #
       tp_stick:
@@ -1618,8 +1859,7 @@ pcbs:
           # reversible: false
           # include_mounting_holes: false
           # include_pads: false # the FFC connector carries the signals now
-          tp_cap_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/trackpoint_cap_red_t460s.step"
+          tp_cap_3dmodel_filename: "${KB_3DMODEL_DIR}/trackpoint_cap_red_t460s.step"
           tp_cap_3dmodel_xyz_offset: [0, 0, 10.5]
 
       tp_ffc:
@@ -1634,8 +1874,7 @@ pcbs:
           pin_3: TPR
           pin_7: GND
           pin_8: TPC
-          conn_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/conn_ffc_molex_12p_2005280120.step"
+          conn_3dmodel_filename: "${KB_3DMODEL_DIR}/conn_ffc_molex_12p_2005280120.step"
           conn_3dmodel_xyz_offset: [0, -1.46, 0]
           conn_3dmodel_xyz_rotation: [90, 0, 0]
 
@@ -1651,8 +1890,8 @@ pcbs:
       text_ref:
         what: ceoloide/utility_text
         where:
-          ref: ref_bottom_center
-          shift: [-38.5, 12]
+          ref: ref_top_center
+          shift: [0, -21.3]
         params:
           side: B
           mirrored: true
@@ -1672,12 +1911,10 @@ pcbs:
           include_stabilizer_pad: false
           from: "{{from_net}}"
           to: "{{colrow}}"
-          switch_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_switch.step"
+          switch_3dmodel_filename: "${KB_3DMODEL_DIR}/switch_choc_v1_v2_switch.step"
           switch_3dmodel_xyz_offset: [0, 0, -2.05]
           switch_3dmodel_xyz_rotation: [0, 180, 0]
-          hotswap_3dmodel_filename:
-            "${KB_3DMODEL_DIR}/switch_choc_v1_v2_hotswap.step"
+          hotswap_3dmodel_filename: "${KB_3DMODEL_DIR}/switch_choc_v1_v2_hotswap.step"
           hotswap_3dmodel_xyz_offset: [10, -5.95, 0.6]
           hotswap_3dmodel_xyz_rotation: [90, 0, 0]
           keycap_3dmodel_filename: "${KB_3DMODEL_DIR}/{{keycap_model}}.step"
@@ -1689,22 +1926,12 @@ pcbs:
         $extends: templates.key_diode
         $args: [B, -1]
 
-      # The mirror points flip the sign of adjust.rotate, so the
-      # mirror entries use the opposite angle to match the left side.
       diode_cp:
         $extends: templates.diode_arr
         $args: [cp, 180]
-      diode_cp_mirror:
-        $extends: templates.diode_arr
-        $args: [cp, 0]
-        where: /mirror_diode_array_COL/
       diode_int:
         $extends: templates.diode_arr
         $args: [int, 0]
-      diode_int_mirror:
-        $extends: templates.diode_arr
-        $args: [int, 180]
-        where: /mirror_diode_array_COL/
 
       # ------------ M2 Screw Holes ------------ #
       holes_mount:
@@ -1731,24 +1958,68 @@ pcbs:
           route: >-
             $concat('b', presets.routes.key_hs_from_pad_r,
             '(3.275, 22.875)')
-      key_fnet_mir_c3_c4_r2_r3_start_route:
-        $extends: templates.from_net_route
-        where: /^mirror.*_c[34]_r[23]$/
-        params:
-          routes:
-            - "$concat(presets.routes.key_fnet_bot_start)"
-            - "b(-3.375, 5.875)(-9.5, 5.875)"
-            - "b(-9.5, 5.875)(-10.5, 4.75)(-10.5, 3.0)"
-      key_fnet_mir_c1_c2_start_route:
+      key_fnet_start_up_route:
         $extends: templates.from_net_route
         where:
-          - /^mirror.*_c1_r2$/
+          - /^matrix_c[1235]_r1/
+          - /^mirror.*_c1/
           - /^mirror.*_c2_r[23]$/
+          - /^mirror.*_c5/
+          - /thumb_in/
+        params:
+          routes:
+            - >-
+              $concat(presets.routes.key_fnet_hs_from_pad_r_up_start,
+              'v')
+      key_fnet_mir_c2_c3_r1_start_up_route:
+        $extends: templates.from_net_route
+        where: /^mirror.*_c[23]_r1$/
         params:
           routes:
             - >-
               $concat('b', presets.routes.key_hs_from_pad_r,
-              '(3.25, -4.25)v')
+              '(3.25, -4.95)v')
+      key_fnet_src_c4_r1_start_up_route:
+        $extends: templates.from_net_route
+        where: /^matrix_c4_r1$/
+        params:
+          routes:
+            - >-
+              $concat('b', presets.routes.key_hs_from_pad_r,
+              '(3.275, -5.95)v')
+      key_fnet_mir_thumb_out_start_up_route:
+        $extends: templates.from_net_route
+        where:
+          - /^mirror_thumb_out/
+        params:
+          routes:
+            - >-
+              $concat('b', presets.routes.key_hs_from_pad_r,
+              '(3.25, -3.0)v')
+      key_fnet_mir_c3_c4_r2_r3_start_route:
+        $extends: templates.from_net_route
+        where:
+          - /^mirror.*_c3_r[23]$/
+          - /^mirror.*_c4_r[123]$/
+        params:
+          routes:
+            - "$concat(presets.routes.key_fnet_hs_from_pad_r_down_start)"
+            - "b(-3.275, 5.625)(-9.625, 5.625)"
+            - "b(-9.625, 5.625)(-10.5, 4.75)(-10.5, 3.0)"
+      key_fnet_src_c1_c2_r1_start_route:
+        $extends: templates.from_net_route
+        where:
+          - /^matrix_c[12]_r1$/
+        params:
+          routes:
+            - "f(3.25, -4.25)(10.0, -4.25)"
+      key_fnet_mir_c1_c2_start_route:
+        $extends: templates.from_net_route
+        where:
+          - /^mirror.*_c1/
+          - /^mirror.*_c2_r[23]$/
+        params:
+          routes:
             - "f(3.25, -4.25)(-6.75, -4.25)"
       key_fnet_mir_c1_c2_r2_route:
         $extends: templates.from_net_route
@@ -1785,8 +2056,8 @@ pcbs:
         where: /^mirror.*_c3_r[23]$/
         params:
           routes:
-            - "b(-10.5, 3.0)(-10.5, -0.75)"
-            - "b(-10.5, -0.75)(-14.0, -4.25)(-15.325, -4.25)"
+            - "b(-10.5, 3.0)(-10.5, -0.375)"
+            - "b(-10.5, -0.375)(-14.0, -4.25)(-15.325, -4.25)"
       key_fnet_mir_c4_c5_r2_r3_route:
         $extends: templates.from_net_route
         where: /^mirror.*_c4_r[23]$/
@@ -1830,16 +2101,16 @@ pcbs:
         where:
           - /c3/
           - /^matrix.*_c2_r[12]/
-          - /mirror.*_c[45]_r[12]$/
+          - /mirror.*_c4_r[12]$/
         params:
           route: >-
             $concat('f(-1.5, -3.5)(', presets.routes.key_center_stab_x_l,
-              ', -2.05)(', presets.routes.key_center_stab_x_l, ', 0.875)')
+              ', -1.125)(', presets.routes.key_center_stab_x_l, ', 0.875)')
       key_tnet_diode_left_mid_route:
         $extends: templates.to_net_route
         where:
           - /c3/
-          - /mirror.*_c[45]_r[12]$/
+          - /mirror.*_c4_r[12]$/
         params:
           routes:
             - >-
@@ -1860,7 +2131,6 @@ pcbs:
         where:
           - /c3/
           - /^matrix_c4_r[12]/
-          - /^matrix_c5_r1$/
           - /mirror.*_c2_r[12]$/
         params:
           route: >-
@@ -1868,9 +2138,7 @@ pcbs:
               ', -1.125)(', units.key_center_stab_x, ', 0.875)')
       key_tnet_diode_right_mid_route:
         $extends: templates.to_net_route
-        where:
-          - /^matrix_c4_r[12]$/
-          - /^matrix_c5_r1$/
+        where: /^matrix_c4_r[12]$/
         params:
           route: >-
             $concat('f(', units.key_center_stab_x, ', 0.875)(',
@@ -1951,19 +2219,11 @@ pcbs:
           - [/c4/, /r3/]
         params:
           routes:
-            - >-
-              $concat('f', presets.routes.diode_via,
-                '(', units.key_center_stab_x,
-                ', -2.0)(', units.key_center_stab_x, ', 8.0)v',
-                '(', units.key_center_stab_x, ', 16.5)')
+            - "$concat(presets.routes.thumb_c4_r3_via_path)"
             - >-
               $concat('b(', units.key_center_stab_x, ', 16.5)(3.5, 19.25)')
           mirror.routes:
-            - >-
-              $concat('f', presets.routes.diode_via,
-                '(', units.key_center_stab_x,
-                ', -2.0)(', units.key_center_stab_x, ', 8.0)v',
-                '(', units.key_center_stab_x, ', 16.5)')
+            - "$concat(presets.routes.thumb_c4_r3_via_path)"
             - >-
               $concat('b(', units.key_center_stab_x, ', 16.5)(2, 18.0)')
       key_tnet_thumb_link_route:
@@ -1996,227 +2256,7 @@ pcbs:
       # Node buses: each node chain to its array column
       #   - Front layer: the run ends on a via beside the column
       #   - Back layer: a short stub joins the anode
-      #   - The endpoints are hand-captured: redo them when a
-      #     column moves
-      key_tnet_diode_arr_r1_route:
-        $extends: templates.to_net_route
-        where:
-          - [/c5/, /r1/]
-        params:
-          routes:
-            - "$concat('f(', units.key_center_stab_x, ', 3.5)(7, 6.175)v')"
-            - "b(7, 6.175)(16.125, 28.625)"
-            - "b(16.125, 28.625)(17.17, 29.07)"
-            - "b(17.17, 29.07)(17.665, 28.865)"
-          mirror.routes:
-            - "f(-10.25, 3.125)v(-10.25, 13.75)"
-            - "b(-10.25, 13.75)(-16.35, 28.855)"
-            - "b(-16.35, 28.855)(-17.01, 29.13)"
-            - "b(-17.01, 29.13)(-17.665, 28.865)"
-      key_tnet_diode_arr_r2_route:
-        $extends: templates.to_net_route
-        where:
-          - [/c5/, /r2/]
-        params:
-          routes:
-            - >-
-              $concat('f', presets.routes.diode_via, '(9.375, -3.5)v')
-            - "b(9.375, -3.5)(15.45, 11.5)"
-            - "b(15.45, 11.5)(17.165, 12.28)v"
-            - "f(17.165, 12.28)(22.285, 10.21)"
-            - "f(22.285, 10.21)(22.65, 9.355)"
-          mirror.routes:
-            - "f(-10.25, 3.125)v(-12.975, 4.28)"
-            - "b(-12.975, 4.28)(-16.105, 12.025)"
-            - "b(-16.105, 12.025)(-16.925, 12.375)v"
-            - "f(-16.925, 12.375)(-22.285, 10.21)"
-            - "f(-22.285, 10.21)(-22.65, 9.355)"
-      key_tnet_diode_arr_r3_route:
-        $extends: templates.to_net_route
-        where: /thumb_in$/
-        params:
-          routes:
-            - >-
-              $concat('f', presets.routes.diode_via,
-                '(6.75, -3.5)(19.585, -30.49)v(13.035, -36.605)')
-            - "b(19.585, -30.49)(19.56, -30.5)"
-          mirror.routes:
-            - >-
-              $concat('f', presets.routes.diode_via,
-                '(-6.75, -3.5)(-19.625, -30.5)v(-13.075, -36.605)')
-            - "b(-13.075, -36.605)(-13.035, -36.605)"
-
-      # ---------- Thumb Drive Routes ---------- #
-      # Drive chains continued: thumb left and right.
-      key_fnet_mir_thumb_out_p2_route:
-        $extends: templates.from_net_route
-        where: /^mirror_thumb_out/
-        params:
-          routes:
-            - >-
-              $concat('b', presets.routes.key_hs_from_pad_r,
-              '(1.03, 2.995)v')
-            - "f(1.03, 2.995)(-2.235, 2.88)"
-            - "f(-2.235, 2.88)(-3.825, 5.72)"
-            - "f(-3.825, 5.72)(-11.803, 5.55)"
-            - "f(-11.803, 5.55)(-13.983, 4.08)"
-            - "f(-13.983, 4.08)(-20.345, 5.315)"
-            - "f(-20.345, 5.315)(-22.345, 3.97)"
-            - "f(-22.345, 3.97)(-22.89, 1.62)"
-            - "f(-22.89, 1.62)(-24.14, 0.68)"
-            - "f(-24.14, 0.68)(-27.245, 1.44)"
-            - "f(-27.245, 1.44)(-27.51, 1.49)"
-            - "f(-27.51, 1.49)(-27.63, 1.41)"
-            - "f(-27.63, 1.41)(-40.148, -14.196)"
-            - "f(-40.148, -14.196)(-45.625, -20.7)v"
-            - "b(-45.625, -20.7)(-41.2, -27.325)v"
-            - "f(-41.2, -27.325)(-35.81, -23.69)"
-            - "f(-35.81, -23.69)(-34.755, -23.895)"
-      key_fnet_mir_thumb_in_p3_route:
-        $extends: templates.from_net_route
-        where: /^mirror_thumb_in/
-        params:
-          routes:
-            - >-
-              $concat('b', presets.routes.key_hs_from_pad_r,
-              '(2.735, 5.37)')
-            - "b(2.735, 5.37)(2.965, -1.115)v"
-            - "f(2.965, -1.115)(1.16, -3.05)"
-            - "f(1.16, -3.05)(-7.165, -2.955)"
-            - "f(-7.165, -2.955)(-19.835, -29.245)v"
-            - "b(-19.835, -29.245)(-14.125, -34.625)v"
-            - "f(-14.125, -34.625)(-12.5, -32.875)"
-      key_fnet_src_thumb_in_p6_route:
-        $extends: templates.from_net_route
-        where: /^thumb_in/
-        params:
-          routes:
-            - >-
-              $concat('b', presets.routes.key_hs_from_pad_r,
-              '(3.275, -2.75)v')
-            - "f(3.275, -2.75)(7.125, -2.75)"
-            - "f(7.125, -2.75)(19.645, -29.145)v"
-            - "b(19.645, -29.145)(14.74, -33.775)v"
-            - "f(14.74, -33.775)(10.195, -28.9)"
-            - "f(10.195, -28.9)(8.74, -28.85)"
-      # P5 from the left thumb to D35.
-      key_fnet_src_thumb_out_p5_route:
-        $extends: templates.from_net_route
-        where: /^thumb_out/
-        params:
-          routes:
-            - >-
-              $concat('b', presets.routes.key_hs_from_pad_r,
-              '(5.275, 5.95)v')
-            - "f(5.275, 5.95)(11.655, 6.29)"
-            - "f(11.655, 6.29)(14.37, 7.005)"
-            - "f(14.37, 7.005)(16.945, 4.735)"
-            - "f(16.945, 4.735)(20.56, 5.54)"
-            - "f(20.56, 5.54)(22.64, 4.295)"
-            - "f(22.64, 4.295)(23.43, 0.925)"
-            - "f(23.43, 0.925)(27.415, 1.79)"
-            - "f(27.415, 1.79)(43.3, -18.095)"
-            - "f(43.3, -18.095)(44.8, -19.08)"
-            - "f(44.8, -19.08)(65.44, -33)"
-            - "f(65.44, -33)(65.74, -33.18)"
-            - "f(65.74, -33.18)(67.845, -34.6)"
-            - "f(67.845, -34.6)(68.31, -37.005)v"
-            - "b(68.31, -37.005)(68.26, -37.015)"
-            - "b(68.26, -37.015)(63.885, -43.495)"
-            - "b(63.885, -43.495)(63.895, -43.55)"
-
-      # Right drive chains around the outer thumb key and below the slot.
-      # mirror_matrix_c4_r3 pad 1 to the diode array.
-      net_p1_chain_array_route:
-        what: ceoloide/utility_router
-        where: mirror_matrix_c4_r3
-        params:
-          net: P1
-          routes:
-            - >-
-              $concat('b', presets.routes.key_hs_from_pad_r,
-              '(3.645, 7.74)')
-            - "b(3.645, 7.74)(3.72, 16.635)"
-            - "b(3.72, 16.635)(2.585, 18.535)"
-            - "b(2.585, 18.535)(3.275, 22.355)"
-            - "b(3.275, 22.355)(2.435, 24.485)v"
-            - "f(2.435, 24.485)(2.155, 25.175)"
-            - "f(2.155, 25.175)(1.635, 25.395)"
-            - "f(1.635, 25.395)(1.255, 25.24)"
-            - "f(1.255, 25.24)(-1.145, 25.69)"
-            - "f(-1.145, 25.69)(-1.28, 25.825)"
-            - "f(-1.28, 25.825)(-1.295, 25.87)"
-            - "f(-1.295, 25.87)(-2.185, 28.895)"
-            - "f(-2.185, 28.895)(-2.35, 28.965)"
-            - "f(-2.35, 28.965)(-10.336, 30.391)"
-            - "f(-10.336, 30.391)(-12.825, 29.385)"
-            - "f(-12.825, 29.385)(-18.791, 31.917)"
-            - "f(-18.791, 31.917)(-21.38, 30.875)"
-            - "f(-21.38, 30.875)(-22.39, 28.69)"
-            - "f(-22.39, 28.69)(-23.31, 28.275)"
-            - "f(-23.31, 28.275)(-26.625, 29.805)"
-            - "f(-26.625, 29.805)(-42.505, 16.815)"
-            - "f(-42.505, 16.815)(-46.31, 13.85)"
-            - "f(-46.31, 13.85)(-50.175, 12.29)"
-            - "f(-50.175, 12.29)(-52.005, 11.475)"
-            - "f(-52.005, 11.475)(-65.915, 5.855)"
-            - "f(-65.915, 5.855)(-67.795, 5.17)"
-            - "f(-67.795, 5.17)(-75.3, 2.14)"
-            - "f(-75.3, 2.14)(-75.387, 2.175)v"
-            - "b(-75.355, 2.1)(-71.555, -7.31)"
-      # Right P7 chain to the diode array. Use mirror_matrix_c3_r3 as the anchor.
-      net_p7_chain_array_route:
-        what: ceoloide/utility_router
-        where: mirror_matrix_c4_r2
-        params:
-          net: P7
-          routes:
-            - >-
-              $concat('b', presets.routes.key_hs_from_pad_r,
-              '(3.539, 7.486)')
-            - "b(3.539, 7.486)(3.529, 20.565)"
-            - "b(3.529, 20.565)(5.047, 21.879)"
-            - "b(5.047, 21.879)(5.082, 24.73)"
-            - "b(5.082, 24.73)(4.144, 25.904)"
-            - "b(4.144, 25.904)(4.133, 29.635)"
-            - "b(4.133, 29.635)(4.205, 33.921)"
-            - "b(4.205, 33.921)(4.198, 34.19)"
-            - "b(4.198, 34.19)(4.202, 34.205)"
-            - "b(4.202, 34.205)(3.08, 36.119)"
-            - "b(3.08, 36.119)(3.828, 40.38)"
-            - "b(3.828, 40.38)(3.266, 41.77)"
-            - "b(3.266, 41.77)(3.277, 41.796)v"
-            - "f(3.277, 41.796)(2.843, 42.872)"
-            - "f(2.843, 42.872)(1.639, 43.383)"
-            - "f(1.639, 43.383)(1.206, 43.213)"
-            - "f(1.206, 43.213)(0.571, 43.331)"
-            - "f(0.571, 43.331)(-0.813, 43.589)"
-            - "f(-0.813, 43.589)(-1.671, 46.355)"
-            - "f(-1.671, 46.355)(-1.866, 46.837)"
-            - "f(-1.866, 46.837)(-10.428, 48.382)"
-            - "f(-10.428, 48.382)(-12.873, 47.394)"
-            - "f(-12.873, 47.394)(-18.803, 49.911)"
-            - "f(-18.803, 49.911)(-21.82, 48.7)"
-            - "f(-21.82, 48.7)(-22.725, 46.57)"
-            - "f(-22.725, 46.57)(-23.372, 46.301)"
-            - "f(-23.372, 46.301)(-25.183, 47.137)"
-            - "f(-25.183, 47.137)(-26.605, 47.793)"
-            - "f(-26.605, 47.793)(-26.717, 47.841)"
-            - "f(-26.717, 47.841)(-26.776, 47.817)"
-            - "f(-26.776, 47.817)(-46.162, 32.078)"
-            - "f(-46.162, 32.078)(-46.715, 31.737)"
-            - "f(-46.715, 31.737)(-50.368, 30.261)"
-            - "f(-50.368, 30.261)(-52.182, 29.411)"
-            - "f(-52.182, 29.411)(-66.089, 23.792)"
-            - "f(-66.089, 23.792)(-67.984, 23.143)"
-            - "f(-67.984, 23.143)(-75.143, 20.251)"
-            - "f(-75.143, 20.251)(-75.381, 20.352)"
-            - "f(-75.381, 20.352)(-75.915, 20.135)"
-            - "f(-75.915, 20.135)(-76.25, 19.34)"
-            - "f(-76.25, 19.34)(-76.245, 19.33)v"
-            - "b(-76.245, 19.33)(-72.445, 9.845)v"
-            - "f(-72.445, 9.845)(-76.53, 8.195)"
-            - "f(-76.53, 8.195)(-76.535, 8.175)"
+      # The flex bridges carry F.Cu lanes with zero B.Cu traces and zero vias.
 
       # ------------ Diode Routing ------------- #
       diode_colrow_link_route:
@@ -2250,234 +2290,780 @@ pcbs:
           $concat('b(1.5, -3.5)', presets.routes.diode_via, 'v')
 
       # Diode array routes, in point coordinates. The pads are 3.3 apart.
-      # The INT diode is 2.6 outside the charlie diode.
+      # The INT diode is 1.9 right and 1.8 above the charlie diode.
       diode_arr_fnet_anode_route:
         $extends: templates.from_net_route
         where: diode_int
         params:
-          route: "b(1.6, 0.0)(0.45, -2.15)"
-          mirror:
-            route: "b(-1.6, 0.0)(-0.45, -2.15)"
+          route: "b(1.65, 0.0)(0.15, 1.9)"
 
-      # R via below the INT diode R pad. The key bus routes (F.Cu)
-      # arrive from below and end here.
+      # P vias sit below the charlie diode P pads for F.Cu
+      # key routes.
       diode_arr_fnet_cp_via_route:
-        $extends: templates.from_net_route
+        $extends: templates.to_net_route
         where: diode_cp
         params:
-          route: "b(1.6, 0.0)(2.6, 0.0)v"
-          mirror:
-            route: "b(-1.6, 0.0)(-2.6, 0.0)v"
+          route: "$concat(presets.routes.diode_arr_pad_via_path)"
 
-      # Back copper starts for the P nets. End above the INT bus.
+      # Back copper starts for the P nets.
+      # Rows 1 to 5 exit pad 1 up and left, then run straight upward between diodes.
+      # Row 6 angles around D43 and RE_R_B, then runs straight upward at x = 5.20.
       diode_arr_tnet_cp_start_route:
         $extends: templates.to_net_route
         where: diode_cp
         params:
+          route: "b(1.65, 0)(0.65, 1)"
+      diode_arr_tnet_cp_r1_start_route:
+        $extends: templates.to_net_route
+        where: /^diode_array_cp_r1$/
+        params:
+          route: "$concat(presets.routes.diode_arr_cp_pad_escape, '(-3.00, 1)')"
+      diode_arr_tnet_cp_r2_start_route:
+        $extends: templates.to_net_route
+        where: /^diode_array_cp_r2$/
+        params:
+          route: "$concat(presets.routes.diode_arr_cp_pad_escape, '(-4.84, 1)')"
+      diode_arr_tnet_cp_r3_start_route:
+        $extends: templates.to_net_route
+        where: /^diode_array_cp_r3$/
+        params:
+          route: "$concat(presets.routes.diode_arr_cp_pad_escape, '(-4.95, 1)')"
+      diode_arr_tnet_cp_r4_start_route:
+        $extends: templates.to_net_route
+        where: /^diode_array_cp_r4$/
+        params:
+          route: "$concat(presets.routes.diode_arr_cp_pad_escape, '(-4.75, 1)')"
+      diode_arr_tnet_cp_r5_start_route:
+        $extends: templates.to_net_route
+        where: /^diode_array_cp_r5$/
+        params:
+          route: "$concat(presets.routes.diode_arr_cp_pad_escape, '(-5.21, 1)')"
+      diode_arr_tnet_cp_r6_start_route:
+        $extends: templates.to_net_route
+        where: /^diode_array_cp_r6$/
+        params:
           routes:
-            - "b(1.65, 0)(0.65, -1)"
-            - "b(0.65, -1)(-4.65, -1)"
-          mirror:
-            routes:
-              - "b(-1.65, 0)(-0.65, -1)"
-              - "b(-0.65, -1)(4.65, -1)"
+            - "b(0.65, 1)(-0.60, 1)"
+            - "b(-0.60, 1)(-3.70, 4.10)"
 
-      # These traces connect the P6-P2 diode array exits to the MCU1 left vias (x = -6.70).
-      # Horizontal F.Cu runs (v = 9.80, 9.15, 8.50) clear D1 and MCU1 INT.
-      # They cross over the B.Cu scrollwheel and INT drops.
-      # The B.Cu vertical trunk runs at x = -5.59..-3.29 (0.46 mm pitch) with 1.48 mm clearance to RAW.
+      # These B.Cu traces connect the straight-upward diode exits to the MCU1 left vias (x = -6.70).
+      # The vertical trunk and horizontal fan-in use uniform 0.46 mm pitch (0.21 mm clearance).
+      # This layout keeps x = -6.05 open for RE_L_A and RE_L_B and keeps 1.48 mm clearance to RAW.
       mcu_p6_route:
         $extends: templates.component_route
         $args: [mcu, P6]
         params.routes:
-          - "b(-21.95, 10.4325)(-21.95, 9.80)v"
-          - "f(-21.95, 9.80)(-5.59, 9.80)v"
-          - "b(-5.59, 9.80)(-5.59, 3.65)(-6.70, 2.54)"
+          - "b(-12.20, 12.70)(-9.50, 10.00)(-6.65, 10.00)"
+          - "b(-6.65, 10.00)(-5.59, 8.94)(-5.59, 3.65)"
+          - "b(-5.59, 3.65)(-6.70, 2.54)"
       mcu_p7_route:
         $extends: templates.component_route
         $args: [mcu, P7]
         params.routes:
-          - "b(-16.575, 10.4325)(-16.575, 9.15)v"
-          - "f(-16.575, 9.15)(-4.74, 9.15)v"
-          - "b(-4.74, 9.15)(-4.74, 8.75)(-5.13, 8.36)"
-          - "b(-5.13, 8.36)(-5.13, 2.84)(-6.70, 1.27)"
+          - "b(-8.10, 10.86)(-7.70, 10.46)(-6.46, 10.46)"
+          - "b(-6.46, 10.46)(-5.13, 9.13)(-5.13, 1.57)"
+          - "b(-5.13, 1.57)(-6.70, 0.00)"
       mcu_p1_route:
         $extends: templates.component_route
         $args: [mcu, P1]
         params.routes:
-          - "b(-11.20, 10.4325)(-11.20, 8.50)v"
-          - "f(-11.20, 8.50)(-3.89, 8.50)v"
-          - "b(-3.89, 8.50)(-4.67, 7.72)"
-          - "b(-4.67, 7.72)(-4.67, 2.03)(-6.70, 0.00)"
+          - "b(-4.00, 10.75)(-4.67, 10.08)"
+          - "b(-4.67, 10.08)(-4.67, 0.76)"
+          - "b(-4.67, 0.76)(-6.70, -1.27)"
       mcu_p5_route:
         $extends: templates.component_route
         $args: [mcu, P5]
         params.routes:
-          - "b(11.20, 10.4325)(11.20, 9.80)v"
-          - "f(11.20, 9.80)(-3.04, 9.80)v"
-          - "b(-3.04, 9.80)(-3.04, 8.12)(-4.21, 6.95)"
-          - "b(-4.21, 6.95)(-4.21, 1.22)(-6.70, -1.27)"
+          - "b(0.10, 10.95)(-0.30, 10.55)(-3.55, 10.55)"
+          - "b(-3.55, 10.55)(-4.21, 9.89)(-4.21, -0.05)"
+          - "b(-4.21, -0.05)(-6.70, -2.54)"
       mcu_p3_route:
         $extends: templates.component_route
         $args: [mcu, P3]
         params.routes:
-          - "b(16.575, 10.4325)(16.575, 9.15)v"
-          - "f(16.575, 9.15)(-2.19, 9.15)v"
-          - "b(-2.19, 9.15)(-2.19, 8.31)(-3.75, 6.75)"
-          - "b(-3.75, 6.75)(-3.75, 0.41)(-6.70, -2.54)"
+          - "b(4.20, 10.49)(3.80, 10.09)(-3.36, 10.09)"
+          - "b(-3.36, 10.09)(-3.75, 9.70)(-3.75, -0.86)"
+          - "b(-3.75, -0.86)(-6.70, -3.81)"
       mcu_p2_route:
         $extends: templates.component_route
         $args: [mcu, P2]
         params.routes:
-          - "b(21.95, 10.4325)(21.95, 8.50)v"
-          - "f(21.95, 8.50)(-1.34, 8.50)v"
-          - "b(-1.34, 8.50)(-3.29, 6.55)"
-          - "b(-3.29, 6.55)(-3.29, -0.40)(-6.70, -3.81)"
+          - "b(5.20, 12.00)(5.20, 10.03)(4.80, 9.63)(-3.17, 9.63)"
+          - "b(-3.17, 9.63)(-3.29, 9.51)(-3.29, -1.67)"
+          - "b(-3.29, -1.67)(-6.70, -5.08)"
+      # This B.Cu trace connects the R5 INT via (7.10, 11.20) to the MCU1 INT via (-6.70, -6.35).
+      # It runs 0.46 mm from P2 at x = -2.83, keeps 1.02 mm clearance to RAW, and adds no vias.
+      mcu_int_route:
+        $extends: templates.component_route
+        $args: [mcu, INT]
+        params.routes:
+          - "b(7.10, 11.20)(5.07, 9.17)(-2.71, 9.17)"
+          - "b(-2.71, 9.17)(-2.83, 9.05)(-2.83, -2.48)"
+          - "b(-2.83, -2.48)(-6.70, -6.35)"
+
+      # R via below the INT diode R pad. The key bus routes (F.Cu)
+      # arrive from below and end here.
       diode_arr_tnet_int_via_route:
+        $extends: templates.from_net_route
+        where: diode_int
+        params:
+          route: "$concat(presets.routes.diode_arr_pad_via_path)"
+
+      # INT vias sit above the INT diode pads (0.3 mm mask dam)
+      # to connect the F.Cu bus.
+      diode_arr_tnet_int_bus_via_route:
         $extends: templates.to_net_route
         where: diode_int
         params:
-          route: "b(1.6, 0.0)(2.6, 0.0)v"
-          mirror:
-            route: "b(-1.6, 0.0)(-2.6, 0.0)v"
+          route: "b(-1.65, 0.0)(-2.7, 0.0)v"
 
-      # INT bus: each INT diode joins its neighbor toward +x.
+      # INT bus connects adjacent INT vias on F.Cu (4.1 mm pitch).
       diode_arr_tnet_int_link_route:
         $extends: templates.to_net_route
-        where: /^(mirror_)?diode_array_int_r[12]$/
+        where: /^diode_array_int_r[1-5]$/
         params:
-          routes:
-            - "b(-1.6, 0.0)(-1.6, 1.0)v"
-            - "f(-1.6, 1.0)(-1.6, 4.375)v(-1.6, 5.375)"
-          mirror:
-            routes:
-              - "b(1.6, 0.0)(1.6, 1.0)v"
-              - "f(1.6, 1.0)(1.6, 4.375)v(1.6, 5.375)"
-      diode_arr_tnet_int_gap_route:
-        $extends: templates.to_net_route
-        where.aggregate.parts:
-          - ref: ref_top_center
-          - ref: ref_bottom_center
-        params:
-          # Runs 0.35 higher to clear the scrollwheel diode pads. 27.2 = 2(11 + 2.6)
-          routes:
-            - "b(-14.25, -5.9)(-13.25, -5.9)v"
-            - "f(-13.25, -5.9)(6.743, -5.9)"
-            - "f(6.743, -5.9)(13.25, -5.9)v"
-            - "b(13.25, -5.9)(14.25, -5.9)"
+          route: "f(-2.7, 0.0)(-2.7, -4.1)"
 
-      # Ends at the old INT trace. The MCU is front-only, so
-      # route INT to MCU D15 (pad 19) by hand.
-      diode_arr_int_mcu_route:
-        what: ceoloide/utility_router
-        where.aggregate.parts:
-          - ref: ref_top_center
-          - ref: ref_bottom_center
-        params:
-          net: INT
-          routes:
-            - "f(-8.5, -9.6)(-6.5, -9.6)v"
-            - "b(-6.5, -9.6)(-6.5, -5.9)v"
+      # Scrollwheel diode stubs connect RE1/RE2 S2 to D1/D2 pad 2 on B.Cu.
+      sw_left_diode_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, scrollwheel_l]
+        params.route: "b(-40.80, 36.00)(-40.08, 36.72)(-38.50, 36.72)"
+      sw_right_diode_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, mirror_scrollwheel_r]
+        params.route: "b(53.20, 36.00)(53.92, 36.72)(55.50, 36.72)"
+
+      # Bottom GND bridge links JST1 to RST1 on F.Cu so both arms share one GND node.
+      center_bottom_gnd_link_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, GND]
+        params.route: "f(-4.25, 25.50)(-4.25, 27.60)(-3.50, 28.35)(-2.62, 28.35)"
+
+      # Scrollwheel routes use Manhattan discipline in the center (F.Cu horizontal, B.Cu vertical).
+      # Left and right arms carry 5 B.Cu traces at 0.50 mm pitch with zero F.Cu copper and zero arm vias.
+      sw_left_re_b_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, RE_L_B]
+        params.routes:
+          - "b(-6.70, -0.28)(-6.70, 0.40)(-7.40, 1.10)(-11.35, 1.10)"
+          - "b(-11.35, 1.10)(-15.10, 4.85)(-15.10, 26.80)(-21.60, 26.80)(-24.90, 30.10)(-45.73, 30.10)"
+          - "b(-45.73, 30.10)(-45.73, 35.38)"
+      sw_left_re_a_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, RE_L_A]
+        params.routes:
+          - "b(-6.70, -2.82)(-6.05, -2.17)(-6.05, 0.80)(-6.85, 1.60)(-11.15, 1.60)"
+          - "b(-11.15, 1.60)(-14.40, 4.85)(-14.40, 27.30)(-21.30, 27.30)(-24.60, 30.60)(-43.19, 30.60)"
+          - "b(-43.19, 30.60)(-43.19, 35.38)"
+      sw_left_p6_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, P6]
+        params.routes:
+          - "f(-13.70, 15.44)v"
+          - "b(-13.70, 15.44)(-13.70, 27.80)(-21.00, 27.80)(-24.30, 31.10)(-40.80, 31.10)(-40.80, 34.15)"
+      sw_left_r2_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, R2]
+        params.routes:
+          - "f(-13.00, 14.16)v"
+          - "b(-13.00, 14.16)(-13.00, 28.30)(-20.70, 28.30)(-24.00, 31.60)(-38.50, 31.60)(-38.50, 33.42)"
+      sw_left_gnd_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, GND]
+        params.routes:
+          - "b(0.00, 27.95)(-0.75, 28.35)(-2.62, 28.35)(-11.35, 28.35)(-11.80, 28.80)"
+          - "b(-11.80, 28.80)(-20.40, 28.80)(-23.70, 32.10)(-36.50, 32.10)"
+          - "b(-36.50, 32.10)(-37.00, 32.60)(-37.00, 37.30)(-37.50, 37.80)(-47.77, 37.80)(-48.27, 37.30)(-48.27, 35.38)"
+      sw_right_r5_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, R5]
+        params.routes:
+          - "f(14.60, 17.20)v"
+          - "b(14.60, 17.20)(14.60, 26.80)(21.60, 26.80)(24.90, 30.10)(55.50, 30.10)(55.50, 33.42)"
+      sw_right_p2_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, P2]
+        params.routes:
+          - "f(13.90, 5.75)v"
+          - "b(13.90, 5.75)(13.90, 27.30)(21.30, 27.30)(24.60, 30.60)(53.20, 30.60)(53.20, 34.15)"
+      sw_right_re_a_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, RE_R_A]
+        params.routes:
+          - "b(6.70, -0.28)(6.70, 0.45)(8.80, 2.55)(8.80, 3.47)(11.13, 5.80)"
+          - "b(11.13, 5.80)(12.40, 5.80)(13.20, 6.60)(13.20, 27.80)(21.00, 27.80)(24.30, 31.10)(50.81, 31.10)"
+          - "b(50.81, 31.10)(50.81, 35.38)"
+      sw_right_re_b_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, RE_R_B]
+        params.routes:
+          - "b(6.70, -1.55)(6.05, -0.90)(6.05, 0.50)(8.30, 2.75)(8.30, 3.63)"
+          - "b(8.30, 3.63)(10.97, 6.30)(11.75, 6.30)(12.50, 7.05)(12.50, 28.30)(20.70, 28.30)(24.00, 31.60)(48.27, 31.60)"
+          - "b(48.27, 31.60)(48.27, 35.38)"
+      sw_right_gnd_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, GND]
+        params.routes:
+          - "b(2.62, 28.35)(11.35, 28.35)(11.80, 28.80)(20.40, 28.80)(23.70, 32.10)(45.73, 32.10)(45.73, 35.38)"
+
+      # Center power, reset, GND, and trackpoint routes use uniform Manhattan spacing.
+      # Lowered TR1 opens the corridor below the diode array while RST and pos stay above JST1.
+      center_rst1_rev_stubs:
+        $extends: templates.component_route
+        $args: [ref_top_center, RST]
+        params.routes:
+          - "f(0.00, 27.05)(-0.75, 26.70)(-2.62, 26.65)"
+          - "b(0.00, 27.05)(0.75, 26.70)(2.62, 26.65)"
+      center_gnd_rst1_rev_stub:
+        $extends: templates.component_route
+        $args: [ref_top_center, GND]
+        params.route: "f(0.00, 27.95)(0.75, 28.30)(2.62, 28.35)"
+      center_raw_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, RAW]
+        params.route: "b(0.75, -17.13)(1.50, -16.38)(1.50, -11.50)(-1.65, -8.35)(-1.65, -2.38)(-0.99, -2.38)"
+      center_rst_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, RST]
+        params.routes:
+          - "f(-1.27, -13.93)(-2.45, -13.93)(-2.45, 0.90)(-2.95, 1.40)(-13.45, 1.40)(-16.50, 4.45)(-16.50, 5.60)v"
+          - "b(-16.50, 5.60)(-16.50, 23.10)v"
+          - "f(-16.50, 23.10)(-5.00, 23.10)(-2.62, 25.48)(-2.62, 26.65)"
+      center_pos_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, pos]
+        params.routes:
+          - "f(2.25, -17.13)(2.25, 1.40)(1.75, 1.90)(-12.85, 1.90)(-15.80, 4.85)v"
+          - "b(-15.80, 4.85)(-15.80, 25.50)v"
+          - "f(-15.80, 25.50)(-9.20, 25.50)"
+      center_gnd_spine_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, GND]
+        params.routes:
+          - "b(6.70, -12.98)(2.00, -8.28)(2.00, -2.38)(1.01, -2.38)"
+          - "b(6.70, -12.98)(11.50, -12.98)(12.00, -12.48)(12.00, -1.65)(15.85, 2.20)(15.85, 11.78)(18.05, 11.78)"
+          - "b(18.05, 11.78)(18.95, 11.78)(19.25, 12.08)(19.25, 17.50)(18.45, 18.30)(18.45, 22.20)v"
+          - "f(18.45, 22.20)(2.42, 22.20)"
+          - "f(4.20, 22.20)v"
+          - "b(4.20, 22.20)(4.20, 27.95)(3.80, 28.35)(2.62, 28.35)"
+      center_vcc_tp_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, VCC]
+        params.routes:
+          - "f(15.90, -7.90)(17.25, -6.55)(17.25, -1.00)v"
+          - "b(17.25, -1.00)(16.85, -0.60)(16.85, 5.78)(18.05, 5.78)"
+          - "b(18.05, 5.78)(21.10, 5.78)(21.40, 6.08)(21.40, 16.50)(22.95, 18.05)(22.95, 21.40)v"
+          - "f(22.95, 21.40)(20.60, 21.40)(18.60, 23.40)(1.31, 23.40)(0.81, 22.90)(0.81, 22.20)"
+      center_tpd_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, TPD]
+        params.routes:
+          - "f(8.51, -2.82)(12.80, -2.82)v"
+          - "b(12.80, -2.82)(16.35, 0.73)(16.35, 6.78)(18.05, 6.78)"
+          - "b(18.05, 6.78)(20.40, 6.78)(20.70, 7.08)(20.70, 16.75)(22.25, 18.30)(22.25, 19.20)v"
+          - "f(22.25, 19.20)(-0.40, 19.20)(-0.80, 19.60)(-0.80, 20.37)"
+      center_tpr_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, TPR]
+        params.routes:
+          - "b(18.05, 7.78)(19.70, 7.78)(20.00, 8.08)(20.00, 17.50)(19.15, 18.35)(19.15, 21.10)v"
+          - "f(19.15, 21.10)(3.15, 21.10)(2.42, 20.37)"
+      center_tpc_route:
+        $extends: templates.component_route
+        $args: [ref_top_center, TPC]
+        params.routes:
+          - "b(6.70, -4.09)(10.80, -4.09)(11.20, -3.69)(11.20, -1.45)(15.35, 2.70)(15.35, 12.78)(18.05, 12.78)"
+          - "b(15.35, 12.78)(15.35, 18.50)v"
+          - "f(15.35, 18.50)(-1.91, 18.50)(-2.41, 19.00)(-2.41, 20.37)"
+
+      # Left flex bridge carries 9 F.Cu lanes at 0.50 mm pitch with zero B.Cu or vias.
+      # Planar F.Cu S-curve funnels feed directly into the bridge with zero funnel-to-bridge vias.
+      bridge_l_P4:
+        $extends: templates.component_route
+        $args: [ref_top_center, P4]
+        params.route: >-
+          f(-25.600, -12.000)(-29.192, -12.000)
+          (-33.000, -8.192)(-33.000, 19.914)
+          (-33.586, 20.500)(-37.414, 20.500)
+          (-38.000, 19.914)(-38.000, -8.192)
+          (-41.808, -12.000)(-46.000, -12.000)
+      bridge_l_P1:
+        $extends: templates.component_route
+        $args: [ref_top_center, P1]
+        params.route: >-
+          f(-25.600, -11.500)(-28.985, -11.500)
+          (-32.500, -7.985)(-32.500, 20.121)
+          (-33.379, 21.000)(-37.621, 21.000)
+          (-38.500, 20.121)(-38.500, -7.985)
+          (-42.015, -11.500)(-46.000, -11.500)
+      bridge_l_P2:
+        $extends: templates.component_route
+        $args: [ref_top_center, P2]
+        params.route: >-
+          f(-25.600, -11.000)(-28.778, -11.000)
+          (-32.000, -7.778)(-32.000, 20.328)
+          (-33.172, 21.500)(-37.828, 21.500)
+          (-39.000, 20.328)(-39.000, -7.778)
+          (-42.222, -11.000)(-46.000, -11.000)
+      bridge_l_P3:
+        $extends: templates.component_route
+        $args: [ref_top_center, P3]
+        params.route: >-
+          f(-25.600, -10.500)(-28.571, -10.500)
+          (-31.500, -7.571)(-31.500, 20.536)
+          (-32.964, 22.000)(-38.036, 22.000)
+          (-39.500, 20.536)(-39.500, -7.571)
+          (-42.429, -10.500)(-46.000, -10.500)
+      bridge_l_P5:
+        $extends: templates.component_route
+        $args: [ref_top_center, P5]
+        params.route: >-
+          f(-25.600, -10.000)(-28.364, -10.000)
+          (-31.000, -7.364)(-31.000, 20.743)
+          (-32.757, 22.500)(-38.243, 22.500)
+          (-40.000, 20.743)(-40.000, -7.364)
+          (-42.636, -10.000)(-46.000, -10.000)
+      bridge_l_R1:
+        $extends: templates.component_route
+        $args: [ref_top_center, R1]
+        params.route: >-
+          f(-25.600, -9.500)(-28.157, -9.500)
+          (-30.500, -7.157)(-30.500, 20.950)
+          (-32.550, 23.000)(-38.450, 23.000)
+          (-40.500, 20.950)(-40.500, -7.157)
+          (-42.843, -9.500)(-46.000, -9.500)
+      bridge_l_R2:
+        $extends: templates.component_route
+        $args: [ref_top_center, R2]
+        params.route: >-
+          f(-25.600, -9.000)(-27.950, -9.000)
+          (-30.000, -6.950)(-30.000, 21.157)
+          (-32.343, 23.500)(-38.657, 23.500)
+          (-41.000, 21.157)(-41.000, -6.950)
+          (-43.050, -9.000)(-46.000, -9.000)
+      bridge_l_R3:
+        $extends: templates.component_route
+        $args: [ref_top_center, R3]
+        params.route: >-
+          f(-25.600, -8.500)(-27.743, -8.500)
+          (-29.500, -6.743)(-29.500, 21.364)
+          (-32.136, 24.000)(-38.864, 24.000)
+          (-41.500, 21.364)(-41.500, -6.743)
+          (-43.257, -8.500)(-46.000, -8.500)
+      bridge_l_P6:
+        $extends: templates.component_route
+        $args: [ref_top_center, P6]
+        params.route: >-
+          f(-25.600, -8.000)(-27.536, -8.000)
+          (-29.000, -6.536)(-29.000, 21.571)
+          (-31.929, 24.500)(-39.071, 24.500)
+          (-42.000, 21.571)(-42.000, -6.536)
+          (-43.464, -8.000)(-46.000, -8.000)
+      funnel_l_P4:
+        $extends: templates.component_route
+        $args: [ref_top_center, P4]
+        params.route: >-
+          f(-8.500, -15.520)(-17.500, -15.520)
+          (-21.020, -12.000)(-25.600, -12.000)
+      funnel_l_P1:
+        $extends: templates.component_route
+        $args: [ref_top_center, P1]
+        params.route: >-
+          f(-3.000, 10.500)(-3.000, 10.800)
+          (-3.340, 11.140)(-17.400, 11.140)
+          (-17.800, 10.740)(-17.800, -11.100)
+          (-18.200, -11.500)(-25.600, -11.500)
+      funnel_l_P2:
+        $extends: templates.component_route
+        $args: [ref_top_center, P2]
+        params.route: >-
+          f(9.300, 10.500)(9.300, 11.200)
+          (8.900, 11.600)(-17.900, 11.600)
+          (-18.300, 11.200)(-18.300, -10.600)
+          (-18.700, -11.000)(-25.600, -11.000)
+      funnel_l_P3:
+        $extends: templates.component_route
+        $args: [ref_top_center, P3]
+        params.routes:
+          - >-
+            b(5.200, 10.500)(5.200, 12.240)v
+          - >-
+            f(5.200, 12.240)(-18.400, 12.240)
+            (-18.800, 11.840)(-18.800, -10.100)
+            (-19.200, -10.500)(-25.600, -10.500)
+      funnel_l_P5:
+        $extends: templates.component_route
+        $args: [ref_top_center, P5]
+        params.routes:
+          - >-
+            b(1.100, 10.500)(1.100, 12.880)v
+          - >-
+            f(1.100, 12.880)(-18.900, 12.880)
+            (-19.300, 12.480)(-19.300, -9.600)
+            (-19.700, -10.000)(-25.600, -10.000)
+      funnel_l_R1:
+        $extends: templates.component_route
+        $args: [ref_top_center, R1]
+        params.routes:
+          - >-
+            b(-9.300, 8.700)(-9.300, 13.520)v
+          - >-
+            f(-9.300, 13.520)(-19.400, 13.520)
+            (-19.800, 13.120)(-19.800, -9.100)
+            (-20.200, -9.500)(-25.600, -9.500)
+      funnel_l_R2:
+        $extends: templates.component_route
+        $args: [ref_top_center, R2]
+        params.routes:
+          - >-
+            b(-5.200, 8.700)(-5.200, 14.160)v
+          - >-
+            f(-5.200, 14.160)(-19.900, 14.160)
+            (-20.300, 13.760)(-20.300, -8.600)
+            (-20.700, -9.000)(-25.600, -9.000)
+      funnel_l_R3:
+        $extends: templates.component_route
+        $args: [ref_top_center, R3]
+        params.routes:
+          - >-
+            b(-1.100, 8.700)(-1.100, 14.800)v
+          - >-
+            f(-1.100, 14.800)(-20.400, 14.800)
+            (-20.800, 14.400)(-20.800, -8.100)
+            (-21.200, -8.500)(-25.600, -8.500)
+      funnel_l_P6:
+        $extends: templates.component_route
+        $args: [ref_top_center, P6]
+        params.routes:
+          - >-
+            b(-11.200, 10.500)(-11.200, 15.440)v
+          - >-
+            f(-11.200, 15.440)(-20.900, 15.440)
+            (-21.300, 15.040)(-21.300, -7.600)
+            (-21.700, -8.000)(-25.600, -8.000)
+
+      # Right flex bridge carries 10 F.Cu lanes at 0.47 mm pitch with zero B.Cu or vias.
+      # Planar F.Cu S-curve funnels feed directly into the bridge with zero funnel-to-bridge vias.
+      bridge_r_P4:
+        $extends: templates.component_route
+        $args: [ref_top_center, P4]
+        params.route: >-
+          f(25.600, -12.115)(29.240, -12.115)
+          (33.115, -8.240)(33.115, 19.867)
+          (33.633, 20.385)(37.367, 20.385)
+          (37.885, 19.867)(37.885, -8.240)
+          (41.760, -12.115)(46.000, -12.115)
+      bridge_r_P6:
+        $extends: templates.component_route
+        $args: [ref_top_center, P6]
+        params.route: >-
+          f(25.600, -11.645)(29.045, -11.645)
+          (32.645, -8.045)(32.645, 20.061)
+          (33.439, 20.855)(37.561, 20.855)
+          (38.355, 20.061)(38.355, -8.045)
+          (41.955, -11.645)(46.000, -11.645)
+      bridge_r_P5:
+        $extends: templates.component_route
+        $args: [ref_top_center, P5]
+        params.route: >-
+          f(25.600, -11.175)(28.851, -11.175)
+          (32.175, -7.851)(32.175, 20.256)
+          (33.244, 21.325)(37.756, 21.325)
+          (38.825, 20.256)(38.825, -7.851)
+          (42.149, -11.175)(46.000, -11.175)
+      bridge_r_P3:
+        $extends: templates.component_route
+        $args: [ref_top_center, P3]
+        params.route: >-
+          f(25.600, -10.705)(28.656, -10.705)
+          (31.705, -7.656)(31.705, 20.451)
+          (33.049, 21.795)(37.951, 21.795)
+          (39.295, 20.451)(39.295, -7.656)
+          (42.344, -10.705)(46.000, -10.705)
+      bridge_r_P2:
+        $extends: templates.component_route
+        $args: [ref_top_center, P2]
+        params.route: >-
+          f(25.600, -10.235)(28.461, -10.235)
+          (31.235, -7.461)(31.235, 20.645)
+          (32.855, 22.265)(38.145, 22.265)
+          (39.765, 20.645)(39.765, -7.461)
+          (42.539, -10.235)(46.000, -10.235)
+      bridge_r_P7:
+        $extends: templates.component_route
+        $args: [ref_top_center, P7]
+        params.route: >-
+          f(25.600, -9.765)(28.267, -9.765)
+          (30.765, -7.267)(30.765, 20.840)
+          (32.660, 22.735)(38.340, 22.735)
+          (40.235, 20.840)(40.235, -7.267)
+          (42.733, -9.765)(46.000, -9.765)
+      bridge_r_R4:
+        $extends: templates.component_route
+        $args: [ref_top_center, R4]
+        params.route: >-
+          f(25.600, -9.295)(28.072, -9.295)
+          (30.295, -7.072)(30.295, 21.035)
+          (32.465, 23.205)(38.535, 23.205)
+          (40.705, 21.035)(40.705, -7.072)
+          (42.928, -9.295)(46.000, -9.295)
+      bridge_r_P1:
+        $extends: templates.component_route
+        $args: [ref_top_center, P1]
+        params.route: >-
+          f(25.600, -8.825)(27.877, -8.825)
+          (29.825, -6.877)(29.825, 21.229)
+          (32.271, 23.675)(38.729, 23.675)
+          (41.175, 21.229)(41.175, -6.877)
+          (43.123, -8.825)(46.000, -8.825)
+      bridge_r_R5:
+        $extends: templates.component_route
+        $args: [ref_top_center, R5]
+        params.route: >-
+          f(25.600, -8.355)(27.683, -8.355)
+          (29.355, -6.683)(29.355, 21.424)
+          (32.076, 24.145)(38.924, 24.145)
+          (41.645, 21.424)(41.645, -6.683)
+          (43.317, -8.355)(46.000, -8.355)
+      bridge_r_R6:
+        $extends: templates.component_route
+        $args: [ref_top_center, R6]
+        params.route: >-
+          f(25.600, -7.885)(27.488, -7.885)
+          (28.885, -6.488)(28.885, 21.619)
+          (31.881, 24.615)(39.119, 24.615)
+          (42.115, 21.619)(42.115, -6.488)
+          (43.512, -7.885)(46.000, -7.885)
+      funnel_r_P4:
+        $extends: templates.component_route
+        $args: [ref_top_center, P4]
+        params.route: >-
+          f(-6.700, -15.520)
+          (-6.700, -19.350)(13.950, -19.350)
+          (17.800, -15.500)(17.800, -12.515)
+          (18.200, -12.115)(25.600, -12.115)
+      funnel_r_P6:
+        $extends: templates.component_route
+        $args: [ref_top_center, P6]
+        params.route: >-
+          f(-11.200, 10.500)(-11.200, 4.500)
+          (-10.800, 4.100)(17.600, 4.100)
+          (18.000, 3.700)(18.000, -11.245)
+          (18.400, -11.645)(25.600, -11.645)
+      funnel_r_P5:
+        $extends: templates.component_route
+        $args: [ref_top_center, P5]
+        params.route: >-
+          f(1.100, 10.500)(1.100, 5.000)
+          (1.500, 4.600)(18.100, 4.600)
+          (18.500, 4.200)(18.500, -10.775)
+          (18.900, -11.175)(25.600, -11.175)
+      funnel_r_P3:
+        $extends: templates.component_route
+        $args: [ref_top_center, P3]
+        params.route: >-
+          f(5.200, 10.500)(5.200, 5.500)
+          (5.600, 5.100)(18.600, 5.100)
+          (19.000, 4.700)(19.000, -10.305)
+          (19.400, -10.705)(25.600, -10.705)
+      funnel_r_P2:
+        $extends: templates.component_route
+        $args: [ref_top_center, P2]
+        params.route: >-
+          f(9.300, 10.500)(9.300, 6.150)
+          (9.700, 5.750)(19.100, 5.750)
+          (19.500, 5.350)(19.500, -9.835)
+          (19.900, -10.235)(25.600, -10.235)
+      funnel_r_P7:
+        $extends: templates.component_route
+        $args: [ref_top_center, P7]
+        params.routes:
+          - >-
+            b(-7.100, 10.500)(-7.100, 15.440)v
+          - >-
+            f(-7.100, 15.440)(2.000, 15.440)
+            (2.200, 15.240)(19.600, 15.240)
+            (20.000, 14.840)(20.000, -9.365)
+            (20.400, -9.765)(25.600, -9.765)
+      funnel_r_R4:
+        $extends: templates.component_route
+        $args: [ref_top_center, R4]
+        params.routes:
+          - >-
+            b(11.200, 8.700)(11.200, 15.900)v
+          - >-
+            f(11.200, 15.900)(20.100, 15.900)
+            (20.500, 15.500)(20.500, -8.895)
+            (20.900, -9.295)(25.600, -9.295)
+      funnel_r_P1:
+        $extends: templates.component_route
+        $args: [ref_top_center, P1]
+        params.routes:
+          - >-
+            b(-3.000, 10.500)(-3.000, 16.550)v
+          - >-
+            f(-3.000, 16.550)(20.600, 16.550)
+            (21.000, 16.150)(21.000, -8.425)
+            (21.400, -8.825)(25.600, -8.825)
+      funnel_r_R5:
+        $extends: templates.component_route
+        $args: [ref_top_center, R5]
+        params.routes:
+          - >-
+            b(7.100, 8.700)(7.100, 17.200)v
+          - >-
+            f(7.100, 17.200)(21.100, 17.200)
+            (21.500, 16.800)(21.500, -7.955)
+            (21.900, -8.355)(25.600, -8.355)
+      funnel_r_R6:
+        $extends: templates.component_route
+        $args: [ref_top_center, R6]
+        params.routes:
+          - >-
+            b(3.000, 8.700)(3.000, 17.850)v
+          - >-
+            f(3.000, 17.850)(21.600, 17.850)
+            (22.000, 17.450)(22.000, -7.485)
+            (22.400, -7.885)(25.600, -7.885)
+
+      # Left wing: all 9 nets exit the F.Cu flex bridge planar on F.Cu with zero wing-exit vias.
+      wing_l_P4:
+        $extends: templates.component_route
+        $args: [ref_top_center, P4]
+        params.routes:
+          - "f(-46.000, -12.000)(-46.639, -12.000)(-51.486, -16.847)"
+          - "f(-51.486, -16.847)(-65.214, -22.393)(-65.392, -22.811)(-62.882, -29.023)(-64.583, -33.031)"
+          - "f(-64.583, -33.031)(-65.252, -33.301)(-65.362, -33.561)(-66.406, -33.983)"
+      wing_l_P1:
+        $extends: templates.component_route
+        $args: [ref_top_center, P1]
+        params.routes:
+          - "f(-46.000, -11.500)(-47.101, -11.500)(-52.194, -16.594)"
+          - "f(-52.194, -16.594)(-65.594, -22.007)(-65.933, -22.806)(-63.423, -29.018)(-64.962, -32.645)"
+          - "f(-64.962, -32.645)(-76.587, -37.342)(-80.676, -46.975)(-86.640, -49.384)"
+          - "f(-86.640, -49.384)(-96.543, -45.838)(-108.529, -49.965)"
+          - "f(-108.529, -49.965)(-114.057, -47.269)(-116.218, -40.991)(-117.514, -40.287)(-120.692, -41.080)"
+      wing_l_P2:
+        $extends: templates.component_route
+        $args: [ref_top_center, P2]
+        params.routes:
+          - "f(-46.000, -11.000)(-47.562, -11.000)(-52.903, -16.341)"
+          - "f(-52.903, -16.341)(-65.973, -21.621)(-66.474, -22.802)(-63.964, -29.014)(-65.342, -32.259)"
+          - "f(-65.342, -32.259)(-76.966, -36.956)(-81.055, -46.589)(-86.651, -48.849)"
+          - "f(-86.651, -48.849)(-96.842, -45.200)"
+      wing_l_P3:
+        $extends: templates.component_route
+        $args: [ref_top_center, P3]
+        params.route: >-
+          f(-46.000, -10.500)(-48.024, -10.500)(-53.612, -16.088)
+          (-66.352, -21.235)(-67.015, -22.797)(-64.505, -29.009)(-65.721, -31.873)
+          (-77.543, -36.649)(-81.521, -46.022)
+      wing_l_P5:
+        $extends: templates.component_route
+        $args: [ref_top_center, P5]
+        params.route: "f(-46.000, -10.000)(-48.486, -10.000)(-53.959, -15.473)"
+      wing_l_R1:
+        $extends: templates.component_route
+        $args: [ref_top_center, R1]
+        params.route: "f(-46.000, -9.500)(-49.308, -9.500)(-54.819, -15.011)"
+      wing_l_R2:
+        $extends: templates.component_route
+        $args: [ref_top_center, R2]
+        params.route: "f(-46.000, -9.000)(-49.900, -9.000)(-60.114, 1.214)(-61.375, 1.214)"
+      wing_l_R3:
+        $extends: templates.component_route
+        $args: [ref_top_center, R3]
+        params.routes:
+          - "f(-46.000, -8.500)(-49.200, -8.500)(-52.400, -5.300)(-52.140, -3.156)"
+          - "f(-52.140, -3.156)(-62.185, 21.708)(-62.650, 23.050)(-63.550, 23.050)(-67.150, 21.500)(-69.250, 21.500)(-73.558, 25.808)"
+          - "f(-73.558, 25.808)(-73.558, 35.599)"
+      wing_l_P6:
+        $extends: templates.component_route
+        $args: [ref_top_center, P6]
+        params.routes:
+          - "f(-46.000, -8.000)(-48.700, -8.000)(-51.600, -5.100)(-51.411, -3.360)"
+          - "f(-51.411, -3.360)(-61.745, 22.219)(-62.350, 23.650)(-63.400, 23.650)(-67.200, 22.100)(-68.900, 22.100)(-72.583, 25.783)"
+          - "f(-72.583, 25.783)(-72.583, 35.544)"
+
+      # Right wing: P4, P5, P7, R4, P1, R5, R6 stay 100% on F.Cu (zero wing vias).
+      # Only P6 (1 via to B.Cu S24), P3 lower branch (1 T-via down B.Cu to S30), and P2 (2-via hop under P7/R4/P1) use vias.
+      wing_r_P4:
+        $extends: templates.component_route
+        $args: [ref_top_center, P4]
+        params.routes:
+          - "f(46.000, -12.115)(46.500, -12.115)(51.717, -17.332)(54.370, -21.678)"
+          - "f(54.370, -21.678)(60.577, -24.186)(61.141, -25.514)(59.650, -29.204)(60.147, -30.375)(63.049, -31.548)(63.210, -31.925)"
+          - "f(63.210, -31.925)(76.086, -37.128)(76.943, -38.747)(78.088, -39.209)(81.613, -47.515)(87.554, -49.915)"
+          - "f(87.554, -49.915)(94.251, -45.049)(109.143, -50.176)"
+      wing_r_P6:
+        $extends: templates.component_route
+        $args: [ref_top_center, P6]
+        params.routes:
+          - "f(46.000, -11.645)(46.992, -11.645)(48.000, -12.653)v"
+          - "b(48.000, -12.653)(52.867, -17.520)(55.394, -21.660)(61.978, -24.321)(62.629, -24.045)(63.060, -22.978)"
+      wing_r_P5:
+        $extends: templates.component_route
+        $args: [ref_top_center, P5]
+        params.routes:
+          - "f(46.000, -11.175)(47.483, -11.175)(50.207, -13.899)(54.710, -21.276)"
+          - "f(54.710, -21.276)(61.831, -24.153)(61.941, -24.413)(65.103, -25.691)(65.163, -28.584)(64.141, -31.115)(64.472, -31.896)"
+          - "f(64.472, -31.896)(76.443, -36.733)(77.299, -38.351)(78.467, -38.823)(81.909, -46.933)"
+          - "f(81.909, -46.933)(87.287, -49.106)"
+      wing_r_P3:
+        $extends: templates.component_route
+        $args: [ref_top_center, P3]
+        params.routes:
+          # wing_r_R6 overlaps part of this corridor in XY on F.Cu but uses a different net. Do not merge these routes.
+          - "f(46.000, -10.705)(47.975, -10.705)(49.170, -11.900)v"
+          - "f(49.170, -11.900)(50.204, -12.934)(55.051, -20.875)(62.389, -23.839)(62.472, -24.035)(65.578, -25.289)(66.149, -26.011)(68.421, -26.929)(68.685, -27.742)(67.945, -29.573)(68.511, -32.967)"
+          - "f(68.511, -32.967)(76.813, -36.322)(77.670, -37.940)(80.034, -38.895)(80.605, -39.617)(82.877, -40.535)(83.141, -41.348)(82.401, -43.179)(82.965, -46.578)(87.002, -48.209)(87.885, -48.161)(88.996, -45.677)(89.648, -44.064)(92.907, -43.819)(108.812, -49.296)(109.691, -49.201)(110.674, -46.653)(112.667, -40.865)(115.091, -39.683)(123.846, -41.866)"
+          - "b(49.170, -11.900)(48.750, -11.480)(48.750, -7.800)(50.284, -5.568)(61.864, 23.095)(63.450, 23.650)(67.250, 22.100)(69.100, 22.100)(73.400, 26.400)(73.400, 27.173)(77.017, 30.790)"
+      wing_r_P2:
+        $extends: templates.component_route
+        $args: [ref_top_center, P2]
+        params.routes:
+          - "f(46.000, -10.235)(48.700, -10.235)(49.700, -11.235)v"
+          - "b(49.700, -11.235)(49.700, -7.800)(50.710, -5.740)(55.206, 5.386)(55.784, 6.231)v"
+          - "f(55.784, 6.231)(55.992, 7.225)(62.243, 22.698)(63.436, 23.116)(67.152, 21.600)(69.307, 21.600)(71.457, 23.750)(84.978, 23.750)"
+          - "f(84.978, 23.750)(93.220, 17.900)(93.747, 18.124)(94.041, 18.852)"
+      wing_r_P7:
+        $extends: templates.component_route
+        $args: [ref_top_center, P7]
+        params.route: "f(46.000, -9.765)(50.650, -9.765)(51.050, -10.165)(51.050, -13.000)(52.012, -14.686)(59.986, -17.908)"
+      wing_r_R4:
+        $extends: templates.component_route
+        $args: [ref_top_center, R4]
+        params.route: "f(46.000, -9.295)(51.150, -9.295)(51.550, -9.695)(51.550, -11.500)(52.900, -12.850)(54.023, -14.690)(55.863, -15.433)"
+      wing_r_P1:
+        $extends: templates.component_route
+        $args: [ref_top_center, P1]
+        params.route: "f(46.000, -8.825)(48.450, -8.825)(50.330, -7.620)(51.174, -5.928)(54.580, 2.503)(55.361, 2.835)(66.542, -1.682)"
+      wing_r_R5:
+        $extends: templates.component_route
+        $args: [ref_top_center, R5]
+        params.route: "f(46.000, -8.355)(48.100, -8.355)(49.880, -7.220)(50.710, -5.740)(54.397, 3.386)(55.178, 3.718)(62.418, 0.793)"
+      wing_r_R6:
+        $extends: templates.component_route
+        $args: [ref_top_center, R6]
+        params.routes:
+          - "f(46.000, -7.885)(47.650, -7.885)(49.150, -6.800)(50.284, -5.568)"
+          - "f(50.284, -5.568)(61.864, 23.095)"
+          - "f(61.864, 23.095)(63.450, 23.650)(67.250, 22.100)(69.100, 22.100)(73.400, 26.400)"
+          - "f(73.400, 26.400)(73.400, 28.800)(76.359, 31.759)(77.140, 31.759)"
 
 # ---------------------------------------------- #
 #                     CASES                      #
 # ---------------------------------------------- #
+# Flat switchplate and PCB reference extrusions. CadQuery builds
+# the 10-degree tented case from the Ergogen DXF outlines.
 cases:
   switch_plate:
     - name: switchplate
-      extrude: 1
-
-  _bottom:
+      extrude: 1.2
+  pcb_preview:
     - name: panel
-      extrude: 1
-    - name: _holes_standoff
-      extrude: 1
+      extrude: pcb_size_h
+    - name: _holes_screw
+      extrude: pcb_size_h
       operation: subtract
-  _case_floor:
-    $extends: templates.case_floor
-    battery_clearance:
-      name: _jst
-      extrude: bat_conn_size_h
-      shift: [0, 0, pcb_bottom_z - bat_conn_size_h]
-      operation: subtract
-  _standoffs:
-    $extends: templates.case_standoffs
-  _cover_face:
-    - name: cover_perimeter
-      extrude: cover_face_thickness
-
-  _inner_wall_case:
-    - name: panel
-      extrude: case_wall_size_h
-      shift: [0, 0, case_floor_thickness]
-  _outer_wall_case:
-    - name: case_perimeter
-      extrude: case_wall_size_h
-      shift: [0, 0, case_floor_thickness]
-  _case_wall:
-    outer:
-      what: case
-      name: _outer_wall_case
-      operation: add
-    inner:
-      what: case
-      name: _inner_wall_case
-      operation: subtract
-    power_inner:
-      $extends: templates.cutout_part
-      $args: [_power_cutout_inner, power_size_h, pcb_bottom_z - power_size_h]
-    power_outer:
-      $extends: templates.cutout_part
-      $args: [_power_cutout_outer, power_size_h, pcb_bottom_z - power_size_h]
-    reset_inner:
-      $extends: templates.cutout_part
-      $args: [_reset_cutout_inner, reset_size_h, pcb_bottom_z - reset_size_h]
-    reset_outer:
-      $extends: templates.cutout_part
-      $args: [_reset_cutout_outer, reset_size_h, pcb_bottom_z - reset_size_h]
-    mcu_inner:
-      $extends: templates.cutout_part
-      $args: [_mcu_cutout_inner, case_wall_size_h, usb_bottom_z]
-    mcu_outer:
-      $extends: templates.cutout_part
-      $args: [_mcu_cutout_outer, case_wall_size_h, usb_bottom_z]
-
-  bottom_case:
-    - what: case
-      name: _case_floor
-    - what: case
-      name: _standoffs
-      operation: add
-    - what: case
-      name: _case_wall
-      operation: add
-
-  _inner_wall_cover:
-    - name: case_perimeter
-      extrude: cover_wall_size_h
-  _outer_wall_cover:
-    - name: cover_perimeter
-      extrude: cover_wall_size_h
-  _cover_wall:
-    outer:
-      what: case
-      name: _outer_wall_cover
-      operation: add
-    inner:
-      what: case
-      name: _inner_wall_cover
-      operation: subtract
-    # The cover models the lid upside down: z runs from the lid top.
-    mcu_inner:
-      $extends: templates.cutout_part
-      $args: [_mcu_cutout_inner, cover_wall_size_h, cover_top_z - usb_top_z]
-    mcu_outer:
-      $extends: templates.cutout_part
-      $args: [_mcu_cutout_outer, cover_wall_size_h, cover_top_z - usb_top_z]
-
-  cover:
-    - what: case
-      name: _cover_face
-    - what: case
-      name: _cover_wall
-      operation: add

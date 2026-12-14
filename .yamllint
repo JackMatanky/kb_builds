@@ -1,7 +1,9 @@
 ---
-# Default yamllint rules, but allow long lines in the generated route config.
+# Default yamllint rules, but allow long lines in generated route configs.
 extends: default
 
 rules:
   line-length:
-    ignore: kb_jacked_rufous_flex/ergogen/config_3i_sw.yaml
+    ignore:
+      - kb_jacked_rufous/ergogen/config.yaml
+      - kb_jacked_rufous/ergogen/versions/config_charlieplex_xiao/config.yaml
