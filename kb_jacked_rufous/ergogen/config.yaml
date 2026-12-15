@@ -1962,7 +1962,13 @@ pcbs:
           routes:
             - "$concat(presets.routes.key_fnet_hs_from_pad_r_down_start)"
             - "b(-3.275, 5.625)(-9.625, 5.625)"
-            - "b(-9.625, 5.625)(-10.5, 4.75)(-10.5, 3.0)"
+      key_fnet_mir_c3_c4_r2_r3_up_route:
+        $extends: templates.from_net_route
+        where:
+          - /^mirror.*_c3_r[23]$/
+          - /^mirror.*_c4_r[23]$/
+        params:
+          route: "b(-9.625, 5.625)(-10.5, 4.75)(-10.5, 3.0)"
       key_fnet_src_c1_c2_r1_start_route:
         $extends: templates.from_net_route
         where:
@@ -2961,7 +2967,7 @@ pcbs:
         $args: [ref_top_center, P6]
         params.routes:
           - "f(41.000, -11.645)(41.992, -11.645)(43.000, -12.653)v"
-          - "b(43.000, -12.653)(45.846, -15.499)(56.755, -19.907)(58.060, -22.978)"
+          - "b(43.000, -12.653)(45.367, -15.020)(59.854, -20.873)"
       wing_r_P5:
         $extends: templates.component_route
         $args: [ref_top_center, P5]
