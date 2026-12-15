@@ -223,10 +223,10 @@ presets:
       $concat('(', units.diode_via_x, ', -', units.diode_via_y, ')')
     diode_via_center: $concat('(0, -', units.diode_via_y, ')')
     # Shared junctions used as starts or mid exits by several routes.
-    col_r2_exit: '(10.5, 19.5)'
-    row_exit_l: '(-10.0, 2.25)'
-    row_exit_r: '(10.0, 2.25)'
-    row_mid_c1c2: '(-11.25, 7.75)'
+    col_r2_exit: "(10.5, 19.5)"
+    row_exit_l: "(-10.0, 2.25)"
+    row_exit_r: "(10.0, 2.25)"
+    row_mid_c1c2: "(-11.25, 7.75)"
 
   # ---------------- Components ---------------- #
   mcu:
@@ -671,17 +671,16 @@ units:
   tp_rotate: 0
 
   # ------------- TP Reset Circuit ------------- #
-  tp_reset_shift_x: mcu_size_x
-  tp_reset_shift_y: mcu_size_y/3
-  tp_reset_rotate: 180
+  tp_reset_shift_x: 0.75(key_size_x)
+  tp_reset_shift_y: -key_size_y
+  tp_reset_rotate: 90
 
   # -------------- TP FFC Connector ------------ #
-  # Molex 2005280120
   tp_ffc_size_x: ffc_size_x
   tp_ffc_size_y: ffc_size_y
   tp_ffc_shift_x: 0
-  tp_ffc_shift_y: -mcu_size_y
-  tp_ffc_rotate: 0 # connector +y (ribbon side) must face the stick
+  tp_ffc_shift_y: -(key_size_y + 2)
+  tp_ffc_rotate: -90
 
   # ------------- PCB & Case Holes ------------- #
   # Hole sizes come from settings.screw_mount.
@@ -846,11 +845,11 @@ points.zones:
   trackpoint_reset:
     $extends: templates.part
     $args: [tp_reset]
-    anchor.ref: mcu
+    anchor.ref: matrix_c5_r2
   trackpoint_ffc:
     $extends: templates.part
     $args: [tp_ffc]
-    anchor.ref: mcu
+    anchor.ref: matrix_c5_r2
 
   # -------------- Mounting Holes -------------- #
   hole_top_left:
@@ -985,7 +984,6 @@ outlines:
     - ^_oled
     - ^_trackpoint
     - ^_trackpoint_reset
-    - ^_trackpoint_ffc
   _components_b:
     - ^_power
     - ^_jst
@@ -993,6 +991,7 @@ outlines:
     - ^_diodes
     - ^_hotswap
     - ^_trackpoint
+    - ^_trackpoint_ffc
 
   # -------------- Mounting Holes -------------- #
   _holes_screw:
@@ -1445,7 +1444,7 @@ pcbs:
         params:
           routes:
             [
-              "b(8.25, 9.75)(8.418880, 10.077)(8.334390, 11.039189)(8.827004, 11.488655)(15.009, 12.030)(16.676, 14.484)(19.465, 14.728)(21.75, 13.25)",
+              "b(8.25, 9.75)(8.239, 10.810)(8.530, 11.247)(8.941, 11.499)(15.009, 12.030)(16.676, 14.484)(19.465, 14.728)(21.75, 13.25)",
             ]
       key_fnet_c2_c3_r3_end_route:
         $extends: templates.from_net_route
@@ -1453,7 +1452,7 @@ pcbs:
           - [/c2/, /r2/]
         params:
           route: >-
-            b(8.25, 9.75)(8.910, 11.25)(8.649, 16.200)(9.157, 16.632)(15.354, 16.957)(17.106, 19.352)(19.902, 19.498)(22.0, 17.875)
+            b(8.25, 9.75)(8.380, 11.25)(8.144, 15.75)(9.012, 16.625)(15.354, 16.957)(17.106, 19.352)(19.902, 19.498)(22.0, 17.875)
       key_fnet_c3_c4_r3_end_route:
         $extends: templates.from_net_route
         where:
