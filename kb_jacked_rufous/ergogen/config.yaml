@@ -217,6 +217,11 @@ presets:
       $concat('(', presets.routes.key_center_stab_x_l, ', 0.875)',
         presets.routes.key_hs_to_pad_stab_inner,
         presets.routes.key_hs_to_pad_stab_knee)
+    # Symmetrical outer-stabilizer arches for top-row (r1) keys (1.44 mm hole clearance).
+    key_stab_outer_arch_l: >-
+      (-1.5, -3.5)(-4.04, -3.5)(-6.94, -0.60)(-6.94, 0.80)
+    key_stab_outer_arch_r: >-
+      $concat(presets.routes.diode_via, '(4.04, -3.5)(6.94, -0.60)(6.94, 0.80)')
     thumb_c4_r3_via_path: >-
       $concat('f(2.625, -3.5)(', units.key_center_stab_x, ', -2.0)(',
         units.key_center_stab_x, ', 8.0)v(', units.key_center_stab_x, ', 16.5)')
@@ -2037,15 +2042,25 @@ pcbs:
       key_tnet_diode_top_left_mid_route:
         $extends: templates.to_net_route
         where:
-          - /^matrix.*_c4/
-          - /^matrix.*_c5_r[12]/
+          - /^matrix.*_c4_r[23]/
+          - /^matrix.*_c5_r2/
           - /mirror.*_c[12]/
         params:
           route: "f(-1.5, -3.5)(-11.375, -3.5)"
+      key_tnet_c4_r1_top_left_route:
+        $extends: templates.to_net_route
+        where: /^matrix.*_c4_r1$/
+        params:
+          route: "f(-1.5, -3.5)(-8.66, -3.5)"
+      key_tnet_c5_r1_top_left_route:
+        $extends: templates.to_net_route
+        where: /^matrix.*_c5_r1$/
+        params:
+          route: "f(-1.5, -3.5)(-7.59, -3.5)"
       key_tnet_diode_left_start_route:
         $extends: templates.to_net_route
         where:
-          - /c3/
+          - /c3_r[23]$/
           - /^matrix.*_c2_r[12]/
           - /mirror.*_c4_r[12]$/
         params:
@@ -2053,7 +2068,7 @@ pcbs:
       key_tnet_diode_left_mid_route:
         $extends: templates.to_net_route
         where:
-          - /c3/
+          - /c3_r[23]$/
           - /mirror.*_c4_r[12]$/
         params:
           route: >-
@@ -2062,8 +2077,8 @@ pcbs:
       key_tnet_diode_right_start_route:
         $extends: templates.to_net_route
         where:
-          - /c3/
-          - /^matrix_c4_r[12]/
+          - /c3_r[23]$/
+          - /^matrix_c4_r2$/
           - /mirror.*_c2_r[12]$/
         params:
           route: >-
@@ -2072,12 +2087,35 @@ pcbs:
       key_tnet_diode_right_mid_route:
         $extends: templates.to_net_route
         where:
-          - /^matrix_c4_r[12]$/
+          - /^matrix_c4_r2$/
           - /^mirror.*_c2_r[12]$/
         params:
           route: >-
             $concat('f(', units.key_center_stab_x, ', 0.875)(',
               units.key_center_stab_x, ', 3.5)')
+      key_tnet_c3_r1_left_outer_route:
+        $extends: templates.to_net_route
+        where: /c3_r1$/
+        params:
+          route: >-
+            $concat('f', presets.routes.key_stab_outer_arch_l,
+              '(-9.265, 3.125)(-10.25, 3.125)')
+      key_tnet_c3_r1_right_outer_route:
+        $extends: templates.to_net_route
+        where: /c3_r1$/
+        params:
+          route: >-
+            $concat('f', presets.routes.key_stab_outer_arch_r, '(9.84, 3.7)')
+          mirror.route: >-
+            $concat('f', presets.routes.key_stab_outer_arch_r,
+              '(6.94, 1.224)(8.611, 2.895)')
+      key_tnet_c4_r1_right_outer_route:
+        $extends: templates.to_net_route
+        where: /^matrix_c4_r1$/
+        params:
+          route: >-
+            $concat('f', presets.routes.key_stab_outer_arch_r,
+              '(6.94, 3.33)(10.91, 7.3)')
       key_tnet_c1_start_route:
         $extends: templates.to_net_route
         where: /c1/
@@ -2118,11 +2156,9 @@ pcbs:
           mirror.route: "f(-11.375, -3.5)(-12.0, -3.5)"
       key_tnet_c2_c3_r1_route:
         $extends: templates.to_net_route
-        where:
-          - [/c2/, /r1/]
+        where: /^matrix_c2_r1$/
         params:
           route: "f(8.5, -3.375)(10.375, -3.375)"
-          mirror.route: "f(-12.0, -3.5)(-13.75, -3.5)(-17.7, -5.2)"
       key_tnet_c2_c3_r2_route:
         $extends: templates.to_net_route
         where:
@@ -2137,17 +2173,25 @@ pcbs:
           route: "f(-12.0, -3.5)(-15.875, -5.25)"
       key_tnet_c3_c4_route:
         $extends: templates.to_net_route
-        where: /c3/
+        where: /^matrix_c3_r[23]$/
         params:
           route: >-
             $concat('f(', units.key_center_stab_x, ', 0.875)(7.125, 3.7)')
-          mirror.route: "f(-10.25, 3.125)(-11.0, 3.75)(-15.875, 3.75)"
-      key_tnet_c4_c5_r1_r2_route:
+      key_tnet_mir_c3_c4_route:
         $extends: templates.to_net_route
-        where: /matrix_c4_r[12]/
+        where: /^mirror.*_c3/
+        params:
+          route: "f(-10.25, 3.125)(-11.0, 3.75)(-15.875, 3.75)"
+      key_tnet_c4_c5_r2_route:
+        $extends: templates.to_net_route
+        where: /^matrix_c4_r2$/
         params:
           route: "$concat('f(', units.key_center_stab_x, ', 3.5)(7.125, 7.3)')"
-          mirror.route: "f(-10.25, 3.125)(-14.5, 7.25)(-15.875, 7.25)"
+      key_tnet_mir_c4_c5_r1_r2_route:
+        $extends: templates.to_net_route
+        where: /^mirror.*_c4_r[12]$/
+        params:
+          route: "f(-10.25, 3.125)(-14.5, 7.25)(-15.875, 7.25)"
       key_tnet_c4_thumb_r3_route:
         $extends: templates.to_net_route
         where:
@@ -2821,32 +2865,35 @@ pcbs:
         $args: [ref_top_center, P4]
         params.routes:
           - "f(-41.000, -12.000)(-41.639, -12.000)(-46.486, -16.847)"
-          - "f(-46.486, -16.847)(-60.214, -22.393)(-60.392, -22.811)(-57.882, -29.023)(-59.583, -33.031)"
-          - "f(-59.583, -33.031)(-60.252, -33.301)(-60.362, -33.561)(-61.406, -33.983)"
+          - "f(-46.486, -16.847)(-58.308, -21.644)(-59.319, -24.027)(-57.843, -27.680)(-60.236, -33.317)"
+          - "f(-60.236, -33.317)(-60.346, -33.577)(-61.406, -33.983)"
       wing_l_P1:
         $extends: templates.component_route
         $args: [ref_top_center, P1]
         params.routes:
           - "f(-41.000, -11.500)(-42.101, -11.500)(-47.194, -16.594)"
-          - "f(-47.194, -16.594)(-60.594, -22.007)(-60.933, -22.806)(-58.423, -29.018)(-59.962, -32.645)"
-          - "f(-59.962, -32.645)(-71.587, -37.342)(-75.676, -46.975)(-81.640, -49.384)"
-          - "f(-81.640, -49.384)(-91.543, -45.838)(-103.529, -49.965)"
+          - "f(-47.194, -16.594)(-58.689, -21.259)(-59.861, -24.019)(-58.385, -27.673)(-60.618, -32.932)"
+          - "f(-60.618, -32.932)(-72.402, -37.693)(-73.369, -39.971)(-72.841, -41.279)(-75.184, -46.798)"
+          - "f(-75.184, -46.798)(-82.314, -49.679)(-88.107, -47.220)(-88.635, -45.913)(-90.009, -45.334)"
+          - "f(-90.009, -45.334)(-103.529, -49.965)"
           - "f(-103.529, -49.965)(-109.057, -47.269)(-111.218, -40.991)(-112.514, -40.287)(-115.692, -41.080)"
       wing_l_P2:
         $extends: templates.component_route
         $args: [ref_top_center, P2]
         params.routes:
           - "f(-41.000, -11.000)(-42.562, -11.000)(-47.903, -16.341)"
-          - "f(-47.903, -16.341)(-60.973, -21.621)(-61.474, -22.802)(-58.964, -29.014)(-60.342, -32.259)"
-          - "f(-60.342, -32.259)(-71.966, -36.956)(-76.055, -46.589)(-81.651, -48.849)"
-          - "f(-81.651, -48.849)(-91.842, -45.200)"
+          - "f(-47.903, -16.341)(-59.062, -20.870)(-60.400, -24.021)(-58.928, -27.665)(-61.000, -32.547)"
+          - "f(-61.000, -32.547)(-72.784, -37.308)(-73.911, -39.964)(-73.383, -41.271)(-75.566, -46.413)"
+          - "f(-75.566, -46.413)(-82.307, -49.137)(-87.722, -46.838)(-88.246, -45.540)(-90.301, -44.670)"
+          - "f(-90.301, -44.670)(-91.843, -45.201)"
       wing_l_P3:
         $extends: templates.component_route
         $args: [ref_top_center, P3]
         params.route: >-
           f(-41.000, -10.500)(-43.024, -10.500)(-48.612, -16.088)
-          (-61.352, -21.235)(-62.015, -22.797)(-59.505, -29.009)(-60.721, -31.873)
-          (-72.543, -36.649)(-76.521, -46.022)
+          (-59.444, -20.486)(-60.942, -24.014)(-59.470, -27.658)(-61.382, -32.162)
+          (-73.157, -36.919)(-74.450, -39.966)(-73.926, -41.264)(-75.826, -45.742)
+          (-76.521, -46.022)
       wing_l_P5:
         $extends: templates.component_route
         $args: [ref_top_center, P5]
@@ -2884,8 +2931,9 @@ pcbs:
           f(41.000, -12.115)(41.500, -12.115)(46.717, -17.332)(49.370, -21.678)
           (55.577, -24.186)(56.141, -25.514)(54.650, -29.204)(55.147, -30.375)
           (58.049, -31.548)(58.210, -31.925)(71.086, -37.128)(71.943, -38.747)
-          (73.088, -39.209)(76.613, -47.515)(82.100, -49.810)(83.250, -49.830)
-          (88.350, -45.700)(89.950, -45.290)(104.143, -50.176)
+          (73.043, -39.204)(73.369, -39.971)(72.841, -41.279)(75.339, -47.163)
+          (82.608, -50.100)(87.841, -47.878)(88.635, -45.913)(90.036, -45.319)
+          (104.143, -50.176)
       wing_r_P6:
         $extends: templates.component_route
         $args: [ref_top_center, P6]
@@ -2899,7 +2947,8 @@ pcbs:
           f(41.000, -11.175)(42.483, -11.175)(45.207, -13.899)(49.710, -21.276)
           (56.831, -24.153)(56.941, -24.413)(59.050, -25.265)(60.125, -26.800)
           (60.163, -28.584)(59.141, -31.115)(59.472, -31.896)(71.443, -36.733)
-          (72.299, -38.351)(73.467, -38.823)(76.909, -46.933)(82.287, -49.106)
+          (72.299, -38.351)(73.425, -38.819)(73.911, -39.964)(73.383, -41.271)
+          (75.566, -46.413)(82.287, -49.106)
       wing_r_P3:
         $extends: templates.component_route
         $args: [ref_top_center, P3]
@@ -2910,10 +2959,9 @@ pcbs:
             f(44.170, -11.900)(45.204, -12.934)(50.051, -20.875)(57.389, -23.839)
             (57.472, -24.035)(60.578, -25.289)(61.149, -26.011)(63.421, -26.929)
             (63.685, -27.742)(62.945, -29.573)(63.511, -32.967)(71.813, -36.322)
-            (72.670, -37.940)(75.034, -38.895)(75.605, -39.617)(77.877, -40.535)
-            (78.141, -41.348)(77.401, -43.179)(77.965, -46.578)(82.002, -48.209)
-            (82.950, -48.200)(83.450, -47.650)(84.550, -44.550)(85.450, -44.000)
-            (87.907, -43.819)(103.812, -49.296)(104.650, -49.250)(105.150, -48.650)
+            (72.670, -37.940)(73.787, -38.404)(74.450, -39.966)(73.926, -41.264)
+            (75.810, -45.703)(83.283, -48.722)(87.722, -46.838)(88.246, -45.540)
+            (90.328, -44.653)(103.812, -49.296)(104.650, -49.250)(105.150, -48.650)
             (105.674, -46.653)(107.667, -40.865)(110.091, -39.683)(118.846, -41.866)
           - >-
             $concat('b(44.170, -11.900)(43.750, -11.480)(43.750, -7.800)',
