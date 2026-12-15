@@ -802,8 +802,11 @@ units:
   hole_bot_left_shift_x: 0.0
   hole_bot_left_shift_y: -1.0
   hole_thumb_shift: 0.25(key_col_spread) # 9.25
-  hole_sw_shift_x: 7.8
-  hole_sw_shift_y: 10.5
+  hole_sw_shift_x: 9.1
+  hole_sw_shift_y_tight: 10.1
+  hole_sw_shift_y_loose: 9.5
+  hole_sw_center_offset: 0.5(hole_sw_shift_y_tight - hole_sw_shift_y_loose)
+  hole_sw_pad_margin: hole_mount_r + 0.7 # 2.8 mm (matches center holes)
   hole_center_top_shift_x: -17.2
   hole_center_top_shift_y: 17.7
   hole_center_bot_shift_x: -17.2
@@ -1121,20 +1124,28 @@ points.zones:
       ref: ref_top_center
       shift: [-25.25, -31.1]
 
-  # Mounting holes at the lower corners of each scrollwheel
-  # (21 mm stance). Round ears extend past the pad bottom.
-  hole_sw_bot:
-    mirror.$extends: points.zones.matrix.mirror
+  # Mounting holes centered on each encoder courtyard (19.6 mm stance,
+  # 0.10 mm CrtYd gap on both sides; rounded capsule flush at Y=-52.9 mm).
+  hole_sw_l_out:
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: scrollwheel
-      shift: [hole_sw_shift_x, -hole_sw_shift_y]
-  hole_sw_top:
-    mirror.$extends: points.zones.matrix.mirror
+      shift: [hole_sw_shift_x, -hole_sw_shift_y_tight]
+  hole_sw_l_in:
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: scrollwheel
-      shift: [hole_sw_shift_x, hole_sw_shift_y]
+      shift: [hole_sw_shift_x, hole_sw_shift_y_loose]
+  hole_sw_r_in:
+    key.$extends: points.zones.hole_top_left.key
+    anchor:
+      ref: mirror_scrollwheel
+      shift: [hole_sw_shift_x, hole_sw_shift_y_tight]
+  hole_sw_r_out:
+    key.$extends: points.zones.hole_top_left.key
+    anchor:
+      ref: mirror_scrollwheel
+      shift: [hole_sw_shift_x, -hole_sw_shift_y_loose]
 
   # Center island mounting holes (4-corner stance).
   # The 2 top holes clear DISP1 and MCU1.
@@ -1207,11 +1218,21 @@ outlines:
       size: [key_pad_x, key_pad_y]
       where: key
 
+  # Stops at the hole centerline (Y=-50.1) so _sw_hole_pads forms a
+  # smooth rounded capsule across the bottom (Y=-52.9) with no steps.
   _scrollwheel_pad:
     - what: rectangle
       bound: false
-      size: [sw_size_x + 7, sw_size_y + 8]
-      where: roller
+      size: [sw_size_x + 7 - hole_sw_pad_margin, sw_size_y + 8]
+      where: roller_left
+      adjust.shift: [-0.5(hole_sw_pad_margin), 0]
+    - what: rectangle
+      bound: false
+      size: [sw_size_x + 7 - hole_sw_pad_margin, sw_size_y + 8]
+      where: roller_right
+      adjust:
+        rotate: 180
+        shift: [-0.5(hole_sw_pad_margin), 0]
 
   _key_caps:
     # Key outline minus .5mm to show overlapping keys.
@@ -1426,8 +1447,20 @@ outlines:
 
   _sw_hole_pads:
     - what: circle
-      where: /^(mirror_)?hole_sw_(bot|top)$/
-      radius: hole_mount_r + 2.5
+      where: /^hole_sw_[lr]_(in|out)$/
+      radius: hole_sw_pad_margin
+    - what: rectangle
+      bound: false
+      where: roller_left
+      adjust.shift: [hole_sw_shift_x, -hole_sw_center_offset]
+      size: [2(hole_sw_pad_margin), hole_sw_shift_y_tight + hole_sw_shift_y_loose]
+    - what: rectangle
+      bound: false
+      where: roller_right
+      adjust:
+        rotate: 180
+        shift: [hole_sw_shift_x, hole_sw_center_offset]
+      size: [2(hole_sw_pad_margin), hole_sw_shift_y_tight + hole_sw_shift_y_loose]
 
   _center_island_raw:
     - _center_rect
