@@ -1434,13 +1434,10 @@ pcbs:
             $concat('b', presets.routes.key_hs_from_pad_r, '(8.25, 9.75)')
       key_fnet_r2_mid_route:
         $extends: templates.from_net_route
-        where: /c[2-4]_r2/
+        where: /c[3-4]_r2/
         params:
-          routes:
-            [
-              "b(8.25, 9.75)(8.25, 13.75)",
-              "$concat('b(8.25, 13.75)(8.5, 17.75)', presets.routes.col_r2_exit)",
-            ]
+          route: >-
+            $concat('b(8.25, 9.75)(8.25, 13.75)(8.5, 17.75)', presets.routes.col_r2_exit)
       key_fnet_c1_c2_r3_end_route:
         $extends: templates.from_net_route
         where:
@@ -1448,10 +1445,7 @@ pcbs:
         params:
           routes:
             [
-              "b(8.25, 9.75)(8.25, 11.75)",
-              "b(8.25, 11.75)(11.25, 14.25)",
-              "b(11.25, 14.25)(20.0, 15.125)",
-              "b(20.0, 15.125)(21.75, 13.25)",
+              "b(8.25, 9.75)(8.418880, 10.077)(8.334390, 11.039189)(8.827004, 11.488655)(15.009, 12.030)(16.676, 14.484)(19.465, 14.728)(21.75, 13.25)",
             ]
       key_fnet_c2_c3_r3_end_route:
         $extends: templates.from_net_route
@@ -1459,7 +1453,7 @@ pcbs:
           - [/c2/, /r2/]
         params:
           route: >-
-            $concat('b', presets.routes.col_r2_exit, '(20.25, 20.0)(22.0, 17.875)')
+            b(8.25, 9.75)(8.910, 11.25)(8.649, 16.200)(9.157, 16.632)(15.354, 16.957)(17.106, 19.352)(19.902, 19.498)(22.0, 17.875)
       key_fnet_c3_c4_r3_end_route:
         $extends: templates.from_net_route
         where:
