@@ -648,7 +648,8 @@ units:
   power_rotate: power_rotate_up
   # The power cutout already passes the wall. It needs no shift.
   power_cutout_reach: case_wall_thickness + cutout_clearance
-  power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
+  power_cutout_shift:
+    case_wall_thickness + cutout_clearance - power_cutout_reach
   power_cutout_expand: cutout_clearance
 
   # --------------- Reset Switch --------------- #
@@ -656,7 +657,8 @@ units:
   reset_shift_y: -(key_size_yo + 2)
   reset_rotate: reset_rotate_down
   reset_cutout_reach: 1.25
-  reset_cutout_shift: case_wall_thickness + cutout_clearance - reset_cutout_reach
+  reset_cutout_shift:
+    case_wall_thickness + cutout_clearance - reset_cutout_reach
   reset_cutout_expand: cutout_clearance
 
   # ---------- JST Battery Connector ----------- #
@@ -1273,7 +1275,8 @@ pcbs:
       reset_gnd_route:
         $extends: templates.component_route
         $args: [reset, GND]
-        params.route: "f(2.5, -0.8)(0.75, -0.8)(0, -0.45)v(-0.75, -0.8)(-2.5, -0.8)"
+        params.route:
+          "f(2.5, -0.8)(0.75, -0.8)(0, -0.45)v(-0.75, -0.8)(-2.5, -0.8)"
 
       # -------- JST Battery Connector --------- #
       bat_connector:
@@ -1297,7 +1300,8 @@ pcbs:
       bat_gnd_route:
         $extends: templates.component_route
         $args: [bat_conn, GND]
-        params.route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
+        params.route:
+          "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
 
       # ------------- Scrollwheel -------------- #
       # scrollwheel:
@@ -1424,7 +1428,8 @@ pcbs:
         where: /r1/
         params:
           route: >-
-            $concat('b', presets.routes.key_hs_from_pad_r, '(3.0, 16.0)(3.0, 23.45)(3.275, 23.45)')
+            $concat('b', presets.routes.key_hs_from_pad_r, '(3.0, 16.0)(3.0,
+            23.45)(3.275, 23.45)')
       key_fnet_r2_start_route:
         $extends: templates.from_net_route
         where: /c[1-4]_r2/
@@ -1436,7 +1441,8 @@ pcbs:
         where: /c[3-4]_r2/
         params:
           route: >-
-            $concat('b(8.25, 9.75)(8.25, 13.75)(8.5, 17.75)', presets.routes.col_r2_exit)
+            $concat('b(8.25, 9.75)(8.25, 13.75)(8.5, 17.75)',
+            presets.routes.col_r2_exit)
       key_fnet_c1_c2_r3_end_route:
         $extends: templates.from_net_route
         where:
@@ -1444,7 +1450,9 @@ pcbs:
         params:
           routes:
             [
-              "b(8.25, 9.75)(8.239, 10.810)(8.530, 11.247)(8.941, 11.499)(15.009, 12.030)(16.676, 14.484)(19.465, 14.728)(21.75, 13.25)",
+              "b(8.25, 9.75)(8.239, 10.810)(8.530, 11.247)(8.941,
+              11.499)(15.009, 12.030)(16.676, 14.484)(19.465, 14.728)(21.75,
+              13.25)",
             ]
       key_fnet_c2_c3_r3_end_route:
         $extends: templates.from_net_route
@@ -1452,7 +1460,8 @@ pcbs:
           - [/c2/, /r2/]
         params:
           route: >-
-            b(8.25, 9.75)(8.380, 11.25)(8.144, 15.75)(9.012, 16.625)(15.354, 16.957)(17.106, 19.352)(19.902, 19.498)(22.0, 17.875)
+            b(8.25, 9.75)(8.380, 11.25)(8.144, 15.75)(9.012, 16.625)(15.354,
+            16.957)(17.106, 19.352)(19.902, 19.498)(22.0, 17.875)
       key_fnet_c3_c4_r3_end_route:
         $extends: templates.from_net_route
         where:
