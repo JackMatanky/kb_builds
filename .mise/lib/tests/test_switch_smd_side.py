@@ -11,7 +11,7 @@ from test_flex_bridge import REPO_ROOT, _run_node
     [("F", [-2.25, 0.75, 2.25]), ("B", [-2.25, -0.75, 2.25])],
 )
 def test_feet_match_signal_pad_centres(side, expected):
-    outline = REPO_ROOT / "outlines" / "power_smd_side.js"
+    outline = REPO_ROOT / "outlines" / "switch_smd_side.js"
     result = _run_node(f"""
         const m = require('makerjs');
         const make = require({json.dumps(str(outline))});

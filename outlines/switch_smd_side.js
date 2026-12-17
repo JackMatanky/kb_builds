@@ -3,9 +3,10 @@
 const m = require("makerjs");
 
 /**
- * Side-actuated SMD power slide switch.
+ * Side-actuated SMD slide switch.
  *
- * - Footprint: `ceoloide/power_switch_smd_side.js`.
+ * - Footprints: `ceoloide/power_switch_smd_side.js` and
+ *   `kb_footprints/ergogen/switch_smd_side.js`.
  * - Coordinates: Maker.js +Y points up, opposite to footprint +Y.
  * - Origin: Footprint origin. +X points toward the toggle.
  *
@@ -13,7 +14,7 @@ const m = require("makerjs");
  *
  * Output Geometry:
  * - A 2.6 x 6.7 mm body, actuator, feet, and tabs.
- * - Use `power_smd_side_switch` for the actuator clearance.
+ * - Use `switch_smd_side_actuator` for the actuator clearance.
  *
  * Top view (not to scale):
  * ```text
@@ -36,7 +37,7 @@ const m = require("makerjs");
  * ```yaml
  * outlines:
  *   _power:
- *     - what: power_smd_side
+ *     - what: switch_smd_side
  *       where: power
  * ```
  */

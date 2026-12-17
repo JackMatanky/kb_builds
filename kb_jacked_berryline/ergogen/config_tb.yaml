@@ -913,7 +913,7 @@ outlines:
       where: oled
 
   _power:
-    - what: power_smd_side
+    - what: switch_smd_side
       where: power
 
   _reset:
@@ -983,10 +983,10 @@ outlines:
     $args: [mcu_xiao_usb, mcu_cutout_out, mcu_cutout_expand]
   _power_cutout_inner:
     $extends: templates.cutout_outline
-    $args: [power_smd_side_switch, power, power_cutout_expand]
+    $args: [switch_smd_side_actuator, power, power_cutout_expand]
   _power_cutout_outer:
     $extends: templates.cutout_outline
-    $args: [power_smd_side_switch, power_cutout_out, power_cutout_expand]
+    $args: [switch_smd_side_actuator, power_cutout_out, power_cutout_expand]
   _reset_cutout_inner:
     $extends: templates.cutout_outline
     $args: [reset_smd_side_button, reset, reset_cutout_expand]

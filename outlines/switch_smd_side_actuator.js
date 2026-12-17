@@ -3,9 +3,10 @@
 const m = require("makerjs");
 
 /**
- * Side-actuated SMD power switch case clearance.
+ * Side-actuated SMD switch case clearance.
  *
- * - Footprint: `ceoloide/power_switch_smd_side.js`.
+ * - Footprints: `ceoloide/power_switch_smd_side.js` and
+ *   `kb_footprints/ergogen/switch_smd_side.js`.
  * - Coordinates: Maker.js +Y points up, opposite to footprint +Y.
  * - Origin: Footprint origin. +X points toward the toggle.
  *
@@ -40,7 +41,7 @@ const m = require("makerjs");
  * ```yaml
  * outlines:
  *   _power_cutout:
- *     - what: power_smd_side_switch
+ *     - what: switch_smd_side_actuator
  *       where: power
  * ```
  */
