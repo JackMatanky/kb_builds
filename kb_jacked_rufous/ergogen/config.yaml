@@ -1279,6 +1279,7 @@ outlines:
   _power:
     - what: power_smd_side
       where: power
+      side: B
 
   _reset:
     - what: reset_smd_side

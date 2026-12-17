@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import json
 import math
-from pathlib import Path
 import shutil
 import subprocess
+from pathlib import Path
 from typing import Any
 
 import flex_bridge
@@ -14,10 +14,12 @@ import pytest  # ty: ignore[import-not-found]
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 FLEX_BRIDGE_JS = REPO_ROOT / "outlines" / "flex_bridge.js"
-FLEX_CONFIGS = REPO_ROOT / "kb_jacked_rufous_flex" / "ergogen"
-CONFIG_3I = FLEX_CONFIGS / "versions" / "config_3i.yaml"
-CONFIG_5I = FLEX_CONFIGS / "versions" / "config_5i.yaml"
-CONFIG_3I_SW = FLEX_CONFIGS / "config_3i_sw.yaml"
+RUFOUS_VERSIONS = REPO_ROOT / "kb_jacked_rufous" / "ergogen" / "versions"
+CONFIG_3I = RUFOUS_VERSIONS / "config_charlieplex_flex_3_island.yaml"
+CONFIG_5I = RUFOUS_VERSIONS / "config_charlieplex_flex_5_island.yaml"
+CONFIG_3I_SW = (
+    REPO_ROOT / "kb_jacked_rufous_flex" / "ergogen" / "config_3i_sw.yaml"
+)
 
 
 def _find_ergogen_node_modules() -> Path | None:
