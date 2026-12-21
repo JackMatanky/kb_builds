@@ -1092,19 +1092,19 @@ pcbs:
           # D15:
           D5: R3
           # BAT_LVL
-          D6: ""
+          D6: CS # nice!view SPI
 
           # Right Side
           # VBUS
           GND: GND
           V3_3: VCC
-          D10: MOSI # nice!view SPI
-          D19: TB_MOT
-          D9: CS # nice!view SPI
-          D18: TB_SDIO
-          D8: SCK # nice!view SPI
-          D17: TB_SCLK
-          D7: TB_NCS
+          D10: MOT
+          D19: SDIO
+          D9: SCLK
+          D18: NCS
+          D8: NRESET
+          D17: MOSI # nice!view SPI
+          D7: SCK # nice!view SPI
 
           # Reset
           RST: RST
@@ -1267,11 +1267,11 @@ pcbs:
           include_traces_vias: true
           pin_1: VCC
           pin_2: GND
-          pin_3: TB_MOT
-          pin_4: TB_SDIO
-          pin_5: TB_SCLK
-          pin_6: TB_NCS
-          pin_7: ""
+          pin_3: MOT
+          pin_4: SDIO
+          pin_5: SCLK
+          pin_6: NCS
+          pin_7: NRESET
           pin_8: ""
           mount: ""
 

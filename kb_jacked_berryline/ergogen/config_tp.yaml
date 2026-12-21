@@ -1138,31 +1138,31 @@ pcbs:
           include_battery_traces: true
 
           # Left Side
-          D0: TPD # TrackPoint PS/2 data
-          D11: C5
-          D1: TPC # TrackPoint PS/2 clock
-          D12: R1
-          # D2:
-          D13: R2
-          # D3:
+          D0: C1
+          D11: C2
+          D1: C3
+          D12: C4
+          D2: C5
+          D13: R1
+          D3: R2
           D14: R3
-          D4: C1
+          # D4:
           # D15:
-          D5: C2
+          # D5:
           # BAT_LVL
-          D6: C3
+          D6: ""
 
           # Right Side
           # VBUS
           GND: GND
           V3_3: VCC
-          D10: MOSI # nice!view SPI
-          # D19:
-          D9: CS # nice!view SPI
-          # D18:
-          D8: SCK # nice!view SPI
+          D10: TPD # TrackPoint PS/2 data
+          D19: TPC # TrackPoint PS/2 clock
+          D9: MOSI # nice!view SPI
+          D18: SCK # nice!view SPI
+          D8: CS # nice!view SPI
           # D17:
-          D7: C4
+          D7: ""
 
           # Reset
           RST: RST
