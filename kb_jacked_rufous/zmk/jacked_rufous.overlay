@@ -1,12 +1,20 @@
 /*
- * Rotated semi-charlieplex, stock zmk,kscan-gpio-charlieplex (PR 1694).
+ * Rotated semi-charlieplex plus 2-GPIO SPDT toggle on XIAO nRF52840 Plus.
  * Pins P1..P7 in ascending order -> XIAO pads (config.yaml mcu D-map):
- *   P1=D2 P2=D5 P3=D4 P4=D6 P5=D3 P6=D0 P7=D1, INT=D7.
- * UNVERIFIED here (no ZMK checkout): property names `gpios` / `interrupt-gpios`
- * and wake/pull flags. Confirm against the pinned release's
- * dts/bindings/kscan/zmk,kscan-gpio-charlieplex.yaml before building.
+ *   P1=D13 (P1.01), P2=D1 (P0.03), P3=D12 (P0.19), P4=D0 (P0.02),
+ *   P5=D2 (P0.28), P6=D4 (P0.04), P7=D3 (P0.29), INT=D11 (P0.15).
+ * Toggle SPDT (Common -> GND):
+ *   TGL_A=D14 (P0.09 / NFC1), TGL_B=D15 (P0.10 / NFC2).
+ * Note: For ZMK builds before Zephyr 4.1, set CONFIG_NFCT_PINS_AS_GPIOS=y
+ * in the shield .conf file instead of the &uicr node below.
+ * Verify exact kscan binding properties against the pinned ZMK revision
+ * before flashing.
  */
 #include <dt-bindings/zmk/matrix_transform.h>
+
+&uicr {
+    nfct-pins-as-gpios;
+};
 
 / {
     chosen {
@@ -14,34 +22,57 @@
         zmk,matrix-transform = &default_transform;
     };
 
-    kscan0: kscan {
+    kscan0: kscan_composite {
+        compatible = "zmk,kscan-composite";
+        rows = <8>;
+        columns = <7>;
+
+        charlieplex {
+            kscan = <&kscan_charlieplex>;
+        };
+
+        toggle {
+            kscan = <&kscan_toggle>;
+            row-offset = <7>;
+        };
+    };
+
+    kscan_charlieplex: kscan_charlieplex {
         compatible = "zmk,kscan-gpio-charlieplex";
         wakeup-source;
-        interrupt-gpios = <&xiao_d 7 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
-        gpios = <&xiao_d 2 GPIO_ACTIVE_HIGH>, /* P1 */
-                <&xiao_d 5 GPIO_ACTIVE_HIGH>, /* P2 */
-                <&xiao_d 4 GPIO_ACTIVE_HIGH>, /* P3 */
-                <&xiao_d 6 GPIO_ACTIVE_HIGH>, /* P4 */
-                <&xiao_d 3 GPIO_ACTIVE_HIGH>, /* P5 */
-                <&xiao_d 0 GPIO_ACTIVE_HIGH>, /* P6 */
-                <&xiao_d 1 GPIO_ACTIVE_HIGH>; /* P7 */
+        interrupt-gpios = <&gpio0 15 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>; /* D11 INT */
+        gpios = <&gpio1 1 GPIO_ACTIVE_HIGH>,  /* P1: D13 */
+                <&xiao_d 1 GPIO_ACTIVE_HIGH>, /* P2: D1  */
+                <&gpio0 19 GPIO_ACTIVE_HIGH>, /* P3: D12 */
+                <&xiao_d 0 GPIO_ACTIVE_HIGH>, /* P4: D0  */
+                <&xiao_d 2 GPIO_ACTIVE_HIGH>, /* P5: D2  */
+                <&xiao_d 4 GPIO_ACTIVE_HIGH>, /* P6: D4  */
+                <&xiao_d 3 GPIO_ACTIVE_HIGH>; /* P7: D3  */
+    };
+
+    kscan_toggle: kscan_toggle {
+        compatible = "zmk,kscan-gpio-direct";
+        toggle-mode;
+        wakeup-source;
+        input-gpios = <&gpio0 9 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,  /* D14: TGL_A (NFC1) */
+                      <&gpio0 10 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>; /* D15: TGL_B (NFC2) */
     };
 
     default_transform: keymap_transform_0 {
         compatible = "zmk,matrix-transform";
-        rows = <7>;
+        rows = <8>;
         columns = <7>;
         map = <
-            RC(0,5) /* 0 L r1 c1 */,
-            RC(1,5) /* 1 L r1 c2 */,
-            RC(2,5) /* 2 L r1 c3 */,
-            RC(3,5) /* 3 L r1 c4 */,
-            RC(4,5) /* 4 L r1 c5 */,
-            RC(0,6) /* 5 L r2 c1 */,
-            RC(1,6) /* 6 L r2 c2 */,
-            RC(2,6) /* 7 L r2 c3 */,
-            RC(3,6) /* 8 L r2 c4 */,
-            RC(4,6) /* 9 L r2 c5 */,
+            RC(0,5) /*  0 L r1 c1 */,
+            RC(1,5) /*  1 L r1 c2 */,
+            RC(2,5) /*  2 L r1 c3 */,
+            RC(3,5) /*  3 L r1 c4 */,
+            RC(4,5) /*  4 L r1 c5 */,
+            RC(0,6) /*  5 L r2 c1 */,
+            RC(1,6) /*  6 L r2 c2 */,
+            RC(2,6) /*  7 L r2 c3 */,
+            RC(3,6) /*  8 L r2 c4 */,
+            RC(4,6) /*  9 L r2 c5 */,
             RC(1,0) /* 10 L r3 c2 */,
             RC(2,0) /* 11 L r3 c3 */,
             RC(3,0) /* 12 L r3 c4 */,
@@ -62,7 +93,10 @@
             RC(0,4) /* 27 R r3 c4 */,
             RC(1,4) /* 28 R thumb out */,
             RC(2,4) /* 29 R thumb in */,
-            RC(5,6) /* 30 ENC push */
+            RC(5,6) /* 30 L encoder push */,
+            RC(1,2) /* 31 R encoder push */,
+            RC(7,0) /* 32 Toggle throw A (TGL_A) */,
+            RC(7,1) /* 33 Toggle throw B (TGL_B) */
         >;
     };
 };

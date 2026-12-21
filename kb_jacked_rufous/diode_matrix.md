@@ -1,21 +1,23 @@
 # Jacked Rufous Flex: Diode Matrix & Encoder Pinout
 
-This document records the switch matrix, encoder pinout, flex-bridge sizing, and
-mechanical layout for the three flexible (`1.2 mm` FR-4, `10°` tented)
-prototypes in `ergogen/`:
+This document records the switch matrix, encoder pinout, SPDT toggle switch,
+flex-bridge sizing, and mechanical layout for the flexible (`1.2 mm` FR-4, `10°`
+tented) configs in `ergogen/`:
 
-- `versions/config_3i.yaml`: 3-island board with a `50 × 50 mm` center island, contoured
-  wings with mirrored roller encoders in the thumb pockets, and Extra-Wide main
-  flex bridges (`legs = 2`, `width = 6.0 mm`, `slot_width = 3.0 mm`,
-  `L = 32.5 mm`, `exit_y = 12.5 mm`).
-- `config_3i_sw.yaml`: 3-island board with the same `50 × 50 mm` center island
-  and Extra-Wide main flex bridges, plus coplanar scrollwheel pads attached to
-  the lower center island by rigid L-arms (`_sw_arms`).
-- `versions/config_5i.yaml`: 5-island board with the same `50 × 50 mm` center island and
-  Extra-Wide main flex bridges, plus decoupled thumb-and-scrollwheel islands
-  attached to the lower center island by `N = 4` thumb flex bridges
-  (`width = 4.0 mm`, `slot_width = 2.5 mm`, `H = 27.0 mm`,
-  `L = [18.4, 18.4, 23.0, 23.0] mm`).
+- `config.yaml`: Main 3-island board with a `40 × 50 mm` center island,
+  horizontal `nice!view`, coplanar scrollwheel pads on bottom elbows, and 2-leg
+  main flex bridges (`width = 6.0 mm`, `slot_width = 3.0 mm`, `L = 32.5 mm`).
+  Both `RST1` (left `c1_r1`) and `SW1` (SPDT toggle, right `c1_r1`) sit on
+  `F.Cu` with `F.Cu`-only bridge and wing routing.
+- `versions/config_shorter_center.yaml`: Shorter `40 × 44.5 mm` center island
+  (`-5.5 mm` height) with horizontal `nice!view`, `JST1` exiting straight down,
+  `TR1` beside `JST1`, `H7`/`H8` at `(±10.95, -19.5)`, raised/inward scrollwheels
+  (`sw_shift_x = -37.5`, `sw_shift_y = -37.5`) with zero case-perimeter overlap,
+  and `F.Cu`-only 2-leg bridges (`width = 6.5 mm`, `slot_width = 2.5 mm`,
+  `H = 43.0 mm`, `L = 29.2 mm`). Both `RST1` and `SW1` sit on `F.Cu`.
+- `versions/config_charlieplex_flex_3_island.yaml` and
+  `versions/config_charlieplex_flex_5_island.yaml`: Earlier 3-island and
+  5-island `50 × 50 mm` center-island references.
 
 All three prototypes generate each flex bridge as one closed path with
 `outlines/flex_bridge.js` on mirrored `neck_main` (and `neck_thumb` on `5i`)
@@ -63,8 +65,9 @@ Rules:
 ## 2. XIAO nRF52840 Plus Pin Assignments
 
 Left and right encoder channels stay on their own physical sides of `MCU1`
-(`D5`/`D6` on the left, `D7`/`D17` on the right). This layout avoids cross-MCU
-encoder routing and leaves both NFC pads (`D14`/`D15`) unused.
+(`D5`/`D6` on the left, `D7`/`D17` on the right). Both NFC pads (`D14`/`D15`)
+read the side-actuated SPDT toggle switch (`SW1`, common to `GND`) with
+`nfct-pins-as-gpios` enabled in ZMK.
 
 | XIAO Pad                             | nRF52840 GPIO                      | Net                   | Function                                                       |
 | ------------------------------------ | ---------------------------------- | --------------------- | -------------------------------------------------------------- |
@@ -82,7 +85,7 @@ encoder routing and leaves both NFC pads (`D14`/`D15`) unused.
 | `D17` (pad 21)                       | `P1.03`                            | `RE_R_B`              | Right roller encoder channel B (right side)                    |
 | `D10` / `D19` / `D9` (pads 11/23/10) | `P1.15` / `P1.07` / `P1.14`        | `CS` / `SCK` / `MOSI` | Horizontal `nice!view` SPI (`pinctrl` remap, active-high `CS`) |
 | `D18` / `D8` (pads 22/9)             | `P1.05` / `P1.13`                  | `TPC` / `TPD`         | TrackPoint PS/2 clock / data (`ps2_uart` `UART_RX` on `P1.13`) |
-| `D14` (pad 18), `D15` (pad 19)       | `P0.09` (`NFC1`), `P0.10` (`NFC2`) | _(unused)_            | Unused NFC pads (no `nfct-pins-as-gpios` needed)               |
+| `D14` (pad 18), `D15` (pad 19)       | `P0.09` (`NFC1`), `P0.10` (`NFC2`) | `TGL_A` / `TGL_B`     | Side-actuated SPDT toggle throws (`SW1`, common to `GND`, requires `nfct-pins-as-gpios`) |
 
 ## 3. Flex-Bridge Net Budgets & Geometry
 
@@ -113,16 +116,18 @@ flex bridge. Only low-current signals and encoder `GND` cross the bridges.
 
 Audit any config with `mise run flex-bridge --config <config.yaml>`.
 
-| Flex Bridge        | Nets                                                      | Max / Layer | Leg Width | Stagger Min | Leg Length(s)    | Legs |        Gap |
-| ------------------ | --------------------------------------------------------- | ----------: | --------: | ----------: | ---------------- | ---: | ---------: |
-| `3i` Left main     | `P1`–`P6`, `R1`–`R3`, `RE_L_A`, `RE_L_B`, `GND` (**12**)  |           6 |  `6.0 mm` |   `3.55 mm` | `32.5 mm`        |    2 | `22.86 mm` |
-| `3i` Right main    | `P1`–`P7`, `R4`–`R6`, `RE_R_A`, `RE_R_B`, `GND` (**13**)  |           7 |  `6.0 mm` |   `3.95 mm` | `32.5 mm`        |    2 | `22.86 mm` |
-| `3i_sw` Left main  | `P1`–`P6`, `R1`–`R3` (**9**)                              |           5 |  `6.0 mm` |   `3.00 mm` | `32.5 mm`        |    2 | `22.86 mm` |
-| `3i_sw` Right main | `P1`–`P7`, `R4`–`R6` (**10**)                             |           5 |  `6.0 mm` |   `3.00 mm` | `32.5 mm`        |    2 | `22.86 mm` |
-| `5i` Left main     | `P1`–`P5`, `R1`–`R3` (**8**)                              |           4 |  `6.0 mm` |   `2.60 mm` | `32.5 mm`        |    2 | `22.86 mm` |
-| `5i` Right main    | `P1`, `P3`–`P7`, `R4`–`R6` (**9**)                        |           5 |  `6.0 mm` |   `3.00 mm` | `32.5 mm`        |    2 | `22.86 mm` |
-| `5i` Left thumb    | `P5`, `P6`, `R3`, `R2`, `RE_L_A`, `RE_L_B`, `GND` (**7**) |           4 |  `4.0 mm` |   `2.75 mm` | `18.4 / 23.0 mm` |    4 | `28.65 mm` |
-| `5i` Right thumb   | `P2`, `P3`, `R6`, `R5`, `RE_R_A`, `RE_R_B`, `GND` (**7**) |           4 |  `4.0 mm` |   `2.75 mm` | `18.4 / 23.0 mm` |    4 | `28.65 mm` |
+| Flex Bridge                | Nets                                                              | Max / Layer | Leg Width | Stagger Min | Leg Length(s)    | Legs |        Gap |
+| -------------------------- | ----------------------------------------------------------------- | ----------: | --------: | ----------: | ---------------- | ---: | ---------: |
+| `config` Left main         | `P1`–`P6`, `R1`–`R3`, `RST`, `GND` (**11**, `F.Cu` only)          |          11 |  `6.0 mm` |   `5.35 mm` | `32.5 mm`        |    2 | `22.86 mm` |
+| `config` Right main        | `P1`–`P7`, `R4`–`R6`, `TGL_A`, `TGL_B`, `GND` (**13**, `F.Cu` only) |        13 |  `6.0 mm` |   `6.00 mm` | `32.5 mm`        |    2 | `22.86 mm` |
+| `shorter_center` Left main | `P1`–`P6`, `R1`–`R3`, `RST`, `GND` (**11**, `F.Cu` only)          |          11 |  `6.5 mm` |   `5.35 mm` | `29.2 mm`        |    2 | `23.36 mm` |
+| `shorter_center` Right main | `P1`–`P7`, `R4`–`R6`, `TGL_A`, `TGL_B`, `GND` (**13**, `F.Cu` only) |       13 |  `6.5 mm` |   `6.00 mm` | `29.2 mm`        |    2 | `23.36 mm` |
+| `3i` Left main             | `P1`–`P6`, `R1`–`R3`, `RE_L_A`, `RE_L_B`, `GND` (**12**)          |           6 |  `6.0 mm` |   `3.55 mm` | `32.5 mm`        |    2 | `22.86 mm` |
+| `3i` Right main            | `P1`–`P7`, `R4`–`R6`, `RE_R_A`, `RE_R_B`, `GND` (**13**)          |           7 |  `6.0 mm` |   `3.95 mm` | `32.5 mm`        |    2 | `22.86 mm` |
+| `5i` Left main             | `P1`–`P5`, `R1`–`R3` (**8**)                                      |           4 |  `6.0 mm` |   `2.60 mm` | `32.5 mm`        |    2 | `22.86 mm` |
+| `5i` Right main            | `P1`, `P3`–`P7`, `R4`–`R6` (**9**)                                |           5 |  `6.0 mm` |   `3.00 mm` | `32.5 mm`        |    2 | `22.86 mm` |
+| `5i` Left thumb            | `P5`, `P6`, `R3`, `R2`, `RE_L_A`, `RE_L_B`, `GND` (**7**)         |           4 |  `4.0 mm` |   `2.75 mm` | `18.4 / 23.0 mm` |    4 | `28.65 mm` |
+| `5i` Right thumb           | `P2`, `P3`, `R6`, `R5`, `RE_R_A`, `RE_R_B`, `GND` (**7**)         |           4 |  `4.0 mm` |   `2.75 mm` | `18.4 / 23.0 mm` |    4 | `28.65 mm` |
 
 ## 4. Mounting Holes
 

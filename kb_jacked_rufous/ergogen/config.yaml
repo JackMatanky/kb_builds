@@ -61,6 +61,10 @@ settings:
     $extends: presets.power.smd_side
     power_size_xo: 0.5(power_size_x)
     power_size_yo: 0.5(power_size_y)
+  toggle:
+    $extends: presets.toggle.smd_side
+    toggle_size_xo: 0.5(toggle_size_x)
+    toggle_size_yo: 0.5(toggle_size_y)
   reset:
     $extends: presets.reset.smd_side
     # $extends: presets.reset.tht_top
@@ -307,6 +311,16 @@ presets:
       power_rotate_down: -90
       power_rotate_right: 0
       power_rotate_left: 180
+
+  toggle:
+    smd_side: # C&K PCM12SMTR side-actuated SPDT slide switch
+      toggle_size_x: 4.55
+      toggle_size_y: 8.8
+      toggle_size_h: 1.4
+      toggle_rotate_up: 90
+      toggle_rotate_down: -90
+      toggle_rotate_right: 0
+      toggle_rotate_left: 180
 
   reset:
     smd_side: # Dimensions (mm): 2.9 x 4.7
@@ -621,6 +635,7 @@ units:
     - settings.mcu
     - settings.display
     - settings.power
+    - settings.toggle
     - settings.reset
     - settings.battery_connector
     - settings.screw_mount
@@ -737,10 +752,19 @@ units:
   power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
   power_cutout_expand: cutout_clearance
 
+  # --------------- Toggle Switch -------------- #
+  toggle_shift_x: 0
+  toggle_shift_y: key_size_yo - 0.1
+  toggle_rotate: toggle_rotate_up
+  # The toggle cutout already passes the wall. It needs no shift.
+  toggle_cutout_reach: case_wall_thickness + cutout_clearance
+  toggle_cutout_shift: case_wall_thickness + cutout_clearance - toggle_cutout_reach
+  toggle_cutout_expand: cutout_clearance
+
   # --------------- Reset Switch --------------- #
   reset_shift_x: 0
-  reset_shift_y: -27.5
-  reset_rotate: reset_rotate_down
+  reset_shift_y: key_size_yo
+  reset_rotate: reset_rotate_up
   reset_cutout_reach: 1.25
   reset_cutout_shift: case_wall_thickness + cutout_clearance - reset_cutout_reach
   reset_cutout_expand: cutout_clearance
@@ -1040,10 +1064,18 @@ points.zones:
     $args: [power]
     anchor.ref: ref_top_center # ref_bottom_center
 
+  toggle:
+    $extends: templates.part
+    $args: [toggle]
+    anchor:
+      ref: mirror_matrix_c1_r1
+      rotate: $unset
+    key.orient: toggle_rotate + 2(mirror_angle - pinky_splay - ring_splay)
+
   reset:
     $extends: templates.part
     $args: [reset]
-    anchor.ref: ref_top_center
+    anchor.ref: matrix_c1_r1
 
   # Cutout anchors. They use templates.cutout_point.
   mcu_cutout_out:
@@ -1052,9 +1084,12 @@ points.zones:
   power_cutout_out:
     $extends: templates.cutout_point
     $args: [power, power_cutout_shift, 0]
+  toggle_cutout_out:
+    $extends: templates.cutout_point
+    $args: [toggle, toggle_cutout_shift, 0]
   reset_cutout_out:
     $extends: templates.cutout_point
-    $args: [reset, 0, -reset_cutout_shift]
+    $args: [reset, 0, reset_cutout_shift]
 
   bat_conn:
     $extends: templates.part
@@ -1279,6 +1314,11 @@ outlines:
       where: power
       side: B
 
+  _toggle:
+    - what: switch_smd_side
+      where: toggle
+      side: F
+
   _reset:
     - what: reset_smd_side
       where: reset
@@ -1338,13 +1378,14 @@ outlines:
     - ^key_switches
     - ^_mcu
     - ^_oled
+    - ^_reset
+    - ^_toggle
     - ^_trackpoint
     - ^_trackpoint_reset
     - ^_scrollwheel
   _components_b:
     - ^_power
     - ^_jst
-    - ^_reset
     - ^_diodes
     - ^_hotswap
     - ^_trackpoint
@@ -1386,6 +1427,12 @@ outlines:
   _power_cutout_outer:
     $extends: templates.cutout_outline
     $args: [switch_smd_side_actuator, power_cutout_out, power_cutout_expand]
+  _toggle_cutout_inner:
+    $extends: templates.cutout_outline
+    $args: [switch_smd_side_actuator, toggle, toggle_cutout_expand]
+  _toggle_cutout_outer:
+    $extends: templates.cutout_outline
+    $args: [switch_smd_side_actuator, toggle_cutout_out, toggle_cutout_expand]
   _reset_cutout_inner:
     $extends: templates.cutout_outline
     $args: [reset_smd_side_button, reset, reset_cutout_expand]
@@ -1521,6 +1568,7 @@ outlines:
 
   switchplate_cutout:
     - _power
+    - _toggle
     - _reset
 
   # ------------- Case Perimeters -------------- #
@@ -1638,9 +1686,9 @@ pcbs:
           D2: P5
           D13: P1
           D3: P7
-          # D14: NFC1 (unused)
+          D14: TGL_A
           D4: P6
-          # D15: NFC2 (unused)
+          D15: TGL_B
           D5: RE_L_A
           # BAT_LVL
           D6: RE_L_B
@@ -1736,14 +1784,33 @@ pcbs:
           width: 0.40
           route: "b(-1.75, 2.25)(-0.65, 2.25)v"
 
+      # ------------- Toggle Switch ------------ #
+      toggle:
+        what: switch_smd_side
+        where: toggle
+        params:
+          side: F
+          reversible: false
+          include_bosses: true
+          include_silkscreen: true
+          include_courtyard: false
+          label_a: "A"
+          label_b: "B"
+          A: TGL_A
+          B: TGL_B
+          C: GND
+          switch_3dmodel_filename: "${KB_3DMODEL_DIR}/power_switch_pcm12smtr.step"
+          switch_3dmodel_xyz_rotation: [-90, 0, -90]
+
       # ------------- Reset Button ------------- #
       reset:
         what: ceoloide/reset_switch_smd_side
         where: reset
         params:
+          side: F
           from: GND
           to: RST
-          reversible: true
+          reversible: false
           include_bosses: true
           include_silkscreen: true
           include_courtyard: false
@@ -1752,16 +1819,11 @@ pcbs:
       reset_rst_route:
         $extends: templates.component_route
         $args: [reset, RST]
-        params.routes:
-          - "f(-2.62, 0.85)(-0.75, 0.8)(0, 0.45)v(0.75, 0.8)(2.62, 0.85)"
-          - "f(0, 0.45)(0.75, 0.8)(2.62, 0.85)"
-          - "b(0, 0.45)(-0.75, 0.8)(-2.62, 0.85)"
+        params.route: "f(-2.62, 0.85)(-0.75, 0.8)(0, 0.45)(0.75, 0.8)(2.62, 0.85)"
       reset_gnd_route:
         $extends: templates.component_route
         $args: [reset, GND]
-        params.routes:
-          - "f(2.62, -0.85)(0.75, -0.8)(0, -0.45)v(-0.75, -0.8)(-2.62, -0.85)"
-          - "f(0, -0.45)(-0.75, -0.8)(-2.62, -0.85)"
+        params.route: "f(2.62, -0.85)(0.75, -0.8)(0, -0.45)(-0.75, -0.8)(-2.62, -0.85)"
 
       # -------- JST Battery Connector --------- #
       bat_connector:
@@ -2404,14 +2466,13 @@ pcbs:
         $args: [ref_top_center, mirror_scrollwheel_r]
         params.route: "b(48.20, 36.00)(48.92, 36.72)(50.50, 36.72)"
 
-      # Bottom GND bridge links JST1 to RST1 on B.Cu so both arms share one GND node
-      # and F.Cu stays open below JST1 for RST.
+      # Bottom GND rail links JST1 directly across to the center GND spine and both scrollwheel arms.
       center_bottom_gnd_link_route:
         $extends: templates.component_route
         $args: [ref_top_center, GND]
         params:
           width: 0.32
-          route: "b(-4.25, 25.50)(-4.25, 27.60)(-3.50, 28.35)(-2.62, 28.35)"
+          route: "b(-4.25, 25.50)(-4.25, 27.60)(-3.50, 28.35)(3.80, 28.35)"
 
       # Scrollwheel routes use Manhattan discipline in the center (F.Cu horizontal, B.Cu vertical).
       # Left and right arms carry 5 B.Cu traces at 0.50 mm pitch with zero F.Cu copper and zero arm vias.
@@ -2451,7 +2512,7 @@ pcbs:
         params:
           width: 0.32
           route: >-
-            b(0.00, 27.95)(-0.75, 28.35)(-2.62, 28.35)(-9.40, 28.35)(-9.85,
+            b(-3.50, 28.35)(-9.40, 28.35)(-9.85,
             28.80) (-15.40, 28.80)(-18.70, 32.10)(-31.50, 32.10)(-32.00,
             32.60)(-32.00, 37.30) (-32.50, 37.80)(-42.77, 37.80)(-43.27,
             37.30)(-43.27, 35.38)
@@ -2493,7 +2554,7 @@ pcbs:
         params:
           width: 0.32
           route: >-
-            b(2.62, 28.35)(8.40, 28.35)(8.85, 28.80)(15.40, 28.80)(18.70, 32.10)
+            b(3.80, 28.35)(8.40, 28.35)(8.85, 28.80)(15.40, 28.80)(18.70, 32.10)
             (40.13, 32.10)(40.73, 32.70)(40.73, 35.38)
 
       # Center power, reset, GND, and trackpoint routes use uniform Manhattan spacing.
@@ -2506,16 +2567,6 @@ pcbs:
           route: >-
             b(0.75, -16.03)(0.75, -15.45)(1.50, -14.70)(1.50, -11.50)(-1.50,
             -8.50) (-1.50, -2.89)(-0.99, -2.38)
-      center_rst_route:
-        $extends: templates.component_route
-        $args: [ref_top_center, RST]
-        params.routes:
-          - "f(-1.27, -13.93)(-2.05, -13.93)(-2.45, -13.53)(-2.45, 0.50)(-2.75,
-            0.80)(-10.75, 0.80)v"
-          - "b(-10.75, 0.80)(-13.90, 3.95)(-13.90, 15.40)(-13.30, 16.00)(-13.30,
-            26.10)v"
-          - "f(-13.30, 26.10)(-11.45, 27.95)(-4.50, 27.95)(-4.15, 27.60)(-4.15,
-            27.05)(-3.75, 26.65)(-2.62, 26.65)"
       center_pos_route:
         $extends: templates.component_route
         $args: [ref_top_center, pos]
@@ -2540,7 +2591,7 @@ pcbs:
             - "f(13.45, 11.78)(13.45, 13.45)v"
             - "b(13.45, 13.45)(13.45, 17.40)(13.60, 17.55)(13.60, 22.20)v"
             - "f(4.20, 22.20)v"
-            - "b(4.20, 22.20)(4.20, 27.95)(3.80, 28.35)(2.62, 28.35)"
+            - "b(4.20, 22.20)(4.20, 27.95)(3.80, 28.35)"
       center_vcc_tp_route:
         $extends: templates.component_route
         $args: [ref_top_center, VCC]
@@ -2601,67 +2652,81 @@ pcbs:
       # Each bridge_* route carries one net across the flex arm
       # between the center island and a key wing, on F.Cu with no vias.
       # FLEX BRIDGE left group below.
-      # Left flex bridge carries 9 F.Cu lanes at 0.50 mm pitch with zero B.Cu or vias.
+      # Left flex bridge carries 11 F.Cu lanes at 0.46 mm pitch with zero B.Cu or vias.
       # Planar F.Cu S-curve funnels feed directly into the bridge with zero funnel-to-bridge vias.
+      bridge_l_GND:
+        $extends: templates.component_route
+        $args: [ref_top_center, GND]
+        params.routes:
+          # Fan out from the funnel into the bridge.
+          - "f(-20.600, -12.300)(-24.317, -12.300)(-28.300, -8.317)"
+          # Follow the center-side leg.
+          - "f(-28.300, -8.317)(-28.300, 19.790)(-28.710, 20.200)"
+          # Cross the crown to the wing-side leg.
+          - "f(-28.710, 20.200)(-32.290, 20.200)(-32.700, 19.790)"
+          # Follow the wing-side leg and turn toward the exit.
+          - "f(-32.700, 19.790)(-32.700, -8.317)(-36.683, -12.300)"
+          # Join the wing route.
+          - "f(-36.683, -12.300)(-39.800, -12.300)"
+      bridge_l_RST:
+        $extends: templates.component_route
+        $args: [ref_top_center, RST]
+        params.routes:
+          # Fan out from the funnel into the bridge.
+          - "f(-20.600, -11.840)(-24.126, -11.840)(-27.840, -8.126)"
+          # Follow the center-side leg.
+          - "f(-27.840, -8.126)(-27.840, 19.980)(-28.520, 20.660)"
+          # Cross the crown to the wing-side leg.
+          - "f(-28.520, 20.660)(-32.480, 20.660)(-33.160, 19.980)"
+          # Follow the wing-side leg and turn toward the exit.
+          - "f(-33.160, 19.980)(-33.160, -8.126)(-36.874, -11.840)"
+          # Join the wing route.
+          - "f(-36.874, -11.840)(-40.400, -11.840)"
       bridge_l_P4:
         $extends: templates.component_route
         $args: [ref_top_center, P4]
         params.routes:
           # Fan out from the funnel into the bridge.
-          - "f(-20.600, -12.000)(-24.192, -12.000)(-28.000, -8.192)"
+          - "f(-20.600, -11.380)(-23.936, -11.380)(-27.380, -7.936)"
           # Follow the center-side leg.
-          - "f(-28.000, -8.192)(-28.000, 19.914)(-28.586, 20.500)"
+          - "f(-27.380, -7.936)(-27.380, 20.171)(-28.329, 21.120)"
           # Cross the crown to the wing-side leg.
-          - "f(-28.586, 20.500)(-32.414, 20.500)(-33.000, 19.914)"
+          - "f(-28.329, 21.120)(-32.671, 21.120)(-33.620, 20.171)"
           # Follow the wing-side leg and turn toward the exit.
-          - "f(-33.000, 19.914)(-33.000, -8.192)(-36.808, -12.000)"
+          - "f(-33.620, 20.171)(-33.620, -7.936)(-37.064, -11.380)"
           # Join the wing route.
-          - "f(-36.808, -12.000)(-41.000, -12.000)"
+          - "f(-37.064, -11.380)(-41.000, -11.380)"
       bridge_l_P1:
         $extends: templates.component_route
         $args: [ref_top_center, P1]
         params.routes:
           # Fan out from the funnel into the bridge.
-          - "f(-20.600, -11.500)(-23.985, -11.500)(-27.500, -7.985)"
+          - "f(-20.600, -10.920)(-23.745, -10.920)(-26.920, -7.745)"
           # Follow the center-side leg.
-          - "f(-27.500, -7.985)(-27.500, 20.121)(-28.379, 21.000)"
+          - "f(-26.920, -7.745)(-26.920, 20.362)(-28.138, 21.580)"
           # Cross the crown to the wing-side leg.
-          - "f(-28.379, 21.000)(-32.621, 21.000)(-33.500, 20.121)"
+          - "f(-28.138, 21.580)(-32.862, 21.580)(-34.080, 20.362)"
           # Follow the wing-side leg and turn toward the exit.
-          - "f(-33.500, 20.121)(-33.500, -7.985)(-37.015, -11.500)"
+          - "f(-34.080, 20.362)(-34.080, -7.745)(-37.255, -10.920)"
           # Join the wing route.
-          - "f(-37.015, -11.500)(-41.000, -11.500)"
+          - "f(-37.255, -10.920)(-41.000, -10.920)"
       bridge_l_P2:
         $extends: templates.component_route
         $args: [ref_top_center, P2]
         params.routes:
           # Fan out from the funnel into the bridge.
-          - "f(-20.600, -11.000)(-23.778, -11.000)(-27.000, -7.778)"
+          - "f(-20.600, -10.460)(-23.554, -10.460)(-26.460, -7.554)"
           # Follow the center-side leg.
-          - "f(-27.000, -7.778)(-27.000, 20.328)(-28.172, 21.500)"
+          - "f(-26.460, -7.554)(-26.460, 20.552)(-27.948, 22.040)"
           # Cross the crown to the wing-side leg.
-          - "f(-28.172, 21.500)(-32.828, 21.500)(-34.000, 20.328)"
+          - "f(-27.948, 22.040)(-33.052, 22.040)(-34.540, 20.552)"
           # Follow the wing-side leg and turn toward the exit.
-          - "f(-34.000, 20.328)(-34.000, -7.778)(-37.222, -11.000)"
+          - "f(-34.540, 20.552)(-34.540, -7.554)(-37.446, -10.460)"
           # Join the wing route.
-          - "f(-37.222, -11.000)(-41.000, -11.000)"
+          - "f(-37.446, -10.460)(-41.000, -10.460)"
       bridge_l_P3:
         $extends: templates.component_route
         $args: [ref_top_center, P3]
-        params.routes:
-          # Fan out from the funnel into the bridge.
-          - "f(-20.600, -10.500)(-23.571, -10.500)(-26.500, -7.571)"
-          # Follow the center-side leg.
-          - "f(-26.500, -7.571)(-26.500, 20.536)(-27.964, 22.000)"
-          # Cross the crown to the wing-side leg.
-          - "f(-27.964, 22.000)(-33.036, 22.000)(-34.500, 20.536)"
-          # Follow the wing-side leg and turn toward the exit.
-          - "f(-34.500, 20.536)(-34.500, -7.571)(-37.429, -10.500)"
-          # Join the wing route.
-          - "f(-37.429, -10.500)(-41.000, -10.500)"
-      bridge_l_P5:
-        $extends: templates.component_route
-        $args: [ref_top_center, P5]
         params.routes:
           # Fan out from the funnel into the bridge.
           - "f(-20.600, -10.000)(-23.364, -10.000)(-26.000, -7.364)"
@@ -2673,215 +2738,320 @@ pcbs:
           - "f(-35.000, 20.743)(-35.000, -7.364)(-37.636, -10.000)"
           # Join the wing route.
           - "f(-37.636, -10.000)(-41.000, -10.000)"
+      bridge_l_P5:
+        $extends: templates.component_route
+        $args: [ref_top_center, P5]
+        params.routes:
+          # Fan out from the funnel into the bridge.
+          - "f(-20.600, -9.540)(-23.173, -9.540)(-25.540, -7.173)"
+          # Follow the center-side leg.
+          - "f(-25.540, -7.173)(-25.540, 20.933)(-27.567, 22.960)"
+          # Cross the crown to the wing-side leg.
+          - "f(-27.567, 22.960)(-33.433, 22.960)(-35.460, 20.933)"
+          # Follow the wing-side leg and turn toward the exit.
+          - "f(-35.460, 20.933)(-35.460, -7.173)(-37.827, -9.540)"
+          # Join the wing route.
+          - "f(-37.827, -9.540)(-41.000, -9.540)"
       bridge_l_R1:
         $extends: templates.component_route
         $args: [ref_top_center, R1]
         params.routes:
           # Fan out from the funnel into the bridge.
-          - "f(-20.600, -9.500)(-23.157, -9.500)(-25.500, -7.157)"
+          - "f(-20.600, -9.080)(-22.983, -9.080)(-25.080, -6.983)"
           # Follow the center-side leg.
-          - "f(-25.500, -7.157)(-25.500, 20.950)(-27.550, 23.000)"
+          - "f(-25.080, -6.983)(-25.080, 21.124)(-27.376, 23.420)"
           # Cross the crown to the wing-side leg.
-          - "f(-27.550, 23.000)(-33.450, 23.000)(-35.500, 20.950)"
+          - "f(-27.376, 23.420)(-33.624, 23.420)(-35.920, 21.124)"
           # Follow the wing-side leg and turn toward the exit.
-          - "f(-35.500, 20.950)(-35.500, -7.157)(-37.843, -9.500)"
+          - "f(-35.920, 21.124)(-35.920, -6.983)(-38.017, -9.080)"
           # Join the wing route.
-          - "f(-37.843, -9.500)(-41.000, -9.500)"
+          - "f(-38.017, -9.080)(-41.000, -9.080)"
       bridge_l_R2:
         $extends: templates.component_route
         $args: [ref_top_center, R2]
         params.routes:
           # Fan out from the funnel into the bridge.
-          - "f(-20.600, -9.000)(-22.950, -9.000)(-25.000, -6.950)"
+          - "f(-20.600, -8.620)(-22.792, -8.620)(-24.620, -6.792)"
           # Follow the center-side leg.
-          - "f(-25.000, -6.950)(-25.000, 21.157)(-27.343, 23.500)"
+          - "f(-24.620, -6.792)(-24.620, 21.314)(-27.186, 23.880)"
           # Cross the crown to the wing-side leg.
-          - "f(-27.343, 23.500)(-33.657, 23.500)(-36.000, 21.157)"
+          - "f(-27.186, 23.880)(-33.814, 23.880)(-36.380, 21.314)"
           # Follow the wing-side leg and turn toward the exit.
-          - "f(-36.000, 21.157)(-36.000, -6.950)(-38.050, -9.000)"
+          - "f(-36.380, 21.314)(-36.380, -6.792)(-38.208, -8.620)"
           # Join the wing route.
-          - "f(-38.050, -9.000)(-41.000, -9.000)"
+          - "f(-38.208, -8.620)(-41.000, -8.620)"
       bridge_l_R3:
         $extends: templates.component_route
         $args: [ref_top_center, R3]
         params.routes:
           # Fan out from the funnel into the bridge.
-          - "f(-20.600, -8.500)(-22.743, -8.500)(-24.500, -6.743)"
+          - "f(-20.600, -8.160)(-22.602, -8.160)(-24.160, -6.602)"
           # Follow the center-side leg.
-          - "f(-24.500, -6.743)(-24.500, 21.364)(-27.136, 24.000)"
+          - "f(-24.160, -6.602)(-24.160, 21.505)(-26.995, 24.340)"
           # Cross the crown to the wing-side leg.
-          - "f(-27.136, 24.000)(-33.864, 24.000)(-36.500, 21.364)"
+          - "f(-26.995, 24.340)(-34.005, 24.340)(-36.840, 21.505)"
           # Follow the wing-side leg and turn toward the exit.
-          - "f(-36.500, 21.364)(-36.500, -6.743)(-38.257, -8.500)"
+          - "f(-36.840, 21.505)(-36.840, -6.602)(-38.398, -8.160)"
           # Join the wing route.
-          - "f(-38.257, -8.500)(-41.000, -8.500)"
+          - "f(-38.398, -8.160)(-41.000, -8.160)"
       bridge_l_P6:
         $extends: templates.component_route
         $args: [ref_top_center, P6]
         params.routes:
           # Fan out from the funnel into the bridge.
-          - "f(-20.600, -8.000)(-22.536, -8.000)(-24.000, -6.536)"
+          - "f(-20.600, -7.700)(-22.411, -7.700)(-23.700, -6.411)"
           # Follow the center-side leg.
-          - "f(-24.000, -6.536)(-24.000, 21.571)(-26.929, 24.500)"
+          - "f(-23.700, -6.411)(-23.700, 21.695)(-26.805, 24.800)"
           # Cross the crown to the wing-side leg.
-          - "f(-26.929, 24.500)(-34.071, 24.500)(-37.000, 21.571)"
+          - "f(-26.805, 24.800)(-34.195, 24.800)(-37.300, 21.695)"
           # Follow the wing-side leg and turn toward the exit.
-          - "f(-37.000, 21.571)(-37.000, -6.536)(-38.464, -8.000)"
+          - "f(-37.300, 21.695)(-37.300, -6.411)(-38.589, -7.700)"
           # Join the wing route.
-          - "f(-38.464, -8.000)(-41.000, -8.000)"
+          - "f(-38.589, -7.700)(-41.000, -7.700)"
 
       # FLEX BRIDGE right group below.
+      # Right flex bridge carries 13 F.Cu lanes at 0.40 mm pitch (0.20 mm width) with zero B.Cu or vias.
+      bridge_r_TGL_B:
+        $extends: templates.component_route
+        $args: [ref_top_center, TGL_B]
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the funnel into the bridge.
+            - "f(20.600, -12.400)(24.358, -12.400)(28.400, -8.358)"
+            # Follow the center-side leg.
+            - "f(28.400, -8.358)(28.400, 19.749)(28.751, 20.100)"
+            # Cross the crown to the wing-side leg.
+            - "f(28.751, 20.100)(32.249, 20.100)(32.600, 19.749)"
+            # Follow the wing-side leg and turn toward the exit.
+            - "f(32.600, 19.749)(32.600, -8.338)(36.662, -12.400)"
+            # Join the wing route.
+            - "f(36.662, -12.400)(41.000, -12.400)"
+      bridge_r_GND:
+        $extends: templates.component_route
+        $args: [ref_top_center, GND]
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the funnel into the bridge.
+            - "f(20.600, -12.000)(24.192, -12.000)(28.000, -8.192)"
+            # Follow the center-side leg.
+            - "f(28.000, -8.192)(28.000, 19.914)(28.586, 20.500)"
+            # Cross the crown to the wing-side leg.
+            - "f(28.586, 20.500)(32.414, 20.500)(33.000, 19.914)"
+            # Follow the wing-side leg and turn toward the exit.
+            - "f(33.000, 19.914)(33.000, -8.172)(36.828, -12.000)"
+            # Join the wing route.
+            - "f(36.828, -12.000)(41.000, -12.000)"
+      bridge_r_TGL_A:
+        $extends: templates.component_route
+        $args: [ref_top_center, TGL_A]
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the funnel into the bridge.
+            - "f(20.600, -11.600)(24.027, -11.600)(27.600, -8.027)"
+            # Follow the center-side leg.
+            - "f(27.600, -8.027)(27.600, 20.080)(28.420, 20.900)"
+            # Cross the crown to the wing-side leg.
+            - "f(28.420, 20.900)(32.580, 20.900)(33.400, 20.080)"
+            # Follow the wing-side leg and turn toward the exit.
+            - "f(33.400, 20.080)(33.400, -8.007)(36.993, -11.600)"
+            # Join the wing route.
+            - "f(36.993, -11.600)(41.000, -11.600)"
       bridge_r_P4:
         $extends: templates.component_route
         $args: [ref_top_center, P4]
-        params.routes:
-          # Fan out from the funnel into the bridge.
-          - "f(20.600, -12.115)(24.240, -12.115)(28.115, -8.240)"
-          # Follow the center-side leg.
-          - "f(28.115, -8.240)(28.115, 19.867)(28.633, 20.385)"
-          # Cross the crown to the wing-side leg.
-          - "f(28.633, 20.385)(32.367, 20.385)(32.885, 19.867)"
-          # Follow the wing-side leg and turn toward the exit.
-          - "f(32.885, 19.867)(32.885, -8.240)(36.760, -12.115)"
-          # Join the wing route.
-          - "f(36.760, -12.115)(41.000, -12.115)"
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the funnel into the bridge.
+            - "f(20.600, -11.200)(23.861, -11.200)(27.200, -7.861)"
+            # Follow the center-side leg.
+            - "f(27.200, -7.861)(27.200, 20.246)(28.254, 21.300)"
+            # Cross the crown to the wing-side leg.
+            - "f(28.254, 21.300)(32.746, 21.300)(33.800, 20.246)"
+            # Follow the wing-side leg and turn toward the exit.
+            - "f(33.800, 20.246)(33.800, -7.841)(37.159, -11.200)"
+            # Join the wing route.
+            - "f(37.159, -11.200)(41.000, -11.200)"
       bridge_r_P6:
         $extends: templates.component_route
         $args: [ref_top_center, P6]
-        params.routes:
-          # Fan out from the funnel into the bridge.
-          - "f(20.600, -11.645)(24.045, -11.645)(27.645, -8.045)"
-          # Follow the center-side leg.
-          - "f(27.645, -8.045)(27.645, 20.061)(28.439, 20.855)"
-          # Cross the crown to the wing-side leg.
-          - "f(28.439, 20.855)(32.561, 20.855)(33.355, 20.061)"
-          # Follow the wing-side leg and turn toward the exit.
-          - "f(33.355, 20.061)(33.355, -8.045)(36.955, -11.645)"
-          # Join the wing route.
-          - "f(36.955, -11.645)(41.000, -11.645)"
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the funnel into the bridge.
+            - "f(20.600, -10.800)(23.695, -10.800)(26.800, -7.695)"
+            # Follow the center-side leg.
+            - "f(26.800, -7.695)(26.800, 20.411)(28.089, 21.700)"
+            # Cross the crown to the wing-side leg.
+            - "f(28.089, 21.700)(32.911, 21.700)(34.200, 20.411)"
+            # Follow the wing-side leg and turn toward the exit.
+            - "f(34.200, 20.411)(34.200, -7.675)(37.325, -10.800)"
+            # Join the wing route.
+            - "f(37.325, -10.800)(41.000, -10.800)"
       bridge_r_P5:
         $extends: templates.component_route
         $args: [ref_top_center, P5]
-        params.routes:
-          # Fan out from the funnel into the bridge.
-          - "f(20.600, -11.175)(23.851, -11.175)(27.175, -7.851)"
-          # Follow the center-side leg.
-          - "f(27.175, -7.851)(27.175, 20.256)(28.244, 21.325)"
-          # Cross the crown to the wing-side leg.
-          - "f(28.244, 21.325)(32.756, 21.325)(33.825, 20.256)"
-          # Follow the wing-side leg and turn toward the exit.
-          - "f(33.825, 20.256)(33.825, -7.851)(37.149, -11.175)"
-          # Join the wing route.
-          - "f(37.149, -11.175)(41.000, -11.175)"
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the funnel into the bridge.
+            - "f(20.600, -10.400)(23.530, -10.400)(26.400, -7.530)"
+            # Follow the center-side leg.
+            - "f(26.400, -7.530)(26.400, 20.577)(27.923, 22.100)"
+            # Cross the crown to the wing-side leg.
+            - "f(27.923, 22.100)(33.077, 22.100)(34.600, 20.577)"
+            # Follow the wing-side leg and turn toward the exit.
+            - "f(34.600, 20.577)(34.600, -7.510)(37.490, -10.400)"
+            # Join the wing route.
+            - "f(37.490, -10.400)(41.000, -10.400)"
       bridge_r_P3:
         $extends: templates.component_route
         $args: [ref_top_center, P3]
-        params.routes:
-          # Fan out from the funnel into the bridge.
-          - "f(20.600, -10.705)(23.656, -10.705)(26.705, -7.656)"
-          # Follow the center-side leg.
-          - "f(26.705, -7.656)(26.705, 20.451)(28.049, 21.795)"
-          # Cross the crown to the wing-side leg.
-          - "f(28.049, 21.795)(32.951, 21.795)(34.295, 20.451)"
-          # Follow the wing-side leg and turn toward the exit.
-          - "f(34.295, 20.451)(34.295, -7.656)(37.344, -10.705)"
-          # Join the wing route.
-          - "f(37.344, -10.705)(41.000, -10.705)"
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the funnel into the bridge.
+            - "f(20.600, -10.000)(23.364, -10.000)(26.000, -7.364)"
+            # Follow the center-side leg.
+            - "f(26.000, -7.364)(26.000, 20.743)(27.757, 22.500)"
+            # Cross the crown to the wing-side leg.
+            - "f(27.757, 22.500)(33.243, 22.500)(35.000, 20.743)"
+            # Follow the wing-side leg and turn toward the exit.
+            - "f(35.000, 20.743)(35.000, -7.344)(37.656, -10.000)"
+            # Join the wing route.
+            - "f(37.656, -10.000)(41.000, -10.000)"
       bridge_r_P2:
         $extends: templates.component_route
         $args: [ref_top_center, P2]
-        params.routes:
-          # Fan out from the funnel into the bridge.
-          - "f(20.600, -10.235)(23.461, -10.235)(26.235, -7.461)"
-          # Follow the center-side leg.
-          - "f(26.235, -7.461)(26.235, 20.645)(27.855, 22.265)"
-          # Cross the crown to the wing-side leg.
-          - "f(27.855, 22.265)(33.145, 22.265)(34.765, 20.645)"
-          # Follow the wing-side leg and turn toward the exit.
-          - "f(34.765, 20.645)(34.765, -7.461)(37.539, -10.235)"
-          # Join the wing route.
-          - "f(37.539, -10.235)(41.000, -10.235)"
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the funnel into the bridge.
+            - "f(20.600, -9.600)(23.198, -9.600)(25.600, -7.198)"
+            # Follow the center-side leg.
+            - "f(25.600, -7.198)(25.600, 20.908)(27.592, 22.900)"
+            # Cross the crown to the wing-side leg.
+            - "f(27.592, 22.900)(33.408, 22.900)(35.400, 20.908)"
+            # Follow the wing-side leg and turn toward the exit.
+            - "f(35.400, 20.908)(35.400, -7.178)(37.822, -9.600)"
+            # Join the wing route.
+            - "f(37.822, -9.600)(41.000, -9.600)"
       bridge_r_P7:
         $extends: templates.component_route
         $args: [ref_top_center, P7]
-        params.routes:
-          # Fan out from the funnel into the bridge.
-          - "f(20.600, -9.765)(23.267, -9.765)(25.765, -7.267)"
-          # Follow the center-side leg.
-          - "f(25.765, -7.267)(25.765, 20.840)(27.660, 22.735)"
-          # Cross the crown to the wing-side leg.
-          - "f(27.660, 22.735)(33.340, 22.735)(35.235, 20.840)"
-          # Follow the wing-side leg and turn toward the exit.
-          - "f(35.235, 20.840)(35.235, -7.267)(37.733, -9.765)"
-          # Join the wing route.
-          - "f(37.733, -9.765)(41.000, -9.765)"
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the funnel into the bridge.
+            - "f(20.600, -9.200)(23.033, -9.200)(25.200, -7.033)"
+            # Follow the center-side leg.
+            - "f(25.200, -7.033)(25.200, 21.074)(27.426, 23.300)"
+            # Cross the crown to the wing-side leg.
+            - "f(27.426, 23.300)(33.574, 23.300)(35.800, 21.074)"
+            # Follow the wing-side leg and turn toward the exit.
+            - "f(35.800, 21.074)(35.800, -7.013)(37.987, -9.200)"
+            # Join the wing route.
+            - "f(37.987, -9.200)(41.000, -9.200)"
       bridge_r_R4:
         $extends: templates.component_route
         $args: [ref_top_center, R4]
-        params.routes:
-          # Fan out from the funnel into the bridge.
-          - "f(20.600, -9.295)(23.072, -9.295)(25.295, -7.072)"
-          # Follow the center-side leg.
-          - "f(25.295, -7.072)(25.295, 21.035)(27.465, 23.205)"
-          # Cross the crown to the wing-side leg.
-          - "f(27.465, 23.205)(33.535, 23.205)(35.705, 21.035)"
-          # Follow the wing-side leg and turn toward the exit.
-          - "f(35.705, 21.035)(35.705, -7.072)(37.928, -9.295)"
-          # Join the wing route.
-          - "f(37.928, -9.295)(41.000, -9.295)"
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the funnel into the bridge.
+            - "f(20.600, -8.800)(22.867, -8.800)(24.800, -6.867)"
+            # Follow the center-side leg.
+            - "f(24.800, -6.867)(24.800, 21.240)(27.260, 23.700)"
+            # Cross the crown to the wing-side leg.
+            - "f(27.260, 23.700)(33.740, 23.700)(36.200, 21.240)"
+            # Follow the wing-side leg and turn toward the exit.
+            - "f(36.200, 21.240)(36.200, -6.847)(38.153, -8.800)"
+            # Join the wing route.
+            - "f(38.153, -8.800)(41.000, -8.800)"
       bridge_r_P1:
         $extends: templates.component_route
         $args: [ref_top_center, P1]
-        params.routes:
-          # Fan out from the funnel into the bridge.
-          - "f(20.600, -8.825)(22.877, -8.825)(24.825, -6.877)"
-          # Follow the center-side leg.
-          - "f(24.825, -6.877)(24.825, 21.229)(27.271, 23.675)"
-          # Cross the crown to the wing-side leg.
-          - "f(27.271, 23.675)(33.729, 23.675)(36.175, 21.229)"
-          # Follow the wing-side leg and turn toward the exit.
-          - "f(36.175, 21.229)(36.175, -6.877)(38.123, -8.825)"
-          # Join the wing route.
-          - "f(38.123, -8.825)(41.000, -8.825)"
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the funnel into the bridge.
+            - "f(20.600, -8.400)(22.701, -8.400)(24.400, -6.701)"
+            # Follow the center-side leg.
+            - "f(24.400, -6.701)(24.400, 21.405)(27.095, 24.100)"
+            # Cross the crown to the wing-side leg.
+            - "f(27.095, 24.100)(33.905, 24.100)(36.600, 21.405)"
+            # Follow the wing-side leg and turn toward the exit.
+            - "f(36.600, 21.405)(36.600, -6.681)(38.319, -8.400)"
+            # Join the wing route.
+            - "f(38.319, -8.400)(41.000, -8.400)"
       bridge_r_R5:
         $extends: templates.component_route
         $args: [ref_top_center, R5]
-        params.routes:
-          # Fan out from the funnel into the bridge.
-          - "f(20.600, -8.355)(22.683, -8.355)(24.355, -6.683)"
-          # Follow the center-side leg.
-          - "f(24.355, -6.683)(24.355, 21.424)(27.076, 24.145)"
-          # Cross the crown to the wing-side leg.
-          - "f(27.076, 24.145)(33.924, 24.145)(36.645, 21.424)"
-          # Follow the wing-side leg and turn toward the exit.
-          - "f(36.645, 21.424)(36.645, -6.683)(38.317, -8.355)"
-          # Join the wing route.
-          - "f(38.317, -8.355)(41.000, -8.355)"
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the funnel into the bridge.
+            - "f(20.600, -8.000)(22.536, -8.000)(24.000, -6.536)"
+            # Follow the center-side leg.
+            - "f(24.000, -6.536)(24.000, 21.571)(26.929, 24.500)"
+            # Cross the crown to the wing-side leg.
+            - "f(26.929, 24.500)(34.071, 24.500)(37.000, 21.571)"
+            # Follow the wing-side leg and turn toward the exit.
+            - "f(37.000, 21.571)(37.000, -6.516)(38.484, -8.000)"
+            # Join the wing route.
+            - "f(38.484, -8.000)(41.000, -8.000)"
       bridge_r_R6:
         $extends: templates.component_route
         $args: [ref_top_center, R6]
-        params.routes:
-          # Fan out from the funnel into the bridge.
-          - "f(20.600, -7.885)(22.488, -7.885)(23.885, -6.488)"
-          # Follow the center-side leg.
-          - "f(23.885, -6.488)(23.885, 21.619)(26.881, 24.615)"
-          # Cross the crown to the wing-side leg.
-          - "f(26.881, 24.615)(34.119, 24.615)(37.115, 21.619)"
-          # Follow the wing-side leg and turn toward the exit.
-          - "f(37.115, 21.619)(37.115, -6.488)(38.512, -7.885)"
-          # Join the wing route.
-          - "f(38.512, -7.885)(41.000, -7.885)"
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the funnel into the bridge.
+            - "f(20.600, -7.600)(22.370, -7.600)(23.600, -6.370)"
+            # Follow the center-side leg.
+            - "f(23.600, -6.370)(23.600, 21.737)(26.763, 24.900)"
+            # Cross the crown to the wing-side leg.
+            - "f(26.763, 24.900)(34.237, 24.900)(37.400, 21.737)"
+            # Follow the wing-side leg and turn toward the exit.
+            - "f(37.400, 21.737)(37.400, -6.350)(38.650, -7.600)"
+            # Join the wing route.
+            - "f(38.650, -7.600)(41.000, -7.600)"
 
       # ------------ WING ROUTES ------------ #
       # Each wing_* route carries its net from the bridge exit into
       # the key wing and on to the local key connections.
       # WING left group below.
+      wing_l_GND:
+        $extends: templates.component_route
+        $args: [ref_top_center, GND]
+        params:
+          width: 0.20
+          routes:
+            - "f(-39.800, -12.300)(-45.312, -17.812)(-46.073, -17.812)(-57.783, -22.821)(-56.703, -27.590)"
+            - "f(-56.703, -27.590)(-59.050, -34.550)(-71.595, -39.613)(-71.094, -41.951)(-74.299, -48.079)"
+            - "f(-74.299, -48.079)(-82.139, -51.246)(-88.617, -48.508)(-89.589, -47.226)(-103.592, -51.681)"
+            - "f(-103.592, -51.681)(-109.700, -48.350)(-111.700, -47.100)(-113.800, -46.440)(-115.600, -46.720)"
+            - "f(-115.600, -46.720)(-121.614, -47.813)"
+      wing_l_RST:
+        $extends: templates.component_route
+        $args: [ref_top_center, RST]
+        params:
+          width: 0.20
+          routes:
+            - "f(-40.400, -11.840)(-45.913, -17.353)(-46.270, -17.353)(-58.362, -22.525)(-57.225, -27.547)"
+            - "f(-57.225, -27.547)(-59.500, -34.100)(-72.169, -39.321)(-71.621, -41.879)(-74.656, -47.684)"
+            - "f(-74.656, -47.684)(-82.135, -50.705)(-88.300, -48.099)(-89.404, -46.642)(-103.548, -51.143)"
+            - "f(-103.548, -51.143)(-109.400, -47.850)(-111.500, -46.600)(-113.800, -46.000)(-115.600, -46.300)"
+            - "f(-115.600, -46.300)(-122.025, -46.164)"
       wing_l_P4:
         $extends: templates.component_route
         $args: [ref_top_center, P4]
         params.routes:
           # Fan out from the bridge exit.
-          - "f(-41.000, -12.000)(-41.639, -12.000)(-46.486, -16.847)"
+          - "f(-41.000, -11.380)(-41.019, -11.380)(-46.486, -16.847)"
           # Traverse the inner wing to the first bend.
           - "f(-46.486, -16.847)(-59.236, -22.019)(-59.805, -23.359)"
           # Follow the inward jog around the first bend.
@@ -2893,7 +3063,7 @@ pcbs:
         $args: [ref_top_center, P1]
         params.routes:
           # Fan out from the bridge exit.
-          - "f(-41.000, -11.500)(-42.101, -11.500)(-47.194, -16.594)"
+          - "f(-41.000, -10.920)(-41.520, -10.920)(-47.194, -16.594)"
           # Traverse the inner wing to the first bend.
           - "f(-47.194, -16.594)(-59.576, -21.617)(-60.313, -23.354)"
           # Follow the inward jog around the first bend.
@@ -2917,7 +3087,7 @@ pcbs:
         $args: [ref_top_center, P2]
         params.routes:
           # Fan out from the bridge exit.
-          - "f(-41.000, -11.000)(-42.562, -11.000)(-47.903, -16.341)"
+          - "f(-41.000, -10.460)(-42.022, -10.460)(-47.903, -16.341)"
           # Traverse the inner wing to the first bend.
           - "f(-47.903, -16.341)(-59.916, -21.215)(-60.822, -23.350)"
           # Follow the inward jog around the first bend.
@@ -2937,7 +3107,7 @@ pcbs:
         $args: [ref_top_center, P3]
         params.routes:
           # Fan out from the bridge exit.
-          - "f(-41.000, -10.500)(-43.024, -10.500)(-48.612, -16.088)"
+          - "f(-41.000, -10.000)(-42.524, -10.000)(-48.612, -16.088)"
           # Traverse the inner wing to the first bend.
           - "f(-48.612, -16.088)(-60.256, -20.813)(-61.331, -23.346)"
           # Follow the inward jog around the first bend.
@@ -2953,19 +3123,19 @@ pcbs:
         $args: [ref_top_center, P5]
         params.routes:
           # Run from the bridge exit to the inner wing endpoint.
-          - "f(-41.000, -10.000)(-43.486, -10.000)(-48.959, -15.473)"
+          - "f(-41.000, -9.540)(-43.026, -9.540)(-48.959, -15.473)"
       wing_l_R1:
         $extends: templates.component_route
         $args: [ref_top_center, R1]
         params.routes:
           # Run from the bridge exit to the inner wing endpoint.
-          - "f(-41.000, -9.500)(-44.308, -9.500)(-49.819, -15.011)"
+          - "f(-41.000, -9.080)(-43.888, -9.080)(-49.819, -15.011)"
       wing_l_R2:
         $extends: templates.component_route
         $args: [ref_top_center, R2]
         params.routes:
           # Cross the inner wing on the long diagonal.
-          - "f(-41.000, -9.000)(-44.900, -9.000)(-55.114, 1.214)"
+          - "f(-41.000, -8.620)(-45.280, -8.620)(-55.114, 1.214)"
           # Finish on the short horizontal approach.
           - "f(-55.114, 1.214)(-56.375, 1.214)"
       wing_l_R3:
@@ -2973,7 +3143,7 @@ pcbs:
         $args: [ref_top_center, R3]
         params.routes:
           # Fan out from the bridge exit.
-          - "f(-41.000, -8.500)(-44.200, -8.500)(-47.400, -5.300)"
+          - "f(-41.000, -8.160)(-44.540, -8.160)(-47.400, -5.300)"
           # Follow the lower inner diagonal.
           - "f(-47.400, -5.300)(-47.140, -3.156)(-55.650, 17.900)"
           # Step along the lower shoulder toward the outer run.
@@ -2985,7 +3155,7 @@ pcbs:
         $args: [ref_top_center, P6]
         params.routes:
           # Fan out from the bridge exit.
-          - "f(-41.000, -8.000)(-43.700, -8.000)(-46.600, -5.100)"
+          - "f(-41.000, -7.700)(-44.000, -7.700)(-46.600, -5.100)"
           # Follow the lower inner diagonal.
           - "f(-46.600, -5.100)(-46.411, -3.360)(-55.220, 18.450)"
           # Step along the lower shoulder toward the outer run.
@@ -2997,154 +3167,227 @@ pcbs:
       wing_r_P4:
         $extends: templates.component_route
         $args: [ref_top_center, P4]
-        params.routes:
-          # Fan out from the bridge exit.
-          - "f(41.000, -12.115)(41.154, -12.115)(47.240, -16.569)"
-          # Traverse the inner wing to the tight lower turn.
-          - "f(47.240, -16.569)(60.214, -21.811)(60.540, -22.579)"
-          # Follow the outer-stabilizer arch around mirror_c4_r1.
-          - "f(60.540, -22.579)(58.717, -27.091)(58.727, -28.225)(60.730, -32.944)"
-          # Leave the arch on the diagonal to the outer bend.
-          - "f(60.730, -32.944)(73.550, -38.123)"
-          # Turn inward at the outer bend.
-          - "f(73.550, -38.123)(73.934, -39.028)(73.253, -40.713)"
-          # Leave the outer bend on the diagonal to the wing edge.
-          - "f(73.253, -40.713)(73.263, -41.815)(75.573, -47.257)(82.450, -50.036)"
-          # Turn back inboard along the wing edge.
-          - "f(82.450, -50.036)(83.418, -49.051)(87.547, -47.298)(88.188, -46.646)"
-          # Round the return bend.
-          - "f(88.188, -46.646)(88.640, -45.526)(89.535, -45.146)"
-          # Follow the final diagonal toward the wing tip.
-          - "f(89.535, -45.146)(104.143, -50.176)"
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the bridge exit.
+            - "f(41.000, -11.200)(41.750, -11.200)(47.119, -16.569)(47.240, -16.569)"
+            # Traverse the inner wing to the tight lower turn.
+            - "f(47.240, -16.569)(60.214, -21.811)(60.540, -22.579)"
+            # Follow the outer-stabilizer arch around mirror_c4_r1.
+            - "f(60.540, -22.579)(58.717, -27.091)(58.727, -28.225)(60.730, -32.944)"
+            # Leave the arch on the diagonal to the outer bend.
+            - "f(60.730, -32.944)(73.550, -38.123)"
+            # Turn inward at the outer bend.
+            - "f(73.550, -38.123)(73.934, -39.028)(73.253, -40.713)"
+            # Leave the outer bend on the diagonal to the wing edge.
+            - "f(73.253, -40.713)(73.263, -41.815)(75.573, -47.257)(82.450, -50.036)"
+            # Turn back inboard along the wing edge.
+            - "f(82.450, -50.036)(83.418, -49.051)(87.547, -47.298)(88.188, -46.646)"
+            # Round the return bend.
+            - "f(88.188, -46.646)(88.640, -45.526)(89.535, -45.146)"
+            # Follow the final diagonal toward the wing tip.
+            - "f(89.535, -45.146)(104.143, -50.176)"
       wing_r_P6:
         $extends: templates.component_route
         $args: [ref_top_center, P6]
-        params.routes:
-          # Leave the bridge on F.Cu and reach the layer-change via.
-          - "f(41.000, -11.645)(41.715, -11.645)(41.950, -11.880)v"
-          # Follow the B.Cu diagonal to the route end.
-          - "b(41.950, -11.880)(44.902, -14.832)(59.854, -20.873)"
+        params:
+          width: 0.20
+          routes:
+            # Leave the bridge on F.Cu and reach the layer-change via.
+            - "f(41.000, -10.800)(42.200, -10.800)(42.750, -11.350)v"
+            # Follow the B.Cu diagonal to the route end.
+            - "b(42.750, -11.350)(44.902, -14.832)(59.854, -20.873)"
       wing_r_P5:
         $extends: templates.component_route
         $args: [ref_top_center, P5]
-        params.routes:
-          # Fan out from the bridge exit.
-          - "f(41.000, -11.175)(42.208, -11.175)(47.504, -16.168)"
-          # Traverse the inner wing to the tight lower turn.
-          - "f(47.504, -16.168)(60.571, -21.448)(61.049, -22.575)"
-          # Follow the outer-stabilizer arch around mirror_c4_r1.
-          - "f(61.049, -22.575)(59.188, -27.181)(59.196, -28.128)(61.070, -32.542)"
-          # Follow the diagonal to the outer bend.
-          - "f(61.070, -32.542)(73.890, -37.721)(74.442, -39.024)"
-          # Round the outer bend.
-          - "f(74.442, -39.024)(73.724, -40.802)(73.732, -41.717)"
-          # Follow the last diagonal to the wing edge.
-          - "f(73.732, -41.717)(75.747, -46.465)(82.287, -49.106)"
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the bridge exit.
+            - "f(41.000, -10.400)(42.700, -10.400)(43.400, -11.100)(43.400, -12.064)(47.504, -16.168)"
+            # Traverse the inner wing to the tight lower turn.
+            - "f(47.504, -16.168)(60.571, -21.448)(61.049, -22.575)"
+            # Follow the outer-stabilizer arch around mirror_c4_r1.
+            - "f(61.049, -22.575)(59.188, -27.181)(59.196, -28.128)(61.070, -32.542)"
+            # Follow the diagonal to the outer bend.
+            - "f(61.070, -32.542)(73.890, -37.721)(74.442, -39.024)"
+            # Round the outer bend.
+            - "f(74.442, -39.024)(73.724, -40.802)(73.732, -41.717)"
+            # Follow the last diagonal to the wing edge.
+            - "f(73.732, -41.717)(75.747, -46.465)(82.287, -49.106)"
       wing_r_P3:
         $extends: templates.component_route
         $args: [ref_top_center, P3]
-        params.routes:
-          # Shares wing_r_lower_edge_mid XY corridor with wing_r_R6 on opposite layer (B.Cu vs F.Cu).
-          # Leave the bridge on F.Cu and reach the branch via.
-          - "f(41.000, -10.705)(42.705, -10.705)(43.250, -11.250)v"
-          # Take the F.Cu branch along the inner diagonal to the tight lower turn.
-          - "f(43.250, -11.250)(47.770, -15.770)(60.927, -21.085)(61.558, -22.570)"
-          # Follow the outer-stabilizer arch around mirror_c4_r1.
-          - "f(61.558, -22.570)(59.659, -27.270)(59.665, -28.030)(61.398, -32.113)"
-          # Follow the diagonal to the outer bend.
-          - "f(61.398, -32.113)(74.219, -37.293)(74.951, -39.019)"
-          # Round the outer bend and reach the wing edge.
-          - "f(74.951, -39.019)(74.195, -40.891)(74.201, -41.619)(75.949, -45.737)(83.159, -48.650)"
-          # Turn back inboard and round the return bend.
-          - "f(83.159, -48.650)(87.277, -46.902)(87.787, -46.383)(88.278, -45.169)(89.865, -44.494)"
-          # Follow the long diagonal toward the wing tip.
-          - "f(89.865, -44.494)(104.663, -49.589)"
-          # Turn inboard from the tip to the route end.
-          - "f(104.663, -49.589)(107.667, -40.865)(110.091, -39.683)(118.846, -41.866)"
-          # Take the B.Cu branch through the shared lower corridor.
-          - >-
-            $concat('b(43.250, -11.250)(43.250, -8.300)(43.750, -7.800)',
-              presets.routes.wing_r_lower_edge_mid,
-              '(68.400, 27.173)(72.017, 30.790)')
+        params:
+          width: 0.20
+          routes:
+            # Shares wing_r_lower_edge_mid XY corridor with wing_r_R6 on opposite layer (B.Cu vs F.Cu).
+            # Leave the bridge on F.Cu and reach the branch via.
+            - "f(41.000, -10.000)(43.000, -10.000)(44.200, -11.200)v"
+            # Take the F.Cu branch along the inner diagonal to the tight lower turn.
+            - "f(44.200, -11.200)(45.000, -13.000)(47.770, -15.770)(60.927, -21.085)(61.558, -22.570)"
+            # Follow the outer-stabilizer arch around mirror_c4_r1.
+            - "f(61.558, -22.570)(59.659, -27.270)(59.665, -28.030)(61.398, -32.113)"
+            # Follow the diagonal to the outer bend.
+            - "f(61.398, -32.113)(74.219, -37.293)(74.951, -39.019)"
+            # Round the outer bend and reach the wing edge.
+            - "f(74.951, -39.019)(74.195, -40.891)(74.201, -41.619)(75.949, -45.737)(83.159, -48.650)"
+            # Turn back inboard and round the return bend.
+            - "f(83.159, -48.650)(87.277, -46.902)(87.787, -46.383)(88.278, -45.169)(89.865, -44.494)"
+            # Follow the long diagonal toward the wing tip.
+            - "f(89.865, -44.494)(104.663, -49.589)"
+            # Turn inboard from the tip to the route end.
+            - "f(104.663, -49.589)(107.667, -40.865)(110.091, -39.683)(118.846, -41.866)"
+            # Take the B.Cu branch through the shared lower corridor.
+            - >-
+              $concat('b(44.200, -11.200)(44.200, -8.250)(43.750, -7.800)',
+                presets.routes.wing_r_lower_edge_mid,
+                '(68.400, 27.173)(72.017, 30.790)')
       wing_r_P2:
         $extends: templates.component_route
         $args: [ref_top_center, P2]
-        params.routes:
-          # Leave the bridge on F.Cu and reach the B.Cu via.
-          - "f(41.000, -10.235)(43.235, -10.235)(44.100, -11.100)v"
-          # Step onto the lower B.Cu corridor.
-          - "b(44.100, -11.100)(44.100, -8.400)(44.700, -7.800)"
-          # Follow the B.Cu diagonal to the return via.
-          - "b(44.700, -7.800)(45.710, -5.740)(50.206, 5.386)(50.784, 6.231)v"
-          # Take the F.Cu diagonal out to the lower shoulder.
-          - "f(50.784, 6.231)(50.992, 7.225)(55.900, 18.720)(58.480, 21.300)"
-          # Step along the lower shoulder into the outer corridor.
-          - "f(58.480, 21.300)(64.007, 21.300)(66.457, 23.750)"
-          # Cross the outer corridor and turn toward the endpoint.
-          - "f(66.457, 23.750)(79.978, 23.750)(87.550, 18.300)"
-          # Follow the final bends to the endpoint.
-          - "f(87.550, 18.300)(88.050, 17.950)(88.550, 17.980)(88.900, 18.350)(89.041, 18.852)"
+        params:
+          width: 0.20
+          routes:
+            # Leave the bridge on F.Cu and reach the B.Cu via.
+            - "f(41.000, -9.600)(44.400, -9.600)(45.000, -10.200)v"
+            # Step onto the lower B.Cu corridor.
+            - "b(45.000, -10.200)(45.000, -8.100)(44.700, -7.800)"
+            # Follow the B.Cu diagonal to the return via.
+            - "b(44.700, -7.800)(45.710, -5.740)(50.206, 5.386)(50.784, 6.231)v"
+            # Take the F.Cu diagonal out to the lower shoulder.
+            - "f(50.784, 6.231)(50.992, 7.225)(55.900, 18.720)(58.480, 21.300)"
+            # Step along the lower shoulder into the outer corridor.
+            - "f(58.480, 21.300)(64.007, 21.300)(66.457, 23.750)"
+            # Cross the outer corridor and turn toward the endpoint.
+            - "f(66.457, 23.750)(79.978, 23.750)(87.550, 18.300)"
+            # Follow the final bends to the endpoint.
+            - "f(87.550, 18.300)(88.050, 17.950)(88.550, 17.980)(88.900, 18.350)(89.041, 18.852)"
       wing_r_P7:
         $extends: templates.component_route
         $args: [ref_top_center, P7]
-        params.routes:
-          # Fan out from the bridge exit.
-          - "f(41.000, -9.765)(43.970, -9.765)(47.581, -14.916)"
-          # Continue the outer diagonal to the endpoint.
-          - "f(47.581, -14.916)(54.986, -17.908)"
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the bridge exit.
+            - "f(41.000, -9.200)(45.500, -9.200)(45.900, -9.600)(45.900, -12.400)(47.581, -14.916)"
+            # Continue the outer diagonal to the endpoint.
+            - "f(47.581, -14.916)(54.986, -17.908)"
       wing_r_R4:
         $extends: templates.component_route
         $args: [ref_top_center, R4]
-        params.routes:
-          # Fan out from the bridge exit.
-          - "f(41.000, -9.295)(44.215, -9.295)(47.590, -14.111)"
-          # Continue the outer diagonal to the endpoint.
-          - "f(47.590, -14.111)(50.863, -15.433)"
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the bridge exit.
+            - "f(41.000, -8.800)(46.000, -8.800)(46.400, -9.200)(46.400, -11.400)(47.590, -14.111)"
+            # Continue the outer diagonal to the endpoint.
+            - "f(47.590, -14.111)(50.863, -15.433)"
       wing_r_P1:
         $extends: templates.component_route
         $args: [ref_top_center, P1]
-        params.routes:
-          # Fan out from the bridge exit.
-          - "f(41.000, -8.825)(43.450, -8.825)(45.330, -7.620)"
-          # Follow the lower inner diagonal.
-          - "f(45.330, -7.620)(46.174, -5.928)(49.580, 2.503)"
-          # Turn out of the corridor toward the endpoint.
-          - "f(49.580, 2.503)(50.361, 2.835)(61.542, -1.682)"
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the bridge exit.
+            - "f(41.000, -8.400)(43.800, -8.400)(45.330, -7.620)"
+            # Follow the lower inner diagonal.
+            - "f(45.330, -7.620)(46.174, -5.928)(49.580, 2.503)"
+            # Turn out of the corridor toward the endpoint.
+            - "f(49.580, 2.503)(50.361, 2.835)(61.542, -1.682)"
       wing_r_R5:
         $extends: templates.component_route
         $args: [ref_top_center, R5]
-        params.routes:
-          # Fan out from the bridge exit.
-          - "f(41.000, -8.355)(43.100, -8.355)(44.880, -7.220)"
-          # Follow the lower inner diagonal.
-          - "f(44.880, -7.220)(45.710, -5.740)(49.397, 3.386)"
-          # Turn out of the corridor toward the endpoint.
-          - "f(49.397, 3.386)(50.178, 3.718)(57.418, 0.793)"
+        params:
+          width: 0.20
+          routes:
+            # Fan out from the bridge exit.
+            - "f(41.000, -8.000)(43.400, -8.000)(44.880, -7.220)"
+            # Follow the lower inner diagonal.
+            - "f(44.880, -7.220)(45.710, -5.740)(49.397, 3.386)"
+            # Turn out of the corridor toward the endpoint.
+            - "f(49.397, 3.386)(50.178, 3.718)(57.418, 0.793)"
       wing_r_R6:
         $extends: templates.component_route
         $args: [ref_top_center, R6]
-        params.routes:
-          # Leave the bridge on F.Cu.
-          - "f(41.000, -7.885)(42.650, -7.885)"
-          # Follow the shared lower corridor and turn toward the endpoint.
-          - >-
-            $concat('f(42.650, -7.885)(44.150, -6.800)',
-              presets.routes.wing_r_lower_edge_mid,
-              '(68.400, 28.800)(71.359, 31.759)(72.140, 31.759)')
+        params:
+          width: 0.20
+          routes:
+            # Leave the bridge on F.Cu.
+            - "f(41.000, -7.600)(42.900, -7.600)"
+            # Follow the shared lower corridor and turn toward the endpoint.
+            - >-
+              $concat('f(42.900, -7.600)(44.150, -6.800)',
+                presets.routes.wing_r_lower_edge_mid,
+                '(68.400, 28.800)(71.359, 31.759)(72.140, 31.759)')
+      wing_r_TGL_B:
+        $extends: templates.component_route
+        $args: [ref_top_center, TGL_B]
+        params:
+          width: 0.20
+          routes:
+            - "f(41.000, -12.400)(46.000, -17.400)(56.971, -23.236)(55.972, -27.650)(58.845, -34.713)"
+            - "f(58.845, -34.713)(70.791, -40.022)(70.356, -42.051)(73.798, -48.631)(82.145, -52.004)"
+            - "f(82.145, -52.004)(89.062, -49.080)(89.848, -48.043)(103.654, -52.435)(110.200, -48.600)"
+            - "f(110.200, -48.600)(112.400, -47.250)(113.672, -46.397)(118.136, -47.510)(119.300, -46.000)"
+            - "f(119.300, -46.000)(119.300, -44.650)(120.200, -44.300)(121.800, -44.700)(122.628, -45.299)"
+      wing_r_GND:
+        $extends: templates.component_route
+        $args: [ref_top_center, GND]
+        params:
+          width: 0.20
+          routes:
+            - "f(41.000, -12.000)(41.200, -12.000)(46.300, -17.100)(57.551, -22.940)(56.494, -27.607)"
+            - "f(56.494, -27.607)(59.232, -34.338)(71.365, -39.730)(70.883, -41.979)(74.155, -48.237)"
+            - "f(74.155, -48.237)(82.141, -51.463)(88.745, -48.671)(89.663, -47.459)(103.610, -51.897)"
+            - "f(103.610, -51.897)(109.900, -48.100)(112.050, -46.750)(113.576, -45.959)(117.748, -46.999)"
+            - "f(117.748, -46.999)(118.850, -45.600)(118.850, -43.900)(120.200, -43.400)(123.500, -44.200)"
+            - "f(123.500, -44.200)(124.083, -45.662)"
+      wing_r_TGL_A:
+        $extends: templates.component_route
+        $args: [ref_top_center, TGL_A]
+        params:
+          width: 0.20
+          routes:
+            - "f(41.000, -11.600)(41.400, -11.600)(46.550, -16.750)(58.131, -22.644)(57.016, -27.564)"
+            - "f(57.016, -27.564)(59.619, -33.963)(71.939, -39.438)(71.410, -41.908)(74.513, -47.842)"
+            - "f(74.513, -47.842)(82.136, -50.922)(88.427, -48.263)(89.478, -46.875)(103.566, -51.358)"
+            - "f(103.566, -51.358)(109.600, -47.600)(111.700, -46.250)(113.479, -45.521)(117.360, -46.488)"
+            - "f(117.360, -46.488)(118.400, -45.200)(118.400, -43.400)(120.100, -42.900)(126.400, -44.500)"
+            - "f(126.400, -44.500)(126.994, -46.387)"
 
       # ------------ FUNNEL ROUTES ------------ #
       # Each funnel_* route feeds one bridge lane from the center
       # island. A funnel may start on B.Cu and use a via before the
       # bridge entry; every funnel meets its bridge on F.Cu.
       # FUNNEL left group below.
+      funnel_l_GND:
+        $extends: templates.component_route
+        $args: [ref_top_center, GND]
+        params.routes:
+          # Tap the bottom GND rail on F.Cu below JST1 and climb on B.Cu along x=-13.95.
+          - "b(-5.200, 28.350)v"
+          - "f(-5.200, 28.350)(-10.800, 28.350)(-13.950, 25.200)v"
+          - "b(-13.950, 25.200)(-13.950, -17.300)v"
+          # Join the outer left bridge entry on F.Cu.
+          - "f(-13.950, -17.300)(-14.300, -17.300)(-19.300, -12.300)(-20.600, -12.300)"
+      funnel_l_RST:
+        $extends: templates.component_route
+        $args: [ref_top_center, RST]
+        params.routes:
+          # Leave MCU1 RST on B.Cu above PWR1 to the left-side via.
+          - "b(-1.270, -13.933)(-2.040, -14.700)(-4.750, -14.700)(-5.200, -15.150)(-5.200, -19.650)(-12.600, -19.650)(-14.600, -17.650)(-14.600, -16.100)v"
+          # Join the left bridge entry on F.Cu.
+          - "f(-14.600, -16.100)(-18.860, -11.840)(-20.600, -11.840)"
       funnel_l_P4:
         $extends: templates.component_route
         $args: [ref_top_center, P4]
         params.routes:
           # Leave the center island on the direct left feed.
-          - "f(-8.500, -15.520)(-15.200, -15.520)(-18.720, -12.000)"
+          - "f(-8.500, -15.520)(-13.500, -15.520)(-17.640, -11.380)"
           # Join the left bridge entry.
-          - "f(-18.720, -12.000)(-20.600, -12.000)"
+          - "f(-17.640, -11.380)(-20.600, -11.380)"
       funnel_l_P1:
         $extends: templates.component_route
         $args: [ref_top_center, P1]
@@ -3154,9 +3397,9 @@ pcbs:
           # Cross the center island to the left turn.
           - "f(-3.500, 11.130)(-14.900, 11.130)(-15.300, 10.730)"
           # Follow the vertical funnel run to bridge height.
-          - "f(-15.300, 10.730)(-15.300, -10.700)(-16.100, -11.500)"
+          - "f(-15.300, 10.730)(-15.300, -10.120)(-16.100, -10.920)"
           # Line up with the left bridge entry.
-          - "f(-16.100, -11.500)(-20.600, -11.500)"
+          - "f(-16.100, -10.920)(-20.600, -10.920)"
       funnel_l_P2:
         $extends: templates.component_route
         $args: [ref_top_center, P2]
@@ -3166,9 +3409,9 @@ pcbs:
           # Cross the center island to the left turn.
           - "f(7.800, 11.580)(-15.400, 11.580)(-15.800, 11.180)"
           # Follow the vertical funnel run to bridge height.
-          - "f(-15.800, 11.180)(-15.800, -10.200)(-16.600, -11.000)"
+          - "f(-15.800, 11.180)(-15.800, -9.660)(-16.600, -10.460)"
           # Line up with the left bridge entry.
-          - "f(-16.600, -11.000)(-20.600, -11.000)"
+          - "f(-16.600, -10.460)(-20.600, -10.460)"
       funnel_l_P3:
         $extends: templates.component_route
         $args: [ref_top_center, P3]
@@ -3178,9 +3421,9 @@ pcbs:
           # Cross the center island to the left turn.
           - "f(4.400, 12.220)(-15.900, 12.220)(-16.300, 11.820)"
           # Follow the vertical funnel run to bridge height.
-          - "f(-16.300, 11.820)(-16.300, -9.700)(-17.100, -10.500)"
+          - "f(-16.300, 11.820)(-16.300, -9.200)(-17.100, -10.000)"
           # Line up with the left bridge entry.
-          - "f(-17.100, -10.500)(-20.600, -10.500)"
+          - "f(-17.100, -10.000)(-20.600, -10.000)"
       funnel_l_P5:
         $extends: templates.component_route
         $args: [ref_top_center, P5]
@@ -3190,9 +3433,9 @@ pcbs:
           # Cross the center island to the left turn.
           - "f(0.600, 12.860)(-16.400, 12.860)(-16.800, 12.460)"
           # Follow the vertical funnel run to bridge height.
-          - "f(-16.800, 12.460)(-16.800, -9.200)(-17.600, -10.000)"
+          - "f(-16.800, 12.460)(-16.800, -8.740)(-17.600, -9.540)"
           # Line up with the left bridge entry.
-          - "f(-17.600, -10.000)(-20.600, -10.000)"
+          - "f(-17.600, -9.540)(-20.600, -9.540)"
       funnel_l_R1:
         $extends: templates.component_route
         $args: [ref_top_center, R1]
@@ -3202,9 +3445,9 @@ pcbs:
           # Cross the center island to the left turn.
           - "f(-9.000, 13.500)(-16.900, 13.500)(-17.300, 13.100)"
           # Follow the vertical funnel run to bridge height.
-          - "f(-17.300, 13.100)(-17.300, -8.700)(-18.100, -9.500)"
+          - "f(-17.300, 13.100)(-17.300, -8.280)(-18.100, -9.080)"
           # Line up with the left bridge entry.
-          - "f(-18.100, -9.500)(-20.600, -9.500)"
+          - "f(-18.100, -9.080)(-20.600, -9.080)"
       funnel_l_R2:
         $extends: templates.component_route
         $args: [ref_top_center, R2]
@@ -3214,9 +3457,9 @@ pcbs:
           # Cross the center island to the left turn.
           - "f(-5.200, 14.140)(-17.400, 14.140)(-17.800, 13.740)"
           # Follow the vertical funnel run to bridge height.
-          - "f(-17.800, 13.740)(-17.800, -8.200)(-18.600, -9.000)"
+          - "f(-17.800, 13.740)(-17.800, -7.820)(-18.600, -8.620)"
           # Line up with the left bridge entry.
-          - "f(-18.600, -9.000)(-20.600, -9.000)"
+          - "f(-18.600, -8.620)(-20.600, -8.620)"
       funnel_l_R3:
         $extends: templates.component_route
         $args: [ref_top_center, R3]
@@ -3226,9 +3469,9 @@ pcbs:
           # Cross the center island to the left turn.
           - "f(-1.400, 14.780)(-17.900, 14.780)(-18.300, 14.380)"
           # Follow the vertical funnel run to bridge height.
-          - "f(-18.300, 14.380)(-18.300, -7.700)(-19.100, -8.500)"
+          - "f(-18.300, 14.380)(-18.300, -7.360)(-19.100, -8.160)"
           # Line up with the left bridge entry.
-          - "f(-19.100, -8.500)(-20.600, -8.500)"
+          - "f(-19.100, -8.160)(-20.600, -8.160)"
       funnel_l_P6:
         $extends: templates.component_route
         $args: [ref_top_center, P6]
@@ -3238,134 +3481,143 @@ pcbs:
           # Cross the center island to the left turn.
           - "f(-10.800, 15.420)(-18.400, 15.420)(-18.800, 15.020)"
           # Follow the vertical funnel run to bridge height.
-          - "f(-18.800, 15.020)(-18.800, -7.200)(-19.600, -8.000)"
+          - "f(-18.800, 15.020)(-18.800, -6.900)(-19.600, -7.700)"
           # Line up with the left bridge entry.
-          - "f(-19.600, -8.000)(-20.600, -8.000)"
+          - "f(-19.600, -7.700)(-20.600, -7.700)"
 
-      # Right flex bridge carries 10 F.Cu lanes at 0.47 mm pitch with zero B.Cu or vias.
-      # Planar F.Cu S-curve funnels feed directly into the bridge with zero funnel-to-bridge vias.
+      # Right flex bridge carries 13 F.Cu lanes at 0.40 mm pitch with zero B.Cu or vias.
+      # Every right funnel meets its bridge on F.Cu at x = 20.600.
 
       # FUNNEL right group below.
+      funnel_r_TGL_B:
+        $extends: templates.component_route
+        $args: [ref_top_center, TGL_B]
+        params:
+          width: 0.20
+          routes:
+            - "f(-6.700, -4.090)(-5.800, -3.190)(-5.800, -0.350)(-5.300, 0.150)(0.800, 0.150)v"
+            - "b(0.800, 0.150)(3.600, 0.150)v"
+            - "f(3.600, 0.150)(3.600, -17.450)(4.000, -17.850)(10.500, -17.850)v"
+            - "b(10.500, -17.850)(13.300, -17.850)(16.200, -14.950)(18.900, -14.950)(19.600, -14.250)(19.600, -13.400)v"
+            - "f(19.600, -13.400)(20.600, -12.400)"
+      funnel_r_GND:
+        $extends: templates.component_route
+        $args: [ref_top_center, GND]
+        params:
+          width: 0.20
+          routes:
+            - "b(18.050, -7.440)(18.050, -12.950)(18.600, -13.500)v"
+            - "f(18.600, -13.500)(20.100, -12.000)(20.600, -12.000)"
+      funnel_r_TGL_A:
+        $extends: templates.component_route
+        $args: [ref_top_center, TGL_A]
+        params:
+          width: 0.20
+          routes:
+            - "f(-6.700, -6.630)(-5.300, -5.230)(-5.300, -1.050)(-4.800, -0.550)(0.100, -0.550)v"
+            - "b(0.100, -0.550)(4.300, -0.550)v"
+            - "f(4.300, -0.550)(4.300, -16.750)(4.700, -17.150)(9.800, -17.150)v"
+            - "b(9.800, -17.150)(12.800, -17.150)(16.350, -13.600)(17.600, -13.600)v"
+            - "f(17.600, -13.600)(19.600, -11.600)(20.600, -11.600)"
       funnel_r_P4:
         $extends: templates.component_route
         $args: [ref_top_center, P4]
-        params.routes:
-          # Leave the center island on the direct right feed.
-          - "f(-6.700, -15.520)(-6.700, -18.950)(-6.300, -19.350)"
-          # Cross the center island and climb to the outer feed.
-          - "f(-6.300, -19.350)(9.900, -19.350)(15.650, -13.600)"
-          # Step toward the bridge entry.
-          - "f(15.650, -13.600)(18.400, -13.600)(19.885, -12.115)"
-          # Join the right bridge entry.
-          - "f(19.885, -12.115)(20.600, -12.115)"
+        params:
+          width: 0.20
+          routes:
+            - "f(-6.700, -15.520)(-6.700, -18.950)(-6.300, -19.350)"
+            - "f(-6.300, -19.350)(9.900, -19.350)(15.650, -13.600)"
+            - "f(15.650, -13.600)(16.500, -13.600)(18.900, -11.200)(20.600, -11.200)"
       funnel_r_P6:
         $extends: templates.component_route
         $args: [ref_top_center, P6]
-        params.routes:
-          # Leave the center island on F.Cu.
-          - "f(-10.800, 10.500)(-10.800, 4.500)(-10.400, 4.100)"
-          # Cross the center island to the right turn.
-          - "f(-10.400, 4.100)(11.150, 4.100)(11.550, 3.700)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(11.550, 3.700)(11.550, -12.700)(11.950, -13.100)"
-          # Line up with the right bridge entry.
-          - "f(11.950, -13.100)(17.900, -13.100)(19.355, -11.645)(20.600, -11.645)"
+        params:
+          width: 0.20
+          routes:
+            - "f(-10.800, 10.500)(-10.800, 4.500)(-10.400, 4.100)"
+            - "f(-10.400, 4.100)(11.150, 4.100)(11.550, 3.700)"
+            - "f(11.550, 3.700)(11.550, -12.750)(11.950, -13.150)"
+            - "f(11.950, -13.150)(16.350, -13.150)(18.700, -10.800)(20.600, -10.800)"
       funnel_r_P5:
         $extends: templates.component_route
         $args: [ref_top_center, P5]
-        params.routes:
-          # Leave the center island on F.Cu.
-          - "f(0.600, 10.500)(0.600, 5.000)(1.000, 4.600)"
-          # Cross the center island to the right turn.
-          - "f(1.000, 4.600)(11.650, 4.600)(12.050, 4.200)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(12.050, 4.200)(12.050, -12.200)(12.450, -12.600)"
-          # Line up with the right bridge entry.
-          - "f(12.450, -12.600)(17.400, -12.600)(18.825, -11.175)(20.600, -11.175)"
+        params:
+          width: 0.20
+          routes:
+            - "f(0.600, 10.500)(0.600, 5.000)(1.000, 4.600)"
+            - "f(1.000, 4.600)(11.650, 4.600)(12.050, 4.200)"
+            - "f(12.050, 4.200)(12.050, -12.300)(12.450, -12.700)"
+            - "f(12.450, -12.700)(16.200, -12.700)(18.500, -10.400)(20.600, -10.400)"
       funnel_r_P3:
         $extends: templates.component_route
         $args: [ref_top_center, P3]
-        params.routes:
-          # Leave the center island on F.Cu.
-          - "f(4.400, 10.500)(4.400, 5.500)(4.800, 5.100)"
-          # Cross the center island to the right turn.
-          - "f(4.800, 5.100)(12.150, 5.100)(12.550, 4.700)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(12.550, 4.700)(12.550, -11.700)(12.950, -12.100)"
-          # Line up with the right bridge entry.
-          - "f(12.950, -12.100)(16.900, -12.100)(18.295, -10.705)(20.600, -10.705)"
+        params:
+          width: 0.20
+          routes:
+            - "f(4.400, 10.500)(4.400, 5.500)(4.800, 5.100)"
+            - "f(4.800, 5.100)(12.150, 5.100)(12.550, 4.700)"
+            - "f(12.550, 4.700)(12.550, -11.850)(12.950, -12.250)"
+            - "f(12.950, -12.250)(16.050, -12.250)(18.300, -10.000)(20.600, -10.000)"
       funnel_r_P2:
         $extends: templates.component_route
         $args: [ref_top_center, P2]
-        params.routes:
-          # Leave the center island on F.Cu.
-          - "f(8.200, 10.500)(8.200, 6.150)(8.600, 5.750)"
-          # Cross the center island to the right turn.
-          - "f(8.600, 5.750)(12.650, 5.750)(13.050, 5.350)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(13.050, 5.350)(13.050, -11.200)(13.450, -11.600)"
-          # Line up with the right bridge entry.
-          - "f(13.450, -11.600)(16.400, -11.600)(17.765, -10.235)(20.600, -10.235)"
+        params:
+          width: 0.20
+          routes:
+            - "f(8.200, 10.500)(8.200, 6.150)(8.600, 5.750)"
+            - "f(8.600, 5.750)(12.650, 5.750)(13.050, 5.350)"
+            - "f(13.050, 5.350)(13.050, -11.400)(13.450, -11.800)"
+            - "f(13.450, -11.800)(15.900, -11.800)(18.100, -9.600)(20.600, -9.600)"
       funnel_r_P7:
         $extends: templates.component_route
         $args: [ref_top_center, P7]
-        params.routes:
-          # Run on B.Cu to the via into F.Cu.
-          - "b(-7.000, 10.500)(-7.000, 13.500)v"
-          # Cross the center island and step around the right-side jog.
-          - "f(-7.000, 13.500)(12.000, 13.500)(12.700, 14.200)(16.800, 14.200)"
-          # Turn into the vertical funnel run.
-          - "f(16.800, 14.200)(17.200, 13.800)(17.200, -9.365)"
-          # Line up with the right bridge entry.
-          - "f(17.200, -9.365)(17.600, -9.765)(20.600, -9.765)"
+        params:
+          width: 0.20
+          routes:
+            - "b(-7.000, 10.500)(-7.000, 13.500)v"
+            - "f(-7.000, 13.500)(12.000, 13.500)(12.700, 14.200)(16.800, 14.200)"
+            - "f(16.800, 14.200)(17.200, 13.800)(17.200, -8.800)"
+            - "f(17.200, -8.800)(17.600, -9.200)(20.600, -9.200)"
       funnel_r_R4:
         $extends: templates.component_route
         $args: [ref_top_center, R4]
-        params.routes:
-          # Run on B.Cu to the via into F.Cu.
-          - "b(10.000, 8.700)(10.000, 14.680)v"
-          # Cross the center island to the right turn.
-          - "f(10.000, 14.680)(17.250, 14.680)(17.650, 14.280)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(17.650, 14.280)(17.650, -8.895)(18.050, -9.295)"
-          # Line up with the right bridge entry.
-          - "f(18.050, -9.295)(20.600, -9.295)"
+        params:
+          width: 0.20
+          routes:
+            - "b(10.000, 8.700)(10.000, 14.680)v"
+            - "f(10.000, 14.680)(17.250, 14.680)(17.650, 14.280)"
+            - "f(17.650, 14.280)(17.650, -8.400)(18.050, -8.800)"
+            - "f(18.050, -8.800)(20.600, -8.800)"
       funnel_r_P1:
         $extends: templates.component_route
         $args: [ref_top_center, P1]
-        params.routes:
-          # Run on B.Cu to the via into F.Cu.
-          - "b(-3.200, 10.500)(-3.200, 15.420)v"
-          # Cross the center island to the right turn.
-          - "f(-3.200, 15.420)(17.700, 15.420)(18.100, 15.020)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(18.100, 15.020)(18.100, -8.425)(18.500, -8.825)"
-          # Line up with the right bridge entry.
-          - "f(18.500, -8.825)(20.600, -8.825)"
+        params:
+          width: 0.20
+          routes:
+            - "b(-3.200, 10.500)(-3.200, 15.420)v"
+            - "f(-3.200, 15.420)(17.700, 15.420)(18.100, 15.020)"
+            - "f(18.100, 15.020)(18.100, -8.000)(18.500, -8.400)"
+            - "f(18.500, -8.400)(20.600, -8.400)"
       funnel_r_R5:
         $extends: templates.component_route
         $args: [ref_top_center, R5]
-        params.routes:
-          # Run on B.Cu to the via into F.Cu.
-          - "b(6.200, 8.700)(6.200, 16.060)v"
-          # Cross the center island to the right turn.
-          - "f(6.200, 16.060)(18.150, 16.060)(18.550, 15.660)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(18.550, 15.660)(18.550, -7.955)(18.950, -8.355)"
-          # Line up with the right bridge entry.
-          - "f(18.950, -8.355)(20.600, -8.355)"
+        params:
+          width: 0.20
+          routes:
+            - "b(6.200, 8.700)(6.200, 16.060)v"
+            - "f(6.200, 16.060)(18.150, 16.060)(18.550, 15.660)"
+            - "f(18.550, 15.660)(18.550, -7.600)(18.950, -8.000)"
+            - "f(18.950, -8.000)(20.600, -8.000)"
       funnel_r_R6:
         $extends: templates.component_route
         $args: [ref_top_center, R6]
-        params.routes:
-          # Run on B.Cu to the via into F.Cu.
-          - "b(2.400, 8.700)(2.400, 16.700)v"
-          # Cross the center island to the right turn.
-          - "f(2.400, 16.700)(18.600, 16.700)(19.000, 16.300)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(19.000, 16.300)(19.000, -7.485)(19.400, -7.885)"
-          # Line up with the right bridge entry.
-          - "f(19.400, -7.885)(20.600, -7.885)"
+        params:
+          width: 0.20
+          routes:
+            - "b(2.400, 8.700)(2.400, 16.700)v"
+            - "f(2.400, 16.700)(18.600, 16.700)(19.000, 16.300)"
+            - "f(19.000, 16.300)(19.000, -7.200)(19.400, -7.600)"
+            - "f(19.400, -7.600)(20.600, -7.600)"
 
       # Left wing: all 9 nets exit the F.Cu flex bridge planar on F.Cu with zero wing-exit vias.
 cases:
