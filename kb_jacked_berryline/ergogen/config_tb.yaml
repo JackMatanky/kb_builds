@@ -82,12 +82,10 @@ settings:
     # $extends: presets.scrollwheel.thqwgd001
     # $extends: presets.scrollwheel.meh01
     # $extends: presets.scrollwheel.ckw12
-  vik_connector:
-    $extends: presets.vik_connector.horizontal
-    # $extends: presets.vik_connector.horizonal_mini
-    # $extends: presets.vik_connector.vertical
-    vik_size_xo: 0.5(vik_size_x)
-    vik_size_yo: 0.5(vik_size_y)
+  tb_ffc:
+    $extends: presets.tb_ffc.hirose_8p
+    tb_ffc_size_xo: 0.5(tb_ffc_size_x)
+    tb_ffc_size_yo: 0.5(tb_ffc_size_y)
   ffc_connector:
     $extends: presets.ffc_connector.molex_12p
   trackpoint:
@@ -350,19 +348,11 @@ presets:
       tp_hole_stick_r: 2.1
       tp_hole_cap_r: 3.7
 
-  vik_connector: # VIK 12-pin FFC connector
-    horizontal: # Horizontal
-      # Dimensions (mm): 11.0 x 6.5
-      vik_size_x: 11.0
-      vik_size_y: 6.5
-    horizontal_mini: # Horizontal mini
-      # Dimensions (mm): 7.7 x 3.35
-      vik_size_x: 7.7
-      vik_size_y: 3.35
-    vertical: # Vertical
-      # Dimensions (mm): 11.6 x 3.0
-      vik_size_x: 11.6
-      vik_size_y: 3.0
+  tb_ffc: # Trackball 8-pin FFC connector
+    hirose_8p: # Hirose FH34SRJ-8S-0.5SH
+      # Dimensions (mm): 6.0 x 3.8
+      tb_ffc_size_x: 6.0
+      tb_ffc_size_y: 3.8
 
   scrollwheel:
     evqwgd001: # Panasonic EVQWGD001
@@ -584,7 +574,7 @@ units:
     - settings.battery_connector
     - settings.screw_mount
     - settings.case
-    - settings.vik_connector
+    - settings.tb_ffc
     # - settings.ffc_connector
     # - settings.trackpoint
     - settings.scrollwheel
@@ -665,10 +655,10 @@ units:
   bat_conn_shift_y: -0.75(mcu_size_y)
   bat_conn_rotate: 270
 
-  # ------------------- VIK -------------------- #
-  vik_shift_x: 0
-  vik_shift_y: -key_size_y
-  vik_rotate: 90
+  # -------------- Trackball FFC --------------- #
+  tb_ffc_shift_x: 0
+  tb_ffc_shift_y: -key_size_y
+  tb_ffc_rotate: 90
 
   # ------------- PCB & Case Holes ------------- #
   hole_thumb_shift: 18.5/4 # 9.25
@@ -818,9 +808,9 @@ points.zones:
     $args: [bat_conn]
     anchor.ref: mcu
 
-  vik:
+  tb_ffc:
     $extends: templates.part
-    $args: [vik]
+    $args: [tb_ffc]
     anchor.ref: matrix_c5_r2
 
   # -------------- Mounting Holes -------------- #
@@ -922,11 +912,10 @@ outlines:
     - what: jstph
       where: bat_conn
 
-  _vik:
-    - what: conn_ffc_vik_kb_12p
-      where: vik
+  _tb_ffc:
+    - what: conn_ffc_hirose_8p
+      where: tb_ffc
       operation: stack
-      model: hm
       side: F
 
   _diodes:
@@ -942,7 +931,7 @@ outlines:
     - ^key_switches
     - ^_mcu
     - ^_oled
-    - ^_vik
+    - ^_tb_ffc
   _components_b:
     - ^_power
     - ^_jst
@@ -1091,31 +1080,31 @@ pcbs:
           include_battery_traces: true
 
           # Left Side
-          D0: SDA # VIK I2C
-          D11: C5
-          D1: SCL # VIK I2C
-          D12: R1
+          D0: C1
+          D11: C2
+          D1: C3
+          D12: C4
           # D2:
-          D13: R2
+          D13: C5
           # D3:
-          D14: R3
-          D4: C1
+          D14: R1
+          D4: R2
           # D15:
-          D5: C2
+          D5: R3
           # BAT_LVL
-          D6: C3
+          D6: ""
 
           # Right Side
           # VBUS
           GND: GND
           V3_3: VCC
           D10: MOSI # nice!view SPI
-          # D19:
+          D19: TB_MOT
           D9: CS # nice!view SPI
-          # D18:
+          D18: TB_SDIO
           D8: SCK # nice!view SPI
-          # D17:
-          D7: C4
+          D17: TB_SCLK
+          D7: TB_NCS
 
           # Reset
           RST: RST
@@ -1268,30 +1257,23 @@ pcbs:
       #     C: SW2
       #     D: ''
 
-      # ----------------- VIK ------------------ #
-      vik:
-        what: conn_ffc_vik_kb_12p
-        where: vik
+      # --------------- Trackball FFC --------------- #
+      tb_ffc:
+        what: conn_ffc_hirose_8p
+        where: tb_ffc
         params:
           side: F
-          model: h
           reversible: true
           include_traces_vias: true
-          V3_3: VCC
-          GND: GND
-          SDA: SDA
-          SCL: SCL
-          RGB: ""
-          V5: RAW
-          GP_AD1: ""
-          MOSI: MOSI
-          GP_AD2: ""
-          CS: CS
-          MISO: MISO
-          SCLK: SCK
-          shield: GND
-          conn_3dmodel_filename: "${KB_3DMODEL_DIR}/conn_ffc_vik_kb_12p_horizontal.step"
-          conn_3dmodel_xyz_offset: [0, 0.35, 0]
+          pin_1: VCC
+          pin_2: GND
+          pin_3: TB_MOT
+          pin_4: TB_SDIO
+          pin_5: TB_SCLK
+          pin_6: TB_NCS
+          pin_7: ""
+          pin_8: ""
+          mount: ""
 
       # -------------- Board Text -------------- #
       text_ref:
