@@ -2589,6 +2589,10 @@ pcbs:
           - "b(12.80, 12.38)(12.80, 18.65)v"
           - "f(12.80, 18.65)(-1.80, 18.65)(-2.41, 19.26)(-2.41, 20.37)"
 
+      # ------------ FLEX BRIDGE ROUTES ------------ #
+      # Each bridge_* route carries one net across the flex arm
+      # between the center island and a key wing, on F.Cu with no vias.
+      # FLEX BRIDGE left group below.
       # Left flex bridge carries 9 F.Cu lanes at 0.50 mm pitch with zero B.Cu or vias.
       # Planar F.Cu S-curve funnels feed directly into the bridge with zero funnel-to-bridge vias.
       bridge_l_P4:
@@ -2717,113 +2721,8 @@ pcbs:
           - "f(-37.000, 21.571)(-37.000, -6.536)(-38.464, -8.000)"
           # Join the wing route.
           - "f(-38.464, -8.000)(-41.000, -8.000)"
-      funnel_l_P4:
-        $extends: templates.component_route
-        $args: [ref_top_center, P4]
-        params.routes:
-          # Leave the center island on the direct left feed.
-          - "f(-8.500, -15.520)(-15.200, -15.520)(-18.720, -12.000)"
-          # Join the left bridge entry.
-          - "f(-18.720, -12.000)(-20.600, -12.000)"
-      funnel_l_P1:
-        $extends: templates.component_route
-        $args: [ref_top_center, P1]
-        params.routes:
-          # Leave the center island on F.Cu.
-          - "f(-3.200, 10.500)(-3.200, 10.830)(-3.500, 11.130)"
-          # Cross the center island to the left turn.
-          - "f(-3.500, 11.130)(-14.900, 11.130)(-15.300, 10.730)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(-15.300, 10.730)(-15.300, -10.700)(-16.100, -11.500)"
-          # Line up with the left bridge entry.
-          - "f(-16.100, -11.500)(-20.600, -11.500)"
-      funnel_l_P2:
-        $extends: templates.component_route
-        $args: [ref_top_center, P2]
-        params.routes:
-          # Leave the center island on F.Cu.
-          - "f(8.200, 10.500)(8.200, 11.180)(7.800, 11.580)"
-          # Cross the center island to the left turn.
-          - "f(7.800, 11.580)(-15.400, 11.580)(-15.800, 11.180)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(-15.800, 11.180)(-15.800, -10.200)(-16.600, -11.000)"
-          # Line up with the left bridge entry.
-          - "f(-16.600, -11.000)(-20.600, -11.000)"
-      funnel_l_P3:
-        $extends: templates.component_route
-        $args: [ref_top_center, P3]
-        params.routes:
-          # Run on B.Cu to the via into F.Cu.
-          - "b(4.400, 10.500)(4.400, 12.220)v"
-          # Cross the center island to the left turn.
-          - "f(4.400, 12.220)(-15.900, 12.220)(-16.300, 11.820)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(-16.300, 11.820)(-16.300, -9.700)(-17.100, -10.500)"
-          # Line up with the left bridge entry.
-          - "f(-17.100, -10.500)(-20.600, -10.500)"
-      funnel_l_P5:
-        $extends: templates.component_route
-        $args: [ref_top_center, P5]
-        params.routes:
-          # Run on B.Cu to the via into F.Cu.
-          - "b(0.600, 10.500)(0.600, 12.860)v"
-          # Cross the center island to the left turn.
-          - "f(0.600, 12.860)(-16.400, 12.860)(-16.800, 12.460)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(-16.800, 12.460)(-16.800, -9.200)(-17.600, -10.000)"
-          # Line up with the left bridge entry.
-          - "f(-17.600, -10.000)(-20.600, -10.000)"
-      funnel_l_R1:
-        $extends: templates.component_route
-        $args: [ref_top_center, R1]
-        params.routes:
-          # Run on B.Cu to the via into F.Cu.
-          - "b(-9.000, 8.700)(-9.000, 13.500)v"
-          # Cross the center island to the left turn.
-          - "f(-9.000, 13.500)(-16.900, 13.500)(-17.300, 13.100)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(-17.300, 13.100)(-17.300, -8.700)(-18.100, -9.500)"
-          # Line up with the left bridge entry.
-          - "f(-18.100, -9.500)(-20.600, -9.500)"
-      funnel_l_R2:
-        $extends: templates.component_route
-        $args: [ref_top_center, R2]
-        params.routes:
-          # Run on B.Cu to the via into F.Cu.
-          - "b(-5.200, 8.700)(-5.200, 14.140)v"
-          # Cross the center island to the left turn.
-          - "f(-5.200, 14.140)(-17.400, 14.140)(-17.800, 13.740)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(-17.800, 13.740)(-17.800, -8.200)(-18.600, -9.000)"
-          # Line up with the left bridge entry.
-          - "f(-18.600, -9.000)(-20.600, -9.000)"
-      funnel_l_R3:
-        $extends: templates.component_route
-        $args: [ref_top_center, R3]
-        params.routes:
-          # Run on B.Cu to the via into F.Cu.
-          - "b(-1.400, 8.700)(-1.400, 14.780)v"
-          # Cross the center island to the left turn.
-          - "f(-1.400, 14.780)(-17.900, 14.780)(-18.300, 14.380)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(-18.300, 14.380)(-18.300, -7.700)(-19.100, -8.500)"
-          # Line up with the left bridge entry.
-          - "f(-19.100, -8.500)(-20.600, -8.500)"
-      funnel_l_P6:
-        $extends: templates.component_route
-        $args: [ref_top_center, P6]
-        params.routes:
-          # Run on B.Cu to the via into F.Cu.
-          - "b(-10.800, 10.500)(-10.800, 15.420)v"
-          # Cross the center island to the left turn.
-          - "f(-10.800, 15.420)(-18.400, 15.420)(-18.800, 15.020)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(-18.800, 15.020)(-18.800, -7.200)(-19.600, -8.000)"
-          # Line up with the left bridge entry.
-          - "f(-19.600, -8.000)(-20.600, -8.000)"
 
-      # Right flex bridge carries 10 F.Cu lanes at 0.47 mm pitch with zero B.Cu or vias.
-      # Planar F.Cu S-curve funnels feed directly into the bridge with zero funnel-to-bridge vias.
+      # FLEX BRIDGE right group below.
       bridge_r_P4:
         $extends: templates.component_route
         $args: [ref_top_center, P4]
@@ -2964,128 +2863,11 @@ pcbs:
           - "f(37.115, 21.619)(37.115, -6.488)(38.512, -7.885)"
           # Join the wing route.
           - "f(38.512, -7.885)(41.000, -7.885)"
-      funnel_r_P4:
-        $extends: templates.component_route
-        $args: [ref_top_center, P4]
-        params.routes:
-          # Leave the center island on the direct right feed.
-          - "f(-6.700, -15.520)(-6.700, -18.950)(-6.300, -19.350)"
-          # Cross the center island and climb to the outer feed.
-          - "f(-6.300, -19.350)(9.900, -19.350)(15.650, -13.600)"
-          # Step toward the bridge entry.
-          - "f(15.650, -13.600)(18.400, -13.600)(19.885, -12.115)"
-          # Join the right bridge entry.
-          - "f(19.885, -12.115)(20.600, -12.115)"
-      funnel_r_P6:
-        $extends: templates.component_route
-        $args: [ref_top_center, P6]
-        params.routes:
-          # Leave the center island on F.Cu.
-          - "f(-10.800, 10.500)(-10.800, 4.500)(-10.400, 4.100)"
-          # Cross the center island to the right turn.
-          - "f(-10.400, 4.100)(11.150, 4.100)(11.550, 3.700)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(11.550, 3.700)(11.550, -12.700)(11.950, -13.100)"
-          # Line up with the right bridge entry.
-          - "f(11.950, -13.100)(17.900, -13.100)(19.355, -11.645)(20.600, -11.645)"
-      funnel_r_P5:
-        $extends: templates.component_route
-        $args: [ref_top_center, P5]
-        params.routes:
-          # Leave the center island on F.Cu.
-          - "f(0.600, 10.500)(0.600, 5.000)(1.000, 4.600)"
-          # Cross the center island to the right turn.
-          - "f(1.000, 4.600)(11.650, 4.600)(12.050, 4.200)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(12.050, 4.200)(12.050, -12.200)(12.450, -12.600)"
-          # Line up with the right bridge entry.
-          - "f(12.450, -12.600)(17.400, -12.600)(18.825, -11.175)(20.600, -11.175)"
-      funnel_r_P3:
-        $extends: templates.component_route
-        $args: [ref_top_center, P3]
-        params.routes:
-          # Leave the center island on F.Cu.
-          - "f(4.400, 10.500)(4.400, 5.500)(4.800, 5.100)"
-          # Cross the center island to the right turn.
-          - "f(4.800, 5.100)(12.150, 5.100)(12.550, 4.700)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(12.550, 4.700)(12.550, -11.700)(12.950, -12.100)"
-          # Line up with the right bridge entry.
-          - "f(12.950, -12.100)(16.900, -12.100)(18.295, -10.705)(20.600, -10.705)"
-      funnel_r_P2:
-        $extends: templates.component_route
-        $args: [ref_top_center, P2]
-        params.routes:
-          # Leave the center island on F.Cu.
-          - "f(8.200, 10.500)(8.200, 6.150)(8.600, 5.750)"
-          # Cross the center island to the right turn.
-          - "f(8.600, 5.750)(12.650, 5.750)(13.050, 5.350)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(13.050, 5.350)(13.050, -11.200)(13.450, -11.600)"
-          # Line up with the right bridge entry.
-          - "f(13.450, -11.600)(16.400, -11.600)(17.765, -10.235)(20.600, -10.235)"
-      funnel_r_P7:
-        $extends: templates.component_route
-        $args: [ref_top_center, P7]
-        params.routes:
-          # Run on B.Cu to the via into F.Cu.
-          - "b(-7.000, 10.500)(-7.000, 13.500)v"
-          # Cross the center island and step around the right-side jog.
-          - "f(-7.000, 13.500)(12.000, 13.500)(12.700, 14.200)(16.800, 14.200)"
-          # Turn into the vertical funnel run.
-          - "f(16.800, 14.200)(17.200, 13.800)(17.200, -9.365)"
-          # Line up with the right bridge entry.
-          - "f(17.200, -9.365)(17.600, -9.765)(20.600, -9.765)"
-      funnel_r_R4:
-        $extends: templates.component_route
-        $args: [ref_top_center, R4]
-        params.routes:
-          # Run on B.Cu to the via into F.Cu.
-          - "b(10.000, 8.700)(10.000, 14.680)v"
-          # Cross the center island to the right turn.
-          - "f(10.000, 14.680)(17.250, 14.680)(17.650, 14.280)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(17.650, 14.280)(17.650, -8.895)(18.050, -9.295)"
-          # Line up with the right bridge entry.
-          - "f(18.050, -9.295)(20.600, -9.295)"
-      funnel_r_P1:
-        $extends: templates.component_route
-        $args: [ref_top_center, P1]
-        params.routes:
-          # Run on B.Cu to the via into F.Cu.
-          - "b(-3.200, 10.500)(-3.200, 15.420)v"
-          # Cross the center island to the right turn.
-          - "f(-3.200, 15.420)(17.700, 15.420)(18.100, 15.020)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(18.100, 15.020)(18.100, -8.425)(18.500, -8.825)"
-          # Line up with the right bridge entry.
-          - "f(18.500, -8.825)(20.600, -8.825)"
-      funnel_r_R5:
-        $extends: templates.component_route
-        $args: [ref_top_center, R5]
-        params.routes:
-          # Run on B.Cu to the via into F.Cu.
-          - "b(6.200, 8.700)(6.200, 16.060)v"
-          # Cross the center island to the right turn.
-          - "f(6.200, 16.060)(18.150, 16.060)(18.550, 15.660)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(18.550, 15.660)(18.550, -7.955)(18.950, -8.355)"
-          # Line up with the right bridge entry.
-          - "f(18.950, -8.355)(20.600, -8.355)"
-      funnel_r_R6:
-        $extends: templates.component_route
-        $args: [ref_top_center, R6]
-        params.routes:
-          # Run on B.Cu to the via into F.Cu.
-          - "b(2.400, 8.700)(2.400, 16.700)v"
-          # Cross the center island to the right turn.
-          - "f(2.400, 16.700)(18.600, 16.700)(19.000, 16.300)"
-          # Follow the vertical funnel run to bridge height.
-          - "f(19.000, 16.300)(19.000, -7.485)(19.400, -7.885)"
-          # Line up with the right bridge entry.
-          - "f(19.400, -7.885)(20.600, -7.885)"
 
-      # Left wing: all 9 nets exit the F.Cu flex bridge planar on F.Cu with zero wing-exit vias.
+      # ------------ WING ROUTES ------------ #
+      # Each wing_* route carries its net from the bridge exit into
+      # the key wing and on to the local key connections.
+      # WING left group below.
       wing_l_P4:
         $extends: templates.component_route
         $args: [ref_top_center, P4]
@@ -3202,6 +2984,8 @@ pcbs:
           - "f(-55.220, 18.450)(-58.420, 21.650)(-63.450, 21.650)(-67.583, 25.783)"
           # Follow the outer vertical run to the endpoint.
           - "f(-67.583, 25.783)(-67.583, 35.544)"
+
+      # WING right group below.
       wing_r_P4:
         $extends: templates.component_route
         $args: [ref_top_center, P4]
@@ -3343,6 +3127,243 @@ pcbs:
             $concat('f(42.650, -7.885)(44.150, -6.800)',
               presets.routes.wing_r_lower_edge_mid,
               '(68.400, 28.800)(71.359, 31.759)(72.140, 31.759)')
+
+      # ------------ FUNNEL ROUTES ------------ #
+      # Each funnel_* route feeds one bridge lane from the center
+      # island. A funnel may start on B.Cu and use a via before the
+      # bridge entry; every funnel meets its bridge on F.Cu.
+      # FUNNEL left group below.
+      funnel_l_P4:
+        $extends: templates.component_route
+        $args: [ref_top_center, P4]
+        params.routes:
+          # Leave the center island on the direct left feed.
+          - "f(-8.500, -15.520)(-15.200, -15.520)(-18.720, -12.000)"
+          # Join the left bridge entry.
+          - "f(-18.720, -12.000)(-20.600, -12.000)"
+      funnel_l_P1:
+        $extends: templates.component_route
+        $args: [ref_top_center, P1]
+        params.routes:
+          # Leave the center island on F.Cu.
+          - "f(-3.200, 10.500)(-3.200, 10.830)(-3.500, 11.130)"
+          # Cross the center island to the left turn.
+          - "f(-3.500, 11.130)(-14.900, 11.130)(-15.300, 10.730)"
+          # Follow the vertical funnel run to bridge height.
+          - "f(-15.300, 10.730)(-15.300, -10.700)(-16.100, -11.500)"
+          # Line up with the left bridge entry.
+          - "f(-16.100, -11.500)(-20.600, -11.500)"
+      funnel_l_P2:
+        $extends: templates.component_route
+        $args: [ref_top_center, P2]
+        params.routes:
+          # Leave the center island on F.Cu.
+          - "f(8.200, 10.500)(8.200, 11.180)(7.800, 11.580)"
+          # Cross the center island to the left turn.
+          - "f(7.800, 11.580)(-15.400, 11.580)(-15.800, 11.180)"
+          # Follow the vertical funnel run to bridge height.
+          - "f(-15.800, 11.180)(-15.800, -10.200)(-16.600, -11.000)"
+          # Line up with the left bridge entry.
+          - "f(-16.600, -11.000)(-20.600, -11.000)"
+      funnel_l_P3:
+        $extends: templates.component_route
+        $args: [ref_top_center, P3]
+        params.routes:
+          # Run on B.Cu to the via into F.Cu.
+          - "b(4.400, 10.500)(4.400, 12.220)v"
+          # Cross the center island to the left turn.
+          - "f(4.400, 12.220)(-15.900, 12.220)(-16.300, 11.820)"
+          # Follow the vertical funnel run to bridge height.
+          - "f(-16.300, 11.820)(-16.300, -9.700)(-17.100, -10.500)"
+          # Line up with the left bridge entry.
+          - "f(-17.100, -10.500)(-20.600, -10.500)"
+      funnel_l_P5:
+        $extends: templates.component_route
+        $args: [ref_top_center, P5]
+        params.routes:
+          # Run on B.Cu to the via into F.Cu.
+          - "b(0.600, 10.500)(0.600, 12.860)v"
+          # Cross the center island to the left turn.
+          - "f(0.600, 12.860)(-16.400, 12.860)(-16.800, 12.460)"
+          # Follow the vertical funnel run to bridge height.
+          - "f(-16.800, 12.460)(-16.800, -9.200)(-17.600, -10.000)"
+          # Line up with the left bridge entry.
+          - "f(-17.600, -10.000)(-20.600, -10.000)"
+      funnel_l_R1:
+        $extends: templates.component_route
+        $args: [ref_top_center, R1]
+        params.routes:
+          # Run on B.Cu to the via into F.Cu.
+          - "b(-9.000, 8.700)(-9.000, 13.500)v"
+          # Cross the center island to the left turn.
+          - "f(-9.000, 13.500)(-16.900, 13.500)(-17.300, 13.100)"
+          # Follow the vertical funnel run to bridge height.
+          - "f(-17.300, 13.100)(-17.300, -8.700)(-18.100, -9.500)"
+          # Line up with the left bridge entry.
+          - "f(-18.100, -9.500)(-20.600, -9.500)"
+      funnel_l_R2:
+        $extends: templates.component_route
+        $args: [ref_top_center, R2]
+        params.routes:
+          # Run on B.Cu to the via into F.Cu.
+          - "b(-5.200, 8.700)(-5.200, 14.140)v"
+          # Cross the center island to the left turn.
+          - "f(-5.200, 14.140)(-17.400, 14.140)(-17.800, 13.740)"
+          # Follow the vertical funnel run to bridge height.
+          - "f(-17.800, 13.740)(-17.800, -8.200)(-18.600, -9.000)"
+          # Line up with the left bridge entry.
+          - "f(-18.600, -9.000)(-20.600, -9.000)"
+      funnel_l_R3:
+        $extends: templates.component_route
+        $args: [ref_top_center, R3]
+        params.routes:
+          # Run on B.Cu to the via into F.Cu.
+          - "b(-1.400, 8.700)(-1.400, 14.780)v"
+          # Cross the center island to the left turn.
+          - "f(-1.400, 14.780)(-17.900, 14.780)(-18.300, 14.380)"
+          # Follow the vertical funnel run to bridge height.
+          - "f(-18.300, 14.380)(-18.300, -7.700)(-19.100, -8.500)"
+          # Line up with the left bridge entry.
+          - "f(-19.100, -8.500)(-20.600, -8.500)"
+      funnel_l_P6:
+        $extends: templates.component_route
+        $args: [ref_top_center, P6]
+        params.routes:
+          # Run on B.Cu to the via into F.Cu.
+          - "b(-10.800, 10.500)(-10.800, 15.420)v"
+          # Cross the center island to the left turn.
+          - "f(-10.800, 15.420)(-18.400, 15.420)(-18.800, 15.020)"
+          # Follow the vertical funnel run to bridge height.
+          - "f(-18.800, 15.020)(-18.800, -7.200)(-19.600, -8.000)"
+          # Line up with the left bridge entry.
+          - "f(-19.600, -8.000)(-20.600, -8.000)"
+
+      # Right flex bridge carries 10 F.Cu lanes at 0.47 mm pitch with zero B.Cu or vias.
+      # Planar F.Cu S-curve funnels feed directly into the bridge with zero funnel-to-bridge vias.
+
+      # FUNNEL right group below.
+      funnel_r_P4:
+        $extends: templates.component_route
+        $args: [ref_top_center, P4]
+        params.routes:
+          # Leave the center island on the direct right feed.
+          - "f(-6.700, -15.520)(-6.700, -18.950)(-6.300, -19.350)"
+          # Cross the center island and climb to the outer feed.
+          - "f(-6.300, -19.350)(9.900, -19.350)(15.650, -13.600)"
+          # Step toward the bridge entry.
+          - "f(15.650, -13.600)(18.400, -13.600)(19.885, -12.115)"
+          # Join the right bridge entry.
+          - "f(19.885, -12.115)(20.600, -12.115)"
+      funnel_r_P6:
+        $extends: templates.component_route
+        $args: [ref_top_center, P6]
+        params.routes:
+          # Leave the center island on F.Cu.
+          - "f(-10.800, 10.500)(-10.800, 4.500)(-10.400, 4.100)"
+          # Cross the center island to the right turn.
+          - "f(-10.400, 4.100)(11.150, 4.100)(11.550, 3.700)"
+          # Follow the vertical funnel run to bridge height.
+          - "f(11.550, 3.700)(11.550, -12.700)(11.950, -13.100)"
+          # Line up with the right bridge entry.
+          - "f(11.950, -13.100)(17.900, -13.100)(19.355, -11.645)(20.600, -11.645)"
+      funnel_r_P5:
+        $extends: templates.component_route
+        $args: [ref_top_center, P5]
+        params.routes:
+          # Leave the center island on F.Cu.
+          - "f(0.600, 10.500)(0.600, 5.000)(1.000, 4.600)"
+          # Cross the center island to the right turn.
+          - "f(1.000, 4.600)(11.650, 4.600)(12.050, 4.200)"
+          # Follow the vertical funnel run to bridge height.
+          - "f(12.050, 4.200)(12.050, -12.200)(12.450, -12.600)"
+          # Line up with the right bridge entry.
+          - "f(12.450, -12.600)(17.400, -12.600)(18.825, -11.175)(20.600, -11.175)"
+      funnel_r_P3:
+        $extends: templates.component_route
+        $args: [ref_top_center, P3]
+        params.routes:
+          # Leave the center island on F.Cu.
+          - "f(4.400, 10.500)(4.400, 5.500)(4.800, 5.100)"
+          # Cross the center island to the right turn.
+          - "f(4.800, 5.100)(12.150, 5.100)(12.550, 4.700)"
+          # Follow the vertical funnel run to bridge height.
+          - "f(12.550, 4.700)(12.550, -11.700)(12.950, -12.100)"
+          # Line up with the right bridge entry.
+          - "f(12.950, -12.100)(16.900, -12.100)(18.295, -10.705)(20.600, -10.705)"
+      funnel_r_P2:
+        $extends: templates.component_route
+        $args: [ref_top_center, P2]
+        params.routes:
+          # Leave the center island on F.Cu.
+          - "f(8.200, 10.500)(8.200, 6.150)(8.600, 5.750)"
+          # Cross the center island to the right turn.
+          - "f(8.600, 5.750)(12.650, 5.750)(13.050, 5.350)"
+          # Follow the vertical funnel run to bridge height.
+          - "f(13.050, 5.350)(13.050, -11.200)(13.450, -11.600)"
+          # Line up with the right bridge entry.
+          - "f(13.450, -11.600)(16.400, -11.600)(17.765, -10.235)(20.600, -10.235)"
+      funnel_r_P7:
+        $extends: templates.component_route
+        $args: [ref_top_center, P7]
+        params.routes:
+          # Run on B.Cu to the via into F.Cu.
+          - "b(-7.000, 10.500)(-7.000, 13.500)v"
+          # Cross the center island and step around the right-side jog.
+          - "f(-7.000, 13.500)(12.000, 13.500)(12.700, 14.200)(16.800, 14.200)"
+          # Turn into the vertical funnel run.
+          - "f(16.800, 14.200)(17.200, 13.800)(17.200, -9.365)"
+          # Line up with the right bridge entry.
+          - "f(17.200, -9.365)(17.600, -9.765)(20.600, -9.765)"
+      funnel_r_R4:
+        $extends: templates.component_route
+        $args: [ref_top_center, R4]
+        params.routes:
+          # Run on B.Cu to the via into F.Cu.
+          - "b(10.000, 8.700)(10.000, 14.680)v"
+          # Cross the center island to the right turn.
+          - "f(10.000, 14.680)(17.250, 14.680)(17.650, 14.280)"
+          # Follow the vertical funnel run to bridge height.
+          - "f(17.650, 14.280)(17.650, -8.895)(18.050, -9.295)"
+          # Line up with the right bridge entry.
+          - "f(18.050, -9.295)(20.600, -9.295)"
+      funnel_r_P1:
+        $extends: templates.component_route
+        $args: [ref_top_center, P1]
+        params.routes:
+          # Run on B.Cu to the via into F.Cu.
+          - "b(-3.200, 10.500)(-3.200, 15.420)v"
+          # Cross the center island to the right turn.
+          - "f(-3.200, 15.420)(17.700, 15.420)(18.100, 15.020)"
+          # Follow the vertical funnel run to bridge height.
+          - "f(18.100, 15.020)(18.100, -8.425)(18.500, -8.825)"
+          # Line up with the right bridge entry.
+          - "f(18.500, -8.825)(20.600, -8.825)"
+      funnel_r_R5:
+        $extends: templates.component_route
+        $args: [ref_top_center, R5]
+        params.routes:
+          # Run on B.Cu to the via into F.Cu.
+          - "b(6.200, 8.700)(6.200, 16.060)v"
+          # Cross the center island to the right turn.
+          - "f(6.200, 16.060)(18.150, 16.060)(18.550, 15.660)"
+          # Follow the vertical funnel run to bridge height.
+          - "f(18.550, 15.660)(18.550, -7.955)(18.950, -8.355)"
+          # Line up with the right bridge entry.
+          - "f(18.950, -8.355)(20.600, -8.355)"
+      funnel_r_R6:
+        $extends: templates.component_route
+        $args: [ref_top_center, R6]
+        params.routes:
+          # Run on B.Cu to the via into F.Cu.
+          - "b(2.400, 8.700)(2.400, 16.700)v"
+          # Cross the center island to the right turn.
+          - "f(2.400, 16.700)(18.600, 16.700)(19.000, 16.300)"
+          # Follow the vertical funnel run to bridge height.
+          - "f(19.000, 16.300)(19.000, -7.485)(19.400, -7.885)"
+          # Line up with the right bridge entry.
+          - "f(19.400, -7.885)(20.600, -7.885)"
+
+      # Left wing: all 9 nets exit the F.Cu flex bridge planar on F.Cu with zero wing-exit vias.
 cases:
   switch_plate:
     - name: switchplate
