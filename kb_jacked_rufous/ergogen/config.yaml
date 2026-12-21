@@ -734,8 +734,7 @@ units:
   power_shift_y: 17.78
   power_rotate: power_rotate_up
   power_cutout_reach: 1.95
-  power_cutout_shift:
-    case_wall_thickness + cutout_clearance - power_cutout_reach
+  power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
   power_cutout_expand: cutout_clearance
 
   # --------------- Reset Switch --------------- #
@@ -743,8 +742,7 @@ units:
   reset_shift_y: -27.5
   reset_rotate: reset_rotate_down
   reset_cutout_reach: 1.25
-  reset_cutout_shift:
-    case_wall_thickness + cutout_clearance - reset_cutout_reach
+  reset_cutout_shift: case_wall_thickness + cutout_clearance - reset_cutout_reach
   reset_cutout_expand: cutout_clearance
 
   # ---------- JST Battery Connector ----------- #
@@ -753,8 +751,8 @@ units:
   bat_conn_rotate: 270
 
   # ---------------- Trackpoint ---------------- #
-  tp_shift_x: -(key_size_xo)
-  tp_shift_y: 0.75
+  tp_shift_x: -(key_size_xo - 0.125)
+  tp_shift_y: 0
   tp_rotate: 0
 
   # TP Reset Circuit sits below the lower diode-array bus (5.5 mm lower).
@@ -1850,11 +1848,9 @@ pcbs:
           ref: trackpoint
           rotate: 180
         params:
-          side: F
           model: t460s
-          # reversible: false
-          # include_mounting_holes: false
-          # include_pads: false # the FFC connector carries the signals now
+          side: F
+          include_mounting_holes: false
           tp_cap_3dmodel_filename: "${KB_3DMODEL_DIR}/trackpoint_cap_red_t460s.step"
           tp_cap_3dmodel_xyz_offset: [0, 0, 10.5]
 
@@ -2947,8 +2943,7 @@ pcbs:
       wing_l_R2:
         $extends: templates.component_route
         $args: [ref_top_center, R2]
-        params.route:
-          "f(-41.000, -9.000)(-44.900, -9.000)(-55.114, 1.214)(-56.375, 1.214)"
+        params.route: "f(-41.000, -9.000)(-44.900, -9.000)(-55.114, 1.214)(-56.375, 1.214)"
       wing_l_R3:
         $extends: templates.component_route
         $args: [ref_top_center, R3]
