@@ -259,11 +259,11 @@ presets:
       oled_size_y: 36
       # Screen Offset from Center
       oled_screen_offset_x: 1.6
-      # Display rotation based on pin position
-      oled_rotate_bottom: 0
-      oled_rotate_top: 180
-      oled_rotate_left: 270
-      oled_rotate_right: 90
+      # Display rotation based on screen position relative to pins
+      oled_rotate_up: 0
+      oled_rotate_down: 180
+      oled_rotate_right: 270
+      oled_rotate_left: 90
     ssd1306_091: # 0.91" 128x32 OLED
       # Dimensions (mm): 12 x 38 x 2.6
       oled_size_x: 12
@@ -640,7 +640,7 @@ units:
   # --------------- OLED Display --------------- #
   oled_shift_x: 0
   oled_shift_y: mcu_size_yo - oled_size_yo + 0.5(oled_jumper_y)
-  oled_rotate: 0
+  oled_rotate: oled_rotate_up
 
   # --------------- Power Switch --------------- #
   power_shift_x: 0 # 0.9
@@ -648,8 +648,7 @@ units:
   power_rotate: power_rotate_up
   # The power cutout already passes the wall. It needs no shift.
   power_cutout_reach: case_wall_thickness + cutout_clearance
-  power_cutout_shift:
-    case_wall_thickness + cutout_clearance - power_cutout_reach
+  power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
   power_cutout_expand: cutout_clearance
 
   # --------------- Reset Switch --------------- #
@@ -657,8 +656,7 @@ units:
   reset_shift_y: -(key_size_yo + 2)
   reset_rotate: reset_rotate_down
   reset_cutout_reach: 1.25
-  reset_cutout_shift:
-    case_wall_thickness + cutout_clearance - reset_cutout_reach
+  reset_cutout_shift: case_wall_thickness + cutout_clearance - reset_cutout_reach
   reset_cutout_expand: cutout_clearance
 
   # ---------- JST Battery Connector ----------- #
@@ -1275,8 +1273,7 @@ pcbs:
       reset_gnd_route:
         $extends: templates.component_route
         $args: [reset, GND]
-        params.route:
-          "f(2.5, -0.8)(0.75, -0.8)(0, -0.45)v(-0.75, -0.8)(-2.5, -0.8)"
+        params.route: "f(2.5, -0.8)(0.75, -0.8)(0, -0.45)v(-0.75, -0.8)(-2.5, -0.8)"
 
       # -------- JST Battery Connector --------- #
       bat_connector:
@@ -1300,8 +1297,7 @@ pcbs:
       bat_gnd_route:
         $extends: templates.component_route
         $args: [bat_conn, GND]
-        params.route:
-          "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
+        params.route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
 
       # ------------- Scrollwheel -------------- #
       # scrollwheel:
@@ -1448,8 +1444,7 @@ pcbs:
         where:
           - [/c1/, /r2/]
         params:
-          routes:
-            [
+          routes: [
               "b(8.25, 9.75)(8.239, 10.810)(8.530, 11.247)(8.941,
               11.499)(15.009, 12.030)(16.676, 14.484)(19.465, 14.728)(21.75,
               13.25)",

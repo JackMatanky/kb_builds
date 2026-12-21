@@ -278,11 +278,11 @@ presets:
       oled_size_y: 36
       # Screen Offset from Center
       oled_screen_offset_x: 1.6
-      # Display rotation based on pin position
-      oled_rotate_bottom: 0
-      oled_rotate_top: 180
-      oled_rotate_left: 270
-      oled_rotate_right: 90
+      # Display rotation based on screen position relative to pins
+      oled_rotate_up: 0
+      oled_rotate_down: 180
+      oled_rotate_right: 270
+      oled_rotate_left: 90
     ssd1306_091: # 0.91" 128x32 OLED
       # Dimensions (mm): 12 x 38 x 2.6
       oled_size_x: 12
@@ -727,7 +727,7 @@ units:
   oled_shift_x: -oled_screen_offset_xo
   # Clears the MCU1 USB-C receptacle (bottom at +4.70 mm) by 0.70 mm.
   oled_shift_y: -3.0
-  oled_rotate: oled_rotate_right
+  oled_rotate: oled_rotate_left
 
   # --------------- Power Switch --------------- #
   power_shift_x: 0 # 0.9
