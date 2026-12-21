@@ -2105,14 +2105,14 @@ pcbs:
         where:
           - /c3_r[23]$/
           - /^matrix.*_c2_r[12]/
-          - /mirror.*_c4_r[12]$/
+          - /mirror.*_c4_r2$/
         params:
           route: "$concat('f', presets.routes.key_stab_bypass_inner)"
       key_tnet_diode_left_mid_route:
         $extends: templates.to_net_route
         where:
           - /c3_r[23]$/
-          - /mirror.*_c4_r[12]$/
+          - /mirror.*_c4_r2$/
         params:
           route: >-
             $concat('f', presets.routes.key_stab_bypass_mid,
@@ -2163,6 +2163,14 @@ pcbs:
           route: >-
             $concat('f', presets.routes.key_stab_outer_arch_r,
               '(6.860, 4.080)(10.080, 7.300)')
+      key_tnet_mir_c4_r1_left_outer_route:
+        $extends: templates.to_net_route
+        where: /^mirror_matrix_c4_r1$/
+        params:
+          route: >-
+            f(-1.500, -3.500)(-4.036, -3.500)(-6.721, -0.816)(-6.940, -0.286)
+            (-6.940, 4.884)(-8.356, 6.300)(-13.700, 6.300)(-14.700, 7.300)
+            (-15.875, 7.300)
       key_tnet_c1_start_route:
         $extends: templates.to_net_route
         where: /c1/
@@ -2236,9 +2244,9 @@ pcbs:
         where: /^matrix_c4_r2$/
         params:
           route: "$concat('f(', units.key_center_stab_x, ', 3.5)(7.125, 7.3)')"
-      key_tnet_mir_c4_c5_r1_r2_route:
+      key_tnet_mir_c4_c5_r2_route:
         $extends: templates.to_net_route
-        where: /^mirror.*_c4_r[12]$/
+        where: /^mirror.*_c4_r2$/
         params:
           route: "f(-10.25, 3.125)(-14.5, 7.25)(-15.875, 7.25)"
       key_tnet_c4_thumb_r3_route:
@@ -2992,12 +3000,12 @@ pcbs:
         params.routes:
           # Fan out from the bridge exit.
           - "f(41.000, -12.115)(41.154, -12.115)(47.240, -16.569)"
-          # Traverse the inner wing to the first bend.
-          - "f(47.240, -16.569)(55.420, -19.874)(56.957, -23.494)"
-          # Follow the inward jog at the first bend.
-          - "f(56.957, -23.494)(54.650, -29.204)(55.147, -30.375)"
-          # Leave the jog on the diagonal to the outer bend.
-          - "f(55.147, -30.375)(58.049, -31.548)(58.210, -31.925)(73.550, -38.123)"
+          # Traverse the inner wing to the tight lower turn.
+          - "f(47.240, -16.569)(60.214, -21.811)(60.540, -22.579)"
+          # Follow the outer-stabilizer arch around mirror_c4_r1.
+          - "f(60.540, -22.579)(58.717, -27.091)(58.727, -28.225)(60.730, -32.944)"
+          # Leave the arch on the diagonal to the outer bend.
+          - "f(60.730, -32.944)(73.550, -38.123)"
           # Turn inward at the outer bend.
           - "f(73.550, -38.123)(73.934, -39.028)(73.253, -40.713)"
           # Leave the outer bend on the diagonal to the wing edge.
@@ -3022,14 +3030,12 @@ pcbs:
         params.routes:
           # Fan out from the bridge exit.
           - "f(41.000, -11.175)(42.208, -11.175)(47.504, -16.168)"
-          # Traverse the inner wing to the first bend.
-          - "f(47.504, -16.168)(55.777, -19.511)(58.048, -24.861)"
-          # Enter the stepped diagonal at the bend.
-          - "f(58.048, -24.861)(59.050, -25.265)(60.125, -26.800)"
-          # Round the inward jog.
-          - "f(60.125, -26.800)(60.163, -28.584)(59.141, -31.115)(59.472, -31.896)"
+          # Traverse the inner wing to the tight lower turn.
+          - "f(47.504, -16.168)(60.571, -21.448)(61.049, -22.575)"
+          # Follow the outer-stabilizer arch around mirror_c4_r1.
+          - "f(61.049, -22.575)(59.188, -27.181)(59.196, -28.128)(61.070, -32.542)"
           # Follow the diagonal to the outer bend.
-          - "f(59.472, -31.896)(73.890, -37.721)(74.442, -39.024)"
+          - "f(61.070, -32.542)(73.890, -37.721)(74.442, -39.024)"
           # Round the outer bend.
           - "f(74.442, -39.024)(73.724, -40.802)(73.732, -41.717)"
           # Follow the last diagonal to the wing edge.
@@ -3041,14 +3047,12 @@ pcbs:
           # Shares wing_r_lower_edge_mid XY corridor with wing_r_R6 on opposite layer (B.Cu vs F.Cu).
           # Leave the bridge on F.Cu and reach the branch via.
           - "f(41.000, -10.705)(42.705, -10.705)(43.250, -11.250)v"
-          # Take the F.Cu branch along the inner diagonal to the first bend.
-          - "f(43.250, -11.250)(47.770, -15.770)(56.134, -19.149)(58.360, -24.394)"
-          # Follow the stepped diagonal along the first bend.
-          - "f(58.360, -24.394)(60.578, -25.289)(61.149, -26.011)(63.421, -26.929)(63.685, -27.742)"
-          # Round the inward jog.
-          - "f(63.685, -27.742)(62.945, -29.573)(63.511, -32.967)"
+          # Take the F.Cu branch along the inner diagonal to the tight lower turn.
+          - "f(43.250, -11.250)(47.770, -15.770)(60.927, -21.085)(61.558, -22.570)"
+          # Follow the outer-stabilizer arch around mirror_c4_r1.
+          - "f(61.558, -22.570)(59.659, -27.270)(59.665, -28.030)(61.398, -32.113)"
           # Follow the diagonal to the outer bend.
-          - "f(63.511, -32.967)(74.219, -37.293)(74.951, -39.019)"
+          - "f(61.398, -32.113)(74.219, -37.293)(74.951, -39.019)"
           # Round the outer bend and reach the wing edge.
           - "f(74.951, -39.019)(74.195, -40.891)(74.201, -41.619)(75.949, -45.737)(83.159, -48.650)"
           # Turn back inboard and round the return bend.
