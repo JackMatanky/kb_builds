@@ -1334,8 +1334,9 @@ pcbs:
         what: conn_ffc_molex_12p
         where: trackpoint_ffc
         params:
-          side: F # fingers face the PCB (bottom contact); confirm with the ribbon
-          reversible: false
+          # side: F # fingers face the PCB (bottom contact); confirm with the ribbon
+          reversible: true
+          include_traces_vias: true
           pin_1: VCC
           pin_2: TPD
           pin_3: TPR
