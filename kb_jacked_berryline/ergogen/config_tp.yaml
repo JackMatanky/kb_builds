@@ -1150,17 +1150,16 @@ pcbs:
           # D15:
           # D5:
           # BAT_LVL
-          D6: ""
+          D6: CS # nice!view SPI
 
           # Right Side
           # VBUS
           GND: GND
           V3_3: VCC
-          D10: TPD # TrackPoint PS/2 data
-          D19: TPC # TrackPoint PS/2 clock
-          D9: MOSI # nice!view SPI
-          D18: SCK # nice!view SPI
-          D8: CS # nice!view SPI
+          D10: MOSI # nice!view SPI
+          D19: SCK # nice!view SPI
+          D9: TPD # TrackPoint PS/2 data
+          D18: TPC # TrackPoint PS/2 clock
           # D17:
           D7: ""
 

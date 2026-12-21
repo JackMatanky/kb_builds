@@ -1084,13 +1084,13 @@ pcbs:
           D11: C2
           D1: C3
           D12: C4
-          # D2:
-          D13: C5
-          # D3:
-          D14: R1
-          D4: R2
+          D2: C5
+          D13: R1
+          D3: R2
+          D14: R3
+          # D4:
           # D15:
-          D5: R3
+          # D5:
           # BAT_LVL
           D6: CS # nice!view SPI
 
@@ -1098,13 +1098,13 @@ pcbs:
           # VBUS
           GND: GND
           V3_3: VCC
-          D10: MOT
-          D19: SDIO
-          D9: SCLK
-          D18: NCS
-          D8: NRESET
-          D17: MOSI # nice!view SPI
-          D7: SCK # nice!view SPI
+          D10: MOSI # nice!view SPI
+          D19: SCK # nice!view SPI
+          D9: MOT
+          D18: SDIO
+          D8: SCLK
+          D17: NCS
+          D7: NRESET
 
           # Reset
           RST: RST
