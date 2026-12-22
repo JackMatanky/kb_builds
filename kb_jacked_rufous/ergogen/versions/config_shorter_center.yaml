@@ -227,9 +227,9 @@ presets:
     key_stab_outer_arch_r: >-
       $concat(presets.routes.diode_via,
         '(3.923, -3.500)(6.653, -0.770)(6.860, -0.271)')
-    thumb_c4_r3_via_path: >-
+    thumb_c4_r3_path: >-
       $concat('f(2.625, -3.5)(', units.key_center_stab_x, ', -2.0)(',
-        units.key_center_stab_x, ', 8.0)v(', units.key_center_stab_x, ', 16.5)')
+        units.key_center_stab_x, ', 16.921)')
     thumb_hole_bypass: >-
       (-7.65, -3.27)(-9.25, -1.30)(-11.05, -1.13)(-13.00, -2.66)
     diode_arr_pad_stub_path: >-
@@ -2124,9 +2124,9 @@ pcbs:
           routes:
             - >-
               $concat(presets.routes.key_fnet_hs_from_pad_r_up_start, 'v')
-      key_fnet_mir_thumb_in_start_up_route:
+      key_fnet_mir_thumb_start_up_route:
         $extends: templates.from_net_route
-        where: /^mirror_thumb_in/
+        where: /^mirror_thumb/
         params:
           route: "$concat(presets.routes.key_fnet_hs_from_pad_r_up_start)"
       key_fnet_mir_c2_r1_start_up_route:
@@ -2170,16 +2170,14 @@ pcbs:
           route: >-
             $concat(presets.routes.key_hs_from_pad_r_down_knee,
               '(-7.0, 7.825)(-13.5, 15.0)(-13.5, 22.5)(-15.5, 34.25)(-16.375, 35.125)')
-      # Mirror c5_r2 -> mirror_thumb_out (P7): B.Cu -> F.Cu hop over R6 & around S29 upper-right NPTH -> B.Cu pad 1 (94.066, 26.257)
+      # Mirror c5_r2 -> mirror_thumb_out (P7): direct B.Cu run to mirror_thumb_out start-up end (0 vias).
       key_fnet_mir_c5_thumb_out_route:
-        $extends: templates.component_route
-        $args: [ref_top_center, P7]
+        $extends: templates.from_net_route
+        where: /^mirror_matrix_c5_r2/
         params:
-          width: 0.20
-          routes:
-            - "b(65.385, 7.766)(68.000, 10.381)(68.000, 16.200)(84.000, 16.200)v"
-            - "f(84.000, 16.200)(93.500, 16.200)(95.500, 18.200)(95.500, 23.500)v"
-            - "b(95.500, 23.500)(94.066, 24.934)(94.066, 26.257)"
+          route: >-
+            $concat('b', presets.routes.key_hs_from_pad_r,
+              '(3.275, 7.750)(20.796, 23.867)')
 
       # ---------- Sense Chains (to) ----------- #
       # to = read side. Shared diode exits, then column
@@ -2369,13 +2367,15 @@ pcbs:
           - [/c4/, /r3/]
         params:
           routes:
-            - "$concat(presets.routes.thumb_c4_r3_via_path)"
+            - "$concat(presets.routes.thumb_c4_r3_path)"
             - >-
-              $concat('b(', units.key_center_stab_x, ', 16.5)(3.5, 19.25)')
+              $concat('f(', units.key_center_stab_x,
+                ', 16.921)(', units.key_center_stab_x, ', 18.776)(3.296, 19.122)')
           mirror.routes:
-            - "$concat(presets.routes.thumb_c4_r3_via_path)"
+            - "$concat(presets.routes.thumb_c4_r3_path)"
             - >-
-              $concat('b(', units.key_center_stab_x, ', 16.5)(2, 18.0)')
+              $concat('f(', units.key_center_stab_x,
+                ', 16.921)(1.840, 18.031)')
       key_tnet_thumb_link_route:
         $extends: templates.to_net_route
         where:
@@ -2555,7 +2555,7 @@ pcbs:
         params:
           width: 0.25
           routes:
-            - "b(19.150, 21.800)(19.350, 22.000)(19.350, 23.600)(19.440, 24.286)(19.705, 24.925)(20.126, 25.474)(20.675, 25.895)(21.314, 26.160)(22.000, 26.250)(22.800, 26.250)(24.720, 28.170)(46.250, 28.170)(47.200, 29.120)(47.200, 33.800)(46.700, 34.300)(36.730, 34.300)(36.230, 33.800)(36.230, 31.875)"
+            - "b(17.850, 20.500)(19.350, 22.000)(19.350, 23.600)(19.440, 24.286)(19.705, 24.925)(20.126, 25.474)(20.675, 25.895)(21.314, 26.160)(22.000, 26.250)(22.800, 26.250)(24.720, 28.170)(46.250, 28.170)(47.200, 29.120)(47.200, 33.800)(46.700, 34.300)(36.730, 34.300)(36.230, 33.800)(36.230, 31.875)"
 
       # Power, GND, and clean TR1 -> MCU1 TrackPoint routes (center_h = 37.5 mm, PWR1(F) @ (0, 14.97), CONN1(B) @ (0, 10.60) rot=0, TR1(B) @ (13.05, 11.00) rot=180, JST1(B) @ (-16.2, 9.25))
       center_raw_route:
@@ -2580,7 +2580,7 @@ pcbs:
           width: 0.25
           routes:
             - "b(6.700, -14.980)(1.500, -9.780)(1.500, -4.870)(1.006, -4.382)"
-            - "b(15.900, -9.440)(19.150, -6.190)(19.150, 21.800)"
+            - "b(15.900, -9.440)(17.850, -7.490)(17.850, 20.500)"
       center_gnd_conn_route:
         $extends: templates.component_route
         $args: [ref_top_center, GND]
@@ -2590,15 +2590,15 @@ pcbs:
             - "b(-10.350, 9.850)v"
             - "f(-10.350, 9.850)(-12.200, 8.000)(-16.200, 8.000)"
             - "b(13.9625, 8.585)(13.9625, 7.150)v"
-            - "f(13.9625, 7.150)(18.550, 7.150)(19.150, 7.750)v"
+            - "f(13.9625, 7.150)(17.250, 7.150)(17.850, 7.750)v"
       center_vcc_tp_route:
         $extends: templates.component_route
         $args: [ref_top_center, VCC]
         params:
           width: 0.22
           routes:
-            - "b(15.900, -6.900)(18.250, -4.550)(18.250, 14.850)v"
-            - "f(18.250, 14.850)(13.9625, 14.850)v"
+            - "b(15.900, -6.900)(17.150, -5.650)(17.150, 14.850)v"
+            - "f(17.150, 14.850)(13.9625, 14.850)v"
             - "f(13.9625, 14.850)(6.935, 14.850)(5.500, 13.415)v"
             - "b(13.9625, 13.415)(13.9625, 14.850)"
             - "b(5.500, 13.415)(5.500, 8.150)"
@@ -3214,8 +3214,8 @@ pcbs:
         params:
           width: 0.20
           routes:
-            - "b(15.900, -9.440)(18.400, -11.940)(18.400, -14.550)v"
-            - "f(18.400, -14.550)(21.015, -11.935)"
+            - "b(15.900, -9.440)(19.705, -13.245)v"
+            - "f(19.705, -13.245)(21.015, -11.935)"
       funnel_r_TGL_A:
         $extends: templates.component_route
         $args: [ref_top_center, TGL_A]
