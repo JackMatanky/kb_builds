@@ -11,7 +11,7 @@
   (paper "A3")
   (title_block
     (title "jacked_rufous")
-    (date "2026-12-21")
+    (date "2026-12-22")
     (rev "0.1.0")
     (company "JackMatanky")
     (comment 1 "https://codeberg.org/JackMatanky/kb_builds/src/branch/main/kb_jacked_rufous")
@@ -84,11 +84,11 @@
   )
 
   (net 0 "")
-(net 1 "P4")
-(net 2 "P2")
-(net 3 "P5")
-(net 4 "P7")
-(net 5 "P6")
+(net 1 "TGL_B")
+(net 2 "P4")
+(net 3 "P2")
+(net 4 "P5")
+(net 5 "P7")
 (net 6 "RE_L_A")
 (net 7 "RE_L_B")
 (net 8 "RE_R_A")
@@ -98,11 +98,11 @@
 (net 12 "VCC")
 (net 13 "GND")
 (net 14 "VBUS")
-(net 15 "INT")
-(net 16 "P3")
-(net 17 "P1")
-(net 18 "TGL_A")
-(net 19 "TGL_B")
+(net 15 "TGL_A")
+(net 16 "INT")
+(net 17 "P3")
+(net 18 "P1")
+(net 19 "P6")
 (net 20 "RE_R_B")
 (net 21 "TPC")
 (net 22 "SCK")
@@ -170,31 +170,31 @@
         (size 2.532 0.95)
         (layers "F.Cu" "F.Mask" "F.Paste")
         (roundrect_rratio 0.1)
-        (net 1 "P4"))
+        (net 1 "TGL_B"))
   (pad "2" smd roundrect
         (at -8.505 -5.08 180)
         (size 2.532 0.95)
         (layers "F.Cu" "F.Mask" "F.Paste")
         (roundrect_rratio 0.1)
-        (net 2 "P2"))
+        (net 2 "P4"))
   (pad "3" smd roundrect
         (at -8.505 -2.54 180)
         (size 2.532 0.95)
         (layers "F.Cu" "F.Mask" "F.Paste")
         (roundrect_rratio 0.1)
-        (net 3 "P5"))
+        (net 3 "P2"))
   (pad "4" smd roundrect
         (at -8.505 0 180)
         (size 2.532 0.95)
         (layers "F.Cu" "F.Mask" "F.Paste")
         (roundrect_rratio 0.1)
-        (net 4 "P7"))
+        (net 4 "P5"))
   (pad "5" smd roundrect
         (at -8.505 2.54 180)
         (size 2.532 0.95)
         (layers "F.Cu" "F.Mask" "F.Paste")
         (roundrect_rratio 0.1)
-        (net 5 "P6"))
+        (net 5 "P7"))
   (pad "6" smd roundrect
         (at -8.505 5.08 180)
         (size 2.532 0.95)
@@ -212,31 +212,31 @@
         (size 1.732 0.95)
         (layers "F.Cu" "F.Mask" "F.Paste")
         (roundrect_rratio 0.1) (chamfer_ratio 0.35) (chamfer top_left bottom_left)
-        (net 15 "INT"))
+        (net 15 "TGL_A"))
   (pad "16" smd roundrect
         (at -8.905 -3.81 180)
         (size 1.732 0.95)
         (layers "F.Cu" "F.Mask" "F.Paste")
         (roundrect_rratio 0.1) (chamfer_ratio 0.35) (chamfer top_left bottom_left)
-        (net 16 "P3"))
+        (net 16 "INT"))
   (pad "17" smd roundrect
         (at -8.905 -1.27 180)
         (size 1.732 0.95)
         (layers "F.Cu" "F.Mask" "F.Paste")
         (roundrect_rratio 0.1) (chamfer_ratio 0.35) (chamfer top_left bottom_left)
-        (net 17 "P1"))
+        (net 17 "P3"))
   (pad "18" smd roundrect
         (at -8.905 1.27 180)
         (size 1.732 0.95)
         (layers "F.Cu" "F.Mask" "F.Paste")
         (roundrect_rratio 0.1) (chamfer_ratio 0.35) (chamfer top_left bottom_left)
-        (net 18 "TGL_A"))
+        (net 18 "P1"))
   (pad "19" smd roundrect
         (at -8.905 3.81 180)
         (size 1.732 0.95)
         (layers "F.Cu" "F.Mask" "F.Paste")
         (roundrect_rratio 0.1) (chamfer_ratio 0.35) (chamfer top_left bottom_left)
-        (net 19 "TGL_B"))
+        (net 19 "P6"))
   (pad "20" smd roundrect
         (at -8.905 6.35 180)
         (size 1.732 0.95)
@@ -316,18 +316,18 @@
   (fp_arc (start 4 -12.051) (mid 4.353553 -11.904553) (end 4.5 -11.551) (stroke (width 0.127) (type solid)) (layer "F.SilkS"))
   (fp_circle (center -7.826 -9.408) (end -7.826 -9.662) (stroke (width 0.5) (type solid)) (fill yes) (layer "F.SilkS"))
   (fp_circle (center -9.1 -10.125) (end -9.1 -10.379) (stroke (width 0.5) (type solid)) (fill yes) (layer "F.SilkS"))
-  (fp_text user "P4" (at -10.171 -7.62 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
-  (fp_text user "P2" (at -10.171 -5.08 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
-  (fp_text user "P5" (at -10.171 -2.54 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
-  (fp_text user "P7" (at -10.171 0 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
-  (fp_text user "P6" (at -10.171 2.54 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
+  (fp_text user "TGL_B" (at -10.171 -7.62 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
+  (fp_text user "P4" (at -10.171 -5.08 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
+  (fp_text user "P2" (at -10.171 -2.54 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
+  (fp_text user "P5" (at -10.171 0 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
+  (fp_text user "P7" (at -10.171 2.54 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
   (fp_text user "RE_L_A" (at -10.171 5.08 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
   (fp_text user "RE_L_B" (at -10.171 7.62 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
-  (fp_text user "INT" (at -10.171 -6.35 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
-  (fp_text user "P3" (at -10.171 -3.81 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
-  (fp_text user "P1" (at -10.171 -1.27 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
-  (fp_text user "TGL_A" (at -10.171 1.27 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
-  (fp_text user "TGL_B" (at -10.171 3.81 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
+  (fp_text user "TGL_A" (at -10.171 -6.35 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
+  (fp_text user "INT" (at -10.171 -3.81 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
+  (fp_text user "P3" (at -10.171 -1.27 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
+  (fp_text user "P1" (at -10.171 1.27 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
+  (fp_text user "P6" (at -10.171 3.81 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
   (fp_text user "BAT_LVL" (at -10.171 6.35 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify right)))
   (fp_text user "RE_R_A" (at 10.171 7.62 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify left)))
   (fp_text user "TPD" (at 10.171 5.08 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12)) (justify left)))
@@ -343,18 +343,18 @@
   (fp_text user "BATTERY" (at 0 4 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12))))
   (fp_text user "+" (at -0.993988 6.88 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12))))
   (fp_text user "-" (at 1.006012 6.88 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.12))))
-  (fp_text user "P4" (at -6.7 -6.97 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
-  (fp_text user "P2" (at -6.7 -4.43 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
-  (fp_text user "P5" (at -6.7 -1.89 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
-  (fp_text user "P7" (at -6.7 0.65 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
-  (fp_text user "P6" (at -6.7 3.19 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
+  (fp_text user "TGL_B" (at -6.7 -6.97 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
+  (fp_text user "P4" (at -6.7 -4.43 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
+  (fp_text user "P2" (at -6.7 -1.89 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
+  (fp_text user "P5" (at -6.7 0.65 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
+  (fp_text user "P7" (at -6.7 3.19 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
   (fp_text user "RE_L_A" (at -6.7 5.73 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
   (fp_text user "RE_L_B" (at -6.7 8.27 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
-  (fp_text user "INT" (at -6.7 -5.7 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
-  (fp_text user "P3" (at -6.7 -3.16 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
-  (fp_text user "P1" (at -6.7 -0.62 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
-  (fp_text user "TGL_A" (at -6.7 1.92 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
-  (fp_text user "TGL_B" (at -6.7 4.46 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
+  (fp_text user "TGL_A" (at -6.7 -5.7 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
+  (fp_text user "INT" (at -6.7 -3.16 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
+  (fp_text user "P3" (at -6.7 -0.62 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
+  (fp_text user "P1" (at -6.7 1.92 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
+  (fp_text user "P6" (at -6.7 4.46 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
   (fp_text user "RE_R_A" (at 6.7 8.27 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
   (fp_text user "TPD" (at 6.7 5.73 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
   (fp_text user "MOSI" (at 6.7 3.19 0) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.08))))
@@ -738,9 +738,9 @@
 (pad "" smd rect (at 1.125 -3.65 104) (size 0.8 1) (layers "F.Cu" "F.Paste" "F.Mask"))
 (pad "" smd rect (at -1.085 3.65 104) (size 0.8 1) (layers "F.Cu" "F.Paste" "F.Mask"))
 (pad "" smd rect (at 1.125 3.65 104) (size 0.8 1) (layers "F.Cu" "F.Paste" "F.Mask"))
-(pad "1" smd rect (at -1.735 2.25 104) (size 1.5 0.7) (layers "F.Cu" "F.Paste" "F.Mask") (net 18 "TGL_A"))
+(pad "1" smd rect (at -1.735 2.25 104) (size 1.5 0.7) (layers "F.Cu" "F.Paste" "F.Mask") (net 15 "TGL_A"))
 (pad "2" smd rect (at -1.735 -0.75 104) (size 1.5 0.7) (layers "F.Cu" "F.Paste" "F.Mask") (net 13 "GND"))
-(pad "3" smd rect (at -1.735 -2.25 104) (size 1.5 0.7) (layers "F.Cu" "F.Paste" "F.Mask") (net 19 "TGL_B"))
+(pad "3" smd rect (at -1.735 -2.25 104) (size 1.5 0.7) (layers "F.Cu" "F.Paste" "F.Mask") (net 1 "TGL_B"))
 (pad "" np_thru_hole circle (at 0.025 -1.5 104) (size 0.9 0.9) (drill 0.9) (layers "*.Cu" "*.Mask"))
 (pad "" np_thru_hole circle (at 0.025 1.5 104) (size 0.9 0.9) (drill 0.9) (layers "*.Cu" "*.Mask"))
 (model "${KB_3DMODEL_DIR}/power_switch_pcm12smtr.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz -90 0 -90)))
@@ -1153,7 +1153,7 @@
   (property "Reference" "RE1" (at -0.8 -8.5 -90) (layer "F.SilkS") hide (effects (font (size 1 1) (thickness 0.15))))
   (attr through_hole)
   (pad "" np_thru_hole circle (at -5.625 6.3 -90) (size 1.5 1.5) (drill 1.5) (layers "*.Cu" "*.Mask"))
-  (pad "S1" thru_hole circle (at -6.85 -6.2 -90) (size 1.6 1.6) (drill 0.9) (layers "*.Cu" "*.Mask") (net 5 "P6"))
+  (pad "S1" thru_hole circle (at -6.85 -6.2 -90) (size 1.6 1.6) (drill 0.9) (layers "*.Cu" "*.Mask") (net 19 "P6"))
   (pad "S2" thru_hole circle (at -5 -6.2 -90) (size 1.6 1.6) (drill 0.9) (layers "*.Cu" "*.Mask") (net 32 "scrollwheel_l"))
   (pad "A" thru_hole circle (at -5.625 -3.81 -90) (size 1.6 1.6) (drill 0.9) (layers "*.Cu" "*.Mask") (net 6 "RE_L_A"))
   (pad "B" thru_hole circle (at -5.625 -1.27 -90) (size 1.6 1.6) (drill 0.9) (layers "*.Cu" "*.Mask") (net 7 "RE_L_B"))
@@ -1188,7 +1188,7 @@
   (property "Reference" "RE2" (at -0.8 -8.5 -90) (layer "F.SilkS") hide (effects (font (size 1 1) (thickness 0.15))))
   (attr through_hole)
   (pad "" np_thru_hole circle (at -5.625 6.3 -90) (size 1.5 1.5) (drill 1.5) (layers "*.Cu" "*.Mask"))
-  (pad "S1" thru_hole circle (at -6.85 -6.2 -90) (size 1.6 1.6) (drill 0.9) (layers "*.Cu" "*.Mask") (net 2 "P2"))
+  (pad "S1" thru_hole circle (at -6.85 -6.2 -90) (size 1.6 1.6) (drill 0.9) (layers "*.Cu" "*.Mask") (net 3 "P2"))
   (pad "S2" thru_hole circle (at -5 -6.2 -90) (size 1.6 1.6) (drill 0.9) (layers "*.Cu" "*.Mask") (net 33 "mirror_scrollwheel_r"))
   (pad "A" thru_hole circle (at -5.625 -3.81 -90) (size 1.6 1.6) (drill 0.9) (layers "*.Cu" "*.Mask") (net 8 "RE_R_A"))
   (pad "B" thru_hole circle (at -5.625 -1.27 -90) (size 1.6 1.6) (drill 0.9) (layers "*.Cu" "*.Mask") (net 20 "RE_R_B"))
@@ -1453,7 +1453,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 166) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 17 "P1"))
+    (pad "1" smd rect (at -3.275 -5.95 166) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 18 "P1"))
     
 
     
@@ -1531,7 +1531,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 166) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 17 "P1"))
+    (pad "1" smd rect (at -3.275 -5.95 166) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 18 "P1"))
     
 
     
@@ -1609,7 +1609,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 161) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 2 "P2"))
+    (pad "1" smd rect (at -3.275 -5.95 161) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 3 "P2"))
     
 
     
@@ -1687,7 +1687,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 161) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 2 "P2"))
+    (pad "1" smd rect (at -3.275 -5.95 161) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 3 "P2"))
     
 
     
@@ -1765,7 +1765,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 161) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 2 "P2"))
+    (pad "1" smd rect (at -3.275 -5.95 161) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 3 "P2"))
     
 
     
@@ -1843,7 +1843,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 16 "P3"))
+    (pad "1" smd rect (at -3.275 -5.95 158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 17 "P3"))
     
 
     
@@ -1921,7 +1921,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 16 "P3"))
+    (pad "1" smd rect (at -3.275 -5.95 158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 17 "P3"))
     
 
     
@@ -1999,7 +1999,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 16 "P3"))
+    (pad "1" smd rect (at -3.275 -5.95 158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 17 "P3"))
     
 
     
@@ -2077,7 +2077,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 1 "P4"))
+    (pad "1" smd rect (at -3.275 -5.95 158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 2 "P4"))
     
 
     
@@ -2155,7 +2155,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 1 "P4"))
+    (pad "1" smd rect (at -3.275 -5.95 158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 2 "P4"))
     
 
     
@@ -2233,7 +2233,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 1 "P4"))
+    (pad "1" smd rect (at -3.275 -5.95 158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 2 "P4"))
     
 
     
@@ -2311,7 +2311,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 3 "P5"))
+    (pad "1" smd rect (at -3.275 -5.95 158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 4 "P5"))
     
 
     
@@ -2389,7 +2389,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 3 "P5"))
+    (pad "1" smd rect (at -3.275 -5.95 158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 4 "P5"))
     
 
     
@@ -2467,7 +2467,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 -166) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 1 "P4"))
+    (pad "1" smd rect (at -3.275 -5.95 -166) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 2 "P4"))
     
 
     
@@ -2545,7 +2545,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 -166) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 16 "P3"))
+    (pad "1" smd rect (at -3.275 -5.95 -166) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 17 "P3"))
     
 
     
@@ -2623,7 +2623,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 -161) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 5 "P6"))
+    (pad "1" smd rect (at -3.275 -5.95 -161) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 19 "P6"))
     
 
     
@@ -2701,7 +2701,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 -161) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 3 "P5"))
+    (pad "1" smd rect (at -3.275 -5.95 -161) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 4 "P5"))
     
 
     
@@ -2779,7 +2779,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 -161) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 1 "P4"))
+    (pad "1" smd rect (at -3.275 -5.95 -161) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 2 "P4"))
     
 
     
@@ -2857,7 +2857,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 -158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 4 "P7"))
+    (pad "1" smd rect (at -3.275 -5.95 -158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 5 "P7"))
     
 
     
@@ -2935,7 +2935,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 -158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 5 "P6"))
+    (pad "1" smd rect (at -3.275 -5.95 -158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 19 "P6"))
     
 
     
@@ -3013,7 +3013,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 -158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 3 "P5"))
+    (pad "1" smd rect (at -3.275 -5.95 -158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 4 "P5"))
     
 
     
@@ -3091,7 +3091,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 -158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 17 "P1"))
+    (pad "1" smd rect (at -3.275 -5.95 -158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 18 "P1"))
     
 
     
@@ -3169,7 +3169,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 -158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 4 "P7"))
+    (pad "1" smd rect (at -3.275 -5.95 -158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 5 "P7"))
     
 
     
@@ -3243,7 +3243,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 -158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 5 "P6"))
+    (pad "1" smd rect (at -3.275 -5.95 -158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 19 "P6"))
     
 
     
@@ -3317,7 +3317,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 -158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 17 "P1"))
+    (pad "1" smd rect (at -3.275 -5.95 -158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 18 "P1"))
     
 
     
@@ -3395,7 +3395,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 -158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 4 "P7"))
+    (pad "1" smd rect (at -3.275 -5.95 -158) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 5 "P7"))
     
 
     
@@ -3469,7 +3469,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 146) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 3 "P5"))
+    (pad "1" smd rect (at -3.275 -5.95 146) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 4 "P5"))
     
 
     
@@ -3547,7 +3547,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 133) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 5 "P6"))
+    (pad "1" smd rect (at -3.275 -5.95 133) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 19 "P6"))
     
 
     
@@ -3625,7 +3625,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 -146) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 2 "P2"))
+    (pad "1" smd rect (at -3.275 -5.95 -146) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 3 "P2"))
     
 
     
@@ -3703,7 +3703,7 @@
     
     
     
-    (pad "1" smd rect (at -3.275 -5.95 -133) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 16 "P3"))
+    (pad "1" smd rect (at -3.275 -5.95 -133) (size 2.6 2.6) (layers "B.Cu" "B.Paste" "B.Mask") (net 17 "P3"))
     
 
     
@@ -4622,7 +4622,7 @@
       (fp_line (start -0.35 0) (end -0.35 -0.55) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
       (fp_line (start -0.75 0) (end -0.35 0) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
         
-      (pad "1" smd rect (at -1.65 0 90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 5 "P6"))
+      (pad "1" smd rect (at -1.65 0 90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 19 "P6"))
       (pad "2" smd rect (at 1.65 0 90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 69 "R1"))
         
       (model ${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step
@@ -4651,7 +4651,7 @@
       (fp_line (start -0.35 0) (end -0.35 -0.55) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
       (fp_line (start -0.75 0) (end -0.35 0) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
         
-      (pad "1" smd rect (at -1.65 0 90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 4 "P7"))
+      (pad "1" smd rect (at -1.65 0 90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 5 "P7"))
       (pad "2" smd rect (at 1.65 0 90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 34 "R2"))
         
       (model ${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step
@@ -4680,7 +4680,7 @@
       (fp_line (start -0.35 0) (end -0.35 -0.55) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
       (fp_line (start -0.75 0) (end -0.35 0) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
         
-      (pad "1" smd rect (at -1.65 0 90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 17 "P1"))
+      (pad "1" smd rect (at -1.65 0 90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 18 "P1"))
       (pad "2" smd rect (at 1.65 0 90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 70 "R3"))
         
       (model ${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step
@@ -4709,7 +4709,7 @@
       (fp_line (start -0.35 0) (end -0.35 -0.55) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
       (fp_line (start -0.75 0) (end -0.35 0) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
         
-      (pad "1" smd rect (at -1.65 0 90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 3 "P5"))
+      (pad "1" smd rect (at -1.65 0 90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 4 "P5"))
       (pad "2" smd rect (at 1.65 0 90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 72 "R6"))
         
       (model ${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step
@@ -4738,7 +4738,7 @@
       (fp_line (start -0.35 0) (end -0.35 -0.55) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
       (fp_line (start -0.75 0) (end -0.35 0) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
         
-      (pad "1" smd rect (at -1.65 0 90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 16 "P3"))
+      (pad "1" smd rect (at -1.65 0 90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 17 "P3"))
       (pad "2" smd rect (at 1.65 0 90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 35 "R5"))
         
       (model ${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step
@@ -4767,7 +4767,7 @@
       (fp_line (start -0.35 0) (end -0.35 -0.55) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
       (fp_line (start -0.75 0) (end -0.35 0) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
         
-      (pad "1" smd rect (at -1.65 0 90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 2 "P2"))
+      (pad "1" smd rect (at -1.65 0 90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 3 "P2"))
       (pad "2" smd rect (at 1.65 0 90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 71 "R4"))
         
       (model ${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step
@@ -4796,7 +4796,7 @@
       (fp_line (start -0.35 0) (end -0.35 -0.55) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
       (fp_line (start -0.75 0) (end -0.35 0) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
         
-      (pad "1" smd rect (at -1.65 0 -90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 15 "INT"))
+      (pad "1" smd rect (at -1.65 0 -90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 16 "INT"))
       (pad "2" smd rect (at 1.65 0 -90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 69 "R1"))
         
       (model ${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step
@@ -4825,7 +4825,7 @@
       (fp_line (start -0.35 0) (end -0.35 -0.55) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
       (fp_line (start -0.75 0) (end -0.35 0) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
         
-      (pad "1" smd rect (at -1.65 0 -90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 15 "INT"))
+      (pad "1" smd rect (at -1.65 0 -90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 16 "INT"))
       (pad "2" smd rect (at 1.65 0 -90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 34 "R2"))
         
       (model ${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step
@@ -4854,7 +4854,7 @@
       (fp_line (start -0.35 0) (end -0.35 -0.55) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
       (fp_line (start -0.75 0) (end -0.35 0) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
         
-      (pad "1" smd rect (at -1.65 0 -90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 15 "INT"))
+      (pad "1" smd rect (at -1.65 0 -90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 16 "INT"))
       (pad "2" smd rect (at 1.65 0 -90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 70 "R3"))
         
       (model ${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step
@@ -4883,7 +4883,7 @@
       (fp_line (start -0.35 0) (end -0.35 -0.55) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
       (fp_line (start -0.75 0) (end -0.35 0) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
         
-      (pad "1" smd rect (at -1.65 0 -90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 15 "INT"))
+      (pad "1" smd rect (at -1.65 0 -90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 16 "INT"))
       (pad "2" smd rect (at 1.65 0 -90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 72 "R6"))
         
       (model ${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step
@@ -4912,7 +4912,7 @@
       (fp_line (start -0.35 0) (end -0.35 -0.55) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
       (fp_line (start -0.75 0) (end -0.35 0) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
         
-      (pad "1" smd rect (at -1.65 0 -90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 15 "INT"))
+      (pad "1" smd rect (at -1.65 0 -90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 16 "INT"))
       (pad "2" smd rect (at 1.65 0 -90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 35 "R5"))
         
       (model ${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step
@@ -4941,7 +4941,7 @@
       (fp_line (start -0.35 0) (end -0.35 -0.55) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
       (fp_line (start -0.75 0) (end -0.35 0) (layer "B.SilkS") (stroke (width 0.1) (type solid)))
         
-      (pad "1" smd rect (at -1.65 0 -90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 15 "INT"))
+      (pad "1" smd rect (at -1.65 0 -90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 16 "INT"))
       (pad "2" smd rect (at 1.65 0 -90) (size 0.9 1.2) (layers "B.Cu" "B.Paste" "B.Mask") (net 71 "R4"))
         
       (model ${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step
@@ -5246,7 +5246,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
 
@@ -5256,7 +5256,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
 
@@ -5266,7 +5266,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
 
@@ -5276,7 +5276,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
 
@@ -5286,7 +5286,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
 
@@ -5296,7 +5296,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 1)
+    (net 2)
   )
 
 
@@ -5306,7 +5306,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 1)
+    (net 2)
   )
 
 
@@ -5316,7 +5316,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
 
@@ -5326,7 +5326,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
   (via
@@ -5335,7 +5335,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 17)
+    (net 18)
   )
 
 
@@ -5345,7 +5345,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (via
@@ -5354,7 +5354,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 2)
+    (net 3)
   )
 
 
@@ -5364,7 +5364,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
   (via
@@ -5373,7 +5373,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 16)
+    (net 17)
   )
 
 
@@ -5383,7 +5383,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
   (via
@@ -5392,7 +5392,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 3)
+    (net 4)
   )
 
 
@@ -5402,7 +5402,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 1)
+    (net 2)
   )
 
   (via
@@ -5411,7 +5411,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 1)
+    (net 2)
   )
 
 
@@ -5421,7 +5421,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
   (via
@@ -5430,7 +5430,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 16)
+    (net 17)
   )
 
 
@@ -5440,7 +5440,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (via
@@ -5449,7 +5449,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 5)
+    (net 19)
   )
 
 
@@ -5459,7 +5459,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
   (via
@@ -5468,7 +5468,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 3)
+    (net 4)
   )
 
 
@@ -5478,7 +5478,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
   (via
@@ -5487,7 +5487,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 17)
+    (net 18)
   )
 
 
@@ -5497,7 +5497,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (via
@@ -5506,7 +5506,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 4)
+    (net 5)
   )
 
 
@@ -5516,7 +5516,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (via
@@ -5525,7 +5525,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 5)
+    (net 19)
   )
 
 
@@ -5535,7 +5535,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
 
@@ -5545,7 +5545,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 1)
+    (net 2)
   )
 
   (via
@@ -5554,7 +5554,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 1)
+    (net 2)
   )
 
 
@@ -5564,7 +5564,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
   (via
@@ -5573,7 +5573,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 3)
+    (net 4)
   )
 
 
@@ -5583,7 +5583,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 1)
+    (net 2)
   )
 
   (via
@@ -5592,7 +5592,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 1)
+    (net 2)
   )
 
 
@@ -5602,7 +5602,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (via
@@ -5611,7 +5611,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 2)
+    (net 3)
   )
 
 
@@ -5621,7 +5621,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -5630,7 +5630,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -5639,7 +5639,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -5648,7 +5648,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
 
@@ -5658,7 +5658,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -5667,7 +5667,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -5676,7 +5676,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -5685,7 +5685,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
 
@@ -5695,7 +5695,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -5704,7 +5704,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -5713,7 +5713,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -5722,7 +5722,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
 
@@ -5732,7 +5732,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -5741,7 +5741,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -5750,7 +5750,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -5759,7 +5759,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
 
@@ -5769,7 +5769,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -5778,7 +5778,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -5787,7 +5787,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -5796,7 +5796,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
 
@@ -5806,7 +5806,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -5815,7 +5815,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
 
@@ -5825,7 +5825,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -5834,7 +5834,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
 
@@ -5844,7 +5844,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -5853,7 +5853,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
 
@@ -5863,7 +5863,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -5872,7 +5872,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
 
@@ -5882,7 +5882,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
 
@@ -5892,7 +5892,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
 
@@ -5902,7 +5902,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
 
@@ -5912,7 +5912,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
 
@@ -5922,7 +5922,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
 
@@ -5932,7 +5932,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
 
@@ -5942,7 +5942,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (via
@@ -5951,7 +5951,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -5960,7 +5960,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -5969,7 +5969,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -5978,7 +5978,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -5987,7 +5987,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 1)
+    (net 2)
   )
 
 
@@ -5997,7 +5997,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
 
@@ -6007,7 +6007,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
 
@@ -6017,7 +6017,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
 
@@ -6027,7 +6027,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (via
@@ -6036,7 +6036,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -6045,7 +6045,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -6054,7 +6054,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -6063,7 +6063,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
 
@@ -6073,7 +6073,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -6082,7 +6082,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -6091,7 +6091,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -6100,7 +6100,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
 
@@ -6110,7 +6110,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -6119,7 +6119,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -6128,7 +6128,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
 
@@ -6138,7 +6138,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -6147,7 +6147,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -6156,7 +6156,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
 
@@ -6166,7 +6166,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -6175,7 +6175,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
 
@@ -6185,7 +6185,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -6194,7 +6194,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
 
@@ -6204,7 +6204,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -6213,7 +6213,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -6222,7 +6222,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -6231,7 +6231,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -6240,7 +6240,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -6249,7 +6249,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
 
@@ -9935,7 +9935,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (via
@@ -9944,7 +9944,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 5)
+    (net 19)
   )
 
 
@@ -9954,7 +9954,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
   (via
@@ -9963,7 +9963,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 17)
+    (net 18)
   )
 
 
@@ -9973,7 +9973,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
   (via
@@ -9982,7 +9982,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 3)
+    (net 4)
   )
 
 
@@ -9992,7 +9992,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
   (via
@@ -10001,7 +10001,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 16)
+    (net 17)
   )
 
 
@@ -10011,7 +10011,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (via
@@ -10020,7 +10020,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 2)
+    (net 3)
   )
 
 
@@ -10030,7 +10030,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
 
@@ -10040,7 +10040,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -10049,7 +10049,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
 
@@ -10059,7 +10059,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -10068,7 +10068,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
 
@@ -10078,7 +10078,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -10087,7 +10087,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
 
@@ -10097,7 +10097,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -10106,7 +10106,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
 
@@ -10116,7 +10116,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -10125,7 +10125,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
 
@@ -10135,7 +10135,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -10144,7 +10144,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
 
@@ -10154,7 +10154,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -10163,7 +10163,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -10172,25 +10172,25 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
     (start 204.4020874 152.94571) 
-    (end 204.4020874 147.65571)
+    (end 204.4020874 148.92570999999998)
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
-    (start 204.4020874 147.65571) 
-    (end 203.2920874 146.54570999999999)
+    (start 204.4020874 148.92570999999998) 
+    (end 203.2920874 147.81571)
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
 
@@ -10200,7 +10200,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -10209,7 +10209,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -10218,7 +10218,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -10227,25 +10227,25 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
     (start 204.8620874 153.13571) 
-    (end 204.8620874 145.57571)
+    (end 204.8620874 148.11571)
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
-    (start 204.8620874 145.57571) 
-    (end 203.2920874 144.00571)
+    (start 204.8620874 148.11571) 
+    (end 203.2920874 146.54570999999999)
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
 
@@ -10255,7 +10255,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -10264,25 +10264,25 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
     (start 205.32208740000002 154.18571) 
-    (end 205.32208740000002 144.76570999999998)
+    (end 205.32208740000002 147.30571)
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
-    (start 205.32208740000002 144.76570999999998) 
-    (end 203.2920874 142.73570999999998)
+    (start 205.32208740000002 147.30571) 
+    (end 203.2920874 145.27571)
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
 
@@ -10292,7 +10292,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -10301,7 +10301,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -10310,7 +10310,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -10319,25 +10319,25 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
     (start 205.7820874 153.89571) 
-    (end 205.7820874 143.95570999999998)
+    (end 205.7820874 146.49571)
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
-    (start 205.7820874 143.95570999999998) 
-    (end 203.2920874 141.46571)
+    (start 205.7820874 146.49571) 
+    (end 203.2920874 144.00571)
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
 
@@ -10347,7 +10347,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -10356,7 +10356,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -10365,7 +10365,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -10374,25 +10374,25 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
     (start 206.2420874 153.70570999999998) 
-    (end 206.2420874 143.14570999999998)
+    (end 206.2420874 145.68571)
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
-    (start 206.2420874 143.14570999999998) 
-    (end 203.2920874 140.19571)
+    (start 206.2420874 145.68571) 
+    (end 203.2920874 142.73570999999998)
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
 
@@ -10402,7 +10402,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -10411,7 +10411,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -10420,7 +10420,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -10429,25 +10429,25 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
     (start 206.7020874 153.23570999999998) 
-    (end 206.7020874 142.33571)
+    (end 206.7020874 144.87571)
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
-    (start 206.7020874 142.33571) 
-    (end 203.2920874 138.92570999999998)
+    (start 206.7020874 144.87571) 
+    (end 203.2920874 141.46571)
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
 
@@ -10457,7 +10457,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 15)
+    (net 16)
   )
 
   (segment
@@ -10466,7 +10466,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 15)
+    (net 16)
   )
 
   (segment
@@ -10475,25 +10475,25 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 15)
+    (net 16)
   )
 
   (segment
     (start 207.1620874 152.77571) 
-    (end 207.1620874 141.52571)
+    (end 207.1620874 144.06571)
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 15)
+    (net 16)
   )
 
   (segment
-    (start 207.1620874 141.52571) 
-    (end 203.2920874 137.65571)
+    (start 207.1620874 144.06571) 
+    (end 203.2920874 140.19571)
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 15)
+    (net 16)
   )
 
 
@@ -10563,7 +10563,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 15)
+    (net 16)
   )
 
   (via
@@ -10572,7 +10572,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 15)
+    (net 16)
   )
 
 
@@ -10582,7 +10582,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 15)
+    (net 16)
   )
 
   (via
@@ -10591,7 +10591,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 15)
+    (net 16)
   )
 
 
@@ -10601,7 +10601,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 15)
+    (net 16)
   )
 
   (via
@@ -10610,7 +10610,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 15)
+    (net 16)
   )
 
 
@@ -10620,7 +10620,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 15)
+    (net 16)
   )
 
   (via
@@ -10629,7 +10629,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 15)
+    (net 16)
   )
 
 
@@ -10639,7 +10639,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 15)
+    (net 16)
   )
 
   (via
@@ -10648,7 +10648,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 15)
+    (net 16)
   )
 
 
@@ -10658,7 +10658,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 15)
+    (net 16)
   )
 
   (via
@@ -10667,7 +10667,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 15)
+    (net 16)
   )
 
 
@@ -10677,7 +10677,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 15)
+    (net 16)
   )
 
 
@@ -10687,7 +10687,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 15)
+    (net 16)
   )
 
 
@@ -10697,7 +10697,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 15)
+    (net 16)
   )
 
 
@@ -10707,7 +10707,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 15)
+    (net 16)
   )
 
 
@@ -10717,7 +10717,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 15)
+    (net 16)
   )
 
 
@@ -11038,7 +11038,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -11047,7 +11047,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -11056,7 +11056,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -11065,7 +11065,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -11074,7 +11074,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -11083,7 +11083,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -11092,7 +11092,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
 
@@ -11384,7 +11384,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -11393,7 +11393,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -11402,7 +11402,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -11411,7 +11411,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -11420,7 +11420,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -11429,7 +11429,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -11438,7 +11438,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -11447,7 +11447,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -11456,7 +11456,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -11465,7 +11465,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
 
@@ -12784,7 +12784,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -12793,7 +12793,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -12802,7 +12802,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -12811,7 +12811,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -12820,7 +12820,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -12829,7 +12829,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -12838,7 +12838,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -12847,7 +12847,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -12856,7 +12856,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
 
@@ -12866,7 +12866,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -12875,7 +12875,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -12884,7 +12884,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -12893,7 +12893,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -12902,7 +12902,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -12911,7 +12911,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -12920,7 +12920,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -12929,7 +12929,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -12938,7 +12938,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
 
@@ -12948,7 +12948,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -12957,7 +12957,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -12966,7 +12966,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -12975,7 +12975,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -12984,7 +12984,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -12993,7 +12993,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -13002,7 +13002,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -13011,7 +13011,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -13020,7 +13020,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
 
@@ -13030,7 +13030,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -13039,7 +13039,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -13048,7 +13048,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -13057,7 +13057,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -13066,7 +13066,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -13075,7 +13075,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -13084,7 +13084,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -13093,7 +13093,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -13102,7 +13102,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
 
@@ -13112,7 +13112,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -13121,7 +13121,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -13130,7 +13130,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -13139,7 +13139,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -13148,7 +13148,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -13157,7 +13157,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -13166,7 +13166,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -13175,7 +13175,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -13184,7 +13184,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
 
@@ -13440,7 +13440,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -13449,7 +13449,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -13458,7 +13458,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -13467,7 +13467,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -13476,7 +13476,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -13485,7 +13485,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -13494,7 +13494,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -13503,7 +13503,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -13512,7 +13512,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
 
@@ -13522,7 +13522,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -13531,7 +13531,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -13540,7 +13540,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -13549,7 +13549,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -13558,7 +13558,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -13567,7 +13567,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -13576,7 +13576,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -13585,7 +13585,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -13594,7 +13594,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
 
@@ -13686,7 +13686,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -13695,7 +13695,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -13704,7 +13704,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -13713,7 +13713,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -13722,7 +13722,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -13731,7 +13731,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -13740,7 +13740,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -13749,7 +13749,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -13758,7 +13758,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
 
@@ -13768,7 +13768,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -13777,7 +13777,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -13786,7 +13786,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -13795,7 +13795,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -13804,7 +13804,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -13813,7 +13813,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -13822,7 +13822,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -13831,7 +13831,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -13840,7 +13840,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
 
@@ -13850,7 +13850,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -13859,7 +13859,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -13868,7 +13868,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -13877,7 +13877,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -13886,7 +13886,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -13895,7 +13895,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -13904,7 +13904,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -13913,7 +13913,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -13922,7 +13922,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
 
@@ -13932,7 +13932,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -13941,7 +13941,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -13950,7 +13950,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -13959,7 +13959,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -13968,7 +13968,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -13977,7 +13977,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -13986,7 +13986,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -13995,7 +13995,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -14004,7 +14004,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
 
@@ -14014,7 +14014,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -14023,7 +14023,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -14032,7 +14032,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -14041,7 +14041,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -14050,7 +14050,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -14059,7 +14059,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -14068,7 +14068,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -14077,7 +14077,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -14086,7 +14086,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
 
@@ -14096,7 +14096,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -14105,7 +14105,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -14114,7 +14114,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -14123,7 +14123,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -14132,7 +14132,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -14141,7 +14141,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -14150,7 +14150,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -14159,7 +14159,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -14168,7 +14168,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
 
@@ -14178,7 +14178,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -14187,7 +14187,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -14196,7 +14196,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -14205,7 +14205,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -14214,7 +14214,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -14223,7 +14223,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -14232,7 +14232,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -14241,7 +14241,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -14250,7 +14250,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
 
@@ -14342,7 +14342,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -14351,7 +14351,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -14360,7 +14360,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -14369,7 +14369,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -14378,7 +14378,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -14387,7 +14387,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -14396,7 +14396,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -14405,7 +14405,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -14414,7 +14414,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
 
@@ -14968,7 +14968,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -14977,7 +14977,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -14986,7 +14986,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -14995,7 +14995,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15004,7 +15004,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15013,7 +15013,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15022,7 +15022,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15031,7 +15031,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15040,7 +15040,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
 
@@ -15050,7 +15050,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15059,7 +15059,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15068,7 +15068,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15077,7 +15077,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15086,7 +15086,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15095,7 +15095,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15104,7 +15104,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15113,7 +15113,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15122,7 +15122,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15131,7 +15131,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15140,7 +15140,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15149,7 +15149,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15158,7 +15158,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15167,7 +15167,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15176,7 +15176,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15185,7 +15185,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15194,7 +15194,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15203,7 +15203,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15212,7 +15212,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15221,7 +15221,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15230,7 +15230,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -15239,7 +15239,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
 
@@ -15249,7 +15249,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -15258,7 +15258,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -15267,7 +15267,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -15276,7 +15276,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -15285,7 +15285,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -15294,7 +15294,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -15303,7 +15303,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -15312,7 +15312,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -15321,7 +15321,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -15330,7 +15330,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -15339,7 +15339,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -15348,7 +15348,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -15357,7 +15357,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -15366,7 +15366,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -15375,7 +15375,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -15384,7 +15384,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -15393,7 +15393,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -15402,7 +15402,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
 
@@ -15412,7 +15412,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -15421,7 +15421,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -15430,7 +15430,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -15439,7 +15439,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -15448,7 +15448,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -15457,7 +15457,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -15466,7 +15466,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -15475,7 +15475,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -15484,7 +15484,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -15493,7 +15493,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -15502,7 +15502,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -15511,7 +15511,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -15520,7 +15520,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
 
@@ -15530,7 +15530,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -15539,7 +15539,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
 
@@ -15669,7 +15669,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -15678,7 +15678,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -15687,7 +15687,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -15696,7 +15696,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -15705,7 +15705,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -15714,7 +15714,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -15723,7 +15723,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -15732,7 +15732,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
 
@@ -15742,7 +15742,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15751,7 +15751,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15760,7 +15760,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15769,7 +15769,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15778,7 +15778,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15787,7 +15787,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15796,7 +15796,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15805,7 +15805,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15814,7 +15814,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15823,7 +15823,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15832,7 +15832,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15841,7 +15841,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15850,7 +15850,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15859,7 +15859,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15868,7 +15868,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15877,7 +15877,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15886,7 +15886,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15895,7 +15895,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15904,7 +15904,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -15913,7 +15913,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
 
@@ -15923,7 +15923,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -15932,7 +15932,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (via
@@ -15941,7 +15941,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -15950,7 +15950,7 @@
     (width 0.2)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -15959,7 +15959,7 @@
     (width 0.2)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
 
@@ -15969,7 +15969,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -15978,7 +15978,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -15987,7 +15987,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -15996,7 +15996,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -16005,7 +16005,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -16014,7 +16014,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -16023,7 +16023,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -16032,7 +16032,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -16041,7 +16041,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -16050,7 +16050,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -16059,7 +16059,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -16068,7 +16068,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -16077,7 +16077,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -16086,7 +16086,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -16095,7 +16095,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
 
@@ -16105,7 +16105,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16114,7 +16114,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (via
@@ -16123,7 +16123,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16132,7 +16132,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16141,7 +16141,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16150,7 +16150,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16159,7 +16159,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16168,7 +16168,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16177,7 +16177,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16186,7 +16186,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16195,7 +16195,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16204,7 +16204,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16213,7 +16213,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16222,7 +16222,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16231,7 +16231,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16240,7 +16240,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16249,7 +16249,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16258,7 +16258,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16267,7 +16267,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16276,7 +16276,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16285,7 +16285,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16294,7 +16294,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16303,7 +16303,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16312,7 +16312,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16321,7 +16321,7 @@
     (width 0.2)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16330,7 +16330,7 @@
     (width 0.2)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16339,7 +16339,7 @@
     (width 0.2)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16348,7 +16348,7 @@
     (width 0.2)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16357,7 +16357,7 @@
     (width 0.2)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16366,7 +16366,7 @@
     (width 0.2)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16375,7 +16375,7 @@
     (width 0.2)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16384,7 +16384,7 @@
     (width 0.2)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -16393,7 +16393,7 @@
     (width 0.2)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
 
@@ -16403,7 +16403,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -16412,7 +16412,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (via
@@ -16421,7 +16421,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -16430,7 +16430,7 @@
     (width 0.2)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -16439,7 +16439,7 @@
     (width 0.2)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -16448,7 +16448,7 @@
     (width 0.2)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -16457,7 +16457,7 @@
     (width 0.2)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -16466,7 +16466,7 @@
     (width 0.2)
     (locked no)
     (layer B.Cu)
-    (net 2)
+    (net 3)
   )
 
   (via
@@ -16475,7 +16475,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -16484,7 +16484,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -16493,7 +16493,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -16502,7 +16502,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -16511,7 +16511,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -16520,7 +16520,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -16529,7 +16529,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -16538,7 +16538,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -16547,7 +16547,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -16556,7 +16556,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -16565,7 +16565,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -16574,7 +16574,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
 
@@ -16584,7 +16584,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -16593,7 +16593,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -16602,7 +16602,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -16611,7 +16611,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -16620,7 +16620,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
 
@@ -16676,7 +16676,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -16685,7 +16685,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -16694,7 +16694,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -16703,7 +16703,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -16712,7 +16712,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -16721,7 +16721,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
 
@@ -16877,7 +16877,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -16886,7 +16886,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -16895,7 +16895,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -16904,7 +16904,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -16913,7 +16913,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -16922,7 +16922,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -16931,7 +16931,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -16940,7 +16940,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -16949,7 +16949,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -16958,7 +16958,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -16967,7 +16967,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -16976,7 +16976,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -16985,7 +16985,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -16994,7 +16994,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -17003,7 +17003,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -17012,7 +17012,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -17021,7 +17021,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -17030,7 +17030,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -17039,7 +17039,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -17048,7 +17048,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -17057,7 +17057,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -17066,7 +17066,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -17075,7 +17075,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -17084,7 +17084,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -17093,7 +17093,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -17102,7 +17102,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -17111,7 +17111,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -17120,7 +17120,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
 
@@ -17410,7 +17410,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17419,7 +17419,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17428,7 +17428,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17437,7 +17437,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17446,7 +17446,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17455,7 +17455,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17464,7 +17464,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17473,7 +17473,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17482,7 +17482,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17491,7 +17491,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17500,7 +17500,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17509,7 +17509,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17518,7 +17518,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17527,7 +17527,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17536,7 +17536,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17545,7 +17545,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17554,7 +17554,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17563,7 +17563,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17572,7 +17572,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17581,7 +17581,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17590,7 +17590,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17599,7 +17599,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17608,7 +17608,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17617,7 +17617,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17626,7 +17626,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17635,7 +17635,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17644,7 +17644,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17653,7 +17653,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17662,7 +17662,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17671,7 +17671,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -17680,7 +17680,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
 
@@ -17840,21 +17840,21 @@
 
 
   (segment
-    (start 201.4920874 136.38571) 
-    (end 196.4920874 136.38571)
+    (start 201.4920874 138.92571) 
+    (end 193.9520874 138.92571)
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
-    (start 196.4920874 136.38571) 
+    (start 193.9520874 138.92571) 
     (end 192.35208740000002 140.52571)
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -17863,7 +17863,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
 
@@ -17873,7 +17873,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -17882,7 +17882,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -17891,7 +17891,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -17900,7 +17900,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -17909,7 +17909,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -17918,7 +17918,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -17927,7 +17927,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
 
@@ -17937,7 +17937,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -17946,7 +17946,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -17955,7 +17955,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -17964,7 +17964,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -17973,7 +17973,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -17982,7 +17982,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -17991,7 +17991,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
 
@@ -18001,7 +18001,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 16)
+    (net 17)
   )
 
   (via
@@ -18010,7 +18010,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -18019,7 +18019,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -18028,7 +18028,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -18037,7 +18037,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -18046,7 +18046,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -18055,7 +18055,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
 
@@ -18065,7 +18065,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 3)
+    (net 4)
   )
 
   (via
@@ -18074,7 +18074,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -18083,7 +18083,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -18092,7 +18092,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -18101,7 +18101,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -18110,7 +18110,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -18119,7 +18119,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
 
@@ -18321,7 +18321,7 @@
     (width 0.25)
     (locked no)
     (layer B.Cu)
-    (net 5)
+    (net 19)
   )
 
   (via
@@ -18330,7 +18330,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -18339,7 +18339,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -18348,7 +18348,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -18357,7 +18357,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -18366,7 +18366,7 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -18375,116 +18375,53 @@
     (width 0.25)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
 
   (segment
-    (start 203.2920874 147.81571) 
-    (end 204.1920874 148.71571)
+    (start 203.2920874 136.38571) 
+    (end 203.2920874 132.65571)
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
-    (start 204.1920874 148.71571) 
-    (end 204.1920874 151.55571)
+    (start 203.2920874 132.65571) 
+    (end 203.6920874 132.25571)
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
-    (start 204.1920874 151.55571) 
-    (end 204.6920874 152.05571)
+    (start 203.6920874 132.25571) 
+    (end 221.7920874 132.25571)
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
-    (start 204.6920874 152.05571) 
-    (end 210.7920874 152.05571)
+    (start 221.7920874 132.25571) 
+    (end 226.4920874 136.95571)
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
-  )
-
-  (via
-    (at 210.7920874 152.05571)
-    (size 0.6)
-    (drill 0.3)
-    (layers "F.Cu" "B.Cu")
-    (locked no)
-    (net 19)
+    (net 1)
   )
 
   (segment
-    (start 210.7920874 152.05571) 
-    (end 213.5920874 152.05571)
-    (width 0.2)
-    (locked no)
-    (layer B.Cu)
-    (net 19)
-  )
-
-  (via
-    (at 213.5920874 152.05571)
-    (size 0.6)
-    (drill 0.3)
-    (layers "F.Cu" "B.Cu")
-    (locked no)
-    (net 19)
-  )
-
-  (segment
-    (start 213.5920874 152.05571) 
-    (end 213.5920874 134.45571)
-    (width 0.2)
-    (locked no)
-    (layer F.Cu)
-    (net 19)
-  )
-
-  (segment
-    (start 213.5920874 134.45571) 
-    (end 213.9920874 134.05571)
-    (width 0.2)
-    (locked no)
-    (layer F.Cu)
-    (net 19)
-  )
-
-  (segment
-    (start 213.9920874 134.05571) 
-    (end 223.1920874 134.05571)
-    (width 0.2)
-    (locked no)
-    (layer F.Cu)
-    (net 19)
-  )
-
-  (segment
-    (start 223.1920874 134.05571) 
-    (end 226.0920874 136.95571)
-    (width 0.2)
-    (locked no)
-    (layer F.Cu)
-    (net 19)
-  )
-
-  (segment
-    (start 226.0920874 136.95571) 
+    (start 226.4920874 136.95571) 
     (end 228.7920874 136.95571)
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -18493,7 +18430,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -18502,7 +18439,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
   (segment
@@ -18511,7 +18448,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 19)
+    (net 1)
   )
 
 
@@ -18562,111 +18499,57 @@
 
 
   (segment
-    (start 203.2920874 145.27571) 
-    (end 204.6920874 146.67571)
+    (start 203.2920874 137.65571) 
+    (end 203.9920874 136.95571)
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
-    (start 204.6920874 146.67571) 
-    (end 204.6920874 150.85571)
+    (start 203.9920874 136.95571) 
+    (end 203.9920874 133.00571)
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
-    (start 204.6920874 150.85571) 
-    (end 205.1920874 151.35571)
+    (start 203.9920874 133.00571) 
+    (end 204.2920874 132.70571)
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
-    (start 205.1920874 151.35571) 
-    (end 210.0920874 151.35571)
+    (start 204.2920874 132.70571) 
+    (end 221.5420874 132.70571)
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
-  )
-
-  (via
-    (at 210.0920874 151.35571)
-    (size 0.6)
-    (drill 0.3)
-    (layers "F.Cu" "B.Cu")
-    (locked no)
-    (net 18)
+    (net 15)
   )
 
   (segment
-    (start 210.0920874 151.35571) 
-    (end 214.2920874 151.35571)
-    (width 0.2)
-    (locked no)
-    (layer B.Cu)
-    (net 18)
-  )
-
-  (via
-    (at 214.2920874 151.35571)
-    (size 0.6)
-    (drill 0.3)
-    (layers "F.Cu" "B.Cu")
-    (locked no)
-    (net 18)
-  )
-
-  (segment
-    (start 214.2920874 151.35571) 
-    (end 214.2920874 135.15571)
+    (start 221.5420874 132.70571) 
+    (end 226.66208740000002 137.82571)
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
-    (start 214.2920874 135.15571) 
-    (end 214.6920874 134.75571)
-    (width 0.2)
-    (locked no)
-    (layer F.Cu)
-    (net 18)
-  )
-
-  (segment
-    (start 214.6920874 134.75571) 
-    (end 222.6920874 134.75571)
-    (width 0.2)
-    (locked no)
-    (layer F.Cu)
-    (net 18)
-  )
-
-  (segment
-    (start 222.6920874 134.75571) 
-    (end 225.7620874 137.82571)
-    (width 0.2)
-    (locked no)
-    (layer F.Cu)
-    (net 18)
-  )
-
-  (segment
-    (start 225.7620874 137.82571) 
+    (start 226.66208740000002 137.82571) 
     (end 226.6920874 137.82571)
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -18675,7 +18558,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
   (segment
@@ -18684,98 +18567,62 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 18)
+    (net 15)
   )
 
 
   (segment
-    (start 203.2920874 136.38571) 
-    (end 203.2920874 132.95571)
+    (start 203.2920874 138.92571) 
+    (end 204.4920874 137.72571)
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
-    (start 203.2920874 132.95571) 
-    (end 203.6920874 132.55571)
+    (start 204.4920874 137.72571) 
+    (end 204.4920874 133.45571)
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
-    (start 203.6920874 132.55571) 
-    (end 221.1920874 132.55571)
+    (start 204.4920874 133.45571) 
+    (end 204.7920874 133.15571)
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
-  )
-
-  (via
-    (at 221.1920874 132.55571)
-    (size 0.6)
-    (drill 0.3)
-    (layers "F.Cu" "B.Cu")
-    (locked no)
-    (net 1)
+    (net 2)
   )
 
   (segment
-    (start 221.1920874 132.55571) 
-    (end 223.4920874 134.85571)
-    (width 0.2)
-    (locked no)
-    (layer B.Cu)
-    (net 1)
-  )
-
-  (segment
-    (start 223.4920874 134.85571) 
-    (end 223.4920874 137.00571)
-    (width 0.2)
-    (locked no)
-    (layer B.Cu)
-    (net 1)
-  )
-
-  (segment
-    (start 223.4920874 137.00571) 
-    (end 224.1920874 137.70571)
-    (width 0.2)
-    (locked no)
-    (layer B.Cu)
-    (net 1)
-  )
-
-  (via
-    (at 224.1920874 137.70571)
-    (size 0.6)
-    (drill 0.3)
-    (layers "F.Cu" "B.Cu")
-    (locked no)
-    (net 1)
-  )
-
-  (segment
-    (start 224.1920874 137.70571) 
-    (end 224.7920874 138.30571)
+    (start 204.7920874 133.15571) 
+    (end 221.1920874 133.15571)
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
-    (start 224.7920874 138.30571) 
+    (start 221.1920874 133.15571) 
+    (end 226.3420874 138.30571)
+    (width 0.2)
+    (locked no)
+    (layer F.Cu)
+    (net 2)
+  )
+
+  (segment
+    (start 226.3420874 138.30571) 
     (end 226.4920874 138.30571)
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -18784,7 +18631,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
   (segment
@@ -18793,7 +18640,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 1)
+    (net 2)
   )
 
 
@@ -18803,7 +18650,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -18812,7 +18659,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -18821,7 +18668,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -18830,7 +18677,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -18839,7 +18686,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -18848,7 +18695,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -18857,7 +18704,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -18866,7 +18713,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
   (segment
@@ -18875,7 +18722,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 5)
+    (net 19)
   )
 
 
@@ -18885,7 +18732,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -18894,7 +18741,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -18903,7 +18750,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -18912,7 +18759,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -18921,7 +18768,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -18930,7 +18777,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -18939,7 +18786,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -18948,7 +18795,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
   (segment
@@ -18957,7 +18804,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 3)
+    (net 4)
   )
 
 
@@ -18967,7 +18814,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -18976,7 +18823,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -18985,7 +18832,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -18994,7 +18841,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -19003,7 +18850,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -19012,7 +18859,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -19021,7 +18868,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -19030,7 +18877,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
   (segment
@@ -19039,7 +18886,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 16)
+    (net 17)
   )
 
 
@@ -19049,7 +18896,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -19058,7 +18905,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -19067,7 +18914,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -19076,7 +18923,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -19085,7 +18932,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -19094,7 +18941,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -19103,7 +18950,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -19112,7 +18959,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
   (segment
@@ -19121,7 +18968,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 2)
+    (net 3)
   )
 
 
@@ -19131,7 +18978,7 @@
     (width 0.2)
     (locked no)
     (layer B.Cu)
-    (net 4)
+    (net 5)
   )
 
   (via
@@ -19140,7 +18987,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -19149,7 +18996,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -19158,7 +19005,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -19167,7 +19014,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -19176,7 +19023,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -19185,7 +19032,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -19194,7 +19041,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
   (segment
@@ -19203,7 +19050,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 4)
+    (net 5)
   )
 
 
@@ -19277,7 +19124,7 @@
     (width 0.2)
     (locked no)
     (layer B.Cu)
-    (net 17)
+    (net 18)
   )
 
   (via
@@ -19286,7 +19133,7 @@
     (drill 0.3)
     (layers "F.Cu" "B.Cu")
     (locked no)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -19295,7 +19142,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -19304,7 +19151,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -19313,7 +19160,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -19322,7 +19169,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
   (segment
@@ -19331,7 +19178,7 @@
     (width 0.2)
     (locked no)
     (layer F.Cu)
-    (net 17)
+    (net 18)
   )
 
 
