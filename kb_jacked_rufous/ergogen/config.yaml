@@ -3043,12 +3043,10 @@ pcbs:
             - "f(-74.728, -47.596)(-82.131, -50.586)(-88.069, -48.065)"
             # Round the c3_r1 to c2_r1 return bend.
             - "f(-88.069, -48.065)(-88.964, -47.155)(-89.343, -46.216)(-89.568, -46.120)"
-            # Follow the c2_r1 to c1_r1 diagonal toward the wing tip.
-            - "f(-89.568, -46.120)(-103.589, -50.948)"
-            # Turn along the wing tip past H9 to the RST1 corridor.
-            - "f(-103.589, -50.948)(-113.203, -46.259)(-114.823, -46.460)(-116.250, -46.460)"
-            # Finish the final approach to RST1 GND.
-            - "f(-116.250, -46.460)(-121.614, -47.813)"
+            # Follow the c2_r1 to c1_r1 diagonal and wrap around the c2_r1 stabilizer.
+            - "f(-89.568, -46.120)(-103.589, -50.948)(-109.348, -48.139)(-109.956, -47.452)(-110.349, -46.311)"
+            # Soft elbow into the R1/P1-parallel lane across H9 and step down into RST1 GND.
+            - "f(-110.349, -46.311)(-111.580, -45.643)(-121.224, -48.047)(-121.614, -47.813)"
       wing_l_RST:
         $extends: templates.component_route
         $args: [ref_top_center, RST]
@@ -3069,12 +3067,10 @@ pcbs:
             - "f(-75.061, -47.256)(-82.126, -50.110)(-87.817, -47.694)"
             # Round the c3_r1 to c2_r1 return bend.
             - "f(-87.817, -47.694)(-88.589, -46.909)(-89.003, -45.882)(-89.552, -45.649)"
-            # Follow the c2_r1 to c1_r1 diagonal toward the wing tip.
-            - "f(-89.552, -45.649)(-103.560, -50.473)"
-            # Turn along the wing tip past H9 to the RST1 corridor.
-            - "f(-103.560, -50.473)(-113.128, -45.806)(-114.850, -46.020)(-116.250, -46.020)"
-            # Finish the final approach to RST1 RST.
-            - "f(-116.250, -46.020)(-122.025, -46.164)"
+            # Follow the c2_r1 to c1_r1 diagonal and wrap around the c2_r1 stabilizer.
+            - "f(-89.552, -45.649)(-103.560, -50.473)(-109.076, -47.782)(-109.569, -47.226)(-109.989, -46.006)"
+            # Soft elbow into the R1/P1-parallel lane across H9 and step down into RST1 RST.
+            - "f(-109.989, -46.006)(-111.520, -45.174)(-119.721, -47.219)(-121.639, -46.067)(-122.025, -46.164)"
       wing_l_P1:
         $extends: templates.component_route
         $args: [ref_top_center, P1]
@@ -3097,8 +3093,8 @@ pcbs:
             - "f(-87.547, -47.298)(-88.188, -46.646)(-88.640, -45.526)(-89.534, -45.146)"
             # Follow the c2_r1 to c1_r1 diagonal toward the wing tip.
             - "f(-89.534, -45.146)(-103.529, -49.965)"
-            # Turn inboard from the wing tip.
-            - "f(-103.529, -49.965)(-109.057, -47.269)(-111.218, -40.991)"
+            # Wrap around the c2_r1 stabilizer and turn inboard.
+            - "f(-103.529, -49.965)(-108.786, -47.401)(-109.155, -46.984)(-111.218, -40.991)"
             # Finish the return to c1_r1.
             - "f(-111.218, -40.991)(-112.514, -40.287)(-115.692, -41.080)"
       wing_l_P2:
@@ -3226,13 +3222,13 @@ pcbs:
             # Round the mirror_c3_r1 to mirror_c2_r1 return bend.
             - "f(88.261, -48.346)(89.249, -47.341)(89.592, -46.492)"
             # Follow the mirror_c2_r1 to mirror_c1_r1 diagonal toward the wing tip.
-            - "f(89.592, -46.492)(104.246, -51.865)"
-            # Approach the H10 mounting hole along the wing tip.
-            - "f(104.246, -51.865)(112.524, -46.561)(114.580, -46.626)(115.533, -46.863)"
-            # Wrap concentrically around H10.
-            - "f(115.533, -46.863)(116.145, -46.760)(116.902, -46.514)(117.606, -46.039)(118.157, -45.383)(118.502, -44.569)(118.724, -43.680)"
-            # Finish the outer-edge run to SW1 TGL_B.
-            - "f(118.724, -43.680)(118.820, -43.622)(122.411, -44.517)(122.610, -45.367)"
+            - "f(89.592, -46.492)(104.105, -51.813)"
+            # Wrap around the mirror_c2_r1 stabilizer and drop to the H10 elbow.
+            - "f(104.105, -51.813)(109.058, -49.398)(110.029, -48.300)(110.611, -46.609)"
+            # Soft elbow across the top of H10 parallel to R4 and turn down around H10.
+            - "f(110.611, -46.609)(111.842, -45.941)(116.149, -47.015)(118.334, -45.701)(118.669, -44.359)"
+            # Soft 90 deg elbow into the R4-parallel run and exit to SW1 TGL_B.
+            - "f(118.669, -44.359)(119.699, -43.740)(122.823, -44.519)(122.610, -45.367)"
       wing_r_GND:
         $extends: templates.component_route
         $args: [ref_top_center, GND]
@@ -3254,13 +3250,13 @@ pcbs:
             # Round the mirror_c3_r1 to mirror_c2_r1 return bend.
             - "f(88.030, -48.008)(88.906, -47.117)(89.290, -46.165)(89.558, -46.051)"
             # Follow the mirror_c2_r1 to mirror_c1_r1 diagonal toward the wing tip.
-            - "f(89.558, -46.051)(104.197, -51.419)"
-            # Approach the H10 mounting hole along the wing tip.
-            - "f(104.197, -51.419)(112.412, -46.156)(114.636, -46.225)(115.549, -46.453)"
-            # Wrap concentrically around H10.
-            - "f(115.549, -46.453)(116.049, -46.368)(116.724, -46.149)(117.334, -45.737)(117.810, -45.170)(118.120, -44.441)(118.374, -43.421)"
-            # Finish the outer-edge run to SW1 GND.
-            - "f(118.374, -43.421)(118.755, -43.192)(123.963, -44.490)(124.066, -45.730)"
+            - "f(89.558, -46.051)(104.083, -51.377)"
+            # Wrap around the mirror_c2_r1 stabilizer and drop to the H10 elbow.
+            - "f(104.083, -51.377)(108.810, -49.072)(109.675, -48.094)(110.282, -46.331)"
+            # Soft elbow across the top of H10 parallel to R4 and turn down around H10.
+            - "f(110.282, -46.331)(111.786, -45.514)(116.083, -46.585)(117.984, -45.442)(118.319, -44.101)"
+            # Soft 90 deg elbow into the R4-parallel run and exit to SW1 GND.
+            - "f(118.319, -44.101)(119.635, -43.310)(124.374, -44.492)(124.066, -45.730)"
       wing_r_TGL_A:
         $extends: templates.component_route
         $args: [ref_top_center, TGL_A]
@@ -3282,13 +3278,13 @@ pcbs:
             # Round the mirror_c3_r1 to mirror_c2_r1 return bend.
             - "f(87.799, -47.669)(88.563, -46.892)(88.980, -45.860)(89.547, -45.619)"
             # Follow the mirror_c2_r1 to mirror_c1_r1 diagonal toward the wing tip.
-            - "f(89.547, -45.619)(104.149, -50.973)"
-            # Approach the H10 mounting hole along the wing tip.
-            - "f(104.149, -50.973)(112.300, -45.750)(114.691, -45.825)(115.565, -46.043)"
-            # Wrap concentrically around H10.
-            - "f(115.565, -46.043)(115.953, -45.977)(116.546, -45.784)(117.063, -45.436)(117.464, -44.958)(117.737, -44.313)(118.024, -43.162)"
-            # Finish the outer-edge run to SW1 TGL_A.
-            - "f(118.024, -43.162)(118.691, -42.761)(126.971, -44.826)(126.977, -46.456)"
+            - "f(89.547, -45.619)(104.061, -50.941)"
+            # Wrap around the mirror_c2_r1 stabilizer and drop to the H10 elbow.
+            - "f(104.061, -50.941)(108.562, -48.745)(109.321, -47.887)(109.953, -46.052)"
+            # Soft elbow across the top of H10 parallel to R4 and turn down around H10.
+            - "f(109.953, -46.052)(111.731, -45.086)(116.018, -46.155)(117.635, -45.184)(117.969, -43.842)"
+            # Soft 90 deg elbow into the R4-parallel run and exit to SW1 TGL_A.
+            - "f(117.969, -43.842)(119.571, -42.880)(127.382, -44.827)(126.977, -46.456)"
       wing_r_P1:
         $extends: templates.component_route
         $args: [ref_top_center, P1]
