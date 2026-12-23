@@ -1,18 +1,25 @@
 # -----------------------------------------------------------------------------
 # Filename:     keyboard/kb_builds/.gitignore
 # Docs:         https://git-scm.com/docs/gitignore
-# Description:  Prevents Git from tracking system, environment, editor,
-#               build, and cache files
+# Description:  Prevents Git from tracking system, environment, tool, build,
+#               and cache files.
 # -----------------------------------------------------------------------------
 
-# -------------------- Macos System Files --------------------- #
-DS_Store
+# ------------------------------------------------------------- #
+#                       Workstation Files                       #
+# ------------------------------------------------------------- #
+
+# --------------------------- MacOS --------------------------- #
 .DS_Store
-__MACOSX/
+DS_Store
 ._*
 .Spotlight-V100
 .Trashes
+__MACOSX/
+ehthumbs.db
+Thumbs.db
 
+# ----------------------- Google Drive ------------------------ #
 .tmp.driveupload/
 .tmp.drivedownload/
 
@@ -22,33 +29,48 @@ __MACOSX/
 *.sw?
 *.bak
 *.tmp
-~*
-
-# --------------------------- Logs --------------------------- #
 *.log
-
-# ------------------------------------------------------------ #
-#                Language / Tool Caches & State                #
-# ------------------------------------------------------------ #
-.cache/
-
-# Python
-.venv
-__pycache__/
-*.py[cod]
-.ruff_cache
-.mypy_cache
-.pytest_cache
-out/
-**/output/_archive/
-
-# Markdown
-.rumdl_cache
+~*
 
 # ----------------------- Git Worktrees ----------------------- #
 .worktrees/
+
+# ------------------------------------------------------------- #
+#                    Local Development Tools                    #
+# ------------------------------------------------------------- #
+.cache/
+
+# -------------------------- Python --------------------------- #
+.venv
+*.py[cod]
+__pycache__/
+.pytest_cache/
+.mypy_cache
+.ruff_cache/
+
+# ------------------ Typescript & Javascript ------------------ #
+.vitest/
+node_modules/
+
+# --------------------------- YAML ---------------------------- #
+.ryl_cache/
+
+# ------------------------- Markdown -------------------------- #
+.rumdl_cache
+
+# ------------------------------------------------------------- #
+#                     Keyboard Development                      #
+# ------------------------------------------------------------- #
+
+# -------------------------- Ergogen -------------------------- #
+**/output/_archive/
 **/output/*/points/
 **/output/*/outlines/
 **/output/*/cases/
 **/output/*/source/
 **/output/*/models/
+
+# --------------------------- KiCad --------------------------- #
+*.kicad_prl
+
+
