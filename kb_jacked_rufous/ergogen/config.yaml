@@ -3336,9 +3336,9 @@ pcbs:
             # Run parallel to the mirror_c3_r1 top edge (22 deg, 0.405 mm lane pitch).
             - "f(75.745, -46.46)(83.617, -49.642)"
             # Step down between mirror_c3_r1 and mirror_c2_r1 (shared angle, 0.405 mm lane pitch).
-            - "f(83.617, -49.642)(89.915, -44.844)"
+            - "f(83.617, -49.642)(90.115, -44.691)"
             # Run parallel to the mirror_c2_r1 top edge (19 deg, 0.405 mm lane pitch).
-            - "f(89.915, -44.844)(103.567, -49.545)(104.25, -49.558)(104.629, -49.689)"
+            - "f(90.115, -44.691)(104.629, -49.689)"
             # Turn inboard from the wing tip to mirror_c1_r1.
             - "f(104.629, -49.689)(107.667, -40.865)(110.091, -39.683)(118.846, -41.866)"
       wing_r_P3:
