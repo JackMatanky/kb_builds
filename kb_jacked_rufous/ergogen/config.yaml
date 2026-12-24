@@ -3409,7 +3409,7 @@ pcbs:
             # Follow the shared lower-edge corridor on F.Cu (stacked over wing_r_P6).
             - "$concat('f', presets.routes.wing_r_lower_edge_mid)"
             # Turn from the lower shoulder to the mirror_thumb_in diode via.
-            - "f(68.4, 26.4)(68.4, 28.8)(71.359, 31.759)(72.14, 31.759)"
+            - "f(68.4, 26.4)(68.4, 28.019)(72.14, 31.759)"
 
       # ------------ FUNNEL ROUTES ------------ #
       # Each funnel_* route feeds one flex-bridge lane from the center island
