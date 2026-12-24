@@ -2170,7 +2170,7 @@ pcbs:
         params:
           route: >-
             $concat(presets.routes.key_hs_from_pad_r_down_knee,
-              '(-6.5, 7.825)(-14.437, 25.219)')
+              '(-7.78, 7.825)(-11.396, 10.76)(-14.437, 25.219)')
       # Mirror c5_r2 -> mirror_thumb_out (P7): direct B.Cu run to mirror_thumb_out start-up end (0 vias).
       key_fnet_mir_c5_thumb_out_route:
         $extends: templates.from_net_route
@@ -3160,11 +3160,11 @@ pcbs:
           # Leave the bridge on F.Cu and reach the B.Cu via.
           - "f(-41.0, -9.08)(-43.25, -9.08)(-43.75, -9.25)v"
           # Drop on B.Cu along the c5 inner edge and follow the lower inner diagonal.
-          - "b(-43.75, -9.25)(-46.411, -3.36)(-55.22, 18.45)"
-          # Step along the lower shoulder toward thumb_in.
-          - "b(-55.22, 18.45)(-58.42, 21.65)(-63.45, 21.65)(-67.583, 25.783)"
+          - "b(-43.75, -9.25)(-46.411, -3.36)(-51.815, 10.012)"
+          # Cut straight across at 45 degrees, then ease into the vertical run.
+          - "b(-51.815, 10.012)(-66.522, 24.722)(-67.583, 27.283)"
           # Follow the outer vertical run to thumb_in.
-          - "b(-67.583, 25.783)(-67.583, 35.544)"
+          - "b(-67.583, 27.283)(-67.583, 35.544)"
       wing_l_R1:
         $extends: templates.component_route
         $args: [ref_top_center, R1]
@@ -3192,11 +3192,11 @@ pcbs:
           # Elbow downward out from the bridge exit.
           - "f(-43.0, -7.7)(-44.9, -6.7)(-46.0, -5.2)"
           # Follow the lower inner diagonal.
-          - "f(-46.0, -5.2)(-55.65, 17.9)"
-          # Step along the lower shoulder toward thumb_in.
-          - "f(-55.65, 17.9)(-58.8, 21.05)(-63.8, 21.05)(-68.558, 25.808)"
+          - "f(-46.0, -5.2)(-52.06, 9.3)"
+          # Cut straight across at 45 degrees, then ease into the vertical run.
+          - "f(-52.06, 9.3)(-67.497, 24.747)(-68.558, 27.308)"
           # Follow the outer vertical run to the thumb_in diode via.
-          - "f(-68.558, 25.808)(-68.558, 35.599)"
+          - "f(-68.558, 27.308)(-68.558, 35.599)"
 
       # WING right group (12-lane bridge; pure vertical cols: c1=P2, c2=P1, c3=P3, c4=P4, c5+to=P7, ti=P6)
       wing_r_TGL_B:
