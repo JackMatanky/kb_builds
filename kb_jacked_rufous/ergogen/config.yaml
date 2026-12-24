@@ -2214,7 +2214,7 @@ pcbs:
         $extends: templates.to_net_route
         where: /^matrix.*_c4_r1$/
         params:
-          route: "f(-1.5, -3.5)(-2.54, -4.54)(-8.4, -4.54)"
+          route: "f(-1.5, -3.5)(-7.35, -3.5)"
       key_tnet_c5_r1_top_left_route:
         $extends: templates.to_net_route
         where: /^matrix.*_c5_r1$/
@@ -2270,7 +2270,7 @@ pcbs:
         params:
           # matrix_c3_r1: R1 side and corner parallel to the P3 lane (0.46 mm pitch).
           route: >-
-            $concat('f', presets.routes.diode_via, '(3.94, -3.5)(10.1, 2.66)')
+            $concat('f', presets.routes.diode_via, '(3.94, -3.5)(11.15, 3.71)')
           # mirror_c3_r1: lane drop parallel to the wing bundle, 1.4 mm clear of the hole.
           mirror.route: >-
             $concat('f', presets.routes.diode_via,
