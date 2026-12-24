@@ -3224,9 +3224,9 @@ pcbs:
             # Follow the outer-stabilizer arch around mirror_c4_r1.
             - "f(59.141, -22.721)(57.471, -26.854)(57.485, -28.483)(59.786, -33.904)"
             # Traverse the mirror_c4_r1 to mirror_c3_r1 diagonal to the outer bend.
-            - "f(59.786, -33.904)(72.575, -39.071)"
+            - "f(59.786, -33.904)(72.602, -39.082)"
             # Follow the outer-stabilizer arch around mirror_c3_r1.
-            - "f(72.575, -39.071)(72.007, -40.477)(72.021, -42.074)(74.393, -47.662)"
+            - "f(72.602, -39.082)(72.618, -39.118)(71.908, -41.809)(74.393, -47.662)"
             # Run parallel to the mirror_c3_r1 top edge (22 deg, 0.405 mm lane pitch).
             - "f(74.393, -47.662)(83.865, -51.489)"
             # Step down between mirror_c3_r1 and mirror_c2_r1 (shared angle, 0.405 mm lane pitch).
@@ -3252,9 +3252,9 @@ pcbs:
             # Follow the outer-stabilizer arch around mirror_c4_r1.
             - "f(59.629, -22.587)(57.874, -26.931)(57.887, -28.4)(60.091, -33.594)"
             # Traverse the mirror_c4_r1 to mirror_c3_r1 diagonal to the outer bend.
-            - "f(60.091, -33.594)(72.911, -38.773)(73.023, -39.036)"
+            - "f(60.091, -33.594)(72.911, -38.773)(73.045, -39.087)"
             # Follow the outer-stabilizer arch around mirror_c3_r1.
-            - "f(73.023, -39.036)(72.41, -40.553)(72.423, -41.99)(74.697, -47.347)"
+            - "f(73.045, -39.087)(72.334, -41.781)(74.697, -47.347)"
             # Run parallel to the mirror_c3_r1 top edge (22 deg, 0.405 mm lane pitch).
             - "f(74.697, -47.347)(83.804, -51.027)"
             # Step down between mirror_c3_r1 and mirror_c2_r1 (shared angle, 0.405 mm lane pitch).
@@ -3280,9 +3280,9 @@ pcbs:
             # Follow the outer-stabilizer arch around mirror_c4_r1.
             - "f(60.064, -22.583)(58.276, -27.007)(58.288, -28.316)(60.396, -33.284)"
             # Traverse the mirror_c4_r1 to mirror_c3_r1 diagonal to the outer bend.
-            - "f(60.396, -33.284)(73.216, -38.463)(73.458, -39.032)"
+            - "f(60.396, -33.284)(73.216, -38.463)(73.47, -39.061)"
             # Follow the outer-stabilizer arch around mirror_c3_r1.
-            - "f(73.458, -39.032)(72.812, -40.629)(72.824, -41.906)(75, -47.034)"
+            - "f(73.47, -39.061)(72.76, -41.755)(75, -47.034)"
             # Run parallel to the mirror_c3_r1 top edge (22 deg, 0.405 mm lane pitch).
             - "f(75, -47.034)(83.742, -50.565)"
             # Step down between mirror_c3_r1 and mirror_c2_r1 (shared angle, 0.405 mm lane pitch).
@@ -3308,9 +3308,9 @@ pcbs:
             # Follow the outer-stabilizer arch around mirror_c4_r1.
             - "f(60.54, -22.579)(58.717, -27.091)(58.727, -28.225)(60.73, -32.944)"
             # Traverse the mirror_c4_r1 to mirror_c3_r1 diagonal to the outer bend.
-            - "f(60.73, -32.944)(73.55, -38.123)(73.934, -39.028)"
+            - "f(60.73, -32.944)(73.55, -38.123)(73.912, -38.976)"
             # Follow the outer-stabilizer arch around mirror_c3_r1.
-            - "f(73.934, -39.028)(73.253, -40.713)(73.263, -41.815)(75.353, -46.739)"
+            - "f(73.912, -38.976)(73.201, -41.67)(75.353, -46.739)"
             # Run parallel to the mirror_c3_r1 top edge (22 deg, 0.405 mm lane pitch).
             - "f(75.353, -46.739)(83.679, -50.103)"
             # Step down between mirror_c3_r1 and mirror_c2_r1 (shared angle, 0.405 mm lane pitch).
@@ -3330,9 +3330,9 @@ pcbs:
             # Follow the outer-stabilizer arch around mirror_c4_r1.
             - "f(61.049, -22.575)(59.188, -27.181)(59.196, -28.128)(61.07, -32.542)"
             # Traverse the mirror_c4_r1 to mirror_c3_r1 diagonal to the outer bend.
-            - "f(61.07, -32.542)(73.89, -37.721)(74.442, -39.024)"
+            - "f(61.07, -32.542)(73.89, -37.721)(74.366, -38.843)"
             # Follow the outer-stabilizer arch around mirror_c3_r1.
-            - "f(74.442, -39.024)(73.724, -40.802)(73.732, -41.717)(75.745, -46.46)"
+            - "f(74.366, -38.843)(73.655, -41.537)(75.745, -46.46)"
             # Run parallel to the mirror_c3_r1 top edge (22 deg, 0.405 mm lane pitch).
             - "f(75.745, -46.46)(83.617, -49.642)"
             # Step down between mirror_c3_r1 and mirror_c2_r1 (shared angle, 0.405 mm lane pitch).
@@ -3354,11 +3354,11 @@ pcbs:
             # Follow the outer-stabilizer arch around mirror_c4_r1.
             - "f(61.558, -22.57)(59.659, -27.27)(59.665, -28.03)(61.398, -32.113)"
             # Traverse the mirror_c4_r1 to mirror_c3_r1 diagonal to the outer bend.
-            - "f(61.398, -32.113)(74.219, -37.293)(74.951, -39.019)"
+            - "f(61.398, -32.113)(74.219, -37.293)(74.82, -38.709)"
             # Follow the inward jog around mirror_c3_r1.
-            - "f(74.951, -39.019)(74.195, -40.891)(74.201, -41.619)"
+            - "f(74.82, -38.709)(74.109, -41.403)"
             # Finish the diagonal to mirror_c3_r1.
-            - "f(74.201, -41.619)(75.977, -45.803)(82.55, -48.459)"
+            - "f(74.109, -41.403)(75.977, -45.803)(82.55, -48.459)"
       wing_r_P4:
         $extends: templates.component_route
         $args: [ref_top_center, P4]
