@@ -3375,9 +3375,9 @@ pcbs:
           width: 0.2
           routes:
             # Fan out from the bridge exit.
-            - "f(41.0, -8.925)(43.725, -8.925)(51.05, -16.25)"
+            - "f(41.0, -8.925)(43.725, -8.925)(48.03, -14.977)"
             # Continue the outer diagonal to mirror_c5_r1.
-            - "f(51.05, -16.25)(54.986, -17.908)"
+            - "f(48.03, -14.977)(54.986, -17.908)"
       wing_r_R4:
         $extends: templates.component_route
         $args: [ref_top_center, R4]
@@ -3385,7 +3385,7 @@ pcbs:
           width: 0.2
           routes:
             # Run from the bridge exit to the mirror_c5_r1 diode.
-            - "f(41.0, -8.495)(43.925, -8.495)(50.863, -15.433)"
+            - "f(41.0, -8.495)(43.925, -8.495)(48.32, -14.41)(50.863, -15.433)"
       wing_r_R5:
         $extends: templates.component_route
         $args: [ref_top_center, R5]
