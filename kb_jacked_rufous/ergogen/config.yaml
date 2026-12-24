@@ -2200,9 +2200,16 @@ pcbs:
         where:
           - /^matrix.*_c4_r[23]/
           - /^matrix.*_c5_r2/
-          - /mirror.*_c[12]/
+          - /mirror.*_c1/
+          - /mirror.*_c2_r[23]/
         params:
           route: "f(-1.5, -3.5)(-11.375, -3.5)"
+      # mirror_c2_r1 row-net lane: meets the c3_r1 drop at -11.772 along the c2_r1 top edge.
+      key_tnet_mir_c2_r1_left_route:
+        $extends: templates.to_net_route
+        where: /^mirror.*_c2_r1$/
+        params:
+          route: "f(-1.5, -3.5)(-11.772, -3.5)"
       key_tnet_c4_r1_top_left_route:
         $extends: templates.to_net_route
         where: /^matrix.*_c4_r1$/
@@ -2266,9 +2273,10 @@ pcbs:
           route: >-
             $concat('f', presets.routes.key_stab_outer_arch_r,
               '(6.86, 1.85)(8.71, 3.7)')
+          # mirror_c3_r1: lane drop parallel to the wing bundle, 1.4 mm clear of the hole.
           mirror.route: >-
-            $concat('f', presets.routes.key_stab_outer_arch_r,
-              '(6.86, 1.14)(8.615, 2.895)')
+            $concat('f', presets.routes.diode_via,
+              '(5.034, -3.5)(8.836, 2.905)')
       key_tnet_c4_r1_right_outer_route:
         $extends: templates.to_net_route
         where: /^matrix_c4_r1$/
@@ -2319,7 +2327,7 @@ pcbs:
         $extends: templates.to_net_route
         where:
           - /^matrix_c2_r[23]$/
-          - /^mirror.*_c2/
+          - /^mirror.*_c2_r[23]/
         params:
           route: >-
             $concat('f', presets.routes.diode_via, '(8.5, -3.375)')
@@ -3218,15 +3226,15 @@ pcbs:
             # Traverse the mirror_c4_r1 to mirror_c3_r1 diagonal to the outer bend.
             - "f(59.786, -33.904)(72.575, -39.071)"
             # Follow the outer-stabilizer arch around mirror_c3_r1.
-            - "f(72.575, -39.071)(72.007, -40.477)(72.021, -42.074)(74.629, -48.217)"
-            # Cross the mirror_c3_r1 outer edge and turn inboard.
-            - "f(74.629, -48.217)(82.755, -51.7)(84.2, -50.32)(88.261, -48.346)"
-            # Round the mirror_c3_r1 to mirror_c2_r1 return bend.
-            - "f(88.261, -48.346)(89.249, -47.341)(89.592, -46.492)"
-            # Follow the mirror_c2_r1 to mirror_c1_r1 diagonal toward the wing tip.
-            - "f(89.592, -46.492)(104.105, -51.813)"
+            - "f(72.575, -39.071)(72.007, -40.477)(72.021, -42.074)(74.385, -47.642)"
+            # Run parallel to the mirror_c3_r1 top edge (22 deg, 0.4 mm lane pitch).
+            - "f(74.385, -47.642)(83.82, -51.454)"
+            # Step down between mirror_c3_r1 and mirror_c2_r1 (shared angle, 0.4 mm lane pitch).
+            - "f(83.82, -51.454)(90.159, -46.626)"
+            # Run parallel to the mirror_c2_r1 top edge (19 deg, 0.4 mm lane pitch).
+            - "f(90.159, -46.626)(104.568, -51.587)"
             # Wrap around the mirror_c2_r1 stabilizer and drop to the H10 elbow.
-            - "f(104.105, -51.813)(109.058, -49.398)(110.029, -48.3)(110.611, -46.609)"
+            - "f(104.568, -51.587)(109.058, -49.398)(110.029, -48.3)(110.611, -46.609)"
             # Soft elbow across the top of H10 parallel to R4 and turn down around H10.
             - "f(110.611, -46.609)(111.842, -45.941)(116.149, -47.015)(118.334, -45.701)(118.669, -44.359)"
             # Soft 90 deg elbow into the R4-parallel run and exit to SW1 TGL_B.
@@ -3246,15 +3254,15 @@ pcbs:
             # Traverse the mirror_c4_r1 to mirror_c3_r1 diagonal to the outer bend.
             - "f(60.091, -33.594)(72.911, -38.773)(73.023, -39.036)"
             # Follow the outer-stabilizer arch around mirror_c3_r1.
-            - "f(73.023, -39.036)(72.41, -40.553)(72.423, -41.99)(74.934, -47.907)"
-            # Cross the mirror_c3_r1 outer edge and turn inboard.
-            - "f(74.934, -47.907)(82.656, -51.22)(83.95, -49.96)(88.03, -48.008)"
-            # Round the mirror_c3_r1 to mirror_c2_r1 return bend.
-            - "f(88.03, -48.008)(88.906, -47.117)(89.29, -46.165)(89.558, -46.051)"
-            # Follow the mirror_c2_r1 to mirror_c1_r1 diagonal toward the wing tip.
-            - "f(89.558, -46.051)(104.083, -51.377)"
+            - "f(73.023, -39.036)(72.41, -40.553)(72.423, -41.99)(74.691, -47.334)"
+            # Run parallel to the mirror_c3_r1 top edge (22 deg, 0.4 mm lane pitch).
+            - "f(74.691, -47.334)(83.759, -50.998)"
+            # Step down between mirror_c3_r1 and mirror_c2_r1 (shared angle, 0.4 mm lane pitch).
+            - "f(83.759, -50.998)(90.087, -46.178)"
+            # Run parallel to the mirror_c2_r1 top edge (19 deg, 0.4 mm lane pitch).
+            - "f(90.087, -46.178)(104.539, -51.155)"
             # Wrap around the mirror_c2_r1 stabilizer and drop to the H10 elbow.
-            - "f(104.083, -51.377)(108.81, -49.072)(109.675, -48.094)(110.282, -46.331)"
+            - "f(104.539, -51.155)(108.81, -49.072)(109.675, -48.094)(110.282, -46.331)"
             # Soft elbow across the top of H10 parallel to R4 and turn down around H10.
             - "f(110.282, -46.331)(111.786, -45.514)(116.083, -46.585)(117.984, -45.442)(118.319, -44.101)"
             # Soft 90 deg elbow into the R4-parallel run and exit to SW1 GND.
@@ -3274,15 +3282,15 @@ pcbs:
             # Traverse the mirror_c4_r1 to mirror_c3_r1 diagonal to the outer bend.
             - "f(60.396, -33.284)(73.216, -38.463)(73.458, -39.032)"
             # Follow the outer-stabilizer arch around mirror_c3_r1.
-            - "f(73.458, -39.032)(72.812, -40.629)(72.824, -41.906)(75.239, -47.597)"
-            # Cross the mirror_c3_r1 outer edge and turn inboard.
-            - "f(75.239, -47.597)(82.558, -50.74)(83.7, -49.6)(87.799, -47.669)"
-            # Round the mirror_c3_r1 to mirror_c2_r1 return bend.
-            - "f(87.799, -47.669)(88.563, -46.892)(88.98, -45.86)(89.547, -45.619)"
-            # Follow the mirror_c2_r1 to mirror_c1_r1 diagonal toward the wing tip.
-            - "f(89.547, -45.619)(104.061, -50.941)"
+            - "f(73.458, -39.032)(72.812, -40.629)(72.824, -41.906)(74.997, -47.027)"
+            # Run parallel to the mirror_c3_r1 top edge (22 deg, 0.4 mm lane pitch).
+            - "f(74.997, -47.027)(83.698, -50.542)"
+            # Step down between mirror_c3_r1 and mirror_c2_r1 (shared angle, 0.4 mm lane pitch).
+            - "f(83.698, -50.542)(90.014, -45.73)"
+            # Run parallel to the mirror_c2_r1 top edge (19 deg, 0.4 mm lane pitch).
+            - "f(90.014, -45.73)(104.511, -50.722)"
             # Wrap around the mirror_c2_r1 stabilizer and drop to the H10 elbow.
-            - "f(104.061, -50.941)(108.562, -48.745)(109.321, -47.887)(109.953, -46.052)"
+            - "f(104.511, -50.722)(108.562, -48.745)(109.321, -47.887)(109.953, -46.052)"
             # Soft elbow across the top of H10 parallel to R4 and turn down around H10.
             - "f(109.953, -46.052)(111.731, -45.086)(116.018, -46.155)(117.635, -45.184)(117.969, -43.842)"
             # Soft 90 deg elbow into the R4-parallel run and exit to SW1 TGL_A.
@@ -3302,13 +3310,13 @@ pcbs:
             # Traverse the mirror_c4_r1 to mirror_c3_r1 diagonal to the outer bend.
             - "f(60.73, -32.944)(73.55, -38.123)(73.934, -39.028)"
             # Follow the outer-stabilizer arch around mirror_c3_r1.
-            - "f(73.934, -39.028)(73.253, -40.713)(73.263, -41.815)(75.573, -47.257)"
-            # Cross the mirror_c3_r1 outer edge and turn inboard.
-            - "f(75.573, -47.257)(82.45, -50.25)(83.45, -49.24)(87.547, -47.298)"
-            # Round the mirror_c3_r1 to mirror_c2_r1 return bend.
-            - "f(87.547, -47.298)(88.188, -46.646)(88.64, -45.526)(89.535, -45.146)"
-            # Follow the final diagonal to mirror_c2_r1.
-            - "f(89.535, -45.146)(104.143, -50.176)"
+            - "f(73.934, -39.028)(73.253, -40.713)(73.263, -41.815)(75.353, -46.739)"
+            # Run parallel to the mirror_c3_r1 top edge (22 deg, 0.4 mm lane pitch).
+            - "f(75.353, -46.739)(83.636, -50.086)"
+            # Step down between mirror_c3_r1 and mirror_c2_r1 (shared angle, 0.4 mm lane pitch).
+            - "f(83.636, -50.086)(89.942, -45.282)"
+            # Run parallel to the mirror_c2_r1 top edge (19 deg, 0.4 mm lane pitch).
+            - "f(89.942, -45.282)(104.143, -50.176)"
       wing_r_P2:
         $extends: templates.component_route
         $args: [ref_top_center, P2]
@@ -3324,15 +3332,15 @@ pcbs:
             # Traverse the mirror_c4_r1 to mirror_c3_r1 diagonal to the outer bend.
             - "f(61.07, -32.542)(73.89, -37.721)(74.442, -39.024)"
             # Follow the outer-stabilizer arch around mirror_c3_r1.
-            - "f(74.442, -39.024)(73.724, -40.802)(73.732, -41.717)(75.747, -46.465)"
-            # Cross the mirror_c3_r1 outer edge and turn inboard.
-            - "f(75.747, -46.465)(82.15, -49.6)(83.4, -48.65)(87.277, -46.902)"
-            # Round the mirror_c3_r1 to mirror_c2_r1 return bend.
-            - "f(87.277, -46.902)(87.787, -46.383)(88.278, -45.169)(89.865, -44.494)"
-            # Follow the mirror_c2_r1 to mirror_c1_r1 diagonal toward the wing tip.
-            - "f(89.865, -44.494)(104.663, -49.589)"
+            - "f(74.442, -39.024)(73.724, -40.802)(73.732, -41.717)(75.748, -46.467)"
+            # Run parallel to the mirror_c3_r1 top edge (22 deg, 0.4 mm lane pitch).
+            - "f(75.748, -46.467)(83.575, -49.63)"
+            # Step down between mirror_c3_r1 and mirror_c2_r1 (shared angle, 0.4 mm lane pitch).
+            - "f(83.575, -49.63)(89.87, -44.834)"
+            # Run parallel to the mirror_c2_r1 top edge (19 deg, 0.4 mm lane pitch).
+            - "f(89.87, -44.834)(104.559, -49.892)"
             # Turn inboard from the wing tip to mirror_c1_r1.
-            - "f(104.663, -49.589)(107.667, -40.865)(110.091, -39.683)(118.846, -41.866)"
+            - "f(104.559, -49.892)(107.667, -40.865)(110.091, -39.683)(118.846, -41.866)"
       wing_r_P3:
         $extends: templates.component_route
         $args: [ref_top_center, P3]
@@ -3350,7 +3358,7 @@ pcbs:
             # Follow the inward jog around mirror_c3_r1.
             - "f(74.951, -39.019)(74.195, -40.891)(74.201, -41.619)"
             # Finish the diagonal to mirror_c3_r1.
-            - "f(74.201, -41.619)(75.949, -45.737)(82.55, -48.459)"
+            - "f(74.201, -41.619)(75.977, -45.803)(82.55, -48.459)"
       wing_r_P4:
         $extends: templates.component_route
         $args: [ref_top_center, P4]
