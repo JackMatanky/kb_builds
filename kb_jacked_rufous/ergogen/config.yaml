@@ -2214,7 +2214,7 @@ pcbs:
         $extends: templates.to_net_route
         where: /^matrix.*_c4_r1$/
         params:
-          route: "f(-1.5, -3.5)(-9.79, -3.5)"
+          route: "f(-1.5, -3.5)(-2.54, -4.54)(-8.4, -4.54)"
       key_tnet_c5_r1_top_left_route:
         $extends: templates.to_net_route
         where: /^matrix.*_c5_r1$/
@@ -2262,16 +2262,15 @@ pcbs:
         params:
           route: >-
             f(-1.5, -3.5)(-3.923, -3.5)(-10.412, 2.989)
-          mirror.route: >-
-            $concat('f', presets.routes.key_stab_outer_arch_l,
-              '(-6.86, 1.85)(-8.71, 3.7)(-15.875, 3.7)')
+          # mirror_c3_r1: R4 side and corner parallel to the P3 lane (0.71 mm gap to the lane).
+          mirror.route: "f(-1.5, -3.5)(-3.93, -3.5)(-11.13, 3.7)(-15.875, 3.7)"
       key_tnet_c3_r1_right_outer_route:
         $extends: templates.to_net_route
         where: /c3_r1$/
         params:
+          # matrix_c3_r1: R1 side and corner parallel to the P3 lane (0.46 mm pitch).
           route: >-
-            $concat('f', presets.routes.key_stab_outer_arch_r,
-              '(6.86, 1.85)(8.71, 3.7)')
+            $concat('f', presets.routes.diode_via, '(3.94, -3.5)(10.1, 2.66)')
           # mirror_c3_r1: lane drop parallel to the wing bundle, 1.4 mm clear of the hole.
           mirror.route: >-
             $concat('f', presets.routes.diode_via,
@@ -3041,11 +3040,11 @@ pcbs:
             # Traverse the inner wing to the c4_r1 lower bend.
             - "f(-46.144, -17.69)(-58.348, -22.641)(-58.769, -23.632)"
             # Follow the outer-stabilizer arch around c4_r1.
-            - "f(-58.769, -23.632)(-57.269, -28.116)(-60.015, -34.586)"
+            - "f(-58.769, -23.632)(-57.269, -28.116)(-59.849, -34.195)"
             # Traverse the c4_r1 to c3_r1 diagonal to the outer bend.
-            - "f(-60.015, -34.586)(-71.109, -39.069)"
+            - "f(-59.849, -34.195)(-70.943, -38.678)"
             # Follow the outer-stabilizer arch around c3_r1.
-            - "f(-71.109, -39.069)(-74.728, -47.596)"
+            - "f(-70.943, -38.678)(-74.728, -47.596)"
             # Cross the c3_r1 outer edge and turn inboard.
             - "f(-74.728, -47.596)(-82.131, -50.586)(-91.27, -46.706)"
             # Follow the c2_r1 to c1_r1 diagonal and wrap around the c2_r1 stabilizer.
@@ -3063,11 +3062,11 @@ pcbs:
             # Traverse the inner wing to the c4_r1 lower bend.
             - "f(-46.309, -17.283)(-58.682, -22.302)(-59.219, -23.564)"
             # Follow the outer-stabilizer arch around c4_r1.
-            - "f(-59.219, -23.564)(-57.719, -28.049)(-60.348, -34.246)"
+            - "f(-59.219, -23.564)(-57.719, -28.049)(-60.182, -33.855)"
             # Traverse the c4_r1 to c3_r1 diagonal to the outer bend.
-            - "f(-60.348, -34.246)(-71.443, -38.729)"
+            - "f(-60.182, -33.855)(-71.277, -38.338)"
             # Follow the outer-stabilizer arch around c3_r1.
-            - "f(-71.443, -38.729)(-75.061, -47.256)"
+            - "f(-71.277, -38.338)(-75.061, -47.256)"
             # Cross the c3_r1 outer edge and turn inboard.
             - "f(-75.061, -47.256)(-82.126, -50.11)(-91.254, -46.235)"
             # Follow the c2_r1 to c1_r1 diagonal and wrap around the c2_r1 stabilizer.
@@ -3085,11 +3084,11 @@ pcbs:
             # Traverse the inner wing to the c4_r1 lower bend.
             - "f(-46.486, -16.847)(-59.008, -21.969)(-59.663, -23.512)"
             # Follow the outer-stabilizer arch around c4_r1.
-            - "f(-59.663, -23.512)(-58.163, -27.997)(-60.674, -33.914)"
+            - "f(-59.663, -23.512)(-58.163, -27.997)(-60.508, -33.523)"
             # Traverse the c4_r1 to c3_r1 diagonal to the outer bend.
-            - "f(-60.674, -33.914)(-71.821, -38.417)"
+            - "f(-60.508, -33.523)(-71.655, -38.026)"
             # Follow the outer-stabilizer arch around c3_r1.
-            - "f(-71.821, -38.417)(-75.418, -46.893)"
+            - "f(-71.655, -38.026)(-75.418, -46.893)"
             # Cross the c3_r1 outer edge and turn inboard.
             - "f(-75.418, -46.893)(-82.122, -49.601)(-91.236, -45.732)"
             # Follow the c2_r1 to c1_r1 diagonal toward the wing tip.
@@ -3109,11 +3108,11 @@ pcbs:
             # Traverse the inner wing to the c4_r1 lower bend.
             - "f(-47.194, -16.594)(-59.333, -21.637)(-60.108, -23.459)"
             # Follow the outer-stabilizer arch around c4_r1.
-            - "f(-60.108, -23.459)(-58.608, -27.944)(-61.001, -33.582)"
+            - "f(-60.108, -23.459)(-58.608, -27.944)(-60.835, -33.191)"
             # Traverse the c4_r1 to c3_r1 diagonal to the outer bend.
-            - "f(-61.001, -33.582)(-72.199, -38.107)"
+            - "f(-60.835, -33.191)(-72.033, -37.716)"
             # Follow the outer-stabilizer arch around c3_r1.
-            - "f(-72.199, -38.107)(-75.775, -46.53)"
+            - "f(-72.033, -37.716)(-75.775, -46.53)"
             # Cross the c3_r1 outer edge and turn inboard.
             - "f(-75.775, -46.53)(-82.117, -49.092)(-91.535, -45.095)"
             # Finish the short diagonal to c2_r1.
@@ -3129,13 +3128,11 @@ pcbs:
             # Traverse the inner wing to the c4_r1 lower bend.
             - "f(-47.903, -16.341)(-59.659, -21.303)(-60.553, -23.406)"
             # Follow the outer-stabilizer arch around c4_r1.
-            - "f(-60.553, -23.406)(-59.053, -27.89)(-61.327, -33.25)"
+            - "f(-60.553, -23.406)(-59.053, -27.89)(-61.161, -32.859)"
             # Traverse the c4_r1 to c3_r1 diagonal to the outer bend.
-            - "f(-61.327, -33.25)(-74.104, -38.413)(-74.528, -39.411)"
-            # Follow the inward jog around c3_r1.
-            - "f(-74.528, -39.411)(-74.082, -41.338)"
+            - "f(-61.161, -32.859)(-72.406, -37.403)"
             # Finish the diagonal to c3_r1.
-            - "f(-74.082, -41.338)(-75.977, -45.803)(-76.521, -46.022)"
+            - "f(-72.406, -37.403)(-75.977, -45.803)(-76.521, -46.022)"
       wing_l_P5:
         $extends: templates.component_route
         $args: [ref_top_center, P5]
@@ -3345,11 +3342,9 @@ pcbs:
             # Follow the outer-stabilizer arch around mirror_c4_r1.
             - "f(61.237, -22.581)(59.49, -27.618)(61.398, -32.113)"
             # Traverse the mirror_c4_r1 to mirror_c3_r1 diagonal to the outer bend.
-            - "f(61.398, -32.113)(74.219, -37.293)(74.82, -38.709)"
-            # Follow the inward jog around mirror_c3_r1.
-            - "f(74.82, -38.709)(74.109, -41.403)"
+            - "f(61.398, -32.113)(71.98, -36.389)"
             # Finish the diagonal to mirror_c3_r1.
-            - "f(74.109, -41.403)(75.977, -45.803)(82.55, -48.459)"
+            - "f(71.98, -36.389)(75.977, -45.803)(82.55, -48.459)"
       wing_r_P4:
         $extends: templates.component_route
         $args: [ref_top_center, P4]
