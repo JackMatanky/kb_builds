@@ -3040,9 +3040,9 @@ pcbs:
             # Fan out from the bridge exit.
             - "f(-39.8, -12.3)(-40.754, -12.3)(-46.144, -17.69)"
             # Traverse the inner wing to the c4_r1 lower bend.
-            - "f(-46.144, -17.69)(-58.545, -22.721)(-58.82, -23.368)"
+            - "f(-46.144, -17.69)(-58.348, -22.641)(-58.769, -23.632)"
             # Follow the outer-stabilizer arch around c4_r1.
-            - "f(-58.82, -23.368)(-57.414, -26.844)(-57.43, -28.495)(-60.015, -34.586)"
+            - "f(-58.769, -23.632)(-57.269, -28.116)(-60.015, -34.586)"
             # Traverse the c4_r1 to c3_r1 diagonal to the outer bend.
             - "f(-60.015, -34.586)(-72.68, -39.703)"
             # Follow the outer-stabilizer arch around c3_r1.
@@ -3064,9 +3064,9 @@ pcbs:
             # Fan out from the bridge exit.
             - "f(-40.4, -11.84)(-40.867, -11.84)(-46.309, -17.283)"
             # Traverse the inner wing to the c4_r1 lower bend.
-            - "f(-46.309, -17.283)(-58.879, -22.382)(-59.296, -23.363)"
+            - "f(-46.309, -17.283)(-58.682, -22.302)(-59.219, -23.564)"
             # Follow the outer-stabilizer arch around c4_r1.
-            - "f(-59.296, -23.363)(-57.855, -26.928)(-57.869, -28.404)(-60.348, -34.246)"
+            - "f(-59.219, -23.564)(-57.719, -28.049)(-60.348, -34.246)"
             # Traverse the c4_r1 to c3_r1 diagonal to the outer bend.
             - "f(-60.348, -34.246)(-73.252, -39.46)"
             # Follow the outer-stabilizer arch around c3_r1.
@@ -3088,9 +3088,9 @@ pcbs:
             # Fan out from the bridge exit.
             - "f(-41.0, -11.38)(-41.019, -11.38)(-46.486, -16.847)"
             # Traverse the inner wing to the c4_r1 lower bend.
-            - "f(-46.486, -16.847)(-59.205, -22.05)(-59.761, -23.359)"
+            - "f(-46.486, -16.847)(-59.008, -21.969)(-59.663, -23.512)"
             # Follow the outer-stabilizer arch around c4_r1.
-            - "f(-59.761, -23.359)(-58.286, -27.01)(-58.298, -28.315)(-60.674, -33.914)"
+            - "f(-59.663, -23.512)(-58.163, -27.997)(-60.674, -33.914)"
             # Traverse the c4_r1 to c3_r1 diagonal to the outer bend.
             - "f(-60.674, -33.914)(-73.571, -39.125)(-73.737, -39.515)"
             # Follow the outer-stabilizer arch around c3_r1.
@@ -3114,9 +3114,9 @@ pcbs:
             # Fan out from the bridge exit.
             - "f(-41.0, -10.92)(-41.52, -10.92)(-47.194, -16.594)"
             # Traverse the inner wing to the c4_r1 lower bend.
-            - "f(-47.194, -16.594)(-59.531, -21.719)(-60.227, -23.355)"
+            - "f(-47.194, -16.594)(-59.333, -21.637)(-60.108, -23.459)"
             # Follow the outer-stabilizer arch around c4_r1.
-            - "f(-60.227, -23.355)(-58.717, -27.091)(-58.727, -28.225)(-61.001, -33.582)"
+            - "f(-60.108, -23.459)(-58.608, -27.944)(-61.001, -33.582)"
             # Traverse the c4_r1 to c3_r1 diagonal to the outer bend.
             - "f(-61.001, -33.582)(-73.936, -38.808)(-74.24, -39.524)"
             # Follow the outer-stabilizer arch around c3_r1.
@@ -3136,9 +3136,9 @@ pcbs:
             # Fan out from the bridge exit.
             - "f(-41.0, -10.46)(-42.022, -10.46)(-47.903, -16.341)"
             # Traverse the inner wing to the c4_r1 lower bend.
-            - "f(-47.903, -16.341)(-59.858, -21.387)(-60.692, -23.351)"
+            - "f(-47.903, -16.341)(-59.659, -21.303)(-60.553, -23.406)"
             # Follow the outer-stabilizer arch around c4_r1.
-            - "f(-60.692, -23.351)(-59.147, -27.173)(-59.157, -28.136)(-61.327, -33.25)"
+            - "f(-60.553, -23.406)(-59.053, -27.89)(-61.327, -33.25)"
             # Traverse the c4_r1 to c3_r1 diagonal to the outer bend.
             - "f(-61.327, -33.25)(-74.301, -38.492)(-74.743, -39.533)"
             # Follow the inward jog around c3_r1.
@@ -3154,9 +3154,9 @@ pcbs:
             # Fan out from the bridge exit.
             - "f(-41.0, -10.0)(-42.524, -10.0)(-48.612, -16.088)"
             # Traverse the inner wing to the c4_r1 lower bend.
-            - "f(-48.612, -16.088)(-60.184, -21.055)(-61.158, -23.346)"
+            - "f(-48.612, -16.088)(-59.985, -20.969)(-60.998, -23.352)"
             # Follow the outer-stabilizer arch around c4_r1.
-            - "f(-61.158, -23.346)(-59.578, -27.255)(-59.586, -28.046)(-61.521, -32.197)"
+            - "f(-60.998, -23.352)(-59.494, -27.848)(-61.521, -32.197)"
             # Finish the short approach to c4_r1.
             - "f(-61.521, -32.197)(-62.066, -32.417)"
       wing_l_P6:
