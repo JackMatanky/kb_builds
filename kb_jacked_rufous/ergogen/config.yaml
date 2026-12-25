@@ -246,10 +246,6 @@ presets:
     # Hotswap pad upward, without the via. Callers add 'v' or continue on B.Cu.
     key_fnet_hs_from_pad_r_up_start: >-
       $concat('b', presets.routes.key_hs_from_pad_r, '(3.25, -4.25)')
-    # Shared lower-inner corridor on the right wing (B.Cu for P3, F.Cu for R6).
-    wing_r_lower_edge_mid: >-
-      (45.284, -5.568)(55.18, 18.92)(58.11, 21.85)(63.85, 21.85)(65.6,
-      23.6)
 
   # ---------------- Components ---------------- #
   mcu:
@@ -706,11 +702,6 @@ units:
   thumb_out_splay: -12
   thumb_in_splay: -13
   thumb_in_spread: key_size_x + 1.75
-  # Keeps a 4.8 mm air gap to the center scrollwheel.
-  thumb_in_bind_top: 0
-  thumb_in_bind_right: 0
-  thumb_in_bind_bot: 0
-  thumb_in_bind_left: 0
 
   # -------------------------------------------- #
   #                  Components                  #
@@ -836,6 +827,7 @@ units:
 # Key: switch from_net (P1..P7, MCU pin nets) -> diode -> to_net (R1..R6)
 #   - R1..R3: left rows r1..r3
 #   - R4..R6: right rows r1..r3
+# Bind Syntax: [top, right, bottom, left]
 # Defaults for every zone. Part and hole zones override the size.
 points.key:
   width: key_cap_x
@@ -890,12 +882,9 @@ points.zones:
           splay: -ring_splay
           origin: [0, ring_adj]
         rows:
-          r3:
-            bind: [key_size_yo, key_size_xo, 0, key_size_xo]
-          r2:
-            bind: [0, key_size_xo, 0, 0]
-          r1:
-            bind: [0, 0, key_size_yo, 0]
+          r3.bind: [key_size_yo, key_size_xo, 0, key_size_xo]
+          r2.bind: [0, key_size_xo, 0, 0]
+          r1.bind: [0, 0, key_size_yo, 0]
       c4:
         key:
           tags: [key, index, non_tp]
@@ -905,8 +894,7 @@ points.zones:
           splay: -middle_splay
           origin: [0, middle_adj]
         rows:
-          r3:
-            bind: [0, 0, key_size_y, 0]
+          r3.bind: [0, 0, key_size_y, 0]
           r2:
             mirror.keycap_model: trackpoint_keycap_mbk_black_stagger_2.375_small
             mirror.keycap_model_z: 180
@@ -922,8 +910,7 @@ points.zones:
           stagger: inner_col_stagger
         rows:
           r3.skip: true
-          r2:
-            bind: [key_size_yo, 0, key_size_yo, key_size_xo]
+          r2.bind: [key_size_yo, 0, 0, key_size_xo]
           r1:
             mirror.keycap_model: trackpoint_keycap_mbk_black_stagger_2.375_large
             mirror.keycap_model_z: 180
@@ -942,7 +929,6 @@ points.zones:
       out.key:
         name: thumb_out
         splay: thumb_out_splay
-        bind: [key_size_yo, key_size_xo, 0, 0]
         from_net: P6
         mirror.from_net: P7
       # Inner side (reachy)
@@ -951,13 +937,7 @@ points.zones:
         stagger: thumb_col_stagger
         spread: thumb_in_spread
         splay: thumb_in_splay
-        bind:
-          [
-            thumb_in_bind_top,
-            thumb_in_bind_right,
-            thumb_in_bind_bot,
-            thumb_in_bind_left,
-          ]
+        bind: [0, 0, 0, 3]
         from_net: P7
         mirror.from_net: P6
 
@@ -979,6 +959,13 @@ points.zones:
         - ref: thumb_in
         - ref: mirror_thumb_in
       shift: [0, -ref_bottom_drop]
+
+  ref_center:
+    key.$extends: points.zones.ref_top_center.key
+    anchor:
+      aggregate.parts:
+        - ref: ref_top_center
+        - ref: ref_bottom_center
 
   # --------- Charlieplex Diode Array ---------- #
   # Six non-mirrored rows reading left-to-right: R1, R2, R3 (left
@@ -1141,7 +1128,8 @@ points.zones:
       ref: ref_top_center
       shift: [-(center_half_w + neck_main_w + 1.5(neck_slot_w)), -1.0]
 
-  # Horizontal 3.3 mm arm from compacted _scrollwheel_pad (-27.45 mm top) to the tapered center elbow.
+  # Horizontal 3.3 mm arm from compacted _scrollwheel_pad
+  # (-27.45 mm top) to the tapered center elbow.
   sw_arm_horiz:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.ref_top_center.key
@@ -1243,8 +1231,9 @@ outlines:
       size: [key_pad_x, key_pad_y]
       where: key
 
-  # Stops at the hole centerline (Y=-46.6) so _sw_hole_pads forms a
-  # smooth rounded capsule across the bottom (Y=-49.4), with top compacted to Y=-27.45.
+  # Stops at the hole centerline (Y=-46.6) so _sw_hole_pads
+  # forms a smooth rounded capsule across the bottom (Y=-49.4),
+  # with top compacted to Y=-27.45.
   _scrollwheel_pad:
     - what: rectangle
       bound: false
@@ -1434,7 +1423,7 @@ outlines:
     - what: rectangle
       size: [bat_cell_size_x, bat_cell_size_y]
       adjust:
-        ref: matrix_c3_r2
+        ref: ref_center
         shift: [bat_cell_shift_x, bat_cell_shift_y]
         rotate: bat_cell_rotate
 
@@ -2164,26 +2153,32 @@ pcbs:
         params:
           routes:
             - "f(3.25, -4.25)(-6.75, -4.25)"
-      key_fnet_src_c5_thumb_r2_route:
+      key_fnet_src_c5_r2_thumb_route:
         $extends: templates.from_net_route
         where: /^matrix_c5_r2/
         params:
-          route: >-
-            $concat(presets.routes.key_hs_from_pad_r_down_knee,
-              '(-7.78, 7.825)(-11.396, 10.76)(-14.437, 25.219)')
-      # Mirror c5_r2 -> mirror_thumb_out (P7): direct B.Cu run to mirror_thumb_out start-up end (0 vias).
+          routes:
+            - >-
+              $concat(presets.routes.key_hs_from_pad_r_down_knee, '(-7.78, 7.825)')
+            - b(-7.78, 7.825)(-11.396, 10.76)(-14.437, 25.219)
+      # Mirror c5_r2 -> mirror_thumb_out (P7):
+      # B.Cu run up from the thumb_out end,
+      # then left over the notch corner (0 vias).
       key_fnet_mir_c5_thumb_out_route:
         $extends: templates.from_net_route
         where: /^mirror_matrix_c5_r2/
         params:
-          route: >-
-            $concat('b', presets.routes.key_hs_from_pad_r,
-              '(3.275, 7.75)(20.796, 23.867)')
+          routes:
+            - >-
+              $concat('b', presets.routes.key_hs_from_pad_r, '(3.275, 7.75)')
+            - b(3.275, 7.75)(7.141, 9.705)(7.785, 10.149)(8.106, 10.525)(8.341, 10.937)(8.6, 11.944)(8.625, 12.058)(8.625, 13.0)
+            - b(8.625, 13.0)(10.0, 14.5)
+            - b(10.0, 14.5)(17.25, 14.5)(19.25, 16.0)
+            - b(19.25, 16.0)(20.796, 23.867)
 
       # ---------- Sense Chains (to) ----------- #
-      # to = read side. Shared diode exits, then column
-      # chains with left and right twins adjacent, then
-      # thumb.
+      # to = read side. Shared diode exits, then column chains
+      # with left and right twins adjacent, then thumb.
       # Row-net routes (R1..R6). Every key is a chain member.
       key_tnet_diode_top_start_route:
         $extends: templates.to_net_route
@@ -3161,10 +3156,8 @@ pcbs:
           - "f(-41.0, -9.08)(-43.25, -9.08)(-43.75, -9.25)v"
           # Drop on B.Cu along the c5 inner edge and follow the lower inner diagonal.
           - "b(-43.75, -9.25)(-46.411, -3.36)(-51.815, 10.012)"
-          # Cut straight across at 45 degrees, then ease into the vertical run.
-          - "b(-51.815, 10.012)(-66.522, 24.722)(-67.583, 27.283)"
-          # Follow the outer vertical run to thumb_in.
-          - "b(-67.583, 27.283)(-67.583, 35.544)"
+          # Go around the c5 key and follow the board edge around the thumb notch to thumb_in.
+          - "b(-51.815, 10.012)(-53.65, 14.55)(-54.69, 14.99)(-61.909, 12.074)(-61.95, 12.067)(-61.991, 12.06)(-62.031, 12.051)(-62.072, 12.042)(-62.112, 12.033)(-62.152, 12.022)(-69.436, 10.072)(-69.508, 10.054)(-69.581, 10.038)(-69.654, 10.024)(-69.727, 10.012)(-69.801, 10.003)(-69.875, 9.996)(-70.145, 9.973)(-70.2, 9.97)(-70.256, 9.968)(-70.312, 9.968)(-70.367, 9.971)(-70.423, 9.975)(-70.479, 9.982)(-70.516, 9.987)(-70.571, 9.995)(-70.626, 10.005)(-70.68, 10.016)(-70.735, 10.029)(-70.789, 10.044)(-70.842, 10.06)(-70.916, 10.084)(-70.979, 10.105)(-71.042, 10.128)(-71.104, 10.152)(-71.165, 10.179)(-71.225, 10.207)(-71.285, 10.237)(-71.333, 10.263)(-71.393, 10.296)(-71.453, 10.331)(-71.511, 10.368)(-71.568, 10.407)(-71.624, 10.448)(-71.678, 10.492)(-71.718, 10.524)(-71.772, 10.57)(-71.823, 10.618)(-71.873, 10.668)(-71.921, 10.719)(-71.967, 10.773)(-72.011, 10.828)(-72.12, 10.97)(-72.155, 11.017)(-72.188, 11.065)(-72.22, 11.114)(-72.25, 11.164)(-72.279, 11.215)(-72.306, 11.267)(-72.402, 11.459)(-74.914, 17.691)(-75.291, 18.626)(-75.106, 19.621)(-63.790, 31.751)(-67.583, 35.544)"
       wing_l_R1:
         $extends: templates.component_route
         $args: [ref_top_center, R1]
@@ -3193,10 +3186,8 @@ pcbs:
           - "f(-43.0, -7.7)(-44.9, -6.7)(-46.0, -5.2)"
           # Follow the lower inner diagonal.
           - "f(-46.0, -5.2)(-52.06, 9.3)"
-          # Cut straight across at 45 degrees, then ease into the vertical run.
-          - "f(-52.06, 9.3)(-67.497, 24.747)(-68.558, 27.308)"
-          # Follow the outer vertical run to the thumb_in diode via.
-          - "f(-68.558, 27.308)(-68.558, 35.599)"
+          # Go around the c5 key and follow the board edge around the thumb notch to the thumb_in diode via.
+          - "f(-52.06, 9.3)(-53.8, 13.62)(-54.84, 14.06)(-61.867, 11.209)(-62.115, 11.237)(-62.181, 11.243)(-62.246, 11.248)(-62.312, 11.25)(-62.378, 11.25)(-62.444, 11.248)(-62.51, 11.244)(-62.635, 11.234)(-62.674, 11.23)(-62.713, 11.226)(-62.752, 11.222)(-62.791, 11.216)(-62.829, 11.21)(-62.868, 11.204)(-69.541, 10.034)(-69.578, 10.028)(-69.615, 10.022)(-69.652, 10.017)(-69.69, 10.012)(-69.727, 10.008)(-69.765, 10.005)(-70.108, 9.976)(-70.176, 9.972)(-70.244, 9.97)(-70.312, 9.971)(-70.379, 9.975)(-70.447, 9.982)(-70.515, 9.991)(-70.564, 9.998)(-70.63, 10.01)(-70.695, 10.023)(-70.76, 10.038)(-70.824, 10.056)(-70.888, 10.075)(-70.951, 10.097)(-71.021, 10.122)(-71.074, 10.142)(-71.127, 10.163)(-71.179, 10.185)(-71.231, 10.209)(-71.282, 10.234)(-71.333, 10.26)(-71.366, 10.278)(-71.416, 10.306)(-71.465, 10.335)(-71.512, 10.366)(-71.559, 10.399)(-71.605, 10.433)(-71.649, 10.468)(-71.718, 10.524)(-71.772, 10.57)(-71.824, 10.618)(-71.874, 10.667)(-71.923, 10.718)(-71.97, 10.771)(-72.015, 10.825)(-72.072, 10.897)(-72.108, 10.943)(-72.142, 10.99)(-72.175, 11.039)(-72.207, 11.088)(-72.237, 11.138)(-72.265, 11.19)(-72.303, 11.259)(-72.324, 11.3)(-72.344, 11.34)(-72.364, 11.381)(-72.383, 11.422)(-72.401, 11.464)(-72.418, 11.505)(-74.914, 17.691)(-75.291, 18.626)(-75.106, 19.621)(-64.234, 31.275)(-68.558, 35.599)"
 
       # WING right group (12-lane bridge; pure vertical cols: c1=P2, c2=P1, c3=P3, c4=P4, c5+to=P7, ti=P6)
       wing_r_TGL_B:
@@ -3364,10 +3355,8 @@ pcbs:
             # Leave the bridge on F.Cu and reach the B.Cu via.
             # Drop on B.Cu to join the shared lower-edge corridor.
             - "f(41.0, -9.355)(43.2, -9.355)(43.4, -9.555)v(45.284, -5.568)"
-            # Follow the shared lower-edge corridor on B.Cu (stacked under wing_r_R6).
-            - "$concat('b', presets.routes.wing_r_lower_edge_mid)"
-            # Turn from the lower shoulder to mirror_thumb_in.
-            - "b(65.6, 23.6)(66.373, 25.146)(72.017, 30.79)"
+            # Follow the board edge around the thumb notch to mirror_thumb_in on B.Cu, with no hop.
+            - "b(45.284, -5.568)(53.7, 15.2)(69.793, 10.269)(70.278, 10.239)(71.003, 10.399)(71.363, 10.594)(71.638, 10.814)(71.948, 11.184)(72.143, 11.564)(74.693, 17.874)(74.973, 18.566)(74.788, 19.561)(68.031, 26.804)(72.017, 30.790)"
       wing_r_P7:
         $extends: templates.component_route
         $args: [ref_top_center, P7]
@@ -3406,10 +3395,8 @@ pcbs:
           routes:
             # Leave the bridge on F.Cu and join the shared lower-edge corridor.
             - "f(41.0, -7.635)(43.217, -7.635)(45.284, -5.568)"
-            # Follow the shared lower-edge corridor on F.Cu (stacked over wing_r_P6).
-            - "$concat('f', presets.routes.wing_r_lower_edge_mid)"
-            # Turn from the lower shoulder to the mirror_thumb_in diode via.
-            - "f(65.6, 23.6)(67.219, 26.838)(72.14, 31.759)"
+            # Follow the board edge around the thumb notch to the mirror_thumb_in diode via.
+            - "f(45.284, -5.568)(53.7, 15.2)(69.793, 10.269)(70.278, 10.239)(71.003, 10.399)(71.363, 10.594)(71.638, 10.814)(71.948, 11.184)(72.143, 11.564)(74.693, 17.874)(74.973, 18.566)(74.788, 19.561)(67.623, 27.242)(72.140, 31.759)"
 
       # ------------ FUNNEL ROUTES ------------ #
       # Each funnel_* route feeds one flex-bridge lane from the center island
