@@ -1082,15 +1082,6 @@
 
   (segment
     (start 193.7920874 159.90571) 
-    (end 193.7920874 159.90571)
-    (width 0.25)
-    (locked no)
-    (layer F.Cu)
-    (net 13)
-  )
-
-  (segment
-    (start 193.7920874 159.90571) 
     (end 193.7920874 162.65571)
     (width 0.25)
     (locked no)

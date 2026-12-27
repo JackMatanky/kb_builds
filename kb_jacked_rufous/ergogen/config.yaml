@@ -1942,11 +1942,19 @@ pcbs:
       reset_rst_route:
         $extends: templates.component_route
         $args: [reset, RST]
-        params.route: "f(-2.62, 0.85)(-0.75, 0.8)(0, 0.45)(0.75, 0.8)(2.62, 0.85)"
+        params.routes:
+          # Run from the left pad to the switch center.
+          - "f(-2.62, 0.85)(-0.75, 0.8)(0, 0.45)"
+          # Continue from the switch center to the right pad.
+          - "f(0, 0.45)(0.75, 0.8)(2.62, 0.85)"
       reset_gnd_route:
         $extends: templates.component_route
         $args: [reset, GND]
-        params.route: "f(2.62, -0.85)(0.75, -0.8)(0, -0.45)(-0.75, -0.8)(-2.62, -0.85)"
+        params.routes:
+          # Run from the right pad to the switch center.
+          - "f(2.62, -0.85)(0.75, -0.8)(0, -0.45)"
+          # Continue from the switch center to the left pad.
+          - "f(0, -0.45)(-0.75, -0.8)(-2.62, -0.85)"
 
       # -------- JST Battery Connector --------- #
       bat_connector:
@@ -1970,7 +1978,7 @@ pcbs:
       bat_gnd_route:
         $extends: templates.component_route
         $args: [bat_conn, GND]
-        params.route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
+        params.route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, 1.5)(1.0, 2.82)"
 
       # ------------ Scrollwheels -------------- #
       scrollwheel_left:
@@ -2207,8 +2215,10 @@ pcbs:
             - >-
               $concat('b', presets.routes.key_hs_from_pad_r,
                 '(3.275, 7.75)(4.95, 9.425)')
-            # Go around the notch parallel to wing_r_P6.
-            - "b(4.95, 9.425)(7.067, 9.425)(8.575, 10.933)(8.575, 13.075)"
+            # Run parallel to the mirror_c5_r2 bottom edge.
+            - "b(4.95, 9.425)(7.067, 9.425)"
+            # Turn around the notch corner parallel to wing_r_P6.
+            - "b(7.067, 9.425)(8.575, 10.933)(8.575, 13.075)"
             # Turn under mirror_c4_r3 past the stabilizer holes.
             - "b(8.575, 13.075)(10.0, 14.5)(17.25, 14.5)"
             # Drop into the mirror_thumb_out B.Cu start-up end.
@@ -2270,9 +2280,13 @@ pcbs:
           - /c3_r[23]$/
           - /mirror.*_c4_r2$/
         params:
-          route: >-
-            $concat('f', presets.routes.key_stab_bypass_mid,
-              '(-7.125, 2.375)(-9.5, 2.375)(-10.25, 3.125)')
+          routes:
+            # Bypass the hotswap stabilizer.
+            - "$concat('f', presets.routes.key_stab_bypass_mid)"
+            # Step out to the left column exit.
+            - >-
+              $concat('f', presets.routes.key_hs_to_pad_stab_knee,
+                '(-7.125, 2.375)(-9.5, 2.375)(-10.25, 3.125)')
       key_tnet_diode_right_start_route:
         $extends: templates.to_net_route
         where:
@@ -2316,17 +2330,22 @@ pcbs:
         $extends: templates.to_net_route
         where: /^matrix_c4_r1$/
         params:
-          route: >-
-            $concat('f', presets.routes.key_stab_outer_arch_r,
-              '(6.86, 4.08)(10.08, 7.3)')
+          routes:
+            # Go around the right stabilizer arch.
+            - "$concat('f', presets.routes.key_stab_outer_arch_r)"
+            # Drop past the stabilizer to the column exit.
+            - "f(6.86, -0.271)(6.86, 4.08)(10.08, 7.3)"
       key_tnet_mir_c4_r1_left_outer_route:
         $extends: templates.to_net_route
         where: /^mirror_matrix_c4_r1$/
         params:
-          route: >-
-            f(-1.5, -3.5)(-4.036, -3.5)(-6.721, -0.816)(-6.94, -0.286)
-            (-6.94, 4.884)(-8.356, 6.3)(-13.7, 6.3)(-14.7, 7.3)
-            (-15.875, 7.3)
+          routes:
+            # Go around the left stabilizer arch.
+            - "f(-1.5, -3.5)(-4.036, -3.5)(-6.721, -0.816)(-6.94, -0.286)"
+            # Drop beside the stabilizer to the bottom lane.
+            - "f(-6.94, -0.286)(-6.94, 4.884)(-8.356, 6.3)"
+            # Cross to the mirror_c4_r1 left exit.
+            - "f(-8.356, 6.3)(-13.7, 6.3)(-14.7, 7.3)(-15.875, 7.3)"
       key_tnet_c1_start_route:
         $extends: templates.to_net_route
         where: /c1/
@@ -2427,9 +2446,13 @@ pcbs:
           - /^mirror_thumb_out/
         params:
           # Both halves share the bend around the thumb hole.
-          route: >-
-            $concat('f', presets.routes.diode_via,
-              presets.routes.thumb_hole_bypass, '(-17.75, -1.75)')
+          routes:
+            # Leave the diode via toward the thumb hole.
+            - "$concat('f', presets.routes.diode_via, '(-7.65, -3.27)')"
+            # Go around the thumb mounting hole.
+            - "$concat('f', presets.routes.thumb_hole_bypass)"
+            # Continue to the adjacent thumb diode via.
+            - "f(-13.0, -2.66)(-17.75, -1.75)"
 
       # -------------- Node Buses -------------- #
       # Node buses connect each node chain to its array column:
@@ -2479,25 +2502,45 @@ pcbs:
         $args: [mcu, P7]
         params:
           width: 0.2
-          route: "b(-3.0, 11.55)(-3.0, 9.9)(-5.2, 7.7)(-5.2, 4.04)(-6.7, 2.54)"
+          routes:
+            # Leave the r2 cathode to the MCU bus.
+            - "b(-3.0, 11.55)(-3.0, 9.9)(-5.2, 7.7)"
+            # Climb into the MCU1 P7 via.
+            - "b(-5.2, 7.7)(-5.2, 4.04)(-6.7, 2.54)"
       mcu_p4_route:
         $extends: templates.component_route
         $args: [mcu, P4]
         params:
           width: 0.2
-          route: "b(-6.7, -1.27)(-4.75, 0.68)(-4.75, 7.05)(-2.0, 9.8)(-2.0, 12.5)(-2.25, 12.75)(-5.0, 12.75)(-5.0, 11.55)"
+          routes:
+            # Leave the MCU1 P4 via and drop beside MCU1.
+            - "b(-6.7, -1.27)(-4.75, 0.68)(-4.75, 7.05)"
+            # Step around the diode array to the bottom lane.
+            - "b(-4.75, 7.05)(-2.0, 9.8)(-2.0, 12.5)(-2.25, 12.75)"
+            # Turn below the array into the r1 cathode.
+            - "b(-2.25, 12.75)(-5.0, 12.75)(-5.0, 11.55)"
       mcu_p1_route:
         $extends: templates.component_route
         $args: [mcu, P1]
         params:
           width: 0.2
-          route: "b(-1.0, 11.55)(-1.0, 10.0)(-4.2, 6.8)(-4.2, -2.58)(-6.7, -5.08)"
+          routes:
+            # Leave the r3 cathode to the MCU bus.
+            - "b(-1.0, 11.55)(-1.0, 10.0)(-4.2, 6.8)"
+            # Climb into the MCU1 P1 via.
+            - "b(-4.2, 6.8)(-4.2, -2.58)(-6.7, -5.08)"
       mcu_p2_route:
         $extends: templates.component_route
         $args: [mcu, P2]
         params:
           width: 0.2
-          route: "b(2.05, 11.55)(2.05, 12.85)(1.8, 13.1)(0.27, 13.1)(0.02, 12.85)(0.02, 10.27)(-3.5, 6.75)(-3.5, -3.65)v"
+          routes:
+            # Drop below the r4 cathode and step left.
+            - "b(2.05, 11.55)(2.05, 12.85)(1.8, 13.1)(0.27, 13.1)"
+            # Turn up past the diode array to the MCU bus.
+            - "b(0.27, 13.1)(0.02, 12.85)(0.02, 10.27)(-3.5, 6.75)"
+            # Climb into the MCU1 P2 via.
+            - "b(-3.5, 6.75)(-3.5, -3.65)v"
       mcu_p6_route:
         $extends: templates.component_route
         $args: [mcu, P6]
@@ -2547,28 +2590,44 @@ pcbs:
         params:
           width: 0.2
           routes:
-            # Leave MCU1 D6 and run to the left vertical bus.
-            - "b(-6.7, -2.28)(-7.75, -1.23)(-7.75, 4.55)(-8.1, 4.9)(-11.22, 4.9)"
-            # Drop along the left bus to the scrollwheel elbow.
-            - "b(-11.22, 4.9)(-12.35, 6.03)(-12.35, 13.76)(-19.35, 20.76)(-19.35, 23.6)"
+            # Leave MCU1 D6 and drop beside the diode array.
+            - "b(-6.7, -2.28)(-7.75, -1.23)(-7.75, 4.55)"
+            # Turn left to the vertical bus.
+            - "b(-7.75, 4.55)(-8.1, 4.9)(-11.22, 4.9)"
+            # Drop along the left vertical bus.
+            - "b(-11.22, 4.9)(-12.35, 6.03)(-12.35, 13.76)"
+            # Cross diagonally to the scrollwheel elbow.
+            - "b(-12.35, 13.76)(-19.35, 20.76)(-19.35, 23.6)"
             # Go around the scrollwheel arm elbow.
             - "b(-19.35, 23.6)(-19.44, 24.286)(-19.705, 24.925)(-20.126, 25.474)(-20.675, 25.895)(-21.314, 26.16)(-22.0, 26.25)"
-            # Cross the horizontal arm into RE1 pin B.
-            - "b(-22.0, 26.25)(-22.77, 26.25)(-24.65, 28.13)(-35.63, 28.13)(-36.23, 28.73)(-36.23, 31.875)"
+            # Step down into the horizontal arm.
+            - "b(-22.0, 26.25)(-22.77, 26.25)(-24.65, 28.13)"
+            # Cross the horizontal arm.
+            - "b(-24.65, 28.13)(-35.63, 28.13)"
+            # Turn down into RE1 pin B.
+            - "b(-35.63, 28.13)(-36.23, 28.73)(-36.23, 31.875)"
       sw_left_re_a_route:
         $extends: templates.component_route
         $args: [ref_top_center, RE_L_A]
         params:
           width: 0.2
           routes:
-            # Leave MCU1 D5 and run to the left vertical bus.
-            - "b(-6.7, -4.82)(-6.05, -4.17)(-6.05, -1.93)(-7.3, -0.68)(-7.3, 4.74)(-7.91, 5.35)(-11.03, 5.35)"
-            # Drop along the left bus to the scrollwheel elbow.
-            - "b(-11.03, 5.35)(-11.9, 6.22)(-11.9, 13.91)(-18.93, 20.94)(-18.93, 23.6)"
+            # Leave MCU1 D5 and jog beside MCU1.
+            - "b(-6.7, -4.82)(-6.05, -4.17)(-6.05, -1.93)(-7.3, -0.68)"
+            # Drop beside the diode array to the left bus.
+            - "b(-7.3, -0.68)(-7.3, 4.74)(-7.91, 5.35)(-11.03, 5.35)"
+            # Drop along the left vertical bus.
+            - "b(-11.03, 5.35)(-11.9, 6.22)(-11.9, 13.91)"
+            # Cross diagonally to the scrollwheel elbow.
+            - "b(-11.9, 13.91)(-18.93, 20.94)(-18.93, 23.6)"
             # Go around the scrollwheel arm elbow.
             - "b(-18.93, 23.6)(-19.035, 24.395)(-19.341, 25.135)(-19.829, 25.771)(-20.465, 26.259)(-21.205, 26.565)(-22.0, 26.67)"
-            # Cross the horizontal arm into RE1 pin A.
-            - "b(-22.0, 26.67)(-22.58, 26.67)(-24.46, 28.55)(-33.09, 28.55)(-33.69, 29.15)(-33.69, 31.875)"
+            # Step down into the horizontal arm.
+            - "b(-22.0, 26.67)(-22.58, 26.67)(-24.46, 28.55)"
+            # Cross the horizontal arm.
+            - "b(-24.46, 28.55)(-33.09, 28.55)"
+            # Turn down into RE1 pin A.
+            - "b(-33.09, 28.55)(-33.69, 29.15)(-33.69, 31.875)"
       # Left scrollwheel click uses (P4, R2).
       # It mirrors the right side beside the diode array.
       sw_left_p6_route:
@@ -2577,14 +2636,22 @@ pcbs:
         params:
           width: 0.2
           routes:
-            # Leave the P4 diode pad to the left vertical bus.
-            - "b(-5.0, 2.85)(-6.25, 2.85)(-6.85, 3.45)(-6.85, 4.93)(-7.72, 5.8)(-10.84, 5.8)"
-            # Drop along the left bus to the scrollwheel elbow.
-            - "b(-10.84, 5.8)(-11.45, 6.41)(-11.45, 14.06)(-18.51, 21.12)(-18.51, 23.6)"
+            # Leave the P4 diode pad and drop clear.
+            - "b(-5.0, 2.85)(-6.25, 2.85)(-6.85, 3.45)(-6.85, 4.93)"
+            # Turn left to the vertical bus.
+            - "b(-6.85, 4.93)(-7.72, 5.8)(-10.84, 5.8)"
+            # Drop along the left vertical bus.
+            - "b(-10.84, 5.8)(-11.45, 6.41)(-11.45, 14.06)"
+            # Cross diagonally to the scrollwheel elbow.
+            - "b(-11.45, 14.06)(-18.51, 21.12)(-18.51, 23.6)"
             # Go around the scrollwheel arm elbow.
             - "b(-18.51, 23.6)(-18.629, 24.503)(-18.978, 25.345)(-19.532, 26.068)(-20.255, 26.622)(-21.097, 26.971)(-22.0, 27.09)"
-            # Cross the horizontal arm into RE1 S1.
-            - "b(-22.0, 27.09)(-22.39, 27.09)(-24.27, 28.97)(-30.7, 28.97)(-31.3, 29.57)(-31.3, 30.65)"
+            # Step down into the horizontal arm.
+            - "b(-22.0, 27.09)(-22.39, 27.09)(-24.27, 28.97)"
+            # Cross the horizontal arm.
+            - "b(-24.27, 28.97)(-30.7, 28.97)"
+            # Turn down into RE1 S1.
+            - "b(-30.7, 28.97)(-31.3, 29.57)(-31.3, 30.65)"
       sw_left_r2_route:
         $extends: templates.component_route
         $args: [ref_top_center, R2]
@@ -2593,12 +2660,16 @@ pcbs:
           routes:
             # Leave the R2 diode via to the left vertical bus.
             - "b(-3.0, 5.72)(-3.53, 6.25)(-10.65, 6.25)"
-            # Drop along the left bus to the scrollwheel elbow.
-            - "b(-10.65, 6.25)(-11.0, 6.6)(-11.0, 14.21)(-18.09, 21.3)(-18.09, 23.6)"
+            # Drop along the left vertical bus.
+            - "b(-10.65, 6.25)(-11.0, 6.6)(-11.0, 14.21)"
+            # Cross diagonally to the scrollwheel elbow.
+            - "b(-11.0, 14.21)(-18.09, 21.3)(-18.09, 23.6)"
             # Go around the scrollwheel arm elbow.
             - "b(-18.09, 23.6)(-18.223, 24.612)(-18.614, 25.555)(-19.235, 26.365)(-20.045, 26.986)(-20.988, 27.377)(-22.0, 27.51)"
+            # Step down into the horizontal arm.
+            - "b(-22.0, 27.51)(-22.2, 27.51)(-24.08, 29.39)"
             # Cross the horizontal arm into left diode pad 1.
-            - "b(-22.0, 27.51)(-22.2, 27.51)(-24.08, 29.39)(-28.465, 29.39)(-29.0, 29.925)"
+            - "b(-24.08, 29.39)(-28.465, 29.39)(-29.0, 29.925)"
       # Left scrollwheel GND runs beside R2 to CONN1 pad 7 GND
       # with 45 deg turns.
       sw_left_gnd_route:
@@ -2609,14 +2680,20 @@ pcbs:
           routes:
             # Leave CONN1 pad 7 GND to the left vertical bus.
             - "b(-0.5, 8.15)(-0.5, 8.85)(-1.0, 9.35)(-9.85, 9.35)"
-            # Drop along the left bus to the scrollwheel elbow.
-            - "b(-9.85, 9.35)(-10.35, 9.85)(-10.35, 14.2)(-17.64, 21.49)(-17.64, 23.6)"
+            # Drop along the left vertical bus.
+            - "b(-9.85, 9.35)(-10.35, 9.85)(-10.35, 14.2)"
+            # Cross diagonally to the scrollwheel elbow.
+            - "b(-10.35, 14.2)(-17.64, 21.49)(-17.64, 23.6)"
             # Go around the scrollwheel arm elbow.
             - "b(-17.64, 23.6)(-17.789, 24.728)(-18.224, 25.78)(-18.917, 26.683)(-19.82, 27.376)(-20.872, 27.811)(-22.0, 27.96)"
             # Cross the horizontal arm to the RE1 inner side.
             - "b(-22.0, 27.96)(-23.88, 29.84)(-27.0, 29.84)(-27.5, 30.34)"
-            # Go below RE1 and turn up into pin C.
-            - "b(-27.5, 30.34)(-27.5, 33.8)(-28.0, 34.3)(-38.27, 34.3)(-38.77, 33.8)(-38.77, 31.875)"
+            # Drop below RE1.
+            - "b(-27.5, 30.34)(-27.5, 33.8)(-28.0, 34.3)"
+            # Cross below RE1.
+            - "b(-28.0, 34.3)(-38.27, 34.3)"
+            # Turn up into RE1 pin C.
+            - "b(-38.27, 34.3)(-38.77, 33.8)(-38.77, 31.875)"
       # Right scrollwheel bus layout:
       # - Signals leave the H8 arc at 45 deg (clear of H8).
       # - Five lanes run vertically beside the diode array
@@ -2629,12 +2706,18 @@ pcbs:
           routes:
             # Drop from the F.Cu R5 funnel onto B.Cu.
             - "f(16.5, 5.72)v"
-            # Run down the right bus to the scrollwheel elbow.
-            - "b(16.5, 5.72)(16.5, 20.6)(18.9, 23.0)(18.9, 23.6)"
+            # Run down the right vertical bus.
+            - "b(16.5, 5.72)(16.5, 20.6)"
+            # Step diagonally to the scrollwheel elbow.
+            - "b(16.5, 20.6)(18.9, 23.0)(18.9, 23.6)"
             # Go around the scrollwheel arm elbow.
             - "b(18.9, 23.6)(19.006, 24.402)(19.315, 25.15)(19.808, 25.792)(20.45, 26.285)(21.198, 26.594)(22.0, 26.7)"
-            # Cross the horizontal arm into right diode pad 1.
-            - "b(22.0, 26.7)(22.58, 26.7)(24.5, 28.62)(45.4, 28.62)(46.0, 29.22)(46.0, 29.925)"
+            # Step down into the horizontal arm.
+            - "b(22.0, 26.7)(22.58, 26.7)(24.5, 28.62)"
+            # Cross the horizontal arm.
+            - "b(24.5, 28.62)(45.4, 28.62)"
+            # Turn down into right diode pad 1.
+            - "b(45.4, 28.62)(46.0, 29.22)(46.0, 29.925)"
       sw_right_p2_route:
         $extends: templates.component_route
         $args: [ref_top_center, P5]
@@ -2643,42 +2726,66 @@ pcbs:
           routes:
             # Step from the F.Cu P5 via to the right B.Cu via.
             - "f(3.15, -1.25)(7.9, -1.25)v"
-            # Run beside the diode array to the right bus.
-            - "b(7.9, -1.25)(9.75, 0.6)(9.75, 4.95)(10.35, 5.55)(15.15, 5.55)"
-            # Drop along the right bus to the scrollwheel elbow.
-            - "b(15.15, 5.55)(15.9, 6.3)(15.9, 20.6)(18.48, 23.18)(18.48, 23.6)"
+            # Drop beside the diode array.
+            - "b(7.9, -1.25)(9.75, 0.6)(9.75, 4.95)"
+            # Turn right to the vertical bus.
+            - "b(9.75, 4.95)(10.35, 5.55)(15.15, 5.55)"
+            # Drop along the right vertical bus.
+            - "b(15.15, 5.55)(15.9, 6.3)(15.9, 20.6)"
+            # Step diagonally to the scrollwheel elbow.
+            - "b(15.9, 20.6)(18.48, 23.18)(18.48, 23.6)"
             # Go around the scrollwheel arm elbow.
             - "b(18.48, 23.6)(18.6, 24.511)(18.952, 25.36)(19.511, 26.089)(20.24, 26.648)(21.089, 27.0)(22.0, 27.12)"
-            # Cross the horizontal arm into RE2 S1.
-            - "b(22.0, 27.12)(22.39, 27.12)(24.31, 29.04)(43.1, 29.04)(43.7, 29.64)(43.7, 30.65)"
+            # Step down into the horizontal arm.
+            - "b(22.0, 27.12)(22.39, 27.12)(24.31, 29.04)"
+            # Cross the horizontal arm.
+            - "b(24.31, 29.04)(43.1, 29.04)"
+            # Turn down into RE2 S1.
+            - "b(43.1, 29.04)(43.7, 29.64)(43.7, 30.65)"
       sw_right_re_a_route:
         $extends: templates.component_route
         $args: [ref_top_center, RE_R_A]
         params:
           width: 0.2
           routes:
-            # Leave MCU1 D7 and run to the right vertical bus.
-            - "b(6.7, -2.28)(6.7, -1.55)(9.3, 1.05)(9.3, 5.4)(9.9, 6.0)(14.85, 6.0)"
-            # Drop along the right bus to the scrollwheel elbow.
-            - "b(14.85, 6.0)(15.45, 6.6)(15.45, 20.75)(18.06, 23.36)(18.06, 23.6)"
+            # Leave MCU1 D7 and drop beside the diode array.
+            - "b(6.7, -2.28)(6.7, -1.55)(9.3, 1.05)(9.3, 5.4)"
+            # Turn right to the vertical bus.
+            - "b(9.3, 5.4)(9.9, 6.0)(14.85, 6.0)"
+            # Drop along the right vertical bus.
+            - "b(14.85, 6.0)(15.45, 6.6)(15.45, 20.75)"
+            # Step diagonally to the scrollwheel elbow.
+            - "b(15.45, 20.75)(18.06, 23.36)(18.06, 23.6)"
             # Go around the scrollwheel arm elbow.
             - "b(18.06, 23.6)(18.194, 24.62)(18.588, 25.57)(19.214, 26.386)(20.03, 27.012)(20.98, 27.406)(22.0, 27.54)"
-            # Cross the horizontal arm into RE2 pin A.
-            - "b(22.0, 27.54)(22.2, 27.54)(24.12, 29.46)(40.71, 29.46)(41.31, 30.06)(41.31, 31.875)"
+            # Step down into the horizontal arm.
+            - "b(22.0, 27.54)(22.2, 27.54)(24.12, 29.46)"
+            # Cross the horizontal arm.
+            - "b(24.12, 29.46)(40.71, 29.46)"
+            # Turn down into RE2 pin A.
+            - "b(40.71, 29.46)(41.31, 30.06)(41.31, 31.875)"
       sw_right_re_b_route:
         $extends: templates.component_route
         $args: [ref_top_center, RE_R_B]
         params:
           width: 0.2
           routes:
-            # Leave MCU1 D17 and run to the right vertical bus.
-            - "b(6.7, -3.55)(5.95, -2.8)(5.95, -1.7)(8.85, 1.2)(8.85, 5.85)(9.45, 6.45)(14.4, 6.45)"
-            # Drop along the right bus to the scrollwheel elbow.
-            - "b(14.4, 6.45)(15.0, 7.05)(15.0, 20.96)(17.64, 23.6)"
+            # Leave MCU1 D17 and jog clear.
+            - "b(6.7, -3.55)(5.95, -2.8)(5.95, -1.7)"
+            # Drop beside the diode array.
+            - "b(5.95, -1.7)(8.85, 1.2)(8.85, 5.85)"
+            # Turn right to the vertical bus.
+            - "b(8.85, 5.85)(9.45, 6.45)(14.4, 6.45)"
+            # Drop along the right vertical bus.
+            - "b(14.4, 6.45)(15.0, 7.05)(15.0, 20.96)"
+            # Step diagonally to the scrollwheel elbow.
+            - "b(15.0, 20.96)(17.64, 23.6)"
             # Go around the scrollwheel arm elbow.
             - "b(17.64, 23.6)(17.789, 24.728)(18.224, 25.78)(18.917, 26.683)(19.82, 27.376)(20.872, 27.811)(22.0, 27.96)"
-            # Cross the horizontal arm into RE2 pin B.
-            - "b(22.0, 27.96)(23.92, 29.88)(38.17, 29.88)(38.77, 30.48)(38.77, 31.875)"
+            # Step down and cross the horizontal arm.
+            - "b(22.0, 27.96)(23.92, 29.88)(38.17, 29.88)"
+            # Turn down into RE2 pin B.
+            - "b(38.17, 29.88)(38.77, 30.48)(38.77, 31.875)"
       sw_right_gnd_route:
         $extends: templates.component_route
         $args: [ref_top_center, GND]
@@ -2689,10 +2796,16 @@ pcbs:
             - "b(17.85, 20.5)(19.35, 22.0)(19.35, 23.6)"
             # Go around the scrollwheel arm elbow.
             - "b(19.35, 23.6)(19.44, 24.286)(19.705, 24.925)(20.126, 25.474)(20.675, 25.895)(21.314, 26.16)(22.0, 26.25)"
-            # Cross the horizontal arm to the RE2 outer side.
-            - "b(22.0, 26.25)(22.8, 26.25)(24.72, 28.17)(46.25, 28.17)(47.2, 29.12)"
-            # Go below RE2 and turn up into pin C.
-            - "b(47.2, 29.12)(47.2, 33.8)(46.7, 34.3)(36.73, 34.3)(36.23, 33.8)(36.23, 31.875)"
+            # Step down into the horizontal arm.
+            - "b(22.0, 26.25)(22.8, 26.25)(24.72, 28.17)"
+            # Cross the arm to the RE2 outer side.
+            - "b(24.72, 28.17)(46.25, 28.17)(47.2, 29.12)"
+            # Drop below RE2.
+            - "b(47.2, 29.12)(47.2, 33.8)(46.7, 34.3)"
+            # Cross below RE2.
+            - "b(46.7, 34.3)(36.73, 34.3)"
+            # Turn up into RE2 pin C.
+            - "b(36.73, 34.3)(36.23, 33.8)(36.23, 31.875)"
 
       # Center power, GND, and TrackPoint routes (center_h=37.5):
       # - PWR1 (F.Cu) at (0, 14.97)
@@ -2790,8 +2903,10 @@ pcbs:
             - "b(11.05, 11.805)(12.1375, 11.805)"
             # Step from the TR1 via to the MCU1-TR1 corridor.
             - "b(11.05, 11.805)(10.2, 10.955)(10.2, 9.7)(8.4, 7.9)"
-            # Climb along the corridor into MCU1 D8.
-            - "b(8.4, 7.9)(8.4, 1.35)(5.5, -1.55)(5.5, -3.62)(6.7, -4.82)"
+            # Climb beside the diode array.
+            - "b(8.4, 7.9)(8.4, 1.35)(5.5, -1.55)"
+            # Step into MCU1 D8.
+            - "b(5.5, -1.55)(5.5, -3.62)(6.7, -4.82)"
       center_tpr_route:
         $extends: templates.component_route
         $args: [ref_top_center, TPR]
@@ -2812,10 +2927,14 @@ pcbs:
           routes:
             # Leave CONN1 pin 8 on B.Cu to the MCU1-TR1 gap.
             - "b(-1.5, 8.15)(-1.5, 7.42)(-1.2, 7.12)(7.95, 7.12)"
-            # Leave TR1 TPC on B.Cu to the MCU1-TR1 corridor.
-            - "b(12.1375, 13.415)(10.25, 13.415)(9.75, 12.915)(9.75, 9.9)(7.95, 8.1)"
-            # Climb along the corridor into MCU1 D18.
-            - "b(7.95, 8.1)(7.95, 1.5)(5.05, -1.4)(5.05, -4.44)(6.7, -6.09)"
+            # Leave the TR1 TPC pad and turn up.
+            - "b(12.1375, 13.415)(10.25, 13.415)(9.75, 12.915)"
+            # Climb into the MCU1-TR1 corridor.
+            - "b(9.75, 12.915)(9.75, 9.9)(7.95, 8.1)"
+            # Climb beside the diode array.
+            - "b(7.95, 8.1)(7.95, 1.5)(5.05, -1.4)"
+            # Step into MCU1 D18.
+            - "b(5.05, -1.4)(5.05, -4.44)(6.7, -6.09)"
 
       # ------------ FLEX BRIDGE ROUTES ------------ #
       # Each bridge_* route carries one F.Cu lane across the
@@ -3226,8 +3345,10 @@ pcbs:
             - "f(-91.27, -46.706)(-103.589, -50.948)"
             # Go around the c2_r1 stabilizer.
             - "f(-103.589, -50.948)(-109.348, -48.139)(-109.956, -47.452)(-110.349, -46.311)"
-            # Turn across H9 parallel to R1 and P1 to RST1 GND.
-            - "f(-110.349, -46.311)(-111.58, -45.643)(-121.224, -48.047)(-121.614, -47.813)"
+            # Cross above H9 parallel to R1 and P1.
+            - "f(-110.349, -46.311)(-111.58, -45.643)(-121.224, -48.047)"
+            # Step into RST1 GND.
+            - "f(-121.224, -48.047)(-121.614, -47.813)"
       wing_l_RST:
         $extends: templates.component_route
         $args: [ref_top_center, RST]
@@ -3250,8 +3371,10 @@ pcbs:
             - "f(-91.254, -46.235)(-103.56, -50.473)"
             # Go around the c2_r1 stabilizer.
             - "f(-103.56, -50.473)(-109.076, -47.782)(-109.569, -47.226)(-109.989, -46.006)"
-            # Turn across H9 parallel to R1 and P1 to RST1 RST.
-            - "f(-109.989, -46.006)(-111.52, -45.174)(-119.721, -47.219)(-121.639, -46.067)(-122.025, -46.164)"
+            # Cross above H9 parallel to R1 and P1.
+            - "f(-109.989, -46.006)(-111.52, -45.174)(-119.721, -47.219)"
+            # Step down into RST1 RST.
+            - "f(-119.721, -47.219)(-121.639, -46.067)(-122.025, -46.164)"
       wing_l_P1:
         $extends: templates.component_route
         $args: [ref_top_center, P1]
@@ -3342,10 +3465,14 @@ pcbs:
           - "b(-43.75, -9.25)(-46.411, -3.36)(-53.874, 15.113)"
           # Turn at c5_r2 and run parallel to its bottom.
           - "b(-53.874, 15.113)(-55.436, 15.776)(-70.2, 9.811)"
-          # Run along the board edge around the thumb notch.
-          - "b(-70.2, 9.811)(-71.992, 10.571)(-75.163, 18.419)(-74.914, 19.766)"
-          # Run along thumb_in and turn into thumb_in.
-          - "b(-74.914, 19.766)(-64.991, 30.408)(-65.036, 32.997)(-67.583, 35.544)"
+          # Turn around the upper thumb-notch corner.
+          - "b(-70.2, 9.811)(-71.992, 10.571)"
+          # Drop along the notch edge to the lower corner.
+          - "b(-71.992, 10.571)(-75.163, 18.419)(-74.914, 19.766)"
+          # Run along the thumb_in top edge.
+          - "b(-74.914, 19.766)(-64.991, 30.408)"
+          # Turn softly into thumb_in.
+          - "b(-64.991, 30.408)(-65.036, 32.997)(-67.583, 35.544)"
       wing_l_R1:
         $extends: templates.component_route
         $args: [ref_top_center, R1]
@@ -3376,10 +3503,14 @@ pcbs:
           - "f(-46.411, -3.36)(-53.874, 15.113)"
           # Turn at c5_r2 and run parallel to its bottom.
           - "f(-53.874, 15.113)(-55.436, 15.776)(-70.2, 9.811)"
-          # Run along the board edge around the thumb notch.
-          - "f(-70.2, 9.811)(-71.992, 10.571)(-75.163, 18.419)(-74.914, 19.766)"
-          # Run along thumb_in and turn to the diode via.
-          - "f(-74.914, 19.766)(-65.435, 29.931)(-65.48, 32.521)(-68.558, 35.599)"
+          # Turn around the upper thumb-notch corner.
+          - "f(-70.2, 9.811)(-71.992, 10.571)"
+          # Drop along the notch edge to the lower corner.
+          - "f(-71.992, 10.571)(-75.163, 18.419)(-74.914, 19.766)"
+          # Run along the thumb_in top edge.
+          - "f(-74.914, 19.766)(-65.435, 29.931)"
+          # Turn softly into the thumb_in diode via.
+          - "f(-65.435, 29.931)(-65.48, 32.521)(-68.558, 35.599)"
 
       # Right wing column-to-net map (12-lane bridge):
       # - c1: P2, c2: P1, c3: P3
@@ -3408,10 +3539,14 @@ pcbs:
             - "f(90.006, -46.811)(104.282, -51.726)"
             # Go around mirror_c2_r1 stabilizer to H10.
             - "f(104.282, -51.726)(109.058, -49.398)(110.029, -48.3)(110.611, -46.609)"
-            # Turn across H10 parallel to R4 and go down.
-            - "f(110.611, -46.609)(111.842, -45.941)(116.149, -47.015)(118.334, -45.701)(118.669, -44.359)"
-            # Turn parallel to R4 and exit to SW1 TGL_B.
-            - "f(118.669, -44.359)(119.699, -43.74)(122.823, -44.519)(122.61, -45.367)"
+            # Cross above H10 parallel to R4.
+            - "f(110.611, -46.609)(111.842, -45.941)(116.149, -47.015)"
+            # Turn down past H10.
+            - "f(116.149, -47.015)(118.334, -45.701)(118.669, -44.359)"
+            # Turn parallel to R4.
+            - "f(118.669, -44.359)(119.699, -43.74)(122.823, -44.519)"
+            # Exit into SW1 TGL_B.
+            - "f(122.823, -44.519)(122.61, -45.367)"
       wing_r_GND:
         $extends: templates.component_route
         $args: [ref_top_center, GND]
@@ -3436,10 +3571,14 @@ pcbs:
             - "f(89.933, -46.358)(104.259, -51.291)"
             # Go around mirror_c2_r1 stabilizer to H10.
             - "f(104.259, -51.291)(108.81, -49.072)(109.675, -48.094)(110.282, -46.331)"
-            # Turn across H10 parallel to R4 and go down.
-            - "f(110.282, -46.331)(111.786, -45.514)(116.083, -46.585)(117.984, -45.442)(118.319, -44.101)"
-            # Turn parallel to R4 and exit to SW1 GND.
-            - "f(118.319, -44.101)(119.635, -43.31)(124.374, -44.492)(124.066, -45.73)"
+            # Cross above H10 parallel to R4.
+            - "f(110.282, -46.331)(111.786, -45.514)(116.083, -46.585)"
+            # Turn down past H10.
+            - "f(116.083, -46.585)(117.984, -45.442)(118.319, -44.101)"
+            # Turn parallel to R4.
+            - "f(118.319, -44.101)(119.635, -43.31)(124.374, -44.492)"
+            # Exit into SW1 GND.
+            - "f(124.374, -44.492)(124.066, -45.73)"
       wing_r_TGL_A:
         $extends: templates.component_route
         $args: [ref_top_center, TGL_A]
@@ -3464,10 +3603,14 @@ pcbs:
             - "f(89.86, -45.904)(104.238, -50.855)"
             # Go around mirror_c2_r1 stabilizer to H10.
             - "f(104.238, -50.855)(108.562, -48.745)(109.321, -47.887)(109.953, -46.052)"
-            # Turn across H10 parallel to R4 and go down.
-            - "f(109.953, -46.052)(111.731, -45.086)(116.018, -46.155)(117.635, -45.184)(117.969, -43.842)"
-            # Turn parallel to R4 and exit to SW1 TGL_A.
-            - "f(117.969, -43.842)(119.571, -42.88)(127.382, -44.827)(126.977, -46.456)"
+            # Cross above H10 parallel to R4.
+            - "f(109.953, -46.052)(111.731, -45.086)(116.018, -46.155)"
+            # Turn down past H10.
+            - "f(116.018, -46.155)(117.635, -45.184)(117.969, -43.842)"
+            # Turn parallel to R4.
+            - "f(117.969, -43.842)(119.571, -42.88)(127.382, -44.827)"
+            # Exit into SW1 TGL_A.
+            - "f(127.382, -44.827)(126.977, -46.456)"
       wing_r_P1:
         $extends: templates.component_route
         $args: [ref_top_center, P1]
@@ -3552,10 +3695,14 @@ pcbs:
             - "b(43.4, -9.555)(45.284, -5.568)(53.755, 15.393)"
             # Turn at mirror_c5_r2 and run parallel to bottom.
             - "b(53.755, 15.393)(55.318, 16.056)(70.198, 10.044)"
-            # Run along the board edge around the thumb notch.
-            - "b(70.198, 10.044)(71.826, 10.735)(74.941, 18.441)(74.714, 19.665)"
-            # Run along mirror_thumb_in and turn into it.
-            - "b(74.714, 19.665)(69.272, 25.501)(69.317, 28.09)(72.017, 30.79)"
+            # Turn around the upper thumb-notch corner.
+            - "b(70.198, 10.044)(71.826, 10.735)"
+            # Drop along the notch edge to the lower corner.
+            - "b(71.826, 10.735)(74.941, 18.441)(74.714, 19.665)"
+            # Run along the mirror_thumb_in top edge.
+            - "b(74.714, 19.665)(69.272, 25.501)"
+            # Turn softly into mirror_thumb_in.
+            - "b(69.272, 25.501)(69.317, 28.09)(72.017, 30.79)"
       wing_r_P7:
         $extends: templates.component_route
         $args: [ref_top_center, P7]
@@ -3572,8 +3719,10 @@ pcbs:
         params:
           width: 0.2
           routes:
-            # Run from the bridge exit to the mirror_c5_r1 diode.
-            - "f(41.0, -8.495)(43.925, -8.495)(48.32, -14.41)(50.863, -15.433)"
+            # Fan out from the bridge exit.
+            - "f(41.0, -8.495)(43.925, -8.495)(48.32, -14.41)"
+            # Approach the mirror_c5_r1 diode.
+            - "f(48.32, -14.41)(50.863, -15.433)"
       wing_r_R5:
         $extends: templates.component_route
         $args: [ref_top_center, R5]
@@ -3598,10 +3747,14 @@ pcbs:
             - "f(45.284, -5.568)(53.755, 15.393)"
             # Turn at mirror_c5_r2 and run parallel to bottom.
             - "f(53.755, 15.393)(55.318, 16.056)(70.198, 10.044)"
-            # Run along the board edge around the thumb notch.
-            - "f(70.198, 10.044)(71.826, 10.735)(74.941, 18.441)(74.714, 19.665)"
-            # Run along mirror_thumb_in to the diode via.
-            - "f(74.714, 19.665)(68.864, 25.939)(68.909, 28.528)(72.14, 31.759)"
+            # Turn around the upper thumb-notch corner.
+            - "f(70.198, 10.044)(71.826, 10.735)"
+            # Drop along the notch edge to the lower corner.
+            - "f(71.826, 10.735)(74.941, 18.441)(74.714, 19.665)"
+            # Run along the mirror_thumb_in top edge.
+            - "f(74.714, 19.665)(68.864, 25.939)"
+            # Turn softly into the mirror_thumb_in diode via.
+            - "f(68.864, 25.939)(68.909, 28.528)(72.14, 31.759)"
 
       # ------------ FUNNEL ROUTES ------------ #
       # Each funnel_* route feeds one flex-bridge lane from
@@ -3617,8 +3770,10 @@ pcbs:
             - "f(-20.6, -12.3)(-16.4, -12.3)(-16.2, -12.5)v"
             # Drop on B.Cu along the left spine to JST1 GND.
             - "b(-16.2, -12.5)(-16.2, 8.0)"
-            # Cross under MCU1 on B.Cu between TGL_B and TGL_A.
-            - "b(-16.2, -12.5)(-13.66, -12.5)(-10.54, -16.885)(-3.0, -16.885)"
+            # Leave the GND via to the MCU1 top gap.
+            - "b(-16.2, -12.5)(-13.66, -12.5)(-10.54, -16.885)"
+            # Cross under MCU1 between TGL_B and TGL_A.
+            - "b(-10.54, -16.885)(-3.0, -16.885)"
             # Clear the RST and USB holes into MCU1 GND.
             - "b(-3.0, -16.885)(-2.385, -17.5)(4.18, -17.5)(6.7, -14.98)"
       funnel_l_RST:
