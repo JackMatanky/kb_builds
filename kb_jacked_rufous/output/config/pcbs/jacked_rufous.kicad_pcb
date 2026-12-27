@@ -1019,16 +1019,16 @@
     
     )
          
-    (segment (start 192.7920874 162.95571) (end 192.7920874 161.15571) (width 0.25) (layer "F.Cu") (net 30))
-    (segment (start 192.7920874 162.95571) (end 192.7920874 161.15571) (width 0.25) (layer "B.Cu") (net 30))
-    (segment (start 194.7920874 162.95571) (end 194.7920874 161.15571) (width 0.25) (layer "F.Cu") (net 31))
-    (segment (start 194.7920874 162.95571) (end 194.7920874 161.15571) (width 0.25) (layer "B.Cu") (net 31))
+    (segment (start 192.7920874 162.95571) (end 192.7920874 161.15571) (width 0.4) (layer "F.Cu") (net 30))
+    (segment (start 192.7920874 162.95571) (end 192.7920874 161.15571) (width 0.4) (layer "B.Cu") (net 30))
+    (segment (start 194.7920874 162.95571) (end 194.7920874 161.15571) (width 0.4) (layer "F.Cu") (net 31))
+    (segment (start 194.7920874 162.95571) (end 194.7920874 161.15571) (width 0.4) (layer "B.Cu") (net 31))
         
 
   (segment
     (start 192.7920874 163.97571) 
     (end 193.7920874 164.85571)
-    (width 0.25)
+    (width 0.4)
     (locked no)
     (layer F.Cu)
     (net 29)
@@ -1046,7 +1046,7 @@
   (segment
     (start 193.7920874 164.85571) 
     (end 194.7920874 163.97571)
-    (width 0.25)
+    (width 0.4)
     (locked no)
     (layer B.Cu)
     (net 29)
@@ -1056,7 +1056,7 @@
   (segment
     (start 192.7920874 163.97571) 
     (end 193.7920874 162.65571)
-    (width 0.25)
+    (width 0.3)
     (locked no)
     (layer B.Cu)
     (net 13)
@@ -1065,7 +1065,7 @@
   (segment
     (start 193.7920874 162.65571) 
     (end 193.7920874 159.90571)
-    (width 0.25)
+    (width 0.3)
     (locked no)
     (layer B.Cu)
     (net 13)
@@ -1083,7 +1083,7 @@
   (segment
     (start 193.7920874 159.90571) 
     (end 193.7920874 162.65571)
-    (width 0.25)
+    (width 0.3)
     (locked no)
     (layer F.Cu)
     (net 13)
@@ -1092,7 +1092,7 @@
   (segment
     (start 193.7920874 162.65571) 
     (end 194.7920874 163.97571)
-    (width 0.25)
+    (width 0.3)
     (locked no)
     (layer F.Cu)
     (net 13)
@@ -5669,7 +5669,7 @@
   (segment
     (start 275.3774629 159.6713348) 
     (end 276.0517547 161.3402658)
-    (width 0.25)
+    (width 0.2)
     (locked no)
     (layer B.Cu)
     (net 5)
@@ -5678,7 +5678,7 @@
   (segment
     (start 276.0517547 161.3402658) 
     (end 278.2322537 162.2658327)
-    (width 0.25)
+    (width 0.2)
     (locked no)
     (layer B.Cu)
     (net 5)
@@ -5687,7 +5687,7 @@
   (segment
     (start 278.2322537 162.2658327) 
     (end 280.1951019 161.4727905)
-    (width 0.25)
+    (width 0.2)
     (locked no)
     (layer B.Cu)
     (net 5)
@@ -5696,7 +5696,7 @@
   (segment
     (start 280.1951019 161.4727905) 
     (end 282.1582019 162.306077)
-    (width 0.25)
+    (width 0.2)
     (locked no)
     (layer B.Cu)
     (net 5)
@@ -5705,7 +5705,7 @@
   (segment
     (start 282.1582019 162.306077) 
     (end 282.9606093 164.2921049)
-    (width 0.25)
+    (width 0.2)
     (locked no)
     (layer B.Cu)
     (net 5)
@@ -5714,7 +5714,7 @@
   (segment
     (start 282.9606093 164.2921049) 
     (end 284.8156607 165.0795275)
-    (width 0.25)
+    (width 0.2)
     (locked no)
     (layer B.Cu)
     (net 5)
@@ -5723,7 +5723,7 @@
   (segment
     (start 284.8156607 165.0795275) 
     (end 291.5377436 162.3636297)
-    (width 0.25)
+    (width 0.2)
     (locked no)
     (layer B.Cu)
     (net 5)
@@ -5732,7 +5732,7 @@
   (segment
     (start 291.5377436 162.3636297) 
     (end 293.9540212 163.0051922)
-    (width 0.25)
+    (width 0.2)
     (locked no)
     (layer B.Cu)
     (net 5)
@@ -5741,7 +5741,7 @@
   (segment
     (start 293.9540212 163.0051922) 
     (end 298.3344775 169.7202058)
-    (width 0.25)
+    (width 0.2)
     (locked no)
     (layer B.Cu)
     (net 5)
@@ -11384,7 +11384,7 @@
   (segment
     (start 193.7920874 164.85571) 
     (end 207.7420874 164.85571)
-    (width 0.3)
+    (width 0.4)
     (locked no)
     (layer F.Cu)
     (net 29)
@@ -11449,7 +11449,7 @@
   (segment
     (start 199.6420874 161.75571) 
     (end 197.7920874 159.90571)
-    (width 0.2)
+    (width 0.25)
     (locked no)
     (layer F.Cu)
     (net 13)
@@ -11458,7 +11458,7 @@
   (segment
     (start 197.7920874 159.90571) 
     (end 193.7920874 159.90571)
-    (width 0.2)
+    (width 0.25)
     (locked no)
     (layer F.Cu)
     (net 13)
@@ -11467,7 +11467,7 @@
   (segment
     (start 223.9545874 160.49071) 
     (end 223.9545874 159.05571)
-    (width 0.2)
+    (width 0.25)
     (locked no)
     (layer B.Cu)
     (net 13)
@@ -11485,7 +11485,7 @@
   (segment
     (start 223.9545874 159.05571) 
     (end 227.8420874 159.05571)
-    (width 0.2)
+    (width 0.25)
     (locked no)
     (layer F.Cu)
     (net 13)
@@ -11504,7 +11504,7 @@
   (segment
     (start 225.8920874 145.00571) 
     (end 227.1420874 146.25571)
-    (width 0.22)
+    (width 0.3)
     (locked no)
     (layer B.Cu)
     (net 12)
@@ -11513,7 +11513,7 @@
   (segment
     (start 227.1420874 146.25571) 
     (end 227.1420874 166.75571)
-    (width 0.22)
+    (width 0.3)
     (locked no)
     (layer B.Cu)
     (net 12)
@@ -11531,7 +11531,7 @@
   (segment
     (start 227.1420874 166.75571) 
     (end 223.9545874 166.75571)
-    (width 0.22)
+    (width 0.3)
     (locked no)
     (layer F.Cu)
     (net 12)
@@ -11549,7 +11549,7 @@
   (segment
     (start 223.9545874 165.32071) 
     (end 223.9545874 166.75571)
-    (width 0.22)
+    (width 0.3)
     (locked no)
     (layer B.Cu)
     (net 12)
@@ -11558,7 +11558,7 @@
   (segment
     (start 223.9545874 166.75571) 
     (end 215.9920874 166.75571)
-    (width 0.22)
+    (width 0.3)
     (locked no)
     (layer B.Cu)
     (net 12)
@@ -11567,7 +11567,7 @@
   (segment
     (start 215.9920874 166.75571) 
     (end 215.4920874 166.25571)
-    (width 0.22)
+    (width 0.3)
     (locked no)
     (layer B.Cu)
     (net 12)
@@ -11576,7 +11576,7 @@
   (segment
     (start 215.4920874 166.25571) 
     (end 215.4920874 160.05571)
-    (width 0.22)
+    (width 0.3)
     (locked no)
     (layer B.Cu)
     (net 12)

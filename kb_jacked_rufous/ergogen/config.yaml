@@ -625,11 +625,15 @@ templates:
   # Route trace using key `from_net`
   from_net_route:
     what: ceoloide/utility_router
-    params.net: "{{from_net}}"
+    params:
+      net: "{{from_net}}"
+      width: 0.25
   # Route trace using key `to_net`
   to_net_route:
     what: ceoloide/utility_router
-    params.net: "{{to_net}}"
+    params:
+      net: "{{to_net}}"
+      width: 0.25
 
 # ---------------------------------------------- #
 #                     UNITS                      #
@@ -1866,11 +1870,13 @@ pcbs:
       oled_cs_route:
         $extends: templates.component_route
         $args: [ref_top_center, CS]
-        params.routes:
-          # Leave MCU1 CS pad and step down toward DISP1.
-          - "f(8.505, -9.9)(10.3, -9.9)(12.38, -11.98)"
-          # Join DISP1 CS pin horizontally.
-          - "f(12.38, -11.98)(15.9, -11.98)"
+        params:
+          width: 0.25
+          routes:
+            # Leave MCU1 CS pad and step down toward DISP1.
+            - "f(8.505, -9.9)(10.3, -9.9)(12.38, -11.98)"
+            # Join DISP1 CS pin horizontally.
+            - "f(12.38, -11.98)(15.9, -11.98)"
       oled_gnd_route:
         $extends: templates.component_route
         $args: [oled, GND]
@@ -1886,11 +1892,15 @@ pcbs:
       oled_sck_route:
         $extends: templates.component_route
         $args: [oled, SCK]
-        params.route: "b(-2.54, 16.7)(1.73, 12.43)(1.73, 7.5)"
+        params:
+          width: 0.25
+          route: "b(-2.54, 16.7)(1.73, 12.43)(1.73, 7.5)"
       oled_mosi_route:
         $extends: templates.component_route
         $args: [oled, MOSI]
-        params.route: "b(-5.08, 16.7)(0.46, 11.16)(0.46, 7.5)"
+        params:
+          width: 0.25
+          route: "b(-5.08, 16.7)(0.46, 11.16)(0.46, 7.5)"
 
       # ------------- Power Switch ------------- #
       power:
@@ -1942,19 +1952,23 @@ pcbs:
       reset_rst_route:
         $extends: templates.component_route
         $args: [reset, RST]
-        params.routes:
-          # Run from the left pad to the switch center.
-          - "f(-2.62, 0.85)(-0.75, 0.8)(0, 0.45)"
-          # Continue from the switch center to the right pad.
-          - "f(0, 0.45)(0.75, 0.8)(2.62, 0.85)"
+        params:
+          width: 0.25
+          routes:
+            # Run from the left pad to the switch center.
+            - "f(-2.62, 0.85)(-0.75, 0.8)(0, 0.45)"
+            # Continue from the switch center to the right pad.
+            - "f(0, 0.45)(0.75, 0.8)(2.62, 0.85)"
       reset_gnd_route:
         $extends: templates.component_route
         $args: [reset, GND]
-        params.routes:
-          # Run from the right pad to the switch center.
-          - "f(2.62, -0.85)(0.75, -0.8)(0, -0.45)"
-          # Continue from the switch center to the left pad.
-          - "f(0, -0.45)(-0.75, -0.8)(-2.62, -0.85)"
+        params:
+          width: 0.25
+          routes:
+            # Run from the right pad to the switch center.
+            - "f(2.62, -0.85)(0.75, -0.8)(0, -0.45)"
+            # Continue from the switch center to the left pad.
+            - "f(0, -0.45)(-0.75, -0.8)(-2.62, -0.85)"
 
       # -------- JST Battery Connector --------- #
       bat_connector:
@@ -1963,7 +1977,7 @@ pcbs:
         params:
           reversible: true
           include_traces: true
-          trace_width: 0.25
+          trace_width: 0.4
           include_silkscreen: true
           include_fabrication: true
           include_courtyard: false
@@ -1974,11 +1988,15 @@ pcbs:
       bat_pos_route:
         $extends: templates.component_route
         $args: [bat_conn, pos]
-        params.route: "f(-1.0, 2.82)(0, 3.7)v(1.0, 2.82)"
+        params:
+          width: 0.4
+          route: "f(-1.0, 2.82)(0, 3.7)v(1.0, 2.82)"
       bat_gnd_route:
         $extends: templates.component_route
         $args: [bat_conn, GND]
-        params.route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, 1.5)(1.0, 2.82)"
+        params:
+          width: 0.3
+          route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, 1.5)(1.0, 2.82)"
 
       # ------------ Scrollwheels -------------- #
       scrollwheel_left:
@@ -2210,6 +2228,7 @@ pcbs:
         $extends: templates.from_net_route
         where: /^mirror_matrix_c5_r2/
         params:
+          width: 0.2
           routes:
             # Drop from pad 1 and align with mirror_c5_r2 bottom.
             - >-
@@ -2466,6 +2485,7 @@ pcbs:
         where: key
         params:
           net: "{{colrow}}"
+          width: 0.25
           routes:
             # Diagonal from hotswap pad to stabilizer hole,
             # then shared bypass to the diode pad.
@@ -2826,7 +2846,7 @@ pcbs:
         $extends: templates.component_route
         $args: [ref_top_center, pos]
         params:
-          width: 0.3
+          width: 0.4
           routes:
             # Run horizontally on F.Cu from JST1 BAT_P to PWR1.
             - "f(-16.2, 12.95)(-2.25, 12.95)"
@@ -2844,7 +2864,7 @@ pcbs:
         $extends: templates.component_route
         $args: [ref_top_center, GND]
         params:
-          width: 0.2
+          width: 0.25
           routes:
             # Place a via from the left GND bus to F.Cu.
             - "b(-10.35, 9.85)v"
@@ -2858,7 +2878,7 @@ pcbs:
         $extends: templates.component_route
         $args: [ref_top_center, VCC]
         params:
-          width: 0.22
+          width: 0.3
           routes:
             # Drop on B.Cu from DISP1 VCC to the F.Cu via.
             - "b(15.9, -6.9)(17.15, -5.65)(17.15, 14.85)v"
@@ -3452,65 +3472,75 @@ pcbs:
       wing_l_P6:
         $extends: templates.component_route
         $args: [ref_top_center, P6]
-        params.routes:
-          # Run from the bridge exit to c5_r1.
-          - "f(-41.0, -9.54)(-43.026, -9.54)(-48.959, -15.473)"
+        params:
+          width: 0.25
+          routes:
+            # Run from the bridge exit to c5_r1.
+            - "f(-41.0, -9.54)(-43.026, -9.54)(-48.959, -15.473)"
       wing_l_P7:
         $extends: templates.component_route
         $args: [ref_top_center, P7]
-        params.routes:
-          # Leave the bridge on F.Cu and reach the B.Cu via.
-          - "f(-41.0, -9.08)(-43.25, -9.08)(-43.75, -9.25)v"
-          # Drop on B.Cu along the c5 edge to c5_r2.
-          - "b(-43.75, -9.25)(-46.411, -3.36)(-53.874, 15.113)"
-          # Turn at c5_r2 and run parallel to its bottom.
-          - "b(-53.874, 15.113)(-55.436, 15.776)(-70.2, 9.811)"
-          # Turn around the upper thumb-notch corner.
-          - "b(-70.2, 9.811)(-71.992, 10.571)"
-          # Drop along the notch edge to the lower corner.
-          - "b(-71.992, 10.571)(-75.163, 18.419)(-74.914, 19.766)"
-          # Run along the thumb_in top edge.
-          - "b(-74.914, 19.766)(-64.991, 30.408)"
-          # Turn softly into thumb_in.
-          - "b(-64.991, 30.408)(-65.036, 32.997)(-67.583, 35.544)"
+        params:
+          width: 0.25
+          routes:
+            # Leave the bridge on F.Cu and reach the B.Cu via.
+            - "f(-41.0, -9.08)(-43.25, -9.08)(-43.75, -9.25)v"
+            # Drop on B.Cu along the c5 edge to c5_r2.
+            - "b(-43.75, -9.25)(-46.411, -3.36)(-53.874, 15.113)"
+            # Turn at c5_r2 and run parallel to its bottom.
+            - "b(-53.874, 15.113)(-55.436, 15.776)(-70.2, 9.811)"
+            # Turn around the upper thumb-notch corner.
+            - "b(-70.2, 9.811)(-71.992, 10.571)"
+            # Drop along the notch edge to the lower corner.
+            - "b(-71.992, 10.571)(-75.163, 18.419)(-74.914, 19.766)"
+            # Run along the thumb_in top edge.
+            - "b(-74.914, 19.766)(-64.991, 30.408)"
+            # Turn softly into thumb_in.
+            - "b(-64.991, 30.408)(-65.036, 32.997)(-67.583, 35.544)"
       wing_l_R1:
         $extends: templates.component_route
         $args: [ref_top_center, R1]
-        params.routes:
-          # Cross from the bridge exit to the c5_r1 diode.
-          - "f(-41.0, -8.62)(-44.348, -8.62)(-49.819, -14.091)"
-          # Drop vertically into the diode pad.
-          - "f(-49.819, -14.091)(-49.819, -15.011)"
+        params:
+          width: 0.25
+          routes:
+            # Cross from the bridge exit to the c5_r1 diode.
+            - "f(-41.0, -8.62)(-44.348, -8.62)(-49.819, -14.091)"
+            # Drop vertically into the diode pad.
+            - "f(-49.819, -14.091)(-49.819, -15.011)"
       wing_l_R2:
         $extends: templates.component_route
         $args: [ref_top_center, R2]
-        params.routes:
-          # Cross the inner wing on the long diagonal.
-          - "f(-41.0, -8.16)(-43.25, -8.16)"
-          # Turn down from the bridge exit.
-          - "f(-43.25, -8.16)(-45.25, -7.16)(-46.5, -5.9)(-50.0, 2.75)"
-          # Finish on the short horizontal approach to c5_r2.
-          - "f(-50.0, 2.75)(-51.114, 3.25)(-56.375, 1.214)"
+        params:
+          width: 0.25
+          routes:
+            # Cross the inner wing on the long diagonal.
+            - "f(-41.0, -8.16)(-43.25, -8.16)"
+            # Turn down from the bridge exit.
+            - "f(-43.25, -8.16)(-45.25, -7.16)(-46.5, -5.9)(-50.0, 2.75)"
+            # Finish on the short horizontal approach to c5_r2.
+            - "f(-50.0, 2.75)(-51.114, 3.25)(-56.375, 1.214)"
       wing_l_R3:
         $extends: templates.component_route
         $args: [ref_top_center, R3]
-        params.routes:
-          # Fan out from the bridge exit.
-          - "f(-41.0, -7.7)(-43.0, -7.7)"
-          # Turn down from the bridge exit to the c5 edge.
-          - "f(-43.0, -7.7)(-44.9, -6.7)(-46.0, -5.2)(-46.411, -3.36)"
-          # Drop along the c5 edge over wing_l_P7 to c5_r2.
-          - "f(-46.411, -3.36)(-53.874, 15.113)"
-          # Turn at c5_r2 and run parallel to its bottom.
-          - "f(-53.874, 15.113)(-55.436, 15.776)(-70.2, 9.811)"
-          # Turn around the upper thumb-notch corner.
-          - "f(-70.2, 9.811)(-71.992, 10.571)"
-          # Drop along the notch edge to the lower corner.
-          - "f(-71.992, 10.571)(-75.163, 18.419)(-74.914, 19.766)"
-          # Run along the thumb_in top edge.
-          - "f(-74.914, 19.766)(-65.435, 29.931)"
-          # Turn softly into the thumb_in diode via.
-          - "f(-65.435, 29.931)(-65.48, 32.521)(-68.558, 35.599)"
+        params:
+          width: 0.25
+          routes:
+            # Fan out from the bridge exit.
+            - "f(-41.0, -7.7)(-43.0, -7.7)"
+            # Turn down from the bridge exit to the c5 edge.
+            - "f(-43.0, -7.7)(-44.9, -6.7)(-46.0, -5.2)(-46.411, -3.36)"
+            # Drop along the c5 edge over wing_l_P7 to c5_r2.
+            - "f(-46.411, -3.36)(-53.874, 15.113)"
+            # Turn at c5_r2 and run parallel to its bottom.
+            - "f(-53.874, 15.113)(-55.436, 15.776)(-70.2, 9.811)"
+            # Turn around the upper thumb-notch corner.
+            - "f(-70.2, 9.811)(-71.992, 10.571)"
+            # Drop along the notch edge to the lower corner.
+            - "f(-71.992, 10.571)(-75.163, 18.419)(-74.914, 19.766)"
+            # Run along the thumb_in top edge.
+            - "f(-74.914, 19.766)(-65.435, 29.931)"
+            # Turn softly into the thumb_in diode via.
+            - "f(-65.435, 29.931)(-65.48, 32.521)(-68.558, 35.599)"
 
       # Right wing column-to-net map (12-lane bridge):
       # - c1: P2, c2: P1, c3: P3
