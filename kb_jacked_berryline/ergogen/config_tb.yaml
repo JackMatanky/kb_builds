@@ -1514,9 +1514,33 @@ pcbs:
         where:
           - [/c5/, /r2/]
         params:
-          route: >-
-            $concat('b', presets.routes.key_hs_from_pad_r,
-              '(3.5, 36.0)(0.375, 42.0)')
+          routes:
+            # Drop below c5_r2 hotswap hole and run left to R3 lane.
+            - >-
+              $concat(presets.routes.key_hs_from_pad_r_down_knee,
+                '(-8.75, 7.825)(-9.75, 8.825)')
+            # Run straight down parallel to the R3 B.Cu route.
+            - "b(-9.75, 8.825)(-9.75, 22.299)"
+            # Miter onto line parallel above the M2-hole R3 arch.
+            - "b(-9.75, 22.299)(-8.602, 23.849)"
+            # Run parallel above and beside the M2-hole R3 arch.
+            - "b(-8.602, 23.849)(-4.773, 25.017)(-4.249, 28.504)"
+      key_fnet_thumb_in_start_route:
+        $extends: templates.from_net_route
+        where: /thumb_in/
+        params:
+          routes:
+            # Run parallel above thumb_in R3 B.Cu route.
+            - "b(-6.917, -3.95)(1.75, -3.95)"
+            # Turn 45 deg onto thumb_in center-stabilizer lane.
+            - >-
+              $concat('b(1.75, -3.95)(', units.key_center_stab_x,
+                ', -2.75)')
+            # Drop straight to thumb_in pad and bend into center.
+            - >-
+              $concat('b(', units.key_center_stab_x, ', -2.75)(',
+                units.key_center_stab_x, ', 5.625)',
+                presets.routes.key_hs_from_pad_r)
 
       # ----------- Row Chains (to) ------------ #
       # Row chains carry read signals (`to` side).
