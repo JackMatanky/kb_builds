@@ -122,18 +122,19 @@ presets:
   # Match `pcbs` switch footprints to `settings.switch`.
 
   # ------------ Switches & Diodes ------------- #
-  # size:    Distance between key centers
-  # stagger: Cumulative vertical offset from the previous column.
-  #          Default: `0` (`$default_stagger`).
-  # spread:  Horizontal distance between adjacent columns.
-  #          Default: `u` = 19 (`$default_spread`).
-  # splay:   Column rotation around `origin`.
-  #          Default: `0` (`$default_splay`); origin: `[0, 0]`.
-  # padding: Vertical distance between adjacent rows.
-  #          Default: `u` = 19 (`$default_padding`).
-  # switch cutout: size of the PCB hole for the switch
-  #                (cherry, choc v2: 14, choc v1: 13.8)
-  # keycap: size of the keycap (cherry: 18 x 18, choc: 17.5 x 16.5)
+  # - size: Distance between key centers.
+  # - stagger: Cumulative vertical offset from the previous
+  #   column. Default: `0` (`$default_stagger`).
+  # - spread: Horizontal distance between adjacent columns.
+  #   Default: `u` = 19 (`$default_spread`).
+  # - splay: Column rotation around `origin`.
+  #   Default: `0` (`$default_splay`). Origin: `[0, 0]`.
+  # - padding: Vertical distance between adjacent rows.
+  #   Default: `u` = 19 (`$default_padding`).
+  # - switch cutout: PCB hole size for the switch.
+  #   Cherry and choc v2 use 14. Choc v1 uses 13.8.
+  # - keycap: Keycap size.
+  #   Cherry uses 18 x 18. Choc uses 17.5 x 16.5.
   key:
     mx:
       key_size_x: u # 19
@@ -156,9 +157,10 @@ presets:
       # Switch-local coordinates for center stabilizer clearance.
       key_center_stab_x: 2.95
       key_center_stab_y: 2.95
-      # Hotswap pad centers (mm), footprint coordinates. The Y sign is
-      # opposite in router coordinates.
-      # Footprint: Outer Pad (±8.275, -3.75), Bottom Pad (±3.275, -5.95)
+      # Hotswap pad centers in footprint coordinates (mm).
+      # Router coordinates use the opposite Y sign:
+      # - Outer pad: (±8.275, -3.75)
+      # - Bottom pad: (±3.275, -5.95)
       key_hs_to_pad_x: 8.275
       key_hs_to_pad_y: 3.75
       key_hs_from_pad_x: 3.275
@@ -222,7 +224,15 @@ presets:
     diode_via_r: >-
       $concat('(', units.diode_via_x, ', -', units.diode_via_y, ')')
     diode_via_center: $concat('(0, -', units.diode_via_y, ')')
-    # Shared junctions used as starts or mid exits by several routes.
+    # Hotswap pad down-knee shared by under-key column routes.
+    key_hs_from_pad_r_down_knee: >-
+      $concat('b', presets.routes.key_hs_from_pad_r, '(1.4, 7.825)')
+    # Hotswap pad path below the hole (0.25 mm clearance).
+    # The path stops short of the left pad.
+    key_fnet_hs_from_pad_r_down_start: >-
+      $concat(presets.routes.key_hs_from_pad_r_down_knee,
+        '(-1.4, 7.825)(-3.275, 5.625)')
+    # Shared junctions used as starts or exits by routes.
     col_r2_exit: "(10.5, 19.5)"
     row_exit_l: "(-10.0, 2.25)"
     row_exit_r: "(10.0, 2.25)"
@@ -476,7 +486,8 @@ templates:
       shift: [PART_shift_x, PART_shift_y]
       rotate: PART_rotate
 
-  # Wall cutout anchor. It sits on a part and moves out through the wall.
+  # Wall cutout anchor.
+  # It sits on a part and moves out through the wall.
   # - PART: part point to start from
   # - SHIFT_X, SHIFT_Y: shift in the part frame, in mm
   cutout_point:
@@ -511,7 +522,8 @@ templates:
     shift: [0, 0, SHIFT_Z]
     operation: subtract
 
-  # Tray floor with mounting holes. Add component clearances at each use.
+  # Tray floor with mounting holes.
+  # Add component clearances at each use.
   case_floor:
     floor:
       name: case_perimeter
@@ -551,23 +563,29 @@ templates:
       include_tht: false
       diode_3dmodel_filename: "${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step"
 
-  # Route trace at a part zone:
+  # Route trace at a part zone (default width: 0.25 mm):
   # - PART: zone name
   # - NET: net name
   component_route:
     $params: [PART, NET]
     what: ceoloide/utility_router
     where: PART
-    params.net: NET
+    params:
+      net: NET
+      width: 0.25
 
-  # Route trace using key `from_net`
+  # Route trace using key `from_net` (default width: 0.25 mm).
   from_net_route:
     what: ceoloide/utility_router
-    params.net: "{{from_net}}"
-  # Route trace using key `to_net`
+    params:
+      net: "{{from_net}}"
+      width: 0.25
+  # Route trace using key `to_net` (default width: 0.25 mm).
   to_net_route:
     what: ceoloide/utility_router
-    params.net: "{{to_net}}"
+    params:
+      net: "{{to_net}}"
+      width: 0.25
 
 # ---------------------------------------------- #
 #                     UNITS                      #
@@ -631,8 +649,8 @@ units:
   # ------------------- MCU -------------------- #
   mcu_shift_x: 1.2(mcu_size_x)
   mcu_shift_y: -0.5
-  # Cutout reach: distance from the panel edge to the unshifted cutout.
-  # Measure it in outlines/_mcu_cutout_inner.dxf after a debug build.
+  # Cutout reach: distance from the panel edge to the cutout.
+  # Measure it in outlines/_mcu_cutout_inner.dxf after build.
   mcu_cutout_reach: 2.23
   mcu_cutout_shift: wall_stack_thickness + cutout_clearance - mcu_cutout_reach
   mcu_cutout_expand: 0.5(mcu_usb_plug_size_x - 9)
@@ -918,7 +936,7 @@ outlines:
       adjust.rotate: key_rotate
       operation: stack
 
-  # Reuse one socket shape so the pad layout stays the same on both halves.
+  # Reuse one socket shape to match pad layout on both halves.
   _hotswap_shape:
     - what: choc_hotswap_socket
   _hotswap:
@@ -1014,9 +1032,9 @@ outlines:
     - ^_tp_stick_hole
 
   # --------------- Wall Cutouts --------------- #
-  # Each cutout has inner and outer outlines. The outer
-  # outline sits on a shifted point to reach through the
-  # wall. Cases cut both. Do not union them in 2D.
+  # Wall cutouts use inner and outer outlines.
+  # The outer outline sits on a shifted point to cross the
+  # wall. Cases cut both outlines. Do not union them in 2D.
   _mcu_cutout_inner:
     $extends: templates.cutout_outline
     $args: [mcu_xiao_usb, mcu, mcu_cutout_expand]
@@ -1180,7 +1198,7 @@ pcbs:
         params:
           reversible: true
           include_traces: true
-          gnd_trace_width: 0.25
+          gnd_trace_width: 0.3
           signal_trace_width: 0.25
           # The crossover routes connect to the lower jumper row.
           invert_jumpers_position: true
@@ -1196,38 +1214,66 @@ pcbs:
         $extends: templates.component_route
         $args: [oled, GND]
         params.routes:
-          - f(-2.54, 19.35)(-2.0, 19.5)(-1.425, 19.65)v(-1.025, 19.575)
-          - b(-1.025, 19.575)(0.975, 19.575)
-          - b(0.975, 19.575)(1.2, 19.675)(1.7, 19.675)(2.0, 19.525)(2.54, 19.35)
+          # Leave left F.Cu jumper pad and drop to B.Cu via.
+          - "f(-2.54, 19.35)(-2.0, 19.5)(-1.425, 19.65)v"
+          # Enter the B.Cu crossover lane from the via.
+          - "b(-1.425, 19.65)(-1.025, 19.575)"
+          # Cross the center span on B.Cu.
+          - "b(-1.025, 19.575)(0.975, 19.575)"
+          # Step around the right SCK via on B.Cu.
+          - "b(0.975, 19.575)(1.2, 19.675)(1.7, 19.675)"
+          # Join the right B.Cu jumper pad.
+          - "b(1.7, 19.675)(2.0, 19.525)(2.54, 19.35)"
       oled_sck_route:
         $extends: templates.component_route
         $args: [oled, SCK]
         params.routes:
-          - f(2.54, 19.35)(2.0, 19.2)(1.425, 19.05)v(1.025, 19.125)
-          - b(1.025, 19.125)(-0.975, 19.125)
-          - b(-0.975, 19.125)(-1.2, 19.025)(-1.7, 19.025)(-2.0, 19.175)(-2.54,
-            19.35)
+          # Leave right F.Cu jumper pad and drop to B.Cu via.
+          - "f(2.54, 19.35)(2.0, 19.2)(1.425, 19.05)v"
+          # Enter the B.Cu crossover lane from the via.
+          - "b(1.425, 19.05)(1.025, 19.125)"
+          # Cross the center span on B.Cu.
+          - "b(1.025, 19.125)(-0.975, 19.125)"
+          # Step around the left GND via on B.Cu.
+          - "b(-0.975, 19.125)(-1.2, 19.025)(-1.7, 19.025)"
+          # Join the left B.Cu jumper pad.
+          - "b(-1.7, 19.025)(-2.0, 19.175)(-2.54, 19.35)"
       oled_cs_route:
         $extends: templates.component_route
         $args: [oled, CS]
         params.routes:
-          - f(-5.08, 19.35)(-3.95, 19.35)v(-3.35, 19.975)
-          - b(-3.35, 19.975)(-2.05, 19.975)(-1.65, 20.275)(-1.15,
-            20.275)(-0.875, 20.05)
-          - b(-0.875, 20.05)(0.825, 20.05)(1.1, 20.13)(1.8, 20.13)(2.15, 19.975)
-          - b(2.15, 19.975)(3.35, 19.975)
-          - b(3.35, 19.975)(3.875, 19.275)(5.08, 19.275)
+          # Leave left F.Cu jumper pad and drop to B.Cu via.
+          - "f(-5.08, 19.35)(-3.95, 19.35)v"
+          # Enter the outer B.Cu lane from the via.
+          - "b(-3.95, 19.35)(-3.35, 19.975)(-2.05, 19.975)"
+          # Step around the left GND via on B.Cu.
+          - "b(-2.05, 19.975)(-1.65, 20.275)(-1.15, 20.275)(-0.875, 20.05)"
+          # Cross the center span on B.Cu.
+          - "b(-0.875, 20.05)(0.825, 20.05)"
+          # Step around the right GND hump on B.Cu.
+          - "b(0.825, 20.05)(1.1, 20.13)(1.8, 20.13)(2.15, 19.975)"
+          # Run right to the outer turn on B.Cu.
+          - "b(2.15, 19.975)(3.35, 19.975)"
+          # Join the right B.Cu jumper pad.
+          - "b(3.35, 19.975)(3.875, 19.275)(5.08, 19.275)"
       oled_mosi_route:
         $extends: templates.component_route
         $args: [oled, MOSI]
         params.routes:
-          - f(5.08, 19.275)(4.35, 20.15)v(4.075, 20.425)
-          - b(4.075, 20.425)(2.275, 20.425)
-          - b(2.275, 20.425)(2.0, 20.58)(1.0, 20.58)(0.7, 20.5)
-          - b(0.7, 20.5)(-0.65, 20.5)
-          - b(-0.65, 20.5)(-0.875, 20.725)(-1.9, 20.725)(-2.2, 20.425)
-          - b(-2.2, 20.425)(-3.75, 20.425)
-          - b(-3.75, 20.425)(-4.95, 19.275)(-5.08, 19.275)
+          # Leave right F.Cu jumper pad and drop to B.Cu via.
+          - "f(5.08, 19.275)(4.35, 20.15)v"
+          # Enter the outer B.Cu lane from the via.
+          - "b(4.35, 20.15)(4.075, 20.425)(2.275, 20.425)"
+          # Step around the right CS hump on B.Cu.
+          - "b(2.275, 20.425)(2.0, 20.58)(1.0, 20.58)(0.7, 20.5)"
+          # Cross the center span on B.Cu.
+          - "b(0.7, 20.5)(-0.65, 20.5)"
+          # Step around the left CS hump on B.Cu.
+          - "b(-0.65, 20.5)(-0.875, 20.725)(-1.9, 20.725)(-2.2, 20.425)"
+          # Run left to the outer turn on B.Cu.
+          - "b(-2.2, 20.425)(-3.75, 20.425)"
+          # Join the left B.Cu jumper pad.
+          - "b(-3.75, 20.425)(-4.95, 19.275)(-5.08, 19.275)"
 
       # ------------- Power Switch ------------- #
       power:
@@ -1246,11 +1292,23 @@ pcbs:
       power_pos_route:
         $extends: templates.component_route
         $args: [power, pos]
-        params.route: "f(-1.75, 2.25)(-0.65, 2.25)v(-1.75, 2.25)"
+        params:
+          width: 0.4
+          routes:
+            # Run from F.Cu pos pad to shared via.
+            - "f(-1.75, 2.25)(-0.65, 2.25)v"
+            # Return from shared via to B.Cu pos pad.
+            - "b(-0.65, 2.25)(-1.75, 2.25)"
       power_raw_route:
         $extends: templates.component_route
         $args: [power, RAW]
-        params.route: "f(-1.75, -0.75)(-1.75, 0)v(-1.75, 0.75)"
+        params:
+          width: 0.4
+          routes:
+            # Run from F.Cu RAW pad to center via.
+            - "f(-1.75, -0.75)(-1.75, 0)v"
+            # Continue from center via to B.Cu RAW pad.
+            - "b(-1.75, 0)(-1.75, 0.75)"
 
       # ------------- Reset Button ------------- #
       reset:
@@ -1268,11 +1326,19 @@ pcbs:
       reset_rst_route:
         $extends: templates.component_route
         $args: [reset, RST]
-        params.route: "f(-2.5, 0.8)(-0.75, 0.8)(0, 0.45)v(0.75, 0.8)(2.5, 0.8)"
+        params.routes:
+          # Run from left F.Cu pad to center via.
+          - "f(-2.5, 0.8)(-0.75, 0.8)(0, 0.45)v"
+          # Continue from center via to right B.Cu pad.
+          - "b(0, 0.45)(0.75, 0.8)(2.5, 0.8)"
       reset_gnd_route:
         $extends: templates.component_route
         $args: [reset, GND]
-        params.route: "f(2.5, -0.8)(0.75, -0.8)(0, -0.45)v(-0.75, -0.8)(-2.5, -0.8)"
+        params.routes:
+          # Run from right F.Cu pad to center via.
+          - "f(2.5, -0.8)(0.75, -0.8)(0, -0.45)v"
+          # Continue from center via to left B.Cu pad.
+          - "b(0, -0.45)(-0.75, -0.8)(-2.5, -0.8)"
 
       # -------- JST Battery Connector --------- #
       bat_connector:
@@ -1281,7 +1347,7 @@ pcbs:
         params:
           reversible: true
           include_traces: true
-          trace_width: 0.250
+          trace_width: 0.4
           include_silkscreen: true
           include_fabrication: true
           include_courtyard: false
@@ -1292,11 +1358,23 @@ pcbs:
       bat_pos_route:
         $extends: templates.component_route
         $args: [bat_conn, pos]
-        params.route: "f(-1.0, 2.82)(0, 3.7)v(1.0, 2.82)"
+        params:
+          width: 0.4
+          routes:
+            # Run from left F.Cu pad to top via.
+            - "f(-1.0, 2.82)(0, 3.7)v"
+            # Continue from top via to right B.Cu pad.
+            - "b(0, 3.7)(1.0, 2.82)"
       bat_gnd_route:
         $extends: templates.component_route
         $args: [bat_conn, GND]
-        params.route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, -1.25)(0, 1.5)(1.0, 2.82)"
+        params:
+          width: 0.3
+          routes:
+            # Run on B.Cu between JST1 pads to bottom via.
+            - "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v"
+            # Return on F.Cu between JST1 pads to right pad.
+            - "f(0, -1.25)(0, 1.5)(1.0, 2.82)"
 
       # ------------- Scrollwheel -------------- #
       # scrollwheel:
@@ -1325,7 +1403,7 @@ pcbs:
           model: t460s
           # reversible: false
           include_mounting_holes: false
-          # include_pads: false # the FFC connector carries the signals now
+          # include_pads: false # The FFC connector carries signals.
           tp_cap_3dmodel_filename: "${KB_3DMODEL_DIR}/trackpoint_cap_red_t460s.step"
           tp_cap_3dmodel_xyz_offset: [0, 0, 10.5]
 
@@ -1333,7 +1411,8 @@ pcbs:
         what: conn_ffc_molex_12p
         where: trackpoint_ffc
         params:
-          # side: F # fingers face the PCB (bottom contact); confirm with the ribbon
+          # Bottom-contact FFC. Check the side with the ribbon.
+          # side: F
           reversible: true
           include_traces_vias: true
           pin_1: VCC
@@ -1418,14 +1497,20 @@ pcbs:
       #                  ROUTES                  #
       # ---------------------------------------- #
       # --------- Column Chains (From) --------- #
-      # from = strobe side. from_net feeds these chains.
+      # Column chains carry strobe signals (`from` side).
       key_fnet_r1_start_route:
         $extends: templates.from_net_route
         where: /r1/
         params:
-          route: >-
-            $concat('b', presets.routes.key_hs_from_pad_r, '(3.0, 16.0)(3.0,
-            23.45)(3.275, 23.45)')
+          routes:
+            # Bend inside r1 pad to center-stabilizer lane.
+            - >-
+              $concat('b', presets.routes.key_hs_from_pad_r, '(',
+                units.key_center_stab_x, ', 6.275)')
+            # Drop straight to r2 pad and bend into center.
+            - >-
+              $concat('b(', units.key_center_stab_x, ', 6.275)(',
+                units.key_center_stab_x, ', 23.125)(3.275, 23.45)')
       key_fnet_r2_start_route:
         $extends: templates.from_net_route
         where: /c[1-4]_r2/
@@ -1436,49 +1521,64 @@ pcbs:
         $extends: templates.from_net_route
         where: /c[3-4]_r2/
         params:
-          route: >-
-            $concat('b(8.25, 9.75)(8.25, 13.75)(8.5, 17.75)',
-            presets.routes.col_r2_exit)
+          routes:
+            # Drop vertically along the column gap.
+            - "b(8.25, 9.75)(8.25, 13.75)"
+            # Angle out to the shared column exit junction.
+            - >-
+              $concat('b(8.25, 13.75)(8.5, 17.75)',
+                presets.routes.col_r2_exit)
+      key_fnet_r3_under_start_route:
+        $extends: templates.from_net_route
+        where: /c[23]_r3/
+        params:
+          routes:
+            # Route below bottom hotswap hole on B.Cu.
+            - "$concat(presets.routes.key_fnet_hs_from_pad_r_down_start)"
+            # Run left below B.Cu pad 2 to the column gap.
+            - "b(-3.275, 5.625)(-9.625, 5.625)"
       key_fnet_c1_c2_r3_end_route:
         $extends: templates.from_net_route
         where:
-          - [/c1/, /r2/]
+          - [/c2/, /r3/]
         params:
-          routes: [
-              "b(8.25, 9.75)(8.239, 10.810)(8.530, 11.247)(8.941,
-              11.499)(15.009, 12.030)(16.676, 14.484)(19.465, 14.728)(21.75,
-              13.25)",
-            ]
+          route: "b(-9.625, 5.625)(-10.207, 5.043)(-10.207, 3.943)"
       key_fnet_c2_c3_r3_end_route:
         $extends: templates.from_net_route
         where:
-          - [/c2/, /r2/]
+          - [/c3/, /r3/]
         params:
-          route: >-
-            b(8.25, 9.75)(8.380, 11.25)(8.144, 15.75)(9.012, 16.625)(15.354,
-            16.957)(17.106, 19.352)(19.902, 19.498)(22.0, 17.875)
+          routes:
+            # Turn up past c3_r3 pad 2 into the column gap.
+            - "b(-9.625, 5.625)(-10.45, 4.8)"
+            # Run up past c2_r3 diode via to c2_r2 exit.
+            - "b(-10.45, 4.8)(-10.45, -0.904)(-10.746, -1.2)"
       key_fnet_c3_c4_r3_end_route:
         $extends: templates.from_net_route
         where:
           - [/c3/, /r2/]
         params:
           routes:
-            [
-              "$concat('b', presets.routes.col_r2_exit, '(11.0, 20.0)')",
-              "b(11.0, 20.0)(20.25, 20.0)",
-              "b(20.25, 20.0)(21.5, 22.7)(21.5, 30.65)(21.775, 30.65)",
-            ]
+            # Drop 45 deg toward the R3 row corridor.
+            - "$concat('b', presets.routes.col_r2_exit, '(11.75, 20.75)')"
+            # Run horizontally above the R3 B.Cu route.
+            - "b(11.75, 20.75)(20.25, 20.75)"
+            # Turn 45 deg onto c4_r3 center-stabilizer lane.
+            - "b(20.25, 20.75)(21.45, 21.95)"
+            # Drop straight to c4_r3 pad and bend into center.
+            - "b(21.45, 21.95)(21.45, 30.325)(21.775, 30.65)"
       key_fnet_thumb_out_end_route:
         $extends: templates.from_net_route
         where:
           - [/c4/, /r2/]
         params:
           routes:
-            [
-              "$concat('b', presets.routes.col_r2_exit, '(10.5, 23.25)')",
-              "b(10.5, 23.25)(2.75, 41.75)",
-              "b(2.75, 41.75)(1.5, 46.75)",
-            ]
+            # Drop vertically from the column exit junction.
+            - "$concat('b', presets.routes.col_r2_exit, '(10.5, 23.25)')"
+            # Angle across toward thumb_out.
+            - "b(10.5, 23.25)(2.75, 41.75)"
+            # Enter the thumb_out hotswap pad.
+            - "b(2.75, 41.75)(1.5, 46.75)"
       key_fnet_thumb_in_end_route:
         $extends: templates.from_net_route
         where:
@@ -1489,7 +1589,7 @@ pcbs:
               '(3.5, 36.0)(0.375, 42.0)')
 
       # ----------- Row Chains (to) ------------ #
-      # to = read side. The key diode joins colrow to to_net.
+      # Row chains carry read signals (`to` side).
       key_tnet_left_start_route:
         $extends: templates.to_net_route
         where:
@@ -1497,11 +1597,12 @@ pcbs:
           - [/c3/, /r3/]
         params:
           routes:
-            [
-              "$concat('f', presets.routes.diode_via_l, '(-8.375, -2.2)')",
-              "f(-8.375, -2.2)(-8.375, 1.2)",
-              "$concat('f(-8.375, 1.2)', presets.routes.row_exit_l)",
-            ]
+            # Step left from the left diode via.
+            - "$concat('f', presets.routes.diode_via_l, '(-8.375, -2.2)')"
+            # Run vertically along the left diode edge.
+            - "f(-8.375, -2.2)(-8.375, 1.2)"
+            # Exit left to the shared row exit junction.
+            - "$concat('f(-8.375, 1.2)', presets.routes.row_exit_l)"
       key_tnet_right_start_route:
         $extends: templates.to_net_route
         where:
@@ -1509,11 +1610,12 @@ pcbs:
           - /c4/
         params:
           routes:
-            [
-              "$concat('f', presets.routes.diode_via_r, '(8.5, -2.2)')",
-              "f(8.5, -2.2)(8.5, 1.2)",
-              "$concat('f(8.5, 1.2)', presets.routes.row_exit_r)",
-            ]
+            # Step right from the right diode via.
+            - "$concat('f', presets.routes.diode_via_r, '(8.5, -2.2)')"
+            # Run vertically along the right diode edge.
+            - "f(8.5, -2.2)(8.5, 1.2)"
+            # Exit right to the shared row exit junction.
+            - "$concat('f(8.5, 1.2)', presets.routes.row_exit_r)"
       key_tnet_c1_c2_mid_route:
         $extends: templates.to_net_route
         where: /c2_r[12]/
@@ -1580,11 +1682,12 @@ pcbs:
         where: /thumb_out/
         params:
           routes:
-            [
-              "$concat('f', presets.routes.diode_via_r, '(9.25, -6.0)')",
-              "f(9.25, -6.0)(12.125, -5.75)",
-              "f(12.125, -5.75)(13.25, -2.75)",
-            ]
+            # Leave thumb_out diode via toward thumb_in.
+            - "$concat('f', presets.routes.diode_via_r, '(9.25, -6.0)')"
+            # Cross the thumb gap on F.Cu.
+            - "f(9.25, -6.0)(12.125, -5.75)"
+            # Enter the thumb_in left diode via.
+            - "f(12.125, -5.75)(13.25, -2.75)"
 
       # ------------ Diode Routing ------------- #
       diode_tnet_route:
@@ -1592,16 +1695,19 @@ pcbs:
         where: key
         params:
           routes:
+            # Connect right F.Cu diode pad to right via.
             - >-
               $concat('f', presets.routes.diode_row_pad_r,
-                presets.routes.diode_via_r, 'v', presets.routes.diode_via_r)
+                presets.routes.diode_via_r, 'v')
+            # Connect left B.Cu diode pad to left via.
             - >-
               $concat('b', presets.routes.diode_row_pad_l,
-                presets.routes.diode_via_l, 'v', presets.routes.diode_via_l)
+                presets.routes.diode_via_l, 'v')
+            # Bridge left via to center via on B.Cu.
             - >-
               $concat('b', presets.routes.diode_via_l,
-                presets.routes.diode_via_center, 'v',
-                presets.routes.diode_via_center)
+                presets.routes.diode_via_center, 'v')
+            # Bridge center via to right via on F.Cu.
             - >-
               $concat('f', presets.routes.diode_via_center,
                 presets.routes.diode_via_r)
