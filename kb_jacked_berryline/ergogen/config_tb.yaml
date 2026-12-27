@@ -619,8 +619,8 @@ units:
   # -------------------------------------------- #
 
   # ------------------- MCU -------------------- #
-  mcu_shift_x: 1.15(mcu_size_x)
-  mcu_shift_y: -1
+  mcu_shift_x: 1.2(mcu_size_x)
+  mcu_shift_y: -0.5
   # Cutout reach: distance from the panel edge to the unshifted cutout.
   # Measure it in outlines/_mcu_cutout_inner.dxf after a debug build.
   mcu_cutout_reach: 2.23
@@ -629,11 +629,11 @@ units:
 
   # --------------- OLED Display --------------- #
   oled_shift_x: 0
-  oled_shift_y: mcu_size_yo - oled_size_yo + 0.5(oled_jumper_y)
+  oled_shift_y: mcu_size_yo - oled_size_yo + 0.2(oled_jumper_y)
   oled_rotate: oled_rotate_up
 
   # --------------- Power Switch --------------- #
-  power_shift_x: 0 # 0.9
+  power_shift_x: power_size_xo
   power_shift_y: key_size_yo
   power_rotate: power_rotate_up
   # The power cutout already passes the wall. It needs no shift.
@@ -785,7 +785,7 @@ points.zones:
   power:
     $extends: templates.part
     $args: [power]
-    anchor.ref: matrix_c1_r1
+    anchor.ref: matrix_c5_r1
 
   reset:
     $extends: templates.part
