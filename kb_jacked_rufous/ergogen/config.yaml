@@ -670,11 +670,11 @@ units:
 
   # --------------- Flex Bridges --------------- #
   center_half_w: 20.0
-  # Lowered and lengthened center island (40x41.5 mm, y in [-25.0, +16.5]):
-  # - Top lowered 4.0 mm (+20.5 -> +16.5) and height increased 4.0 mm.
+  # Center island (40x44.8 mm, y in [-28.3, +16.5]):
+  # - Bottom holds H7 and H8 flanking PWR1 with zero side bulges.
   # - Diode array clears XIAO BLE antenna keepout by >1.0 mm.
-  # - CONN1 stays on B.Cu behind F.Cu PWR1. Scrollwheels stay horizontal.
-  center_h: 41.5
+  # - CONN1 and JST1 sit on B.Cu. PWR1 sits on F.Cu.
+  center_h: 44.8
   neck_main_legs: 2
   # 6.5 mm legs carry 11 left and 12 right F.Cu nets
   # with 0.65 mm edge clearance.
@@ -746,7 +746,7 @@ units:
 
   # --------------- Power Switch --------------- #
   power_shift_x: 0
-  power_shift_y: -22.97
+  power_shift_y: -26.27
   power_rotate: power_rotate_down
   power_cutout_reach: 1.95
   power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
@@ -770,11 +770,11 @@ units:
   reset_cutout_expand: cutout_clearance
 
   # ---------- JST Battery Connector ----------- #
-  # Rotated 0 deg so the plug exits straight down into the
-  # bay between the rollers. Clears left edge by >1.0 mm.
-  bat_conn_shift_x: -15.5
-  bat_conn_shift_y: -17.25
-  bat_conn_rotate: 0
+  # Mounted on B.Cu facing away from center (-X) with the
+  # opening flush at x=-20.0 for unobstructed plug access.
+  bat_conn_shift_x: -13.75
+  bat_conn_shift_y: -20.5
+  bat_conn_rotate: -90
 
   # ---------------- Trackpoint ---------------- #
   tp_shift_x: -(key_size_xo - 0.125)
@@ -832,18 +832,18 @@ units:
   hole_sw_pad_margin: hole_mount_r + 0.7
   hole_center_top_shift_x: -17.2
   hole_center_top_shift_y: 13.7
-  hole_center_bot_shift_x: -16.0
-  hole_center_bot_shift_y: -28.8
+  hole_center_bot_shift_x: -7.8
+  hole_center_bot_shift_y: -25.5
 
   # ------------ Battery Rectangles ------------ #
-  # Hole-free under-board vault corridor: Y in [-24.8, +9.7].
-  # Primary 103060 (60x30x10 mm) and alt 803080 (80x30x8 mm).
+  # Hole-free under-board vault corridor: Y in [-22.0, +8.0].
+  # Primary 6030100 (100x30x6 mm) and alt 803080 (80x30x8 mm).
   bat_cell_size_x: 30
-  bat_cell_size_y: 60
+  bat_cell_size_y: 100
   bat_cell_alt_size_x: 30
   bat_cell_alt_size_y: 80
   bat_cell_shift_x: 0
-  bat_cell_shift_y: -8.0
+  bat_cell_shift_y: -7.0
   bat_cell_rotate: 90
 
 # ---------------------------------------------- #
@@ -1149,7 +1149,7 @@ points.zones:
     key.$extends: points.zones.ref_top_center.key
     anchor:
       ref: ref_top_center
-      shift: [0, -4.25]
+      shift: [0, -5.9]
 
   neck_main:
     mirror.$extends: points.zones.matrix.mirror
@@ -1157,15 +1157,6 @@ points.zones:
     anchor:
       ref: ref_top_center
       shift: [-(center_half_w + neck_main_w + 1.5(neck_slot_w)), -4.0]
-
-  # Horizontal 3.3 mm arm from compacted _scrollwheel_pad
-  # (-29.45 mm top) to the tapered center elbow.
-  sw_arm_horiz:
-    mirror.$extends: points.zones.matrix.mirror
-    key.$extends: points.zones.ref_top_center.key
-    anchor:
-      ref: ref_top_center
-      shift: [-26.4, -31.1]
 
   # Encoder mounting holes center symmetrically at X=+-37.0:
   # - 20.0 mm stance (X=+-27.0 and +-47.0), clears courtyard.
@@ -1453,7 +1444,7 @@ outlines:
     $args: [reset_smd_side_button, reset_cutout_out, reset_cutout_expand]
 
   # ----------------- Battery ------------------ #
-  # Primary 103060 (60x30x10 mm) and wider 803080 (80x30x8 mm)
+  # Primary 6030100 (100x30x6 mm) and alt 803080 (80x30x8 mm)
   # envelopes centered in the hole-free vault corridor.
   bat_cell:
     - what: rectangle
@@ -1479,165 +1470,45 @@ outlines:
       size: [2(center_half_w), center_h]
       where: center_island_anchor
 
-  # Tangent S-curved elbows sit flush with the scrollwheel
-  # arm bottom (y=-31.6). They hold H7 and H8 at
-  # (±16.0, -28.8) with a tight R=2.0 outer fillet.
-  _sw_elbows:
-    - what: polygon
-      points:
-        - ref: ref_top_center
-          shift: [-11.4, -23]
-        - ref: ref_top_center
-          shift: [-20, -23]
-        - ref: ref_top_center
-          shift: [-20, -25.6]
-        - ref: ref_top_center
-          shift: [-20.038, -25.99]
-        - ref: ref_top_center
-          shift: [-20.152, -26.365]
-        - ref: ref_top_center
-          shift: [-20.337, -26.711]
-        - ref: ref_top_center
-          shift: [-20.586, -27.014]
-        - ref: ref_top_center
-          shift: [-20.889, -27.263]
-        - ref: ref_top_center
-          shift: [-21.235, -27.448]
-        - ref: ref_top_center
-          shift: [-21.61, -27.562]
-        - ref: ref_top_center
-          shift: [-22, -27.6]
-        - ref: ref_top_center
-          shift: [-23.45, -27.6]
-        - ref: ref_top_center
-          shift: [-25.3, -29.45]
-        - ref: ref_top_center
-          shift: [-27, -29.45]
-        - ref: ref_top_center
-          shift: [-27, -32.75]
-        - ref: ref_top_center
-          shift: [-23.55, -32.75]
-        - ref: ref_top_center
-          shift: [-22.4, -31.6]
-        - ref: ref_top_center
-          shift: [-16, -31.6]
-        - ref: ref_top_center
-          shift: [-15.454, -31.546]
-        - ref: ref_top_center
-          shift: [-14.928, -31.387]
-        - ref: ref_top_center
-          shift: [-14.444, -31.128]
-        - ref: ref_top_center
-          shift: [-14.02, -30.78]
-        - ref: ref_top_center
-          shift: [-13.672, -30.356]
-        - ref: ref_top_center
-          shift: [-13.413, -29.872]
-        - ref: ref_top_center
-          shift: [-13.254, -29.346]
-        - ref: ref_top_center
-          shift: [-13.2, -28.8]
-        - ref: ref_top_center
-          shift: [-13.2, -26.8]
-        - ref: ref_top_center
-          shift: [-13.165, -26.449]
-        - ref: ref_top_center
-          shift: [-13.063, -26.111]
-        - ref: ref_top_center
-          shift: [-12.897, -25.8]
-        - ref: ref_top_center
-          shift: [-12.673, -25.527]
-        - ref: ref_top_center
-          shift: [-12.4, -25.303]
-        - ref: ref_top_center
-          shift: [-12.089, -25.137]
-        - ref: ref_top_center
-          shift: [-11.751, -25.035]
-        - ref: ref_top_center
-          shift: [-11.4, -25]
-    - what: polygon
-      points:
-        - ref: ref_top_center
-          shift: [11.4, -23]
-        - ref: ref_top_center
-          shift: [20, -23]
-        - ref: ref_top_center
-          shift: [20, -25.6]
-        - ref: ref_top_center
-          shift: [20.038, -25.99]
-        - ref: ref_top_center
-          shift: [20.152, -26.365]
-        - ref: ref_top_center
-          shift: [20.337, -26.711]
-        - ref: ref_top_center
-          shift: [20.586, -27.014]
-        - ref: ref_top_center
-          shift: [20.889, -27.263]
-        - ref: ref_top_center
-          shift: [21.235, -27.448]
-        - ref: ref_top_center
-          shift: [21.61, -27.562]
-        - ref: ref_top_center
-          shift: [22, -27.6]
-        - ref: ref_top_center
-          shift: [23.45, -27.6]
-        - ref: ref_top_center
-          shift: [25.3, -29.45]
-        - ref: ref_top_center
-          shift: [27, -29.45]
-        - ref: ref_top_center
-          shift: [27, -32.75]
-        - ref: ref_top_center
-          shift: [23.55, -32.75]
-        - ref: ref_top_center
-          shift: [22.4, -31.6]
-        - ref: ref_top_center
-          shift: [16, -31.6]
-        - ref: ref_top_center
-          shift: [15.454, -31.546]
-        - ref: ref_top_center
-          shift: [14.928, -31.387]
-        - ref: ref_top_center
-          shift: [14.444, -31.128]
-        - ref: ref_top_center
-          shift: [14.02, -30.78]
-        - ref: ref_top_center
-          shift: [13.672, -30.356]
-        - ref: ref_top_center
-          shift: [13.413, -29.872]
-        - ref: ref_top_center
-          shift: [13.254, -29.346]
-        - ref: ref_top_center
-          shift: [13.2, -28.8]
-        - ref: ref_top_center
-          shift: [13.2, -26.8]
-        - ref: ref_top_center
-          shift: [13.165, -26.449]
-        - ref: ref_top_center
-          shift: [13.063, -26.111]
-        - ref: ref_top_center
-          shift: [12.897, -25.8]
-        - ref: ref_top_center
-          shift: [12.673, -25.527]
-        - ref: ref_top_center
-          shift: [12.4, -25.303]
-        - ref: ref_top_center
-          shift: [12.089, -25.137]
-        - ref: ref_top_center
-          shift: [11.751, -25.035]
-        - ref: ref_top_center
-          shift: [11.4, -25]
+  # Clean 45 deg diagonal struts connect the lower center
+  # corners directly to the scrollwheel pads with zero bulges.
   _sw_arms:
-    - what: rectangle
-      bound: false
-      size: [sw_arm_w, sw_arm_h]
-      where: sw_arm_horiz
-      asym: both
-    - name: _sw_elbows
+    - what: polygon
+      points:
+        - ref: ref_top_center
+          shift: [-18.0, -23.45]
+        - ref: ref_top_center
+          shift: [-20.0, -23.45]
+        - ref: ref_top_center
+          shift: [-26.0, -29.45]
+        - ref: ref_top_center
+          shift: [-26.0, -34.0]
+        - ref: ref_top_center
+          shift: [-25.3, -34.0]
+        - ref: ref_top_center
+          shift: [-19.6, -28.3]
+        - ref: ref_top_center
+          shift: [-18.0, -28.3]
+    - what: polygon
+      points:
+        - ref: ref_top_center
+          shift: [18.0, -23.45]
+        - ref: ref_top_center
+          shift: [20.0, -23.45]
+        - ref: ref_top_center
+          shift: [26.0, -29.45]
+        - ref: ref_top_center
+          shift: [26.0, -34.0]
+        - ref: ref_top_center
+          shift: [25.3, -34.0]
+        - ref: ref_top_center
+          shift: [19.6, -28.3]
+        - ref: ref_top_center
+          shift: [18.0, -28.3]
 
   _sw_hole_pads:
     - what: circle
-      where: /^(hole_sw_[lr]_(in|out)|.*hole_center_bot)$/
+      where: /^(hole_sw_[lr]_(in|out))$/
       radius: hole_sw_pad_margin
     - what: rectangle
       bound: false
@@ -2056,8 +1927,9 @@ pcbs:
         what: ceoloide/battery_connector_jst_ph_2
         where: bat_conn
         params:
-          reversible: true
-          include_traces: true
+          side: B
+          reversible: false
+          include_traces: false
           trace_width: 0.4
           include_silkscreen: true
           include_fabrication: true
@@ -2066,18 +1938,6 @@ pcbs:
           BAT_N: GND
           battery_connector_3dmodel_filename: "${KB_3DMODEL_DIR}/battery_connector_jst_ph_2_s2b_ph_k.step"
           battery_connector_3dmodel_xyz_offset: [-1, 0, 0]
-      bat_pos_route:
-        $extends: templates.component_route
-        $args: [bat_conn, pos]
-        params:
-          width: 0.4
-          route: "f(-1.0, 2.82)(0, 3.7)v(1.0, 2.82)"
-      bat_gnd_route:
-        $extends: templates.component_route
-        $args: [bat_conn, GND]
-        params:
-          width: 0.3
-          route: "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v(0, 1.5)(1.0, 2.82)"
 
       # ------------ Scrollwheels -------------- #
       scrollwheel_left:
@@ -2700,14 +2560,10 @@ pcbs:
             - "b(-7.75, 12.55)(-8.1, 12.9)(-11.22, 12.9)"
             # Drop along the left vertical bus.
             - "b(-11.22, 12.9)(-12.35, 14.03)(-12.35, 21.8)"
-            # Cross diagonally to the scrollwheel elbow.
-            - "b(-12.35, 21.8)(-13.15, 22.6)(-17.19, 22.6)(-19.35, 24.76)(-19.35, 25.6)"
-            # Go around the scrollwheel arm elbow.
-            - "b(-19.35, 25.6)(-19.44, 26.286)(-19.705, 26.925)(-20.126, 27.474)(-20.675, 27.895)(-21.314, 28.16)(-22, 28.25)"
-            # Step down into the horizontal arm.
-            - "b(-22, 28.25)(-22.77, 28.25)(-24.65, 30.13)"
-            # Cross the horizontal arm.
-            - "b(-24.65, 30.13)(-34.63, 30.13)"
+            # Run straight down the 45 deg diagonal strut.
+            - "b(-12.35, 21.8)(-12.35, 22.3)(-13.35, 23.3)(-18.47, 23.3)(-25.3, 30.13)"
+            # Cross the scrollwheel pad.
+            - "b(-25.3, 30.13)(-34.63, 30.13)"
             # Turn down into RE1 pin B.
             - "b(-34.63, 30.13)(-35.23, 30.73)(-35.23, 33.875)"
       sw_left_re_a_route:
@@ -2722,14 +2578,10 @@ pcbs:
             - "b(-7.3, 3.32)(-7.3, 12.74)(-7.91, 13.35)(-11.03, 13.35)"
             # Drop along the left vertical bus.
             - "b(-11.03, 13.35)(-11.9, 14.22)(-11.9, 22)"
-            # Cross diagonally to the scrollwheel elbow.
-            - "b(-11.9, 22)(-12.92, 23.02)(-17.01, 23.02)(-18.93, 24.94)(-18.93, 25.6)"
-            # Go around the scrollwheel arm elbow.
-            - "b(-18.93, 25.6)(-19.035, 26.395)(-19.341, 27.135)(-19.829, 27.771)(-20.465, 28.259)(-21.205, 28.565)(-22, 28.67)"
-            # Step down into the horizontal arm.
-            - "b(-22, 28.67)(-22.58, 28.67)(-24.46, 30.55)"
-            # Cross the horizontal arm.
-            - "b(-24.46, 30.55)(-32.09, 30.55)"
+            # Run straight down the 45 deg diagonal strut.
+            - "b(-11.9, 22)(-11.9, 22.5)(-13.12, 23.72)(-18.27, 23.72)(-25.1, 30.55)"
+            # Cross the scrollwheel pad.
+            - "b(-25.1, 30.55)(-32.09, 30.55)"
             # Turn down into RE1 pin A.
             - "b(-32.09, 30.55)(-32.69, 31.15)(-32.69, 33.875)"
       # Left scrollwheel click uses (P4, R2).
@@ -2746,14 +2598,10 @@ pcbs:
             - "b(-6.85, 12.93)(-7.72, 13.8)(-10.84, 13.8)"
             # Drop along the left vertical bus.
             - "b(-10.84, 13.8)(-11.45, 14.41)(-11.45, 22.2)"
-            # Cross diagonally to the scrollwheel elbow.
-            - "b(-11.45, 22.2)(-12.69, 23.44)(-16.83, 23.44)(-18.51, 25.12)(-18.51, 25.6)"
-            # Go around the scrollwheel arm elbow.
-            - "b(-18.51, 25.6)(-18.629, 26.503)(-18.978, 27.345)(-19.532, 28.068)(-20.255, 28.622)(-21.097, 28.971)(-22, 29.09)"
-            # Step down into the horizontal arm.
-            - "b(-22, 29.09)(-22.39, 29.09)(-24.27, 30.97)"
-            # Cross the horizontal arm.
-            - "b(-24.27, 30.97)(-29.7, 30.97)"
+            # Run straight down the 45 deg diagonal strut.
+            - "b(-11.45, 22.2)(-11.45, 22.7)(-12.89, 24.14)(-18.07, 24.14)(-24.9, 30.97)"
+            # Cross the scrollwheel pad.
+            - "b(-24.9, 30.97)(-29.7, 30.97)"
             # Turn down into RE1 S1.
             - "b(-29.7, 30.97)(-30.3, 31.57)(-30.3, 32.65)"
       sw_left_r2_route:
@@ -2766,14 +2614,10 @@ pcbs:
             - "b(-3, 13.72)(-3.53, 14.25)(-10.65, 14.25)"
             # Drop along the left vertical bus.
             - "b(-10.65, 14.25)(-11, 14.6)(-11, 22.4)"
-            # Cross diagonally to the scrollwheel elbow.
-            - "b(-11, 22.4)(-12.46, 23.86)(-16.65, 23.86)(-18.09, 25.3)(-18.09, 25.6)"
-            # Go around the scrollwheel arm elbow.
-            - "b(-18.09, 25.6)(-18.223, 26.612)(-18.614, 27.555)(-19.235, 28.365)(-20.045, 28.986)(-20.988, 29.377)(-22, 29.51)"
-            # Step down into the horizontal arm.
-            - "b(-22, 29.51)(-22.2, 29.51)(-24.08, 31.39)"
-            # Cross the horizontal arm into left diode pad 1.
-            - "b(-24.08, 31.39)(-27.465, 31.39)(-28, 31.925)"
+            # Run straight down the 45 deg diagonal strut.
+            - "b(-11, 22.4)(-11, 22.9)(-12.66, 24.56)(-17.87, 24.56)(-24.7, 31.39)"
+            # Cross the scrollwheel pad into left diode pad 1.
+            - "b(-24.7, 31.39)(-27.465, 31.39)(-28, 31.925)"
       # Left scrollwheel GND runs beside R2 to CONN1 pad 7 GND
       # with 45 deg turns.
       sw_left_gnd_route:
@@ -2786,12 +2630,10 @@ pcbs:
             - "b(-0.5, 16.15)(-0.5, 16.85)(-1, 17.35)(-9.85, 17.35)"
             # Drop along the left vertical bus.
             - "b(-9.85, 17.35)(-10.35, 17.85)(-10.35, 22.6)"
-            # Cross diagonally to the scrollwheel elbow.
-            - "b(-10.35, 22.6)(-12.05, 24.3)(-16.44, 24.3)(-17.64, 25.5)(-17.64, 25.6)"
-            # Go around the scrollwheel arm elbow.
-            - "b(-17.64, 25.6)(-17.789, 26.728)(-18.224, 27.78)(-18.917, 28.683)(-19.82, 29.376)(-20.872, 29.811)(-22, 29.96)"
-            # Cross the horizontal arm to the RE1 inner side.
-            - "b(-22, 29.96)(-23.88, 31.84)(-26, 31.84)(-26.5, 32.34)"
+            # Run straight down the 45 deg diagonal strut.
+            - "b(-10.35, 22.6)(-10.35, 23.1)(-12.26, 25.01)(-17.65, 25.01)(-24.48, 31.84)"
+            # Cross to the RE1 inner side.
+            - "b(-24.48, 31.84)(-26, 31.84)(-26.5, 32.34)"
             # Drop below RE1.
             - "b(-26.5, 32.34)(-26.5, 35.8)(-27, 36.3)"
             # Cross below RE1.
@@ -2799,9 +2641,7 @@ pcbs:
             # Turn up into RE1 pin C.
             - "b(-37.27, 36.3)(-37.77, 35.8)(-37.77, 33.875)"
       # Right scrollwheel bus layout:
-      # - Signals leave the H8 arc at 45 deg (clear of H8).
-      # - Five lanes run vertically beside the diode array
-      #   (x = 7.95..9.75), then turn to MCU1.
+      # - Five lanes run straight down the 45 deg diagonal strut.
       sw_right_r5_route:
         $extends: templates.component_route
         $args: [ref_top_center, R5]
@@ -2810,16 +2650,12 @@ pcbs:
           routes:
             # Drop from the F.Cu R5 funnel onto B.Cu.
             - "f(16.5, 13.72)v"
-            # Run down the right vertical bus.
-            - "b(16.5, 13.72)(16.5, 22.4)"
-            # Step diagonally to the scrollwheel elbow.
-            - "b(16.5, 22.4)(18.9, 24.8)(18.9, 25.6)"
-            # Go around the scrollwheel arm elbow.
-            - "b(18.9, 25.6)(19.006, 26.402)(19.315, 27.15)(19.808, 27.792)(20.45, 28.285)(21.198, 28.594)(22, 28.7)"
-            # Step down into the horizontal arm.
-            - "b(22, 28.7)(22.58, 28.7)(24.5, 30.62)"
-            # Cross the horizontal arm.
-            - "b(24.5, 30.62)(45.4, 30.62)"
+            # Run down the right vertical bus clear of VCC via.
+            - "b(16.5, 13.72)(16.5, 22.6)"
+            # Run straight down the 45 deg diagonal strut.
+            - "b(16.5, 22.6)(16.9, 23)(17.52, 23)(25.14, 30.62)"
+            # Cross the scrollwheel pad.
+            - "b(25.14, 30.62)(45.4, 30.62)"
             # Turn down into right diode pad 1.
             - "b(45.4, 30.62)(46, 31.22)(46, 31.925)"
       sw_right_p2_route:
@@ -2835,15 +2671,11 @@ pcbs:
             # Turn right to the vertical bus.
             - "b(9.75, 12.95)(10.35, 13.55)(15.15, 13.55)"
             # Drop along the right vertical bus.
-            - "b(15.15, 13.55)(15.9, 14.3)(15.9, 22.4)"
-            # Step diagonally to the scrollwheel elbow.
-            - "b(15.9, 22.4)(18.48, 24.98)(18.48, 25.6)"
-            # Go around the scrollwheel arm elbow.
-            - "b(18.48, 25.6)(18.6, 26.511)(18.952, 27.36)(19.511, 28.089)(20.24, 28.648)(21.089, 29)(22, 29.12)"
-            # Step down into the horizontal arm.
-            - "b(22, 29.12)(22.39, 29.12)(24.31, 31.04)"
-            # Cross the horizontal arm.
-            - "b(24.31, 31.04)(43.1, 31.04)"
+            - "b(15.15, 13.55)(15.9, 14.3)(15.9, 23.02)"
+            # Run straight down the 45 deg diagonal strut.
+            - "b(15.9, 23.02)(16.3, 23.42)(17.32, 23.42)(24.94, 31.04)"
+            # Cross the scrollwheel pad.
+            - "b(24.94, 31.04)(43.1, 31.04)"
             # Turn down into RE2 S1.
             - "b(43.1, 31.04)(43.7, 31.64)(43.7, 32.65)"
       sw_right_re_a_route:
@@ -2857,15 +2689,11 @@ pcbs:
             # Turn right to the vertical bus.
             - "b(9.3, 13.4)(9.9, 14)(14.85, 14)"
             # Drop along the right vertical bus.
-            - "b(14.85, 14)(15.45, 14.6)(15.45, 22.55)"
-            # Step diagonally to the scrollwheel elbow.
-            - "b(15.45, 22.55)(18.06, 25.16)(18.06, 25.6)"
-            # Go around the scrollwheel arm elbow.
-            - "b(18.06, 25.6)(18.194, 26.62)(18.588, 27.57)(19.214, 28.386)(20.03, 29.012)(20.98, 29.406)(22, 29.54)"
-            # Step down into the horizontal arm.
-            - "b(22, 29.54)(22.2, 29.54)(24.12, 31.46)"
-            # Cross the horizontal arm.
-            - "b(24.12, 31.46)(40.71, 31.46)"
+            - "b(14.85, 14)(15.45, 14.6)(15.45, 23.44)"
+            # Run straight down the 45 deg diagonal strut.
+            - "b(15.45, 23.44)(15.85, 23.84)(17.12, 23.84)(24.74, 31.46)"
+            # Cross the scrollwheel pad.
+            - "b(24.74, 31.46)(40.71, 31.46)"
             # Turn down into RE2 pin A.
             - "b(40.71, 31.46)(41.31, 32.06)(41.31, 33.875)"
       sw_right_re_b_route:
@@ -2881,13 +2709,11 @@ pcbs:
             # Turn right to the vertical bus.
             - "b(8.85, 13.85)(9.45, 14.45)(14.4, 14.45)"
             # Drop along the right vertical bus.
-            - "b(14.4, 14.45)(15, 15.05)(15, 22.76)"
-            # Step diagonally to the scrollwheel elbow.
-            - "b(15, 22.76)(17.64, 25.4)(17.64, 25.6)"
-            # Go around the scrollwheel arm elbow.
-            - "b(17.64, 25.6)(17.789, 26.728)(18.224, 27.78)(18.917, 28.683)(19.82, 29.376)(20.872, 29.811)(22, 29.96)"
-            # Step down and cross the horizontal arm.
-            - "b(22, 29.96)(23.92, 31.88)(38.17, 31.88)"
+            - "b(14.4, 14.45)(15, 15.05)(15, 23.86)"
+            # Run straight down the 45 deg diagonal strut.
+            - "b(15, 23.86)(15.4, 24.26)(16.92, 24.26)(24.54, 31.88)"
+            # Cross the scrollwheel pad.
+            - "b(24.54, 31.88)(38.17, 31.88)"
             # Turn down into RE2 pin B.
             - "b(38.17, 31.88)(38.77, 32.48)(38.77, 33.875)"
       sw_right_gnd_route:
@@ -2896,14 +2722,10 @@ pcbs:
         params:
           width: 0.25
           routes:
-            # Step from the right GND spine to the arm elbow.
-            - "b(17.85, 22.5)(19.35, 24)(19.35, 25.6)"
-            # Go around the scrollwheel arm elbow.
-            - "b(19.35, 25.6)(19.44, 26.286)(19.705, 26.925)(20.126, 27.474)(20.675, 27.895)(21.314, 28.16)(22, 28.25)"
-            # Step down into the horizontal arm.
-            - "b(22, 28.25)(22.8, 28.25)(24.72, 30.17)"
-            # Cross the arm to the RE2 outer side.
-            - "b(24.72, 30.17)(46.25, 30.17)(47.2, 31.12)"
+            # Run straight down the 45 deg diagonal strut from GND spine.
+            - "b(17.85, 22.5)(17.85, 22.68)(25.34, 30.17)"
+            # Cross the scrollwheel pad to the RE2 outer side.
+            - "b(25.34, 30.17)(46.25, 30.17)(47.2, 31.12)"
             # Drop below RE2.
             - "b(47.2, 31.12)(47.2, 35.8)(46.7, 36.3)"
             # Cross below RE2.
@@ -2911,11 +2733,11 @@ pcbs:
             # Turn up into RE2 pin C.
             - "b(36.73, 36.3)(36.23, 35.8)(36.23, 33.875)"
 
-      # Center power, GND, and TrackPoint routes (center_h=37.5):
-      # - PWR1 (F.Cu) at (0, 14.97)
-      # - CONN1 (B.Cu) at (0, 10.6), rot 0
-      # - TR1 (B.Cu) at (13.05, 11.0), rot 180
-      # - JST1 (B.Cu) at (-16.2, 9.25)
+      # Center power, GND, and TrackPoint routes (center_h=44.8):
+      # - PWR1 (F.Cu) at (0, 26.27), rot -90
+      # - CONN1 (B.Cu) at (0, 18.6), rot 0
+      # - TR1 (B.Cu) at (13.05, 19.0), rot 180
+      # - JST1 (B.Cu) at (-13.75, 20.5), rot -90 (opening at -20.0)
       center_raw_route:
         $extends: templates.component_route
         $args: [ref_top_center, RAW]
@@ -2923,7 +2745,7 @@ pcbs:
           width: 0.4
           routes:
             # Climb on F.Cu from PWR1 to the central RAW via.
-            - "f(0.75, 21.235)(0.75, 10.35)v"
+            - "f(0.75, 24.535)(0.75, 10.35)v"
             # Jog left around the MCU1 BAT cutout into BAT_POS.
             - "b(0.75, 10.35)(0.75, 4.2)(-1.55, 1.9)(-1.55, 0.174)(-0.994, -0.382)"
       center_pos_route:
@@ -2932,8 +2754,8 @@ pcbs:
         params:
           width: 0.4
           routes:
-            # Run horizontally on F.Cu from JST1 BAT_P to PWR1.
-            - "f(-15.5, 20.95)(-2.25, 20.95)"
+            # Run on F.Cu from JST1 BAT_P (-13.75, 19.5) to PWR1 (-2.25, 24.535).
+            - "f(-13.75, 19.5)(-3.25, 19.5)(-2.25, 20.5)(-2.25, 24.535)"
       center_gnd_spine_route:
         $extends: templates.component_route
         $args: [ref_top_center, GND]
@@ -2942,7 +2764,7 @@ pcbs:
           routes:
             # Link MCU1 GND pad to MCU1 BAT_NEG on B.Cu.
             - "b(6.7, -10.98)(1.5, -5.78)(1.5, -0.87)(1.006, -0.382)"
-            # Run the right GND spine from DISP1 to the elbow.
+            # Run the right GND spine from DISP1 to the diagonal strut.
             - "b(15.9, -5.44)(17.85, -3.49)(17.85, 22.5)"
       center_gnd_conn_route:
         $extends: templates.component_route
@@ -2950,10 +2772,9 @@ pcbs:
         params:
           width: 0.25
           routes:
-            # Place a via from the left GND bus to F.Cu.
-            - "b(-10.35, 17.85)v"
-            # Cross on F.Cu to the left JST1 GND spine.
-            - "f(-10.35, 17.85)(-12.2, 16)(-15.5, 16)"
+            # Link sw_left GND bus to JST1 GND pad on F.Cu below pos.
+            - "b(-10.35, 21.5)v"
+            - "f(-10.35, 21.5)(-13.75, 21.5)"
             # Step up from TR1 GND on B.Cu to the F.Cu via.
             - "b(13.963, 16.585)(13.963, 15.15)v"
             # Jump on F.Cu to the right GND spine via.
@@ -2987,8 +2808,8 @@ pcbs:
           points:
             - [190.5, 136.0]
             - [229.5, 136.0]
-            - [229.5, 176.2]
-            - [190.5, 176.2]
+            - [229.5, 179.5]
+            - [190.5, 179.5]
       # TrackPoint signal routes (MCU1 D18=TPC, D8=TPD):
       # - TPR (pad 4 at 10.195) runs straight from CONN1 to TR1.
       # - TPD (pad 6 at 11.805) runs straight from CONN1 to TR1.
@@ -3434,7 +3255,7 @@ pcbs:
           width: 0.2
           routes:
             # Fan out from the bridge exit.
-            - "f(-42.0, -8.3)(-42.7, -8.3)(-42.7, -14.246)(-46.144, -17.69)"
+            - "f(-42.0, -8.3)(-42.25, -8.3)(-42.7, -8.75)(-42.7, -14.246)(-46.144, -17.69)"
             # Cross the inner wing to the c4_r1 lower bend.
             - "f(-46.144, -17.69)(-58.348, -22.641)(-58.769, -23.632)"
             # Run along the c4_r1 outer-stabilizer arch.
@@ -3460,7 +3281,7 @@ pcbs:
           width: 0.2
           routes:
             # Fan out from the bridge exit.
-            - "f(-42.0, -7.84)(-43.12, -7.84)(-43.12, -14.094)(-46.309, -17.283)"
+            - "f(-42.0, -7.84)(-42.67, -7.84)(-43.12, -8.29)(-43.12, -14.094)(-46.309, -17.283)"
             # Cross the inner wing to the c4_r1 lower bend.
             - "f(-46.309, -17.283)(-58.682, -22.302)(-59.219, -23.564)"
             # Run along the c4_r1 outer-stabilizer arch.
@@ -3486,7 +3307,7 @@ pcbs:
           width: 0.2
           routes:
             # Fan out from the bridge exit.
-            - "f(-42.0, -7.38)(-43.54, -7.38)(-43.54, -13.901)(-46.486, -16.847)"
+            - "f(-42.0, -7.38)(-43.09, -7.38)(-43.54, -7.83)(-43.54, -13.901)(-46.486, -16.847)"
             # Cross the inner wing to the c4_r1 lower bend.
             - "f(-46.486, -16.847)(-59.008, -21.969)(-59.663, -23.512)"
             # Run along the c4_r1 outer-stabilizer arch.
@@ -3510,7 +3331,7 @@ pcbs:
           width: 0.2
           routes:
             # Fan out from the bridge exit.
-            - "f(-42.0, -6.92)(-43.96, -6.92)(-43.96, -13.36)(-47.194, -16.594)"
+            - "f(-42.0, -6.92)(-43.51, -6.92)(-43.96, -7.37)(-43.96, -13.36)(-47.194, -16.594)"
             # Cross the inner wing to the c4_r1 lower bend.
             - "f(-47.194, -16.594)(-59.333, -21.637)(-60.108, -23.459)"
             # Run along the c4_r1 outer-stabilizer arch.
@@ -3530,7 +3351,7 @@ pcbs:
           width: 0.2
           routes:
             # Fan out from the bridge exit.
-            - "f(-42.0, -6.46)(-44.38, -6.46)(-44.38, -12.818)(-47.903, -16.341)"
+            - "f(-42.0, -6.46)(-43.93, -6.46)(-44.38, -6.91)(-44.38, -12.818)(-47.903, -16.341)"
             # Cross the inner wing to the c4_r1 lower bend.
             - "f(-47.903, -16.341)(-59.659, -21.303)(-60.553, -23.406)"
             # Run along the c4_r1 outer-stabilizer arch.
@@ -3546,7 +3367,7 @@ pcbs:
           width: 0.2
           routes:
             # Fan out from the bridge exit.
-            - "f(-42.0, -6)(-44.8, -6)(-44.8, -12.276)(-48.612, -16.088)"
+            - "f(-42.0, -6)(-44.35, -6)(-44.8, -6.45)(-44.8, -12.276)(-48.612, -16.088)"
             # Cross the inner wing to the c4_r1 lower bend.
             - "f(-48.612, -16.088)(-59.985, -20.969)(-60.998, -23.352)"
             # Run along the c4_r1 outer-stabilizer arch.
@@ -3560,7 +3381,7 @@ pcbs:
           width: 0.25
           routes:
             # Run from the bridge exit to c5_r1.
-            - "f(-42.0, -5.54)(-45.26, -5.54)(-45.26, -11.774)(-48.959, -15.473)"
+            - "f(-42.0, -5.54)(-44.81, -5.54)(-45.26, -5.99)(-45.26, -11.774)(-48.959, -15.473)"
       wing_l_P7:
         $extends: templates.component_route
         $args: [ref_top_center, P7]
@@ -3588,7 +3409,7 @@ pcbs:
           width: 0.25
           routes:
             # Cross from the bridge exit to the c5_r1 diode.
-            - "f(-42.0, -4.62)(-45.35, -4.62)(-45.55, -4.42)(-46.95, -4.42)(-46.95, -11.222)(-49.819, -14.091)"
+            - "f(-42.0, -4.62)(-45.35, -4.62)(-45.55, -4.42)(-46.5, -4.42)(-46.95, -4.87)(-46.95, -11.222)(-49.819, -14.091)"
             # Drop vertically into the diode pad.
             - "f(-49.819, -14.091)(-49.819, -15.011)"
       wing_l_R2:
@@ -3636,7 +3457,7 @@ pcbs:
           width: 0.2
           routes:
             # Fan out from the bridge exit.
-            - "f(42.0, -8.365)(42.7, -8.365)(42.7, -13.874)(46.42, -17.594)"
+            - "f(42.0, -8.365)(42.25, -8.365)(42.7, -8.815)(42.7, -13.874)(46.42, -17.594)"
             # Cross the inner wing to mirror_c4_r1.
             - "f(46.42, -17.594)(58.875, -22.614)"
             # Run along the mirror_c4_r1 stabilizer arch.
@@ -3668,7 +3489,7 @@ pcbs:
           width: 0.2
           routes:
             # Fan out from the bridge exit.
-            - "f(42.0, -7.935)(43.11, -7.935)(43.11, -13.686)(46.646, -17.222)"
+            - "f(42.0, -7.935)(42.66, -7.935)(43.11, -8.385)(43.11, -13.686)(46.646, -17.222)"
             # Cross the inner wing to mirror_c4_r1.
             - "f(46.646, -17.222)(59.183, -22.303)(59.422, -22.868)"
             # Run along the mirror_c4_r1 stabilizer arch.
@@ -3700,7 +3521,7 @@ pcbs:
           width: 0.2
           routes:
             # Fan out from the bridge exit.
-            - "f(42.0, -7.505)(43.52, -7.505)(43.52, -13.528)(46.87, -16.878)"
+            - "f(42.0, -7.505)(43.07, -7.505)(43.52, -7.955)(43.52, -13.528)(46.87, -16.878)"
             # Cross the inner wing to mirror_c4_r1.
             - "f(46.87, -16.878)(59.488, -21.992)(59.855, -22.858)"
             # Run along the mirror_c4_r1 stabilizer arch.
@@ -3732,7 +3553,7 @@ pcbs:
           width: 0.2
           routes:
             # Fan out from the bridge exit.
-            - "f(42.0, -7.075)(43.93, -7.075)(43.93, -13.25)(47.22, -16.54)"
+            - "f(42.0, -7.075)(43.48, -7.075)(43.93, -7.525)(43.93, -13.25)(47.22, -16.54)"
             # Cross the inner wing to mirror_c4_r1.
             - "f(47.22, -16.54)(59.82, -21.651)(60.305, -22.794)"
             # Run along the mirror_c4_r1 stabilizer arch.
@@ -3754,7 +3575,7 @@ pcbs:
           width: 0.2
           routes:
             # Fan out from the bridge exit.
-            - "f(42.0, -6.645)(44.34, -6.645)(44.34, -13.092)(47.416, -16.168)"
+            - "f(42.0, -6.645)(43.89, -6.645)(44.34, -7.095)(44.34, -13.092)(47.416, -16.168)"
             # Cross the inner wing to mirror_c4_r1.
             - "f(47.416, -16.168)(60.178, -21.29)(60.771, -22.688)"
             # Run along the mirror_c4_r1 stabilizer arch.
@@ -3778,7 +3599,7 @@ pcbs:
           width: 0.2
           routes:
             # Fan out from the bridge exit.
-            - "f(42.0, -6.215)(44.75, -6.215)(44.75, -12.894)(47.626, -15.77)"
+            - "f(42.0, -6.215)(44.3, -6.215)(44.75, -6.665)(44.75, -12.894)(47.626, -15.77)"
             # Cross the inner wing to mirror_c4_r1.
             - "f(47.626, -15.77)(60.534, -20.928)(61.237, -22.581)"
             # Run along the mirror_c4_r1 stabilizer arch.
@@ -3824,7 +3645,7 @@ pcbs:
           width: 0.2
           routes:
             # Fan out from the bridge exit.
-            - "f(42.0, -4.925)(44.35, -4.925)(45.025, -4.25)(46.15, -4.25)(46.15, -13.097)(48.03, -14.977)"
+            - "f(42.0, -4.925)(44.35, -4.925)(45.025, -4.25)(45.7, -4.25)(46.15, -4.7)(46.15, -13.097)(48.03, -14.977)"
             # Continue the outer diagonal to mirror_c5_r1.
             - "f(48.03, -14.977)(54.986, -17.908)"
       wing_r_R4:
@@ -3834,7 +3655,7 @@ pcbs:
           width: 0.2
           routes:
             # Fan out from the bridge exit.
-            - "f(42.0, -4.495)(44.15, -4.495)(44.825, -3.82)(46.57, -3.82)(46.57, -12.66)(48.32, -14.41)"
+            - "f(42.0, -4.495)(44.15, -4.495)(44.825, -3.82)(46.12, -3.82)(46.57, -4.27)(46.57, -12.66)(48.32, -14.41)"
             # Approach the mirror_c5_r1 diode.
             - "f(48.32, -14.41)(50.863, -15.433)"
       wing_r_R5:
@@ -3882,8 +3703,8 @@ pcbs:
           routes:
             # Run from the left bridge on F.Cu to the GND via.
             - "f(-20.6, -8.3)(-15.7, -8.3)(-15.5, -8.5)v"
-            # Drop on B.Cu along the left spine to JST1 GND.
-            - "b(-15.5, -8.5)(-15.5, 16)"
+            # Drop on B.Cu along the left spine to JST1 GND (-13.75, 21.5).
+            - "b(-15.5, -8.5)(-15.5, 19.75)(-13.75, 21.5)"
             # Leave the GND via to the MCU1 top gap.
             - "b(-15.5, -8.5)(-13.66, -8.5)(-10.54, -12.885)"
             # Cross under MCU1 between TGL_B and TGL_A.
