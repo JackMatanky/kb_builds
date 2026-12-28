@@ -782,6 +782,7 @@ points.zones:
           from_net: C4
           stagger: index_col_stagger
         rows:
+          r1.bind: [0, 0.7, 0, 0]
           r3:
             bind: [0, key_size_xo, key_size_y, 0]
             from_net: C3
@@ -1890,6 +1891,224 @@ pcbs:
             - "$concat('f', presets.routes.diode_via_r, '(8.0, -2.625)')"
             # Drop beside the diode and fan out to MCU1 R1.
             - "f(8.0, -2.625)(8.0, 0.05)(9.72, 1.77)(12.455, 1.77)"
+
+      # -------- Control Bus (to MCU) ---------- #
+      # Tight 0.475 mm B.Cu bus (GND, RST, TGL_A, TGL_B) to MCU1.
+      # Ground net (GND)
+      net_gnd_c1_r2_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c1_r1, GND]
+        params:
+          routes:
+            # Climb from RST1 pad 1 along c1 left edge on F.Cu.
+            - "f(-2.62, 28.85)(-7.25, 28.85)(-9.2, 26.9)(-9.2, -3.5)"
+            # Bend 45 deg below TGL1 into TGL1 F.Cu GND pad.
+            - "f(-9.2, -3.5)(-8.15, -4.55)(-1.2, -4.55)(-0.75, -5.0)(-0.75, -6.735)"
+      net_gnd_c1_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c1_r1, GND]
+        params:
+          routes:
+            # Exit TGL1 up between bosses with 45 deg turns.
+            - "f(0, -6.735)(0, -9.1)(0.5, -9.6)(2.05, -9.6)"
+            # Hug upper mount pad on F.Cu and drop via to B.Cu.
+            - "f(2.05, -9.6)(2.9, -8.75)(4.75, -8.75)(5.55, -9.55)v"
+            # Run on B.Cu to c1_r1 top-right exit.
+            - "b(5.55, -9.55)(9.846, -9.55)"
+      net_gnd_c2_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c2_r1, GND]
+        params:
+          routes:
+            # Climb from c1_r1 onto the outer c2_r1 left lane.
+            - "b(-11.824042, 2.144091)(-9.9, 0.22)(-9.9, -4.85)"
+            # Hug c2_r1 top border above RST to c2_r1 exit.
+            - "b(-9.9, -4.85)(-8.9, -5.85)(8.127, -5.85)"
+      net_gnd_c3_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c3_r1, GND]
+        params:
+          routes:
+            # Climb from c2_r1 onto the outer c3_r1 lane.
+            - "b(-12.60138, 0.751604)(-9.9, -1.95)(-9.9, -4.2)"
+            # Hug c3_r1 top border above RST across the key.
+            - "b(-9.9, -4.2)(-8.9, -5.2)(8.8, -5.2)"
+            # Drop beside c3_r1 RST and exit 45 deg to c4_r1.
+            - "b(8.8, -5.2)(10.725, -3.275)(10.725, -0.625)(13.35, 2.0)"
+      net_gnd_c4_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c4_r1, GND]
+        params:
+          routes:
+            # Hug c4_r1 top border below H2 above RST.
+            - "b(-5.15, -5.2)(8.8, -5.2)"
+            # Drop beside c4_r1 RST inside the extended right edge.
+            - "b(8.8, -5.2)(10.725, -3.275)(10.725, -0.625)(12.4, 1.05)"
+      net_gnd_c5_r1_end_route:
+        $extends: templates.component_route
+        $args: [matrix_c5_r1, GND]
+        params:
+          routes:
+            # Drop into the c5_r1 PWR1 channel above RST.
+            - "b(-6.1, -9.75)(-6.1, -6.5)(-4.8, -5.2)(6.5, -5.2)"
+            # Climb 45 deg right of PWR1 above RST.
+            - "b(6.5, -5.2)(9.725, -8.425)(15.85, -8.425)"
+            # Drop 45 deg and cross to the GND via next to VIA RST.
+            - "b(15.85, -8.425)(16.525, -7.75)(22.35, -7.75)v"
+            # Cross over MCU1 on F.Cu and drop 45 deg to VIA GND.
+            - "f(22.35, -7.75)(24.89, -7.75)(28.06, -4.58)"
+      # Reset net (RST)
+      net_rst_c1_r2_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c1_r1, RST]
+        params:
+          routes:
+            # Climb from RST1 pad 2 beside GND along c1 left edge.
+            - "f(-2.62, 27.15)(-7.775, 27.15)(-8.725, 26.2)(-8.725, -3.2)"
+            # Pass below TGL1 on F.Cu and climb to the RST via.
+            - "f(-8.725, -3.2)(-7.85, -4.075)(0.2, -4.075)(0.675, -4.55)"
+            - "f(0.675, -4.55)(5.35, -4.55)(6.45, -5.65)(6.45, -8.35)(6.95, -8.85)v"
+            # Step onto the B.Cu lane below GND to c1_r1 exit.
+            - "b(6.95, -8.85)(7.8, -8.85)(8.025, -9.075)(10.019, -9.075)"
+      net_rst_c2_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c2_r1, RST]
+        params:
+          routes:
+            # Climb from c1_r1 parallel inside GND.
+            - "b(-11.610302, 2.602206)(-9.425, 0.417)(-9.425, -4.575)"
+            # Hug c2_r1 top border below GND to c2_r1 exit.
+            - "b(-9.425, -4.575)(-8.625, -5.375)(8.309, -5.375)"
+      net_rst_c3_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c3_r1, RST]
+        params:
+          routes:
+            # Climb from c2_r1 parallel inside GND.
+            - "b(-12.39477, 1.216428)(-9.425, -1.753)(-9.425, -4.0)"
+            # Hug c3_r1 top border below GND across the key.
+            - "b(-9.425, -4.0)(-8.7, -4.725)(8.6, -4.725)"
+            # Drop beside c3_r1 TGL_A and exit 45 deg to c4_r1.
+            - "b(8.6, -4.725)(10.25, -3.075)(10.25, -0.43)(13.155, 2.475)"
+      net_rst_c4_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c4_r1, RST]
+        params:
+          routes:
+            # Hug c4_r1 top border between GND and TGL_A.
+            - "b(-5.345, -4.725)(8.6, -4.725)"
+            # Drop beside c4_r1 TGL_A and exit 45 deg to c5_r1.
+            - "b(8.6, -4.725)(10.25, -3.075)(10.25, -0.43)(11.925, 1.245)"
+      net_rst_c5_r1_end_route:
+        $extends: templates.component_route
+        $args: [matrix_c5_r1, RST]
+        params:
+          routes:
+            # Drop into the c5_r1 PWR1 channel below GND.
+            - "b(-6.575, -9.555)(-6.575, -6.3)(-5.0, -4.725)(6.8, -4.725)"
+            # Climb 45 deg right of PWR1 above MCU1 VBUS.
+            - "b(6.8, -4.725)(10.025, -7.95)(15.55, -7.95)"
+            # Drop 45 deg on B.Cu into MCU1 VIA RST.
+            - "b(15.55, -7.95)(16.447, -7.053)(21.36, -7.053)"
+      # Toggle nets (TGL_A, TGL_B)
+      net_tgl_a_c1_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c1_r1, TGL_A]
+        params:
+          routes:
+            # Step down toward lower mount pad on B.Cu from TGL1.
+            - "b(2.45, -8.07)(2.58, -8.2)(5.85, -8.2)"
+            # Clear the RST via and align on the B.Cu bus to c2_r1.
+            - "b(5.85, -8.2)(6.2, -7.85)(7.8, -7.85)(8.55, -8.6)(10.192, -8.6)"
+      net_tgl_a_c2_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c2_r1, TGL_A]
+        params:
+          routes:
+            # Climb from c1_r1 parallel inside RST.
+            - "b(-11.396561, 3.06032)(-8.95, 0.614)(-8.95, -4.3)"
+            # Hug c2_r1 top border below RST to c2_r1 exit.
+            - "b(-8.95, -4.3)(-8.35, -4.9)(8.492, -4.9)"
+      net_tgl_a_c3_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c3_r1, TGL_A]
+        params:
+          routes:
+            # Climb from c2_r1 parallel inside RST.
+            - "b(-12.187161, 1.6812)(-8.95, -1.556)(-8.95, -3.8)"
+            # Hug c3_r1 top border below RST across the key.
+            - "b(-8.95, -3.8)(-8.5, -4.25)(8.4, -4.25)"
+            # Drop beside c3_r1 TGL_B and exit 45 deg to c4_r1.
+            - "b(8.4, -4.25)(9.775, -2.875)(9.775, -0.235)(12.96, 2.95)"
+      net_tgl_a_c4_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c4_r1, TGL_A]
+        params:
+          routes:
+            # Hug c4_r1 top border between RST and TGL_B.
+            - "b(-5.54, -4.25)(8.4, -4.25)"
+            # Drop beside c4_r1 TGL_B and exit 45 deg to c5_r1.
+            - "b(8.4, -4.25)(9.775, -2.875)(9.775, -0.235)(11.45, 1.44)"
+      net_tgl_a_c5_r1_end_route:
+        $extends: templates.component_route
+        $args: [matrix_c5_r1, TGL_A]
+        params:
+          routes:
+            # Drop into the c5_r1 PWR1 channel below RST.
+            - "b(-7.05, -9.36)(-7.05, -6.1)(-5.2, -4.25)(7.25, -4.25)"
+            # Climb 45 deg right of PWR1 to the TGL_A via.
+            - "b(7.25, -4.25)(10.12, -7.12)v"
+            # Run straight on F.Cu into MCU1 D0.
+            - "f(10.12, -7.12)(12.855, -7.12)"
+      net_tgl_b_c1_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c1_r1, TGL_B]
+        params:
+          routes:
+            # Run right from TGL1 B.Cu bar below the mount pad.
+            - "b(1.95, -5.47)(6.5, -5.47)"
+            # Climb 45 deg onto the inner B.Cu bus lane to c2_r1.
+            - "b(6.5, -5.47)(9.155, -8.125)(10.365, -8.125)"
+      net_tgl_b_c2_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c2_r1, TGL_B]
+        params:
+          routes:
+            # Climb from c1_r1 hugging c2_r1 left diode on B.Cu.
+            - "b(-11.18282, 3.518435)(-8.475, 0.811)(-8.475, -4.025)"
+            # Hug c2_r1 top border above C2 via to c2_r1 exit.
+            - "b(-8.475, -4.025)(-8.075, -4.425)(8.675, -4.425)"
+      net_tgl_b_c3_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c3_r1, TGL_B]
+        params:
+          routes:
+            # Climb from c2_r1 hugging c3_r1 left diode on B.Cu.
+            - "b(-11.979553, 2.145971)(-8.475, -1.359)(-8.475, -3.6)"
+            # Hug c3_r1 top border above R1 across the key.
+            - "b(-8.475, -3.6)(-8.3, -3.775)(8.2, -3.775)"
+            # Drop beside c3_r1 C3 via and exit 45 deg to c4_r1.
+            - "b(8.2, -3.775)(9.3, -2.675)(9.3, -0.03)(12.755, 3.425)"
+      net_tgl_b_c4_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c4_r1, TGL_B]
+        params:
+          routes:
+            # Hug c4_r1 top border directly above R1.
+            - "b(-5.745, -3.775)(8.2, -3.775)"
+            # Drop beside c4_r1 C4 via and exit 45 deg to c5_r1.
+            - "b(8.2, -3.775)(9.3, -2.675)(9.3, -0.03)(10.975, 1.645)"
+      net_tgl_b_c5_r1_end_route:
+        $extends: templates.component_route
+        $args: [matrix_c5_r1, TGL_B]
+        params:
+          routes:
+            # Drop into the c5_r1 PWR1 channel directly above R1.
+            - "b(-7.525, -9.155)(-7.525, -5.9)(-5.4, -3.775)(8.05, -3.775)"
+            # Climb 45 deg right of PWR1 to the TGL_B via.
+            - "b(8.05, -3.775)(10.125, -5.85)v"
+            # Run straight on F.Cu into MCU1 D11.
+            - "f(10.125, -5.85)(12.455, -5.85)"
 
       # ------------ Diode Routing ------------- #
       diode_tnet_row_link_route:
