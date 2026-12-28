@@ -247,6 +247,11 @@ presets:
     key_center_stab_hub: >-
       $concat('(', units.key_center_stab_x, ', -',
         units.key_center_stab_y, ')')
+    # Minimal-clearance R1 via above R1 F.Cu (0.225 mm).
+    key_r1_top_via: >-
+      $concat('(', units.key_center_stab_x, ', -3.775)')
+    # Minimal-clearance R1 via beside the front diode.
+    key_r1_diode_via: "(8.65, -1.5)"
     # Shared junctions used as starts or exits by routes.
     col_r2_exit: "(10.5, 19.5)"
     row_exit_l: "(-10.0, 2.05)"
@@ -1602,8 +1607,16 @@ pcbs:
         params:
           # Cross R1 F.Cu on B.Cu to a top column via.
           route: >-
-            $concat('b', presets.routes.key_center_stab_hub, '(',
-              units.key_center_stab_x, ', -3.95)v')
+            $concat('b', presets.routes.key_center_stab_hub,
+              presets.routes.key_r1_top_via, 'v')
+      key_fnet_r1_top_fcu_route:
+        $extends: templates.from_net_route
+        where: /^matrix_c[12]_r1$/
+        params:
+          # Run parallel above R1 F.Cu to the front diode via.
+          route: >-
+            $concat('f', presets.routes.key_r1_top_via, '(',
+              units.diode_via_x, ', -3.775)')
       key_fnet_r1_diode_via_route:
         $extends: templates.from_net_route
         where: /^matrix_c[3-5]_r1$/
@@ -1614,7 +1627,17 @@ pcbs:
               $concat('b', presets.routes.key_center_stab_mid,
                 '(4.45, -1.5)')
             # Run under the front diode to an inner column via.
-            - "b(4.45, -1.5)(8.75, -1.5)v"
+            - >-
+              $concat('b(4.45, -1.5)', presets.routes.key_r1_diode_via, 'v')
+      key_fnet_r1_diode_fcu_route:
+        $extends: templates.from_net_route
+        where: /^matrix_c[34]_r1$/
+        params:
+          routes:
+            # Drop straight beside the right diode R1 F.Cu route.
+            - "$concat('f', presets.routes.key_r1_diode_via, '(8.65, 0.0)')"
+            # Turn 45 deg parallel to R1 F.Cu to the row exit.
+            - "f(8.65, 0.0)(10.5, 1.85)"
       key_fnet_r1_start_route:
         $extends: templates.from_net_route
         where: /^matrix_.*_r1$/
