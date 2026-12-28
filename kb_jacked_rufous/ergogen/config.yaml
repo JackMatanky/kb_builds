@@ -2931,13 +2931,13 @@ pcbs:
           width: 0.3
           routes:
             # Drop on B.Cu from DISP1 VCC to the F.Cu via.
-            - "b(15.9, -2.9)(17.15, -1.65)(17.15, 21.0)v"
+            - "b(15.9, -2.9)(17.15, -1.65)(17.15, 22.15)v"
             # Jump on F.Cu below TR1 to the TR1 VCC via.
-            - "f(17.15, 21.0)(17.15, 23.85)(13.9625, 23.85)v"
+            - "f(17.15, 22.15)(16.45, 22.85)(13.9625, 22.85)v"
             # Connect up on B.Cu into the TR1 VCC pad.
-            - "b(13.9625, 21.415)(13.9625, 23.85)"
+            - "b(13.9625, 21.415)(13.9625, 22.85)"
             # Continue on B.Cu to CONN1 pin 1 VCC.
-            - "b(13.9625, 23.85)(6.0, 23.85)(5.5, 23.35)(5.5, 16.15)"
+            - "b(13.9625, 22.85)(6.0, 22.85)(5.5, 22.35)(5.5, 16.15)"
       center_gnd_pour:
         what: ceoloide/utility_filled_zone
         where: ref_top_center
@@ -3847,11 +3847,11 @@ pcbs:
           width: 0.25
           routes:
             # Run from the left bridge on F.Cu to the GND via.
-            - "f(-20.6, -8.3)(-16.4, -8.3)(-16.2, -8.5)v"
+            - "f(-20.6, -8.3)(-15.7, -8.3)(-15.5, -8.5)v"
             # Drop on B.Cu along the left spine to JST1 GND.
-            - "b(-16.2, -8.5)(-16.2, 15.3)(-15.5, 16)"
+            - "b(-15.5, -8.5)(-15.5, 16)"
             # Leave the GND via to the MCU1 top gap.
-            - "b(-16.2, -8.5)(-13.66, -8.5)(-10.54, -12.885)"
+            - "b(-15.5, -8.5)(-13.66, -8.5)(-10.54, -12.885)"
             # Cross under MCU1 between TGL_B and TGL_A.
             - "b(-10.54, -12.885)(-3, -12.885)"
             # Clear the RST and USB holes into MCU1 GND.
