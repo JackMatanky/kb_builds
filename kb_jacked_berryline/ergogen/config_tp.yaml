@@ -1979,39 +1979,51 @@ pcbs:
             - "f(8.0, -2.625)(8.0, 0.05)(9.72, 1.77)(12.455, 1.77)"
 
       # ------------ Diode Routing ------------- #
-      diode_tnet_route:
+      diode_tnet_row_link_route:
         $extends: templates.to_net_route
         where: key
         params:
           routes:
-            # Connect right F.Cu diode pad to right via.
-            - >-
-              $concat('f', presets.routes.diode_row_pad_r,
-                presets.routes.diode_via_r, 'v')
-            # Connect left B.Cu diode pad to left via.
-            - >-
-              $concat('b', presets.routes.diode_row_pad_l,
-                presets.routes.diode_via_l, 'v')
-            # Bridge left via to center via on B.Cu.
+            # Bridge left diode via to center via on B.Cu.
             - >-
               $concat('b', presets.routes.diode_via_l,
                 presets.routes.diode_via_center, 'v')
-            # Bridge center via to right via on F.Cu.
+            # Bridge center via to right diode via on F.Cu.
             - >-
               $concat('f', presets.routes.diode_via_center,
                 presets.routes.diode_via_r)
-      diode_colrow_route:
+      diode_f_tnet_via_route:
         $extends: templates.to_net_route
         where: key
         params:
-          net: "{{colrow}}"
-          routes:
-            - >-
-              $concat('f', presets.routes.key_hs_to_pad_r,
-                presets.routes.diode_colrow_pad_r)
-            - >-
-              $concat('b', presets.routes.key_hs_to_pad,
-                presets.routes.diode_colrow_pad_l)
+          # Connect right F.Cu diode pad to right via.
+          route: >-
+            $concat('f', presets.routes.diode_row_pad_r,
+              presets.routes.diode_via_r, 'v')
+      diode_b_tnet_via_route:
+        $extends: templates.to_net_route
+        where: key
+        params:
+          # Connect left B.Cu diode pad to left via.
+          route: >-
+            $concat('b', presets.routes.diode_row_pad_l,
+              presets.routes.diode_via_l, 'v')
+      diode_f_colrow_route:
+        $extends: templates.component_route
+        $args: [key, "{{colrow}}"]
+        params:
+          # Connect right F.Cu hotswap pad to front diode pad.
+          route: >-
+            $concat('f', presets.routes.key_hs_to_pad_r,
+              presets.routes.diode_colrow_pad_r)
+      diode_b_colrow_route:
+        $extends: templates.component_route
+        $args: [key, "{{colrow}}"]
+        params:
+          # Connect left B.Cu hotswap pad to back diode pad.
+          route: >-
+            $concat('b', presets.routes.key_hs_to_pad,
+              presets.routes.diode_colrow_pad_l)
 
 # ---------------------------------------------- #
 #                     CASES                      #
