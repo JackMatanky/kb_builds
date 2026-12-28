@@ -771,8 +771,8 @@ units:
 
   # ---------- JST Battery Connector ----------- #
   # Rotated 0 deg so the plug exits straight down into the
-  # bay between the rollers.
-  bat_conn_shift_x: -16.2
+  # bay between the rollers. Clears left edge by >1.0 mm.
+  bat_conn_shift_x: -15.5
   bat_conn_shift_y: -17.25
   bat_conn_rotate: 0
 
@@ -797,10 +797,12 @@ units:
   tp_ffc_rotate: 0
 
   # --------------- Scrollwheel ---------------- #
-  # Horizontal scrollwheels parallel to the center bottom.
+  # Horizontal scrollwheels centered symmetrically at X=+-37.0.
   # Bottom edge sits at Y=-51.4 mm (flush with thumb_in).
-  sw_shift_x: -37.5
+  sw_shift_x: -37.0
   sw_shift_y: -39.5
+  # EVQWGD001 origin sits +0.5 mm in local Y from wheel center.
+  sw_origin_offset_y: 0.5
   # Pins sit on top and the wheel rolls side-to-side.
   sw_rotate: -90
   sw_diode_shift_x: -5.925
@@ -825,9 +827,7 @@ units:
   hole_bot_left_shift_y: -1.0
   hole_thumb_shift: 0.25(key_col_spread) # 9.25
   hole_sw_shift_x: 9.1
-  hole_sw_shift_y_tight: 10.1
-  hole_sw_shift_y_loose: 9.5
-  hole_sw_center_offset: 0.5(hole_sw_shift_y_tight - hole_sw_shift_y_loose)
+  hole_sw_shift_y: 10.0
   # 2.8 mm radius matches center holes.
   hole_sw_pad_margin: hole_mount_r + 0.7
   hole_center_top_shift_x: -17.2
@@ -836,11 +836,12 @@ units:
   hole_center_bot_shift_y: -28.8
 
   # ------------ Battery Rectangle ------------- #
+  # Horizontal 70x50 mm cell centered at ref_center.
   bat_cell_size_x: 50
   bat_cell_size_y: 70
-  bat_cell_shift_x: 2.5
-  bat_cell_shift_y: -6.75
-  bat_cell_rotate: 0
+  bat_cell_shift_x: 0
+  bat_cell_shift_y: 0
+  bat_cell_rotate: 90
 
 # ---------------------------------------------- #
 #                     POINTS                     #
@@ -1163,29 +1164,29 @@ points.zones:
       ref: ref_top_center
       shift: [-26.4, -31.1]
 
-  # Encoder mounting holes center on each encoder courtyard:
-  # - 19.6 mm stance with 0.1 mm courtyard gap per side.
-  # - Rounded capsule sits flush at Y=-52.9 mm.
+  # Encoder mounting holes center symmetrically at X=+-37.0:
+  # - 20.0 mm stance (X=+-27.0 and +-47.0), clears courtyard.
+  # - Rounded capsule sits flush at Y=-51.4 mm.
   hole_sw_l_out:
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: scrollwheel
-      shift: [hole_sw_shift_x, -hole_sw_shift_y_tight]
+      shift: [hole_sw_shift_x, -hole_sw_shift_y]
   hole_sw_l_in:
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: scrollwheel
-      shift: [hole_sw_shift_x, hole_sw_shift_y_loose]
+      shift: [hole_sw_shift_x, hole_sw_shift_y]
   hole_sw_r_in:
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: mirror_scrollwheel
-      shift: [hole_sw_shift_x, hole_sw_shift_y_tight]
+      shift: [hole_sw_shift_x, hole_sw_shift_y]
   hole_sw_r_out:
     key.$extends: points.zones.hole_top_left.key
     anchor:
       ref: mirror_scrollwheel
-      shift: [hole_sw_shift_x, -hole_sw_shift_y_loose]
+      shift: [hole_sw_shift_x, -hole_sw_shift_y]
 
   # Center island mounting holes (4-corner stance).
   # The 2 top holes clear DISP1 and MCU1.
@@ -1258,18 +1259,18 @@ outlines:
       size: [key_pad_x, key_pad_y]
       where: key
 
-  # Pad stops at the hole centerline (Y=-46.6).
-  # _sw_hole_pads forms the rounded bottom capsule (Y=-49.4).
-  # The top edge sits at Y=-27.45.
+  # Symmetric pad stops at the hole centerline (Y=-48.6).
+  # _sw_hole_pads forms the rounded bottom capsule (Y=-51.4).
+  # The top edge sits at Y=-29.45.
   _scrollwheel_pad:
     - what: rectangle
       bound: false
-      size: [sw_size_x + 5.15 - hole_sw_pad_margin, sw_size_y + 8]
+      size: [sw_size_x + 5.15 - hole_sw_pad_margin, sw_size_y + 9.6]
       where: roller_left
       adjust.shift: [-0.5(hole_sw_pad_margin) + 0.925, 0]
     - what: rectangle
       bound: false
-      size: [sw_size_x + 5.15 - hole_sw_pad_margin, sw_size_y + 8]
+      size: [sw_size_x + 5.15 - hole_sw_pad_margin, sw_size_y + 9.6]
       where: roller_right
       adjust:
         rotate: 180
@@ -1335,9 +1336,12 @@ outlines:
   _scrollwheel:
     - what: scrollwheel
       where: roller_left
+      adjust.shift: [0, sw_origin_offset_y]
     - what: scrollwheel
       where: roller_right
-      adjust.rotate: 180
+      adjust:
+        rotate: 180
+        shift: [0, -sw_origin_offset_y]
 
   _diodes:
     - what: diode_tht_sod123
@@ -1349,13 +1353,13 @@ outlines:
     - what: diode_tht_sod123
       where: roller_left
       operation: stack
-      adjust.shift: [sw_diode_shift_x, sw_diode_shift_y]
+      adjust.shift: [sw_diode_shift_x, sw_diode_shift_y + sw_origin_offset_y]
     - what: diode_tht_sod123
       where: roller_right
       operation: stack
       adjust:
         rotate: 180
-        shift: [sw_diode_shift_x, -sw_diode_shift_y]
+        shift: [sw_diode_shift_x, -(sw_diode_shift_y + sw_origin_offset_y)]
     - what: diode_tht_sod123
       where: diode_array
       operation: stack
@@ -1626,17 +1630,15 @@ outlines:
     - what: rectangle
       bound: false
       where: roller_left
-      adjust.shift: [hole_sw_shift_x, -hole_sw_center_offset]
-      size:
-        [2(hole_sw_pad_margin), hole_sw_shift_y_tight + hole_sw_shift_y_loose]
+      adjust.shift: [hole_sw_shift_x, 0]
+      size: [2(hole_sw_pad_margin), 2(hole_sw_shift_y)]
     - what: rectangle
       bound: false
       where: roller_right
       adjust:
         rotate: 180
-        shift: [hole_sw_shift_x, hole_sw_center_offset]
-      size:
-        [2(hole_sw_pad_margin), hole_sw_shift_y_tight + hole_sw_shift_y_loose]
+        shift: [hole_sw_shift_x, 0]
+      size: [2(hole_sw_pad_margin), 2(hole_sw_shift_y)]
 
   _center_island_raw:
     - _center_rect
@@ -1697,39 +1699,88 @@ outlines:
     - _reset
 
   # ------------- Case Perimeters -------------- #
-  # Per-island perimeters keep flex bridges open.
+  # Per-island perimeters keep flex bridges open with clean
+  # 90 deg wall stops and >=1.2 mm bridge clearance.
+  _neck_keepout:
+    - what: polygon
+      points:
+        - ref: ref_top_center
+          shift: [-20.0, 14.5]
+        - ref: ref_top_center
+          shift: [-24.5, 14.5]
+        - ref: ref_top_center
+          shift: [-37.74, 10.53]
+        - ref: ref_top_center
+          shift: [-41.91, 12.22]
+        - ref: ref_top_center
+          shift: [-46.61, 0.6]
+        - ref: ref_top_center
+          shift: [-42.0, -1.27]
+        - ref: ref_top_center
+          shift: [-39.2, -25.8]
+        - ref: ref_top_center
+          shift: [-21.3, -25.8]
+        - ref: ref_top_center
+          shift: [-21.3, 1.5]
+        - ref: ref_top_center
+          shift: [-20.0, 1.5]
+    - what: polygon
+      points:
+        - ref: ref_top_center
+          shift: [20.0, 14.5]
+        - ref: ref_top_center
+          shift: [24.5, 14.5]
+        - ref: ref_top_center
+          shift: [37.74, 10.53]
+        - ref: ref_top_center
+          shift: [41.91, 12.22]
+        - ref: ref_top_center
+          shift: [46.61, 0.6]
+        - ref: ref_top_center
+          shift: [42.0, -1.27]
+        - ref: ref_top_center
+          shift: [39.2, -25.8]
+        - ref: ref_top_center
+          shift: [21.3, -25.8]
+        - ref: ref_top_center
+          shift: [21.3, 1.5]
+        - ref: ref_top_center
+          shift: [20.0, 1.5]
+
   _case_center:
     - name: _center_island
       expand: case_wall_thickness
       joints: round
       fillet: 1.5
+    - operation: subtract
+      name: _neck_keepout
   _case_wings:
     - name: _wings
       expand: case_wall_thickness
       joints: round
       fillet: 1.5
+    - operation: subtract
+      name: _neck_keepout
 
   case_perimeter:
     - name: _case_center
     - operation: stack
       name: _case_wings
 
-  _cover_center_raw:
-    - name: _case_center
-      expand: cover_wall_thickness
-      joints: round
-      fillet: 1.5
   _cover_center:
-    - name: _cover_center_raw
-      fillet: 0.625
-  _cover_wings_raw:
-    - name: _case_wings
-      expand: cover_wall_thickness
+    - name: _center_island
+      expand: wall_stack_thickness
       joints: round
       fillet: 1.5
+    - operation: subtract
+      name: _neck_keepout
   _cover_wings:
-    - name: _cover_wings_raw
-      fillet: 0.625
+    - name: _wings
+      expand: wall_stack_thickness
+      joints: round
+      fillet: 1.5
+    - operation: subtract
+      name: _neck_keepout
 
   cover_perimeter:
     - name: _cover_center
@@ -1998,6 +2049,7 @@ pcbs:
       scrollwheel_left:
         what: encoder_roller
         where: roller_left
+        adjust.shift: [0, sw_origin_offset_y]
         params:
           side: F
           S1: "{{from_net}}"
@@ -2011,7 +2063,9 @@ pcbs:
       scrollwheel_right:
         what: encoder_roller
         where: roller_right
-        adjust.rotate: 180
+        adjust:
+          rotate: 180
+          shift: [0, -sw_origin_offset_y]
         params:
           side: F
           S1: "{{from_net}}"
@@ -2026,7 +2080,7 @@ pcbs:
       scrollwheel_diode_left:
         what: ceoloide/diode_tht_sod123
         where: roller_left
-        adjust.shift: [sw_diode_shift_x, sw_diode_shift_y]
+        adjust.shift: [sw_diode_shift_x, sw_diode_shift_y + sw_origin_offset_y]
         params:
           from: "{{colrow}}"
           to: "{{to_net}}"
@@ -2039,7 +2093,7 @@ pcbs:
         where: roller_right
         adjust:
           rotate: 180
-          shift: [sw_diode_shift_x, -sw_diode_shift_y]
+          shift: [sw_diode_shift_x, -(sw_diode_shift_y + sw_origin_offset_y)]
         params:
           from: "{{colrow}}"
           to: "{{to_net}}"
@@ -2591,7 +2645,7 @@ pcbs:
           width: 0.25
           routes:
             # Connect RE1 S2 to the left diode pad 2 on B.Cu.
-            - "b(-31.3, 34.5)(-30.58, 35.225)(-29, 35.225)"
+            - "b(-30.3, 34.5)(-29.58, 35.225)(-28, 35.225)"
       sw_right_diode_route:
         $extends: templates.component_route
         $args: [ref_top_center, mirror_scrollwheel_r]
@@ -2619,9 +2673,9 @@ pcbs:
             # Step down into the horizontal arm.
             - "b(-22, 28.25)(-22.77, 28.25)(-24.65, 30.13)"
             # Cross the horizontal arm.
-            - "b(-24.65, 30.13)(-35.63, 30.13)"
+            - "b(-24.65, 30.13)(-34.63, 30.13)"
             # Turn down into RE1 pin B.
-            - "b(-35.63, 30.13)(-36.23, 30.73)(-36.23, 33.875)"
+            - "b(-34.63, 30.13)(-35.23, 30.73)(-35.23, 33.875)"
       sw_left_re_a_route:
         $extends: templates.component_route
         $args: [ref_top_center, RE_L_A]
@@ -2641,9 +2695,9 @@ pcbs:
             # Step down into the horizontal arm.
             - "b(-22, 28.67)(-22.58, 28.67)(-24.46, 30.55)"
             # Cross the horizontal arm.
-            - "b(-24.46, 30.55)(-33.09, 30.55)"
+            - "b(-24.46, 30.55)(-32.09, 30.55)"
             # Turn down into RE1 pin A.
-            - "b(-33.09, 30.55)(-33.69, 31.15)(-33.69, 33.875)"
+            - "b(-32.09, 30.55)(-32.69, 31.15)(-32.69, 33.875)"
       # Left scrollwheel click uses (P4, R2).
       # It mirrors the right side beside the diode array.
       sw_left_p6_route:
@@ -2665,9 +2719,9 @@ pcbs:
             # Step down into the horizontal arm.
             - "b(-22, 29.09)(-22.39, 29.09)(-24.27, 30.97)"
             # Cross the horizontal arm.
-            - "b(-24.27, 30.97)(-30.7, 30.97)"
+            - "b(-24.27, 30.97)(-29.7, 30.97)"
             # Turn down into RE1 S1.
-            - "b(-30.7, 30.97)(-31.3, 31.57)(-31.3, 32.65)"
+            - "b(-29.7, 30.97)(-30.3, 31.57)(-30.3, 32.65)"
       sw_left_r2_route:
         $extends: templates.component_route
         $args: [ref_top_center, R2]
@@ -2685,7 +2739,7 @@ pcbs:
             # Step down into the horizontal arm.
             - "b(-22, 29.51)(-22.2, 29.51)(-24.08, 31.39)"
             # Cross the horizontal arm into left diode pad 1.
-            - "b(-24.08, 31.39)(-28.465, 31.39)(-29, 31.925)"
+            - "b(-24.08, 31.39)(-27.465, 31.39)(-28, 31.925)"
       # Left scrollwheel GND runs beside R2 to CONN1 pad 7 GND
       # with 45 deg turns.
       sw_left_gnd_route:
@@ -2703,13 +2757,13 @@ pcbs:
             # Go around the scrollwheel arm elbow.
             - "b(-17.64, 25.6)(-17.789, 26.728)(-18.224, 27.78)(-18.917, 28.683)(-19.82, 29.376)(-20.872, 29.811)(-22, 29.96)"
             # Cross the horizontal arm to the RE1 inner side.
-            - "b(-22, 29.96)(-23.88, 31.84)(-27, 31.84)(-27.5, 32.34)"
+            - "b(-22, 29.96)(-23.88, 31.84)(-26, 31.84)(-26.5, 32.34)"
             # Drop below RE1.
-            - "b(-27.5, 32.34)(-27.5, 35.8)(-28, 36.3)"
+            - "b(-26.5, 32.34)(-26.5, 35.8)(-27, 36.3)"
             # Cross below RE1.
-            - "b(-28, 36.3)(-38.27, 36.3)"
+            - "b(-27, 36.3)(-37.27, 36.3)"
             # Turn up into RE1 pin C.
-            - "b(-38.27, 36.3)(-38.77, 35.8)(-38.77, 33.875)"
+            - "b(-37.27, 36.3)(-37.77, 35.8)(-37.77, 33.875)"
       # Right scrollwheel bus layout:
       # - Signals leave the H8 arc at 45 deg (clear of H8).
       # - Five lanes run vertically beside the diode array
@@ -2845,7 +2899,7 @@ pcbs:
           width: 0.4
           routes:
             # Run horizontally on F.Cu from JST1 BAT_P to PWR1.
-            - "f(-16.2, 20.95)(-2.25, 20.95)"
+            - "f(-15.5, 20.95)(-2.25, 20.95)"
       center_gnd_spine_route:
         $extends: templates.component_route
         $args: [ref_top_center, GND]
@@ -2865,7 +2919,7 @@ pcbs:
             # Place a via from the left GND bus to F.Cu.
             - "b(-10.35, 17.85)v"
             # Cross on F.Cu to the left JST1 GND spine.
-            - "f(-10.35, 17.85)(-12.2, 16)(-16.2, 16)"
+            - "f(-10.35, 17.85)(-12.2, 16)(-15.5, 16)"
             # Step up from TR1 GND on B.Cu to the F.Cu via.
             - "b(13.963, 16.585)(13.963, 15.15)v"
             # Jump on F.Cu to the right GND spine via.
@@ -3795,7 +3849,7 @@ pcbs:
             # Run from the left bridge on F.Cu to the GND via.
             - "f(-20.6, -8.3)(-16.4, -8.3)(-16.2, -8.5)v"
             # Drop on B.Cu along the left spine to JST1 GND.
-            - "b(-16.2, -8.5)(-16.2, 16)"
+            - "b(-16.2, -8.5)(-16.2, 15.3)(-15.5, 16)"
             # Leave the GND via to the MCU1 top gap.
             - "b(-16.2, -8.5)(-13.66, -8.5)(-10.54, -12.885)"
             # Cross under MCU1 between TGL_B and TGL_A.
