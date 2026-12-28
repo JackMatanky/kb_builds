@@ -245,8 +245,8 @@ presets:
         units.key_center_stab_y, ')')
     # Shared junctions used as starts or exits by routes.
     col_r2_exit: "(10.5, 19.5)"
-    row_exit_l: "(-10.0, 2.25)"
-    row_exit_r: "(10.0, 2.25)"
+    row_exit_l: "(-10.0, 2.05)"
+    row_exit_r: "(10.0, 2.05)"
     row_mid_c1c2: "(-11.25, 7.75)"
 
   # ---------------- Components ---------------- #
@@ -1552,8 +1552,8 @@ pcbs:
             - >-
               $concat('b', presets.routes.key_center_stab_mid,
                 '(4.45, -1.5)')
-            # Run under the front diode to an outer column via.
-            - "b(4.45, -1.5)(9.25, -1.5)v"
+            # Run under the front diode to an inner column via.
+            - "b(4.45, -1.5)(8.75, -1.5)v"
       key_fnet_r1_start_route:
         $extends: templates.from_net_route
         where: /^matrix_.*_r1$/
@@ -1684,12 +1684,12 @@ pcbs:
           - [/c3/, /r3/]
         params:
           routes:
-            # Step left from the left diode via.
-            - "$concat('f', presets.routes.diode_via_l, '(-8.375, -2.2)')"
-            # Run vertically along the left diode edge.
-            - "f(-8.375, -2.2)(-8.375, 1.2)"
-            # Exit left to the shared row exit junction.
-            - "$concat('f(-8.375, 1.2)', presets.routes.row_exit_l)"
+            # Step 45 deg from the left diode via to the pad edge.
+            - "$concat('f', presets.routes.diode_via_l, '(-8.0, -2.625)')"
+            # Run straight down along the left diode edge.
+            - "f(-8.0, -2.625)(-8.0, 0.05)"
+            # Exit 45 deg to the shared left row exit junction.
+            - "$concat('f(-8.0, 0.05)', presets.routes.row_exit_l)"
       key_tnet_right_start_route:
         $extends: templates.to_net_route
         where:
@@ -1697,12 +1697,12 @@ pcbs:
           - /c4_r[12]/
         params:
           routes:
-            # Step right from the right diode via.
-            - "$concat('f', presets.routes.diode_via_r, '(8.5, -2.2)')"
-            # Run vertically along the right diode edge.
-            - "f(8.5, -2.2)(8.5, 1.2)"
-            # Exit right to the shared row exit junction.
-            - "$concat('f(8.5, 1.2)', presets.routes.row_exit_r)"
+            # Step 45 deg from the right diode via to the pad edge.
+            - "$concat('f', presets.routes.diode_via_r, '(8.0, -2.625)')"
+            # Run straight down along the right diode edge.
+            - "f(8.0, -2.625)(8.0, 0.05)"
+            # Exit 45 deg to the shared right row exit junction.
+            - "$concat('f(8.0, 0.05)', presets.routes.row_exit_r)"
       key_tnet_c1_c2_mid_route:
         $extends: templates.to_net_route
         where: /c2_r[12]/
