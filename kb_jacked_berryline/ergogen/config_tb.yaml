@@ -63,6 +63,10 @@ settings:
     $extends: presets.power.smd_side
     power_size_xo: 0.5(power_size_x)
     power_size_yo: 0.5(power_size_y)
+  toggle:
+    $extends: presets.toggle.smd_side
+    toggle_size_xo: 0.5(toggle_size_x)
+    toggle_size_yo: 0.5(toggle_size_y)
   reset:
     $extends: presets.reset.smd_side
     # $extends: presets.reset.tht_top
@@ -308,6 +312,16 @@ presets:
       power_rotate_down: -90
       power_rotate_right: 0
       power_rotate_left: 180
+
+  toggle:
+    smd_side: # C&K PCM12SMTR side-actuated SPDT slide switch
+      toggle_size_x: 4.55
+      toggle_size_y: 8.8
+      toggle_size_h: 1.4
+      toggle_rotate_up: 90
+      toggle_rotate_down: -90
+      toggle_rotate_right: 0
+      toggle_rotate_left: 180
 
   reset:
     smd_side: # Dimensions (mm): 2.9 x 4.7
@@ -599,6 +613,7 @@ units:
     - settings.mcu
     - settings.display
     - settings.power
+    - settings.toggle
     - settings.reset
     - settings.battery_connector
     - settings.screw_mount
@@ -663,12 +678,19 @@ units:
 
   # --------------- Power Switch --------------- #
   power_shift_x: power_size_xo
-  power_shift_y: key_size_yo
+  power_shift_y: key_size_yo - 0.03
   power_rotate: power_rotate_up
-  # The power cutout already passes the wall. It needs no shift.
-  power_cutout_reach: case_wall_thickness + cutout_clearance
+  power_cutout_reach: 1.515
   power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
   power_cutout_expand: cutout_clearance
+
+  # --------------- Toggle Switch -------------- #
+  toggle_shift_x: 0
+  toggle_shift_y: key_size_yo - 0.03
+  toggle_rotate: toggle_rotate_up
+  toggle_cutout_reach: 1.515
+  toggle_cutout_shift: case_wall_thickness + cutout_clearance - toggle_cutout_reach
+  toggle_cutout_expand: cutout_clearance
 
   # --------------- Reset Switch --------------- #
   reset_shift_x: 0
@@ -816,6 +838,11 @@ points.zones:
     $args: [power]
     anchor.ref: matrix_c5_r1
 
+  toggle:
+    $extends: templates.part
+    $args: [toggle]
+    anchor.ref: matrix_c1_r1
+
   reset:
     $extends: templates.part
     $args: [reset]
@@ -828,6 +855,9 @@ points.zones:
   power_cutout_out:
     $extends: templates.cutout_point
     $args: [power, power_cutout_shift, 0]
+  toggle_cutout_out:
+    $extends: templates.cutout_point
+    $args: [toggle, toggle_cutout_shift, 0]
   reset_cutout_out:
     $extends: templates.cutout_point
     $args: [reset, 0, reset_cutout_shift]
@@ -933,6 +963,10 @@ outlines:
     - what: switch_smd_side
       where: power
 
+  _toggle:
+    - what: switch_smd_side
+      where: toggle
+
   _reset:
     - what: reset_smd_side
       where: reset
@@ -963,6 +997,7 @@ outlines:
     - ^_tb_ffc
   _components_b:
     - ^_power
+    - ^_toggle
     - ^_jst
     - ^_reset
     - ^_diodes
@@ -1003,6 +1038,12 @@ outlines:
   _power_cutout_outer:
     $extends: templates.cutout_outline
     $args: [switch_smd_side_actuator, power_cutout_out, power_cutout_expand]
+  _toggle_cutout_inner:
+    $extends: templates.cutout_outline
+    $args: [switch_smd_side_actuator, toggle, toggle_cutout_expand]
+  _toggle_cutout_outer:
+    $extends: templates.cutout_outline
+    $args: [switch_smd_side_actuator, toggle_cutout_out, toggle_cutout_expand]
   _reset_cutout_inner:
     $extends: templates.cutout_outline
     $args: [reset_smd_side_button, reset, reset_cutout_expand]
@@ -1037,6 +1078,7 @@ outlines:
 
   switchplate_cutout:
     - _power
+    - _toggle
     - _reset
 
   # ------------- Case Perimeters -------------- #
@@ -1109,16 +1151,16 @@ pcbs:
           include_battery_traces: true
 
           # Left Side
-          D0: C1
-          D11: C2
-          D1: C3
-          D12: C4
-          D2: C5
-          D13: R1
-          D3: R2
-          D14: R3
-          # D4:
-          # D15:
+          D0: TGL_A
+          D11: TGL_B
+          D1: C1
+          D12: C2
+          D2: C3
+          D13: C4
+          D3: C5
+          D14: R1
+          D4: R2
+          D15: R3
           # D5:
           # BAT_LVL
           D6: CS # nice!view SPI
@@ -1263,6 +1305,25 @@ pcbs:
             - "f(-1.75, -0.75)(-1.75, 0)v"
             # Continue from center via to B.Cu RAW pad.
             - "b(-1.75, 0)(-1.75, 0.75)"
+
+      # ------------- Toggle Switch ------------ #
+      toggle:
+        what: switch_smd_side
+        where: toggle
+        params:
+          side: F
+          reversible: true
+          include_traces_vias: true
+          include_bosses: true
+          include_silkscreen: true
+          include_courtyard: false
+          label_a: "A"
+          label_b: "B"
+          A: TGL_A
+          B: TGL_B
+          C: GND
+          switch_3dmodel_filename: "${KB_3DMODEL_DIR}/power_switch_pcm12smtr.step"
+          switch_3dmodel_xyz_rotation: [-90, 0, -90]
 
       # ------------- Reset Button ------------- #
       reset:
@@ -1772,6 +1833,12 @@ cases:
     power_outer:
       $extends: templates.cutout_part
       $args: [_power_cutout_outer, power_size_h, pcb_bottom_z - power_size_h]
+    toggle_inner:
+      $extends: templates.cutout_part
+      $args: [_toggle_cutout_inner, toggle_size_h, pcb_bottom_z - toggle_size_h]
+    toggle_outer:
+      $extends: templates.cutout_part
+      $args: [_toggle_cutout_outer, toggle_size_h, pcb_bottom_z - toggle_size_h]
     reset_inner:
       $extends: templates.cutout_part
       $args: [_reset_cutout_inner, reset_size_h, pcb_bottom_z - reset_size_h]
