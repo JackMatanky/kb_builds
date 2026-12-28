@@ -1,6 +1,6 @@
 // kb_board: the Ergogen kicad8 PCB template with a checked header.
 //
-// Based on ceoloide/ergogen commit 69ac799, src/templates/kicad8.js.
+// Based on ceoloide/ergogen commit 6efe7b1, src/templates/kicad8.js.
 // Stock sha256: e658bc96f65e7f57ff82e3d6b65d9ae1f11154cdd289d2f70d8f4e45490ffb11
 // A test compares this hash with the pinned file. A pin bump that changes
 // kicad8.js fails that test. Review the change, port it, and update the hash.
