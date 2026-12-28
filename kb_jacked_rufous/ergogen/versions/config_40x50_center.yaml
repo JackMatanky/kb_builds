@@ -15,9 +15,9 @@ meta:
   tagline: A Rufous Style Keyboard, on Steroids
   ref: &kb_ref "$concat(meta.title, ' v', meta.version)"
   full_name: "$concat(meta.title, ': ', meta.tagline)"
-  kb_repo: https://codeberg.org/JackMatanky/kb_builds
+  kb_repo: https://github.com/JackMatanky/kb_builds
   kb_dir: kb_jacked_rufous
-  url: "$concat(meta.kb_repo, '/src/branch/main/', meta.kb_dir)"
+  url: "$concat(meta.kb_repo, '/blob/main/', meta.kb_dir)"
 
 # ---------------------------------------------- #
 #                    SETTINGS                    #

@@ -9,7 +9,7 @@ meta:
   name: jacked_rufous
   ref: &kb_ref "Jacked Rufous v0.1.1"
   full_name: &kb_full_name "Jacked Rufous: a Hummingbird Style Keyboard"
-  url: &kb_url https://codeberg.org/JackMatanky/kb_builds/src/branch/main/kb_jacked_rufous
+  url: &kb_url https://github.com/JackMatanky/kb_builds/blob/main/kb_jacked_rufous
   preset:
     $extends:
       - settings.switch
