@@ -835,12 +835,15 @@ units:
   hole_center_bot_shift_x: -16.0
   hole_center_bot_shift_y: -28.8
 
-  # ------------ Battery Rectangle ------------- #
-  # Horizontal 70x50 mm cell centered at ref_center.
-  bat_cell_size_x: 50
-  bat_cell_size_y: 70
+  # ------------ Battery Rectangles ------------ #
+  # Hole-free under-board vault corridor: Y in [-24.8, +9.7].
+  # Primary 103060 (60x30x10 mm) and alt 803080 (80x30x8 mm).
+  bat_cell_size_x: 30
+  bat_cell_size_y: 60
+  bat_cell_alt_size_x: 30
+  bat_cell_alt_size_y: 80
   bat_cell_shift_x: 0
-  bat_cell_shift_y: 0
+  bat_cell_shift_y: -8.0
   bat_cell_rotate: 90
 
 # ---------------------------------------------- #
@@ -1450,11 +1453,20 @@ outlines:
     $args: [reset_smd_side_button, reset_cutout_out, reset_cutout_expand]
 
   # ----------------- Battery ------------------ #
+  # Primary 103060 (60x30x10 mm) and wider 803080 (80x30x8 mm)
+  # envelopes centered in the hole-free vault corridor.
   bat_cell:
     - what: rectangle
       size: [bat_cell_size_x, bat_cell_size_y]
       adjust:
-        ref: ref_center
+        ref: ref_top_center
+        shift: [bat_cell_shift_x, bat_cell_shift_y]
+        rotate: bat_cell_rotate
+  bat_cell_803080:
+    - what: rectangle
+      size: [bat_cell_alt_size_x, bat_cell_alt_size_y]
+      adjust:
+        ref: ref_top_center
         shift: [bat_cell_shift_x, bat_cell_shift_y]
         rotate: bat_cell_rotate
 
@@ -1793,6 +1805,28 @@ outlines:
       name: case_perimeter
     - operation: stack
       name: panel
+
+  # Exported 2D case DXF outlines for warped30-style 3D CAD:
+  # - Wings tent 10 deg down in roll.
+  # - Center and scrollwheels tilt 6 deg down around Y=+6.0.
+  case_island_center:
+    - name: _center_island
+  case_island_wings:
+    - name: _wings
+  case_key_cutouts:
+    - name: _key_cutouts
+  case_keycaps:
+    - name: _key_caps
+  case_mount_holes:
+    - name: _holes_screw
+  case_battery_preview:
+    - name: panel
+    - operation: stack
+      name: bat_cell
+    - operation: stack
+      name: bat_cell_803080
+    - operation: stack
+      name: _mount_holes
 
   # ------------- PCB Face Previews ------------ #
   # Face previews reuse component outlines per PCB side.
@@ -2890,8 +2924,8 @@ pcbs:
           routes:
             # Climb on F.Cu from PWR1 to the central RAW via.
             - "f(0.75, 21.235)(0.75, 10.35)v"
-            # Continue on B.Cu into MCU1 BAT_POS.
-            - "b(0.75, 10.35)(0.75, 4.2)(-0.994, 2.456)(-0.994, -0.382)"
+            # Jog left around the MCU1 BAT cutout into BAT_POS.
+            - "b(0.75, 10.35)(0.75, 4.2)(-1.55, 1.9)(-1.55, 0.174)(-0.994, -0.382)"
       center_pos_route:
         $extends: templates.component_route
         $args: [ref_top_center, pos]
