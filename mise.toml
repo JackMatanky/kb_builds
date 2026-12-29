@@ -31,16 +31,16 @@ depends = [
 ]
 
 [tasks.flex]
-description = "Gate the active Rufous Flex 3i SW board"
+description = "Gate the active Rufous flex prototype board"
 depends = [
-  { task = "gate", args = ["kb_jacked_rufous_flex/ergogen/config_3i_sw.yaml"] },
+  { task = "gate", args = ["kb_jacked_rufous/ergogen/config_proto_flex_fb.yaml"] },
 ]
 
 [tasks.route-flex]
-description = "Autoroute the active Rufous Flex 3i SW board"
+description = "Autoroute the active Rufous flex prototype board"
 depends = [
   { task = "route", args = [
-    "kb_jacked_rufous_flex/ergogen/config_3i_sw.yaml",
+    "kb_jacked_rufous/ergogen/config_proto_flex_fb.yaml",
   ] },
 ]
 
