@@ -591,12 +591,11 @@ templates:
       width: 0.2
 
   # Parametric flex-bridge lane templates (uses flex_bridge_router):
-  # - NET: electrical net name
+  # - NET: electrical net name (wide_nets use wide_trace_width)
   # - SIDE: copper face, F or B
   # - OFFSET: signed lateral offset u from leg centerline (mm)
-  # - WIDTH: trace width (mm)
   bridge_l_lane:
-    $params: [NET, SIDE, OFFSET, WIDTH]
+    $params: [NET, SIDE, OFFSET]
     what: flex_bridge_router
     where: neck_main
     asym: source
@@ -609,12 +608,13 @@ templates:
       exit_y: neck_exit_y
       bend_fillet: neck_bend_fillet
       center_reach: neck_slot_w
+      trace_width: 0.2
+      wide_trace_width: 0.25
       net: NET
       side: SIDE
       lane_offset: OFFSET
-      trace_width: WIDTH
   bridge_r_lane:
-    $params: [NET, SIDE, OFFSET, WIDTH]
+    $params: [NET, SIDE, OFFSET]
     what: flex_bridge_router
     where: neck_main
     asym: clone
@@ -627,10 +627,11 @@ templates:
       exit_y: neck_exit_y
       bend_fillet: neck_bend_fillet
       center_reach: neck_slot_w
+      trace_width: 0.2
+      wide_trace_width: 0.25
       net: NET
       side: SIDE
       lane_offset: OFFSET
-      trace_width: WIDTH
 
   # Route trace using key `from_net`
   from_net_route:
@@ -2820,74 +2821,74 @@ pcbs:
       # Left bridge (L-B): 6 F.Cu and 5 B.Cu lanes on 4.0 mm legs (0.44 mm pitch).
       bridge_l_GND:
         $extends: templates.bridge_l_lane
-        $args: [GND, B, 0.88, 0.25]
+        $args: [GND, B, 0.88]
       bridge_l_RST:
         $extends: templates.bridge_l_lane
-        $args: [RST, B, 0.44, 0.2]
+        $args: [RST, B, 0.44]
       bridge_l_P1:
         $extends: templates.bridge_l_lane
-        $args: [P1, F, 1.1, 0.2]
+        $args: [P1, F, 1.1]
       bridge_l_P2:
         $extends: templates.bridge_l_lane
-        $args: [P2, F, 0.66, 0.2]
+        $args: [P2, F, 0.66]
       bridge_l_P3:
         $extends: templates.bridge_l_lane
-        $args: [P3, F, 0.22, 0.2]
+        $args: [P3, F, 0.22]
       bridge_l_P5:
         $extends: templates.bridge_l_lane
-        $args: [P5, B, 0, 0.2]
+        $args: [P5, B, 0]
       bridge_l_P6:
         $extends: templates.bridge_l_lane
-        $args: [P6, B, -0.44, 0.2]
+        $args: [P6, B, -0.44]
       bridge_l_P7:
         $extends: templates.bridge_l_lane
-        $args: [P7, B, -0.88, 0.2]
+        $args: [P7, B, -0.88]
       bridge_l_R1:
         $extends: templates.bridge_l_lane
-        $args: [R1, F, -0.22, 0.2]
+        $args: [R1, F, -0.22]
       bridge_l_R2:
         $extends: templates.bridge_l_lane
-        $args: [R2, F, -0.66, 0.2]
+        $args: [R2, F, -0.66]
       bridge_l_R3:
         $extends: templates.bridge_l_lane
-        $args: [R3, F, -1.1, 0.2]
+        $args: [R3, F, -1.1]
       # Right bridge (R-A): 7 F.Cu (0.41 mm pitch) and 5 B.Cu (0.45 mm pitch).
       bridge_r_TGL_B:
         $extends: templates.bridge_r_lane
-        $args: [TGL_B, F, 1.23, 0.2]
+        $args: [TGL_B, F, 1.23]
       bridge_r_GND:
         $extends: templates.bridge_r_lane
-        $args: [GND, B, 0.9, 0.25]
+        $args: [GND, B, 0.9]
       bridge_r_TGL_A:
         $extends: templates.bridge_r_lane
-        $args: [TGL_A, F, 0.82, 0.2]
+        $args: [TGL_A, F, 0.82]
       bridge_r_P1:
         $extends: templates.bridge_r_lane
-        $args: [P1, F, 0.41, 0.2]
+        $args: [P1, F, 0.41]
       bridge_r_P2:
         $extends: templates.bridge_r_lane
-        $args: [P2, B, 0.45, 0.2]
+        $args: [P2, B, 0.45]
       bridge_r_P3:
         $extends: templates.bridge_r_lane
-        $args: [P3, B, 0, 0.2]
+        $args: [P3, B, 0]
       bridge_r_P4:
         $extends: templates.bridge_r_lane
-        $args: [P4, B, -0.45, 0.2]
+        $args: [P4, B, -0.45]
       bridge_r_P6:
         $extends: templates.bridge_r_lane
-        $args: [P6, B, -0.9, 0.2]
+        $args: [P6, B, -0.9]
       bridge_r_P7:
         $extends: templates.bridge_r_lane
-        $args: [P7, F, 0, 0.2]
+        $args: [P7, F, 0]
       bridge_r_R4:
         $extends: templates.bridge_r_lane
-        $args: [R4, F, -0.41, 0.2]
+        $args: [R4, F, -0.41]
       bridge_r_R5:
         $extends: templates.bridge_r_lane
-        $args: [R5, F, -0.82, 0.2]
+        $args: [R5, F, -0.82]
       bridge_r_R6:
         $extends: templates.bridge_r_lane
-        $args: [R6, F, -1.23, 0.2]
+        $args: [R6, F, -1.23]
       # ------------ WING ROUTES ------------ #
       # Each wing_* route carries its net from the bridge exit
       # into the wing to local keys, diodes, or edge switches.
