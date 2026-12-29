@@ -50,7 +50,7 @@ const m = require("makerjs");
 //                          Constants                          //
 // ----------------------------------------------------------- //
 
-const SLOT = { w: 2.5, h: 3.5, x: 0.795, y: -1.75 };
+const SLOT = { w: 2.5, h: 3.5, r: 0.05, x: 0.795, y: -1.75 };
 
 // ----------------------------------------------------------- //
 //                           Checks                            //
@@ -66,10 +66,11 @@ const assertNoKeys = (config, name) => {
 //                          Geometry                           //
 // ----------------------------------------------------------- //
 
-const SHAPE = m.model.moveRelative(new m.models.Rectangle(SLOT.w, SLOT.h), [
-  SLOT.x,
-  SLOT.y,
-]);
+// RoundRectangle avoids Maker.js outline() returning null at -90 deg.
+const SHAPE = m.model.moveRelative(
+  new m.models.RoundRectangle(SLOT.w, SLOT.h, SLOT.r),
+  [SLOT.x, SLOT.y],
+);
 
 const BBOX = m.measure.modelExtents(SHAPE);
 

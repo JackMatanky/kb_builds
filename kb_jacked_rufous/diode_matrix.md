@@ -4,16 +4,19 @@ This document records the switch matrix, encoder pinout, SPDT toggle switch,
 flex-bridge sizing, and mechanical layout for the flexible (`1.2 mm` FR-4, `10°`
 tented) configs in `ergogen/`:
 
-- `config.yaml`: Main 3-island board with a compact `40 × 37.5 mm` center island
-  (`y ∈ [-17.0, +20.5]`), `MCU1` flush at the top edge, horizontal `nice!view`,
+- `config.yaml`: Main 3-island board with a compact `40 × 44.8 mm` center island
+  (`y ∈ [-28.3, +16.5]`), `MCU1` flush at the top edge, horizontal `nice!view`,
   dual-sided stacked 6×2 diode array (`F.Cu` `INT` over `B.Cu` charlieplex),
-  bottom-mounted `PWR1` (`F.Cu`), centered horizontal `CONN1` (`B.Cu`, `rot = 0`),
-  `TR1` below `R4–R6`, downward-exiting `JST1` on the left, `H7`/`H8` cradled in
-  tapered `3.3 mm` scrollwheel elbows, compacted scrollwheel pads
-  (`sw_shift_x = -37.5`, `sw_shift_y = -37.5`, top edge `Y = -27.45`), and
-  `F.Cu`-only 2-leg bridges (`width = 6.5 mm`, `slot_width = 2.5 mm`,
-  `H = 43.0 mm`, `L = 29.2 mm`). Both `RST1` (left `c1_r1`) and `SW1` (SPDT
-  toggle, right `c1_r1`) sit on `F.Cu`.
+  bottom-mounted `PWR1` (`F.Cu`) flanked by `H7`/`H8`, centered horizontal
+  `CONN1` (`B.Cu`, `rot = 0`), `TR1` below `R4–R6`, `-X`-exiting `JST1` (`B.Cu`,
+  flush at `X = -20.0`), 45° diagonal scrollwheel struts (`sw_shift_x = -37.0`,
+  `sw_shift_y = -39.5`, bottom edge `Y = -51.4`), and compact `F.Cu + B.Cu`
+  3-leg bridges (`width = 4.0 mm`, `slot_width = 2.0 mm`, `H = 34.0 mm`,
+  `L = [24.5, 24.5, 30.0] mm`, parametric lanes via `flex_bridge_router`). Both
+  `RST1` (left `c1_r1`) and `SW1` (SPDT toggle, right `c1_r1`) sit on `F.Cu`.
+- `versions/config_2leg_flex_fcu.yaml`: Retired 2-leg `F.Cu`-only flex bridge
+  board (`width = 6.5 mm`, `slot_width = 2.5 mm`, `H = 41.0 mm`, `L = 29.2 mm`,
+  `mirror_distance = 5.35(key_size_x) - 10`).
 - `versions/config_40x50_center.yaml`: Retired taller `40 × 50 mm` center-island
   board with top-edge `PWR1`, vertical `CONN1` on the right wall, staggered
   12-diode array, and `width = 6.0 mm` / `slot_width = 3.0 mm` bridges.
@@ -120,10 +123,12 @@ flex bridge. Only low-current signals and encoder `GND` cross the bridges.
 
 Audit any config with `mise run flex-bridge --config <config.yaml>`.
 
-| Flex Bridge               | Nets                                                                        | Max / Layer | Leg Width | Stagger Min | Leg Length(s)    | Legs |        Gap |
-| ------------------------- | --------------------------------------------------------------------------- | ----------: | --------: | ----------: | ---------------- | ---: | ---------: |
-| `config` Left main        | `P1`–`P3`, `P5`–`P7`, `R1`–`R3`, `RST`, `GND` (**11**, `F.Cu` only)         |          11 |  `6.5 mm` |   `5.35 mm` | `29.2 mm`        |    2 | `23.36 mm` |
-| `config` Right main       | `P1`–`P4`, `P6`–`P7`, `R4`–`R6`, `TGL_A`, `TGL_B`, `GND` (**12**, `F.Cu`)   |          12 |  `6.5 mm` |   `5.65 mm` | `29.2 mm`        |    2 | `23.36 mm` |
+| Flex Bridge                      | Nets                                                                           | Max / Layer | Leg Width | Stagger Min | Leg Length(s)        | Legs |        Gap |
+| -------------------------------- | ------------------------------------------------------------------------------ | ----------: | --------: | ----------: | -------------------- | ---: | ---------: |
+| `config` Left main               | `P1`–`P3`, `P5`–`P7`, `R1`–`R3`, `RST`, `GND` (**11**, `6 F.Cu` + `5 B.Cu`)   |           6 |  `4.0 mm` |   `3.55 mm` | `24.5 / 24.5 / 30.0` |    3 | `21.10 mm` |
+| `config` Right main              | `P1`–`P4`, `P6`–`P7`, `R4`–`R6`, `TGL_A`, `TGL_B`, `GND` (**12**, `7 F + 5 B`) |           7 |  `4.0 mm` |   `3.95 mm` | `24.5 / 24.5 / 30.0` |    3 | `21.10 mm` |
+| `2leg_flex_fcu` Left main        | `P1`–`P3`, `P5`–`P7`, `R1`–`R3`, `RST`, `GND` (**11**, `F.Cu` only)           |          11 |  `6.5 mm` |   `5.35 mm` | `29.2 mm`            |    2 | `23.36 mm` |
+| `2leg_flex_fcu` Right main       | `P1`–`P4`, `P6`–`P7`, `R4`–`R6`, `TGL_A`, `TGL_B`, `GND` (**12**, `F.Cu`)     |          12 |  `6.5 mm` |   `5.65 mm` | `29.2 mm`            |    2 | `23.36 mm` |
 | `40x50_center` Left main  | `P1`–`P6`, `R1`–`R3`, `RST`, `GND` (**11**, `F.Cu` only)                    |          11 |  `6.0 mm` |   `5.35 mm` | `32.5 mm`        |    2 | `22.86 mm` |
 | `40x50_center` Right main | `P1`–`P7`, `R4`–`R6`, `TGL_A`, `TGL_B`, `GND` (**13**, `F.Cu` only)         |          13 |  `6.0 mm` |   `6.00 mm` | `32.5 mm`        |    2 | `22.86 mm` |
 | `3i` Left main             | `P1`–`P6`, `R1`–`R3`, `RE_L_A`, `RE_L_B`, `GND` (**12**)          |           6 |  `6.0 mm` |   `3.55 mm` | `32.5 mm`        |    2 | `22.86 mm` |

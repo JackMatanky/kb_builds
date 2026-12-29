@@ -486,21 +486,7 @@ templates:
       shift: [PART_shift_x, PART_shift_y]
       rotate: PART_rotate
 
-  # Wall cutout anchor.
-  # It sits on a part and moves out through the wall:
-  # - PART: part point to start from.
-  # - SHIFT_X, SHIFT_Y: shift in the part frame (mm).
-  cutout_point:
-    $params: [PART, SHIFT_X, SHIFT_Y]
-    key:
-      tags: cutout
-      width: 0
-      height: 0
-    anchor:
-      ref: PART
-      shift: [SHIFT_X, SHIFT_Y]
-
-  # Wall cutout outline for inner and outer cutouts:
+  # Wall cutout outline for 3D CAD component clearances:
   # - WHAT: custom outline with the clearance shape.
   # - WHERE: point that holds the outline.
   # - EXPAND: clearance added around the shape (mm).
@@ -510,40 +496,6 @@ templates:
       what: WHAT
       where: WHERE
       expand: EXPAND
-
-  # Wall cutout case part that cuts one outline from a wall:
-  # - OUTLINE: outline to extrude.
-  # - EXTRUDE: cutout height (mm).
-  # - SHIFT_Z: cutout bottom above the case bottom.
-  cutout_part:
-    $params: [OUTLINE, EXTRUDE, SHIFT_Z]
-    name: OUTLINE
-    extrude: EXTRUDE
-    shift: [0, 0, SHIFT_Z]
-    operation: subtract
-
-  # Tray floor with mounting holes.
-  # Add component clearances at each use.
-  case_floor:
-    floor:
-      name: case_perimeter
-      extrude: case_floor_thickness
-    mounting_holes:
-      name: _holes_standoff
-      extrude: case_floor_thickness
-      operation: subtract
-
-  # Standoffs above the tray floor with screw holes.
-  case_standoffs:
-    posts:
-      name: _holes_standoff
-      extrude: hole_standoff_h
-      shift: [0, 0, case_floor_thickness]
-    screw_holes:
-      name: _holes_screw
-      extrude: hole_standoff_h
-      shift: [0, 0, case_floor_thickness]
-      operation: subtract
 
   # Key Switch Diode Footprint:
   # - SIDE: F or B
@@ -688,7 +640,7 @@ units:
   # - 4.0 mm legs and 2.00 mm slots (std 2.0 mm CNC bit, warped30-matched) put outer leg at X=+-38.00 mm.
   # - Short 3.10 mm wing arm with wide 5.2 mm top funnel for smooth 45 deg fan-out.
   # - H=34.0 mm flush top (+16.5), bottom at -17.5 (open bay for JST1).
-  # - Passes dz_err=+-0.50 mm SAFE at 1.2 mm FR-4 (Kt=1.35: vM=0.30%, gamma=0.50%; Kt_dyn=1.41: +-0.45 mm).
+  # - Passes dz_err=0.0 mm SAFE at 1.2 mm FR-4 (Kt=1.35: gamma=0.30%, vM=0.16%); +0.50 mm hits HIGH (gamma=0.50%).
   neck_main_legs: 3
   neck_main_w: 4.0
   neck_main_h: 34.0
@@ -744,11 +696,6 @@ units:
   mcu_shift_x: 0
   # Lowered 4.0 mm with the center island (body y in [-4.6, +16.4]).
   mcu_shift_y: 5.9
-  # Cutout reach: panel edge to the unshifted cutout.
-  # Measure it in outlines/_mcu_cutout_inner.dxf after
-  # a debug build.
-  mcu_cutout_reach: 4.25
-  mcu_cutout_shift: wall_stack_thickness + cutout_clearance - mcu_cutout_reach
   mcu_cutout_expand: 0.5(mcu_usb_plug_size_x - 9)
 
   # --------------- OLED Display --------------- #
@@ -761,26 +708,16 @@ units:
   power_shift_x: 0
   power_shift_y: -26.27
   power_rotate: power_rotate_down
-  power_cutout_reach: 1.95
-  power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
-  power_cutout_expand: cutout_clearance
 
   # --------------- Toggle Switch -------------- #
   toggle_shift_x: 0
   toggle_shift_y: key_size_yo - 0.03
   toggle_rotate: toggle_rotate_up
-  # The toggle cutout already passes the wall. It needs no shift.
-  toggle_cutout_reach: case_wall_thickness + cutout_clearance
-  toggle_cutout_shift: case_wall_thickness + cutout_clearance - toggle_cutout_reach
-  toggle_cutout_expand: cutout_clearance
 
   # --------------- Reset Switch --------------- #
   reset_shift_x: 0
   reset_shift_y: key_size_yo
   reset_rotate: reset_rotate_up
-  reset_cutout_reach: 1.25
-  reset_cutout_shift: case_wall_thickness + cutout_clearance - reset_cutout_reach
-  reset_cutout_expand: cutout_clearance
 
   # ---------- JST Battery Connector ----------- #
   # Mounted on B.Cu facing away from center (-X) with the
@@ -838,7 +775,7 @@ units:
   hole_top_right_shift_y: 0.75(key_size_y)
   hole_bot_left_shift_x: 0.0
   hole_bot_left_shift_y: -1.0
-  hole_thumb_shift: 0.25(key_col_spread) # 9.25
+  hole_thumb_shift: 0.25(key_col_spread) # 4.625
   hole_sw_shift_x: 9.1
   hole_sw_shift_y: 10.0
   # 2.8 mm radius matches center holes.
@@ -849,7 +786,9 @@ units:
   hole_center_bot_shift_y: -25.5
 
   # ------------ Battery Rectangles ------------ #
-  # Hole-free under-board vault corridor: Y in [-22.0, +8.0].
+  # Under-board vault max (10 deg tent, 6 deg center pitch, M2 standoffs):
+  # - Hard limit: 120x34x11 mm (Y in [-23.0, +11.2], below 4.5 mm JST1).
+  # - Practical max: 100x30x10 mm (2 mm margin all sides).
   # Primary 6030100 (100x30x6 mm) and alt 803080 (80x30x8 mm).
   bat_cell_size_x: 30
   bat_cell_size_y: 100
@@ -1103,20 +1042,6 @@ points.zones:
     $args: [reset]
     anchor.ref: matrix_c1_r1
 
-  # Cutout anchors. They use templates.cutout_point.
-  mcu_cutout_out:
-    $extends: templates.cutout_point
-    $args: [mcu, 0, mcu_cutout_shift]
-  power_cutout_out:
-    $extends: templates.cutout_point
-    $args: [power, power_cutout_shift, 0]
-  toggle_cutout_out:
-    $extends: templates.cutout_point
-    $args: [toggle, toggle_cutout_shift, 0]
-  reset_cutout_out:
-    $extends: templates.cutout_point
-    $args: [reset, 0, reset_cutout_shift]
-
   bat_conn:
     $extends: templates.part
     $args: [bat_conn]
@@ -1197,7 +1122,7 @@ points.zones:
 
   # Center island mounting holes (4-corner stance).
   # The 2 top holes clear DISP1 and MCU1.
-  # The 2 bottom holes flank RST1.
+  # The 2 bottom holes flank PWR1.
   hole_center_top:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
@@ -1427,34 +1352,26 @@ outlines:
     - ^_holes_mount
     - ^_tp_stick_hole
 
-  # --------------- Wall Cutouts --------------- #
-  # Wall cutouts use inner and outer outlines.
-  # The outer outline sits on a shifted point to cross the
-  # wall. Cases cut both outlines. Do not union them in 2D.
-  _mcu_cutout_inner:
+  # ----------- 3D CAD Wall Cutouts ------------ #
+  # Un-shifted 2D clearance shapes exported for 3D CAD (build123d),
+  # which projects and extrudes each cutout on its tilted island plane.
+  case_cutout_mcu:
     $extends: templates.cutout_outline
     $args: [mcu_xiao_usb, mcu, mcu_cutout_expand]
-  _mcu_cutout_outer:
+  case_cutout_power:
     $extends: templates.cutout_outline
-    $args: [mcu_xiao_usb, mcu_cutout_out, mcu_cutout_expand]
-  _power_cutout_inner:
+    $args: [switch_smd_side_actuator, power, cutout_clearance]
+  case_cutout_toggle:
     $extends: templates.cutout_outline
-    $args: [switch_smd_side_actuator, power, power_cutout_expand]
-  _power_cutout_outer:
+    $args: [switch_smd_side_actuator, toggle, cutout_clearance]
+  case_cutout_reset:
     $extends: templates.cutout_outline
-    $args: [switch_smd_side_actuator, power_cutout_out, power_cutout_expand]
-  _toggle_cutout_inner:
-    $extends: templates.cutout_outline
-    $args: [switch_smd_side_actuator, toggle, toggle_cutout_expand]
-  _toggle_cutout_outer:
-    $extends: templates.cutout_outline
-    $args: [switch_smd_side_actuator, toggle_cutout_out, toggle_cutout_expand]
-  _reset_cutout_inner:
-    $extends: templates.cutout_outline
-    $args: [reset_smd_side_button, reset, reset_cutout_expand]
-  _reset_cutout_outer:
-    $extends: templates.cutout_outline
-    $args: [reset_smd_side_button, reset_cutout_out, reset_cutout_expand]
+    $args: [reset_smd_side_button, reset, cutout_clearance]
+  case_cutout_jst:
+    - what: rectangle
+      where: bat_conn
+      size: [5.9 + 2(cutout_clearance), 7.6 + 2(cutout_clearance)]
+      adjust.shift: [0, -2.45]
 
   # ----------------- Battery ------------------ #
   # Primary 6030100 (100x30x6 mm) and alt 803080 (80x30x8 mm)
@@ -1475,7 +1392,7 @@ outlines:
         rotate: bat_cell_rotate
 
   # ------------ Flex 3-Island PCB ------------- #
-  # Combines a 40x50 mm center island, contoured wings, and
+  # Combines a 40x44.8 mm center island, contoured wings, and
   # flush mid-entry flex bridges with no unused corner PCB.
   _center_rect:
     - what: rectangle
@@ -1587,111 +1504,9 @@ outlines:
       name: _holes_screw
     - operation: subtract
       name: _tp_stick_hole
-    - operation: subtract
-      name: _oled_screen
 
-  switchplate_cutout:
-    - _power
-    - _toggle
-    - _reset
-
-  # ------------- Case Perimeters -------------- #
-  # Per-island perimeters keep flex bridges open with clean
-  # 90 deg wall stops and >=1.2 mm bridge clearance.
-  _neck_keepout:
-    - what: polygon
-      points:
-        - ref: ref_top_center
-          shift: [-20.8, 17.5]
-        - ref: ref_top_center
-          shift: [-38.35, 17.5]
-        - ref: ref_top_center
-          shift: [-38.95, 16.0]
-        - ref: ref_top_center
-          shift: [-40.95, 11.2]
-        - ref: ref_top_center
-          shift: [-43.75, 4.4]
-        - ref: ref_top_center
-          shift: [-39.95, 2.8]
-        - ref: ref_top_center
-          shift: [-38.95, -18.8]
-        - ref: ref_top_center
-          shift: [-20.0, -18.8]
-        - ref: ref_top_center
-          shift: [-20.0, -7.0]
-        - ref: ref_top_center
-          shift: [-20.8, -7.0]
-    - what: polygon
-      points:
-        - ref: ref_top_center
-          shift: [20.8, 17.5]
-        - ref: ref_top_center
-          shift: [38.35, 17.5]
-        - ref: ref_top_center
-          shift: [38.95, 16.0]
-        - ref: ref_top_center
-          shift: [40.95, 11.2]
-        - ref: ref_top_center
-          shift: [43.75, 4.4]
-        - ref: ref_top_center
-          shift: [39.95, 2.8]
-        - ref: ref_top_center
-          shift: [38.95, -18.8]
-        - ref: ref_top_center
-          shift: [20.0, -18.8]
-        - ref: ref_top_center
-          shift: [20.0, -7.0]
-        - ref: ref_top_center
-          shift: [20.8, -7.0]
-
-  _case_center:
-    - name: _center_island
-      expand: case_wall_thickness
-      joints: round
-      fillet: 1.5
-    - operation: subtract
-      name: _neck_keepout
-  _case_wings:
-    - name: _wings
-      expand: case_wall_thickness
-      joints: round
-      fillet: 1.5
-    - operation: subtract
-      name: _neck_keepout
-
-  case_perimeter:
-    - name: _case_center
-    - operation: stack
-      name: _case_wings
-
-  _cover_center:
-    - name: _center_island
-      expand: wall_stack_thickness
-      joints: round
-      fillet: 1.5
-    - operation: subtract
-      name: _neck_keepout
-  _cover_wings:
-    - name: _wings
-      expand: wall_stack_thickness
-      joints: round
-      fillet: 1.5
-    - operation: subtract
-      name: _neck_keepout
-
-  cover_perimeter:
-    - name: _cover_center
-    - operation: stack
-      name: _cover_wings
-
-  perimeter_preview:
-    - name: cover_perimeter
-    - operation: stack
-      name: case_perimeter
-    - operation: stack
-      name: panel
-
-  # Exported 2D case DXF outlines for warped30-style 3D CAD:
+  # ------------- 3D CAD Exports --------------- #
+  # Exported per-island 2D DXF outlines for warped30-style 3D CAD:
   # - Wings tent 10 deg down in roll.
   # - Center and scrollwheels tilt 6 deg down around Y=+6.0.
   case_island_center:
@@ -2568,7 +2383,7 @@ pcbs:
             - "b(-32.09, 30.55)(-32.69, 31.15)(-32.69, 33.875)"
       # Left scrollwheel click uses (P4, R2).
       # It mirrors the right side beside the diode array.
-      sw_left_p6_route:
+      sw_left_p4_route:
         $extends: templates.component_route
         $args: [ref_top_center, P4]
         params.routes:
@@ -2624,7 +2439,7 @@ pcbs:
             - "b(25.14, 30.62)(45.4, 30.62)"
             # Connect to right diode pad 1.
             - "b(45.4, 30.62)(46, 31.22)(46, 31.925)"
-      sw_right_p2_route:
+      sw_right_p5_route:
         $extends: templates.component_route
         $args: [ref_top_center, P5]
         params.routes:
@@ -2752,23 +2567,6 @@ pcbs:
             - "b(13.9625, 21.415)(13.9625, 22.85)"
             # Run on B.Cu to CONN1 pin 1 VCC.
             - "b(13.9625, 22.85)(6.0, 22.85)(5.5, 22.35)(5.5, 16.15)"
-      center_gnd_pour:
-        what: ceoloide/utility_filled_zone
-        where: ref_top_center
-        params:
-          side: "F&B"
-          net: GND
-          name: "center_gnd_pour"
-          pad_clearance: 0.3
-          min_thickness: 0.2
-          thermal_gap: 0.3
-          thermal_bridge_width: 0.35
-          remove_islands: "always"
-          points:
-            - [190.5, 136.0]
-            - [229.5, 136.0]
-            - [229.5, 179.5]
-            - [190.5, 179.5]
       # TrackPoint signal routes (MCU1 D18=TPC, D8=TPD):
       # - TPR (pad 4 at Y=18.195) runs from CONN1 to TR1.
       # - TPD (pad 6 at Y=19.805) runs from CONN1 to TR1.
@@ -3104,9 +2902,9 @@ pcbs:
             - "f(102.032, -51.726)(106.808, -49.398)(107.779, -48.3)(108.361, -46.609)"
             - "f(108.361, -46.609)(109.592, -45.941)(113.899, -47.015)"
             - "f(113.899, -47.015)(116.084, -45.701)(116.419, -44.359)"
-            - "f(116.419, -44.359)(117.449, -43.74)(120.573, -44.519)"
+            - "f(116.419, -44.359)(117.449, -43.74)(120.185, -44.422)"
             # Connect to SW1 TGL_B.
-            - "f(120.573, -44.519)(120.36, -45.367)"
+            - "f(120.185, -44.422)(120.476, -44.907)(120.36, -45.367)"
       wing_r_GND:
         $extends: templates.component_route
         $args: [ref_top_center, GND]
@@ -3123,9 +2921,9 @@ pcbs:
             - "f(102.009, -51.291)(106.56, -49.072)(107.425, -48.094)(108.032, -46.331)"
             - "f(108.032, -46.331)(109.536, -45.514)(113.833, -46.585)"
             - "f(113.833, -46.585)(115.734, -45.442)(116.069, -44.101)"
-            - "f(116.069, -44.101)(117.385, -43.31)(122.124, -44.492)"
+            - "f(116.069, -44.101)(117.385, -43.31)(121.736, -44.395)"
             # Connect to SW1 GND.
-            - "f(122.124, -44.492)(121.816, -45.73)"
+            - "f(121.736, -44.395)(122.027, -44.88)(121.816, -45.73)"
       wing_r_TGL_A:
         $extends: templates.component_route
         $args: [ref_top_center, TGL_A]
@@ -3148,9 +2946,9 @@ pcbs:
             - "f(101.988, -50.855)(106.312, -48.745)(107.071, -47.887)(107.703, -46.052)"
             - "f(107.703, -46.052)(109.481, -45.086)(113.768, -46.155)"
             - "f(113.768, -46.155)(115.385, -45.184)(115.719, -43.842)"
-            - "f(115.719, -43.842)(117.321, -42.88)(125.132, -44.827)"
+            - "f(115.719, -43.842)(117.321, -42.88)(124.744, -44.73)"
             # Connect to SW1 TGL_A.
-            - "f(125.132, -44.827)(124.727, -46.456)"
+            - "f(124.744, -44.73)(125.035, -45.215)(124.727, -46.456)"
       wing_r_P1:
         $extends: templates.component_route
         $args: [ref_top_center, P1]
@@ -3188,9 +2986,9 @@ pcbs:
             - "f(69.401, -36.816)(73.495, -46.46)"
             - "f(73.495, -46.46)(81.367, -49.642)"
             - "f(81.367, -49.642)(87.865, -44.691)"
-            - "f(87.865, -44.691)(102.379, -49.689)"
+            - "f(87.865, -44.691)(101.623, -49.429)(102.639, -48.933)"
             # Connect from the wing tip to mirror_c1_r1.
-            - "f(102.379, -49.689)(105.417, -40.865)(107.841, -39.683)(116.596, -41.866)"
+            - "f(102.639, -48.933)(105.417, -40.865)(107.841, -39.683)(116.596, -41.866)"
       wing_r_P3:
         $extends: templates.component_route
         $args: [ref_top_center, P3]
