@@ -30,20 +30,6 @@ depends = [
   { task = "route", args = ["kb_jacked_berryline/ergogen/config_tb.yaml"] },
 ]
 
-[tasks.flex]
-description = "Gate the active Rufous flex prototype board"
-depends = [
-  { task = "gate", args = ["kb_jacked_rufous/ergogen/config_proto_flex_fb.yaml"] },
-]
-
-[tasks.route-flex]
-description = "Autoroute the active Rufous flex prototype board"
-depends = [
-  { task = "route", args = [
-    "kb_jacked_rufous/ergogen/config_proto_flex_fb.yaml",
-  ] },
-]
-
 [tasks.test]
 description = "Run kb_builds tests"
 run = "uv run --with pytest --with trimesh --with manifold3d --with numpy --with scipy --with pyyaml pytest .mise/lib/tests"

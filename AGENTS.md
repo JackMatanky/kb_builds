@@ -1,6 +1,6 @@
 # kb_builds
 
-Builds, checks, and autoroutes the ergogen keyboard boards: `kb_jacked_rufous`, the flex prototype `config_proto_flex_fb` in `kb_jacked_rufous`, `kb_jacked_berryline` (tb and tp), and `kb_snak`.
+Builds, checks, and autoroutes the ergogen keyboard boards: `kb_jacked_rufous`, `kb_jacked_berryline` (tb and tp), and `kb_snak`.
 The sibling repository `../kb_footprints` supplies the custom footprints.
 
 ## Commands
@@ -8,7 +8,6 @@ The sibling repository `../kb_footprints` supplies the custom footprints.
 - `mise run build <config>` builds a board to `<board>/output/<config stem>` and archives the old build. Use it for every build. Add an output dir argument to build elsewhere.
 - `mise run gate <config>` compares DRC against a baseline.
 - `mise run all` gates every production board. Run it before each commit.
-- `mise run flex` gates the Rufous flex prototype.
 - `mise run flex-bridge --config <config>` audits serpentine flex bridges for DRC trace packing and bending strain.
 - `mise run drc <pcb_dir> <report_dir>` runs DRC on a built board.
 - `mise run test` and `mise run lint` check the tooling.
