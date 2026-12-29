@@ -13,11 +13,11 @@ meta:
   # Documentation Fields (ignored by Ergogen)
   title: Jacked Berryline TB
   tagline: A Berryline Style Keyboard, on Steroids
-  ref: &kb_ref "$concat(meta.title, ' v', meta.version)"
-  full_name: &kb_full_name "$concat(meta.title, ': ', meta.tagline)"
+  ref: "$concat(meta.title, ' v', meta.version)"
+  full_name: "$concat(meta.title, ': ', meta.tagline)"
   kb_repo: https://github.com/JackMatanky/kb_builds
   kb_dir: kb_jacked_berryline
-  url: &kb_url "$concat(meta.kb_repo, '/blob/main/', meta.kb_dir)"
+  url: "$concat(meta.kb_repo, '/blob/main/', meta.kb_dir)"
 
 # ---------------------------------------------- #
 #                    SETTINGS                    #
@@ -113,8 +113,6 @@ settings:
     comments:
       - "$concat(meta.url)"
       - "$concat(meta.full_name)"
-  point_debugger:
-    enabled: true
 
 # ---------------------------------------------- #
 #                    PRESETS                     #
@@ -499,7 +497,7 @@ templates:
   part:
     $params: [PART]
     key:
-      tags: part
+      tags: {part: true}
       width: PART_size_x
       height: PART_size_y
     anchor:
@@ -513,7 +511,7 @@ templates:
   cutout_point:
     $params: [PART, SHIFT_X, SHIFT_Y]
     key:
-      tags: cutout
+      tags: {cutout: true}
       width: 0
       height: 0
     anchor:
@@ -717,7 +715,7 @@ units:
   tb_ffc_rotate: 90
 
   # ------------- PCB & Case Holes ------------- #
-  hole_thumb_shift: 18.5/4 # 9.25
+  hole_thumb_shift: 0.25(key_col_spread) # 4.625
   hole_top_right_shift_x: -(hole_screw_r)
   hole_top_right_shift_y: 0.75(key_size_y) + 0.375
 
@@ -737,6 +735,8 @@ points.key:
   height: key_cap_y
   padding: key_row_padding
   spread: key_col_spread
+  keycap_model: switch_choc_v1_v2_keycap_mbk
+  keycap_model_z: 0
 
 points.zones:
   # ----------- Base Keyboard Matrix ----------- #
@@ -744,6 +744,7 @@ points.zones:
     anchor.shift: [150, -150] # KiCad workspace
     # rotate: -matrix_angle + pinky_splay + ring_splay
     key:
+      tags: {key: true, non_tp: true}
       # autobind: false
       # bind: [top, right, bottom, left]
     rows:
@@ -753,14 +754,14 @@ points.zones:
     columns:
       c1:
         key:
-          tags: [key, pinky, non_tp]
+          tags: {pinky: true}
           from_net: C1
         rows:
           r3.skip: true
           r2.bind: [0, 0, 2, 0]
       c2:
         key:
-          tags: [key, ring, non_tp]
+          tags: {ring: true}
           from_net: C2
           stagger: ring_col_stagger
           splay: -pinky_splay
@@ -769,7 +770,7 @@ points.zones:
           r3.from_net: C1
       c3:
         key:
-          tags: [key, middle, non_tp]
+          tags: {middle: true}
           from_net: C3
           stagger: middle_col_stagger
           splay: -ring_splay
@@ -778,7 +779,7 @@ points.zones:
           r3.from_net: C2
       c4:
         key:
-          tags: [key, index, non_tp]
+          tags: {index: true}
           from_net: C4
           stagger: index_col_stagger
         rows:
@@ -788,7 +789,7 @@ points.zones:
             from_net: C3
       c5:
         key:
-          tags: [key, inner]
+          tags: {inner: true, non_tp: $unset}
           from_net: C5
           stagger: inner_col_stagger
         rows:
@@ -798,7 +799,7 @@ points.zones:
 
   thumb:
     key:
-      tags: [key, key, thumb, non_tp]
+      tags: {key: true, thumb: true, non_tp: true}
     anchor:
       ref: matrix_c4_r3
       shift: [thumb_offset_x, thumb_offset_y]
@@ -881,31 +882,23 @@ points.zones:
   # -------------- Mounting Holes -------------- #
   hole_top_left:
     key:
-      tags: [hole]
+      tags: {hole: true}
       width: hole_size
       height: hole_size
     anchor:
-      aggregate.parts:
-        - ref: matrix_c1_r1
-        - ref: matrix_c1_r1
-        - ref: matrix_c2_r1
-        - ref: matrix_c2_r2
+      aggregate.parts: [matrix_c1_r1, matrix_c1_r1, matrix_c2_r1, matrix_c2_r2]
 
   # Pins the inner top corner under the display and MCU island.
   hole_top_right:
     key.$extends: points.zones.hole_top_left.key
     anchor:
-      aggregate.parts:
-        - ref: matrix_c4_r1
-        - ref: matrix_c5_r1
+      aggregate.parts: [matrix_c4_r1, matrix_c5_r1]
       shift: [hole_top_right_shift_x, hole_top_right_shift_y]
 
   hole_thumb_left:
     key.$extends: points.zones.hole_top_left.key
     anchor:
-      aggregate.parts:
-        - ref: thumb_out
-        - ref: thumb_in
+      aggregate.parts: [thumb_out, thumb_in]
       shift: [0, hole_thumb_shift]
 
 # ---------------------------------------------- #
@@ -945,13 +938,11 @@ outlines:
       adjust.rotate: key_rotate
       operation: stack
 
-  # Reuse one socket shape to match pad layout on both halves.
-  _hotswap_shape:
-    - what: choc_hotswap_socket
+  # Keep hotswap socket unflipped on mirrored keys to match the PCB footprint.
   _hotswap:
-    - what: outline
-      name: _hotswap_shape
+    - what: choc_hotswap_socket
       where: key
+      resist: true
 
   # ------------- Board Components ------------- #
   _mcu:
@@ -1022,8 +1013,7 @@ outlines:
     - what: circle
       where: hole
       radius: hole_mount_r
-    - operation: stack
-      name: _holes_screw
+    - ^_holes_screw
 
   _mount_holes:
     - ^_holes_mount
@@ -1077,10 +1067,8 @@ outlines:
     - operation: subtract
       name: _key_cutouts
       fillet: 0.5
-    - operation: subtract
-      name: _holes_screw
-    - operation: subtract
-      name: _oled_screen
+    - -_holes_screw
+    - -_oled_screen
 
   switchplate_cutout:
     - _power
@@ -1091,13 +1079,11 @@ outlines:
   case_perimeter:
     - name: panel
       expand: case_wall_thickness
-      joints: round
       fillet: 1.5
 
   perimeter_preview:
-    - name: case_perimeter
-    - operation: stack
-      name: panel
+    - case_perimeter
+    - ^panel
 
   # ------------- PCB Face Previews ------------ #
   # Face previews reuse component outlines per PCB side.
@@ -1443,7 +1429,7 @@ pcbs:
           mirrored: true
           height: 0.7
           width: 0.7
-          text: *kb_ref
+          text: "$concat(meta.ref)"
 
       # ------------- Key Switches ------------- #
       # Hotswap Dimensions and Position:
@@ -1466,9 +1452,9 @@ pcbs:
           hotswap_3dmodel_filename: "${KB_3DMODEL_DIR}/switch_choc_v1_v2_hotswap.step"
           hotswap_3dmodel_xyz_offset: [10, -5.95, 0.6]
           hotswap_3dmodel_xyz_rotation: [90, 0, 0]
-          keycap_3dmodel_filename: "${KB_3DMODEL_DIR}/switch_choc_v1_v2_keycap_mbk.step"
+          keycap_3dmodel_filename: "${KB_3DMODEL_DIR}/{{keycap_model}}.step"
           keycap_3dmodel_xyz_offset: [0, 0, -7.85]
-          keycap_3dmodel_xyz_rotation: [180, 0, 0]
+          keycap_3dmodel_xyz_rotation: "[180, 0, {{keycap_model_z}}]"
 
       # ---------------- Diodes ---------------- #
       diode_f:
@@ -2179,22 +2165,15 @@ cases:
       operation: subtract
   _standoffs:
     $extends: templates.case_standoffs
-  _inner_wall_case:
-    - name: panel
-      extrude: case_wall_size_h
-      shift: [0, 0, case_floor_thickness]
-  _outer_wall_case:
-    - name: case_perimeter
-      extrude: case_wall_size_h
-      shift: [0, 0, case_floor_thickness]
   _case_wall:
     outer:
-      what: case
-      name: _outer_wall_case
-      operation: add
+      name: case_perimeter
+      extrude: case_wall_size_h
+      shift: [0, 0, case_floor_thickness]
     inner:
-      what: case
-      name: _inner_wall_case
+      name: panel
+      extrude: case_wall_size_h
+      shift: [0, 0, case_floor_thickness]
       operation: subtract
     power_inner:
       $extends: templates.cutout_part
@@ -2222,11 +2201,6 @@ cases:
       $args: [_mcu_cutout_outer, case_wall_size_h, usb_bottom_z]
 
   bottom_case:
-    - what: case
-      name: _case_floor
-    - what: case
-      name: _standoffs
-      operation: add
-    - what: case
-      name: _case_wall
-      operation: add
+    - _case_floor
+    - _standoffs
+    - _case_wall

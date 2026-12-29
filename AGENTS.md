@@ -15,8 +15,8 @@ The sibling repository `../kb_footprints` supplies the custom footprints.
 ## Rules
 
 - Run tasks from the main checkout. A worktree cannot find `../kb_footprints`, so pass `--footprints <absolute path>` there. Never copy `kb_footprints` into a worktree.
-- Rename and reorganize route entries. Leave route strings, `where` selectors, and net names to the user, who fixes routes by hand.
-- Prove a rename safe with a clean build, identical copper, and equal DRC counts against the pre-rename build.
+- Edit route entries, route strings, and `where` selectors when needed. Leave net names unchanged unless the user asks to change them.
+- Prove every route refactor safe with a clean build, identical copper, and equal DRC counts against the prior build.
 - Keep `out/`, `.cache/`, and `.worktrees/` ignored. This repository tracks each `kb_*` board folder with its history.
 - Write prose in Simplified Technical English: active voice, short sentences, no semicolons.
 

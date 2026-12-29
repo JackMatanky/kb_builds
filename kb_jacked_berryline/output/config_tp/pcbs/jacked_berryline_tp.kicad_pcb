@@ -3,7 +3,7 @@
 (kicad_pcb
   (version 20240108)
   (generator "ergogen")
-  (generator_version "4.4.0")
+  (generator_version "4.3.1")
   (general
     (thickness 1.6)
     (legacy_teardrops no)
@@ -11,10 +11,10 @@
   (paper "A3")
   (title_block
     (title "jacked_berryline_tp")
-    (date "2026-12-28")
+    (date "2026-12-29")
     (rev "0.1.0")
     (company "JackMatanky")
-    (comment 1 "https://codeberg.org/JackMatanky/kb_builds/src/branch/main/kb_jacked_berryline")
+    (comment 1 "https://github.com/JackMatanky/kb_builds/blob/main/kb_jacked_berryline")
     (comment 2 "Jacked Berryline TP: A Berryline Style Keyboard, on Steroids")
   )
 

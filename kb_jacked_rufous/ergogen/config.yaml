@@ -13,7 +13,7 @@ meta:
   # Documentation Fields (ignored by Ergogen)
   title: Jacked Rufous
   tagline: A Rufous Style Keyboard, on Steroids
-  ref: &kb_ref "$concat(meta.title, ' v', meta.version)"
+  ref: "$concat(meta.title, ' v', meta.version)"
   full_name: "$concat(meta.title, ': ', meta.tagline)"
   kb_repo: https://github.com/JackMatanky/kb_builds
   kb_dir: kb_jacked_rufous
@@ -111,8 +111,6 @@ settings:
     comments:
       - "$concat(meta.url)"
       - "$concat(meta.full_name)"
-  point_debugger:
-    enabled: true
 
 # ---------------------------------------------- #
 #                    PRESETS                     #
@@ -479,7 +477,7 @@ templates:
   part:
     $params: [PART]
     key:
-      tags: part
+      tags: {part: true}
       width: PART_size_x
       height: PART_size_y
     anchor:
@@ -515,13 +513,34 @@ templates:
       include_tht: false
       diode_3dmodel_filename: "${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step"
 
+  # Charlieplex Diode Array Zone:
+  # - SHIFT_X: array X shift from ref_top_center
+  diode_array:
+    $params: [SHIFT_X]
+    anchor:
+      ref: ref_top_center
+      shift: [SHIFT_X, diode_array_shift_y]
+      rotate: diode_array_rotate
+    key:
+      tags: {diode_array: true}
+      width: diode_size_x
+      height: diode_size_y
+      stagger: diode_array_stagger
+      spread: diode_array_spread
+      padding: diode_array_padding
+    columns:
+      int.key:
+        to_net: INT
+        tags: {diode_int: true}
+      cp.key.tags: {diode_cp: true}
+
   # Charlieplex Diode Array:
   # - COL: cp or int
   # - ROTATE: diode rotation
   diode_arr:
     $params: [COL, ROTATE, SIDE]
     what: ceoloide/diode_tht_sod123
-    where: /^diode_array_[lr]_COL/
+    where: diode_COL
     adjust.rotate: ROTATE
     params:
       from: "{{from_net}}"
@@ -565,23 +584,9 @@ templates:
       side: SIDE
       lane_offset: OFFSET
   bridge_r_lane:
-    $params: [NET, SIDE, OFFSET]
-    what: flex_bridge_router
-    where: neck_main
+    $extends: templates.bridge_l_lane
     asym: clone
-    params:
-      flip_x: false
-      legs: neck_main_legs
-      leg_width: neck_main_w
-      slot_width: neck_slot_w
-      height: neck_main_h
-      exit_y: neck_exit_y
-      bend_fillet: neck_bend_fillet
-      trace_width: 0.2
-      wide_trace_width: 0.25
-      net: NET
-      side: SIDE
-      lane_offset: OFFSET
+    params.flip_x: false
 
   # Route trace using key `from_net`
   from_net_route:
@@ -828,6 +833,7 @@ points.zones:
       ref: matrix_c5_r1
       shift: [mirror_shift_o, mirror_shift_o]
       distance: mirror_distance
+    key.tags: {key: true, non_tp: true}
     rows:
       r3: # Bottom
         to_net: R3
@@ -841,14 +847,14 @@ points.zones:
     columns:
       c1:
         key:
-          tags: [key, pinky, non_tp]
+          tags: {pinky: true}
           from_net: P1
           mirror.from_net: P2
         rows:
           r3.skip: true
       c2:
         key:
-          tags: [key, ring, non_tp]
+          tags: {ring: true}
           from_net: P2
           mirror.from_net: P1
           stagger: ring_col_stagger
@@ -856,7 +862,7 @@ points.zones:
           origin: [0, pinky_adj]
       c3:
         key:
-          tags: [key, middle, non_tp]
+          tags: {middle: true}
           from_net: P3
           mirror.from_net: P3
           stagger: middle_col_stagger
@@ -868,7 +874,7 @@ points.zones:
           r1.bind: [0, 0, key_size_yo, 0]
       c4:
         key:
-          tags: [key, index, non_tp]
+          tags: {index: true}
           from_net: P5
           mirror.from_net: P4
           stagger: index_col_stagger
@@ -885,7 +891,7 @@ points.zones:
             mirror.keycap_model_z: 180
       c5:
         key:
-          tags: [key, inner]
+          tags: {inner: true, non_tp: $unset}
           from_net: P6
           mirror.from_net: P7
           stagger: inner_col_stagger
@@ -898,7 +904,7 @@ points.zones:
 
   thumb:
     mirror.$extends: points.zones.matrix.mirror
-    key.tags: [key, key, thumb, non_tp]
+    key.tags: {key: true, thumb: true, non_tp: true}
     anchor:
       ref: matrix_c4_r3
       shift: [thumb_offset_x, thumb_offset_y]
@@ -928,25 +934,19 @@ points.zones:
       width: 0
       height: 0
     anchor:
-      aggregate.parts:
-        - ref: matrix_c5_r1
-        - ref: mirror_matrix_c5_r1
+      aggregate.parts: [matrix_c5_r1, mirror_matrix_c5_r1]
       shift: [0, -ref_top_drop]
 
   ref_bottom_center:
     key.$extends: points.zones.ref_top_center.key
     anchor:
-      aggregate.parts:
-        - ref: thumb_in
-        - ref: mirror_thumb_in
+      aggregate.parts: [thumb_in, mirror_thumb_in]
       shift: [0, -ref_bottom_drop]
 
   ref_center:
     key.$extends: points.zones.ref_top_center.key
     anchor:
-      aggregate.parts:
-        - ref: ref_top_center
-        - ref: ref_bottom_center
+      aggregate.parts: [ref_top_center, ref_bottom_center]
 
   # --------- Charlieplex Diode Array ---------- #
   # Six non-mirrored rows read left to right:
@@ -962,54 +962,28 @@ points.zones:
   # - Each (from_net, to_net) pair is unique.
   # - Interrupt diode (Rn -> INT) sits right of its cp diode.
   diode_array_l:
-    anchor:
-      ref: ref_top_center
-      shift: [diode_array_l_shift_x, diode_array_shift_y]
-      rotate: diode_array_rotate
-    key:
-      tags: [diode_array]
-      width: diode_size_x
-      height: diode_size_y
-      stagger: diode_array_stagger
-      spread: diode_array_spread
-      padding: diode_array_padding
+    $extends: templates.diode_array
+    $args: [diode_array_l_shift_x]
     rows:
       r1.from_net: R1
       r2.from_net: R2
       r3.from_net: R3
-    columns:
-      int.key.to_net: INT
-      int.key.tags: [diode_array, diode_int]
-      cp.key.tags: [diode_array, diode_cp]
-      cp.rows:
-        r1.to_net: P4
-        r2.to_net: P7
-        r3.to_net: P1
+    columns.cp.rows:
+      r1.to_net: P4
+      r2.to_net: P7
+      r3.to_net: P1
 
   diode_array_r:
-    anchor:
-      ref: ref_top_center
-      shift: [diode_array_r_shift_x, diode_array_shift_y]
-      rotate: diode_array_rotate
-    key:
-      tags: [diode_array]
-      width: diode_size_x
-      height: diode_size_y
-      stagger: diode_array_stagger
-      spread: diode_array_spread
-      padding: diode_array_padding
+    $extends: templates.diode_array
+    $args: [diode_array_r_shift_x]
     rows:
       r4.from_net: R6
       r5.from_net: R5
       r6.from_net: R4
-    columns:
-      int.key.to_net: INT
-      int.key.tags: [diode_array, diode_int]
-      cp.key.tags: [diode_array, diode_cp]
-      cp.rows:
-        r4.to_net: P2
-        r5.to_net: P6
-        r6.to_net: P5
+    columns.cp.rows:
+      r4.to_net: P2
+      r5.to_net: P6
+      r6.to_net: P5
 
   # ---------------- Components ---------------- #
   mcu:
@@ -1033,9 +1007,7 @@ points.zones:
     $extends: templates.part
     $args: [toggle]
     anchor:
-      ref: mirror_matrix_c1_r1
-      rotate: $unset
-    key.orient: toggle_rotate + 2(mirror_angle - pinky_splay - ring_splay)
+      aggregate.parts: [mirror_matrix_c1_r1]
 
   reset:
     $extends: templates.part
@@ -1051,9 +1023,7 @@ points.zones:
     $extends: templates.part
     $args: [tp]
     anchor:
-      aggregate.parts:
-        - ref: mirror_matrix_c4_r1
-        - ref: mirror_matrix_c4_r2
+      aggregate.parts: [mirror_matrix_c4_r1, mirror_matrix_c4_r2]
   trackpoint_reset:
     $extends: templates.part
     $args: [tp_reset]
@@ -1071,16 +1041,18 @@ points.zones:
     $args: [sw]
     mirror.$extends: points.zones.matrix.mirror
     key:
-      tags: [part, roller_left, roller]
+      tags: {roller: true, roller_left: true}
       name: scrollwheel
       colrow: scrollwheel_l
       from_net: P4
       to_net: R2
-      mirror.tags: [part, roller_right, roller]
+      mirror.tags: {roller_left: $unset, roller_right: true}
       mirror.colrow: scrollwheel_r
       mirror.from_net: P5
       mirror.to_net: R5
-    anchor.ref: ref_top_center
+    anchor:
+      ref: ref_top_center
+      rotate: $unset
 
   # -------------- Flex Bridges ---------------- #
   center_island_anchor:
@@ -1099,26 +1071,17 @@ points.zones:
   # Encoder mounting holes center symmetrically at X=+-37.0:
   # - 20.0 mm stance (X=+-27.0 and +-47.0), clears courtyard.
   # - Rounded capsule sits flush at Y=-51.4 mm.
-  hole_sw_l_out:
-    key.$extends: points.zones.hole_top_left.key
+  hole_sw:
+    mirror.$extends: points.zones.matrix.mirror
+    key:
+      $extends: points.zones.hole_top_left.key
+      spread: 2(hole_sw_shift_y)
     anchor:
       ref: scrollwheel
-      shift: [hole_sw_shift_x, -hole_sw_shift_y]
-  hole_sw_l_in:
-    key.$extends: points.zones.hole_top_left.key
-    anchor:
-      ref: scrollwheel
-      shift: [hole_sw_shift_x, hole_sw_shift_y]
-  hole_sw_r_in:
-    key.$extends: points.zones.hole_top_left.key
-    anchor:
-      ref: mirror_scrollwheel
-      shift: [hole_sw_shift_x, hole_sw_shift_y]
-  hole_sw_r_out:
-    key.$extends: points.zones.hole_top_left.key
-    anchor:
-      ref: mirror_scrollwheel
-      shift: [hole_sw_shift_x, -hole_sw_shift_y]
+      shift: [-hole_sw_shift_y, -hole_sw_shift_x]
+    columns:
+      out:
+      in:
 
   # Center island mounting holes (4-corner stance).
   # The 2 top holes clear DISP1 and MCU1.
@@ -1142,42 +1105,32 @@ points.zones:
   hole_top_left:
     mirror.$extends: points.zones.matrix.mirror
     key:
-      tags: [hole]
+      tags: {hole: true}
       width: hole_size
       height: hole_size
     anchor:
-      aggregate.parts:
-        - ref: matrix_c1_r1
-        - ref: matrix_c2_r1
+      aggregate.parts: [matrix_c1_r1, matrix_c2_r1]
       shift: [hole_top_left_shift_x, hole_top_left_shift_y]
 
   hole_top_right:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
     anchor:
-      aggregate.parts:
-        - ref: matrix_c4_r1
-        - ref: matrix_c5_r1
+      aggregate.parts: [matrix_c4_r1, matrix_c5_r1]
       shift: [hole_top_right_shift_x, hole_top_right_shift_y]
 
   hole_bot_left:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
     anchor:
-      aggregate.parts:
-        - ref: matrix_c1_r2
-        - ref: matrix_c1_r2
-        - ref: matrix_c2_r2
-        - ref: matrix_c2_r3
+      aggregate.parts: [matrix_c1_r2, matrix_c1_r2, matrix_c2_r2, matrix_c2_r3]
       shift: [hole_bot_left_shift_x, hole_bot_left_shift_y]
 
   hole_thumb_left:
     mirror.$extends: points.zones.matrix.mirror
     key.$extends: points.zones.hole_top_left.key
     anchor:
-      aggregate.parts:
-        - ref: thumb_out
-        - ref: thumb_in
+      aggregate.parts: [thumb_out, thumb_in]
       shift: [0, hole_thumb_shift]
 
 # ---------------------------------------------- #
@@ -1198,15 +1151,11 @@ outlines:
     - what: rectangle
       bound: false
       size: [sw_size_x + 5.15 - hole_sw_pad_margin, sw_size_y + 9.6]
-      where: roller_left
-      adjust.shift: [-0.5(hole_sw_pad_margin) + 0.925, 0]
-    - what: rectangle
-      bound: false
-      size: [sw_size_x + 5.15 - hole_sw_pad_margin, sw_size_y + 9.6]
-      where: roller_right
+      where: roller
       adjust:
-        rotate: 180
+        orient: sw_rotate
         shift: [-0.5(hole_sw_pad_margin) + 0.925, 0]
+        resist: true
 
   _key_caps:
     # Key outline minus .5mm to show overlapping keys.
@@ -1227,13 +1176,11 @@ outlines:
       adjust.rotate: key_rotate
       operation: stack
 
-  # Reuse one socket shape to match pad layout on both halves.
-  _hotswap_shape:
-    - what: choc_hotswap_socket
+  # Keep hotswap socket unflipped on mirrored keys to match the PCB footprint.
   _hotswap:
-    - what: outline
-      name: _hotswap_shape
+    - what: choc_hotswap_socket
       where: key
+      resist: true
 
   # ------------- Board Components ------------- #
   _mcu:
@@ -1267,13 +1214,12 @@ outlines:
 
   _scrollwheel:
     - what: scrollwheel
-      where: roller_left
-      adjust.shift: [0, sw_origin_offset_y]
-    - what: scrollwheel
-      where: roller_right
+      where: roller
+      resist: true
       adjust:
-        rotate: 180
-        shift: [0, -sw_origin_offset_y]
+        orient: sw_rotate
+        shift: [0, sw_origin_offset_y]
+        resist: true
 
   _diodes:
     - what: diode_tht_sod123
@@ -1283,15 +1229,12 @@ outlines:
         rotate: diode_matrix_rotate
         shift: [diode_shift_x, diode_shift_y]
     - what: diode_tht_sod123
-      where: roller_left
-      operation: stack
-      adjust.shift: [sw_diode_shift_x, sw_diode_shift_y + sw_origin_offset_y]
-    - what: diode_tht_sod123
-      where: roller_right
+      where: roller
       operation: stack
       adjust:
-        rotate: 180
-        shift: [sw_diode_shift_x, -(sw_diode_shift_y + sw_origin_offset_y)]
+        orient: sw_rotate
+        shift: [sw_diode_shift_x, sw_diode_shift_y + sw_origin_offset_y]
+        resist: true
     - what: diode_tht_sod123
       where: diode_array
       operation: stack
@@ -1345,8 +1288,7 @@ outlines:
     - what: circle
       where: hole
       radius: hole_mount_r
-    - operation: stack
-      name: _holes_screw
+    - ^_holes_screw
 
   _mount_holes:
     - ^_holes_mount
@@ -1404,54 +1346,29 @@ outlines:
   # corners directly to the scrollwheel pads with zero bulges.
   _sw_arms:
     - what: polygon
+      where: neck_main
+      asym: both
       points:
-        - ref: ref_top_center
-          shift: [-18.0, -23.45]
-        - ref: ref_top_center
-          shift: [-20.0, -23.45]
-        - ref: ref_top_center
-          shift: [-26.0, -29.45]
-        - ref: ref_top_center
-          shift: [-26.0, -34.0]
-        - ref: ref_top_center
-          shift: [-25.3, -34.0]
-        - ref: ref_top_center
-          shift: [-19.6, -28.3]
-        - ref: ref_top_center
-          shift: [-18.0, -28.3]
-    - what: polygon
-      points:
-        - ref: ref_top_center
-          shift: [18.0, -23.45]
-        - ref: ref_top_center
-          shift: [20.0, -23.45]
-        - ref: ref_top_center
-          shift: [26.0, -29.45]
-        - ref: ref_top_center
-          shift: [26.0, -34.0]
-        - ref: ref_top_center
-          shift: [25.3, -34.0]
-        - ref: ref_top_center
-          shift: [19.6, -28.3]
-        - ref: ref_top_center
-          shift: [18.0, -28.3]
+        - shift: [12.0, -22.95]
+        - shift: [-2.0, 0]
+        - shift: [-6.0, -6.0]
+        - shift: [0, -4.55]
+        - shift: [0.7, 0]
+        - shift: [5.7, 5.7]
+        - shift: [1.6, 0]
 
   _sw_hole_pads:
     - what: circle
-      where: /^(hole_sw_[lr]_(in|out))$/
+      where: /hole_sw/
       radius: hole_sw_pad_margin
     - what: rectangle
       bound: false
-      where: roller_left
-      adjust.shift: [hole_sw_shift_x, 0]
+      where: roller
       size: [2(hole_sw_pad_margin), 2(hole_sw_shift_y)]
-    - what: rectangle
-      bound: false
-      where: roller_right
       adjust:
-        rotate: 180
+        orient: sw_rotate
         shift: [hole_sw_shift_x, 0]
-      size: [2(hole_sw_pad_margin), 2(hole_sw_shift_y)]
+        resist: true
 
   _center_island_raw:
     - _center_rect
@@ -1490,9 +1407,9 @@ outlines:
 
   # ------------------- Panel ------------------ #
   panel:
-    - name: _center_island
-    - name: _neck_main
-    - name: _wings
+    - _center_island
+    - _neck_main
+    - _wings
 
   # --------------- Switch Plate --------------- #
   switchplate:
@@ -1500,33 +1417,28 @@ outlines:
     - operation: subtract
       name: _key_cutouts
       fillet: 0.5
-    - operation: subtract
-      name: _holes_screw
-    - operation: subtract
-      name: _tp_stick_hole
+    - -_holes_screw
+    - -_tp_stick_hole
 
   # ------------- 3D CAD Exports --------------- #
   # Exported per-island 2D DXF outlines for warped30-style 3D CAD:
   # - Wings tent 10 deg down in roll.
   # - Center and scrollwheels tilt 6 deg down around Y=+6.0.
   case_island_center:
-    - name: _center_island
+    - _center_island
   case_island_wings:
-    - name: _wings
+    - _wings
   case_key_cutouts:
-    - name: _key_cutouts
+    - _key_cutouts
   case_keycaps:
-    - name: _key_caps
+    - _key_caps
   case_mount_holes:
-    - name: _holes_screw
+    - _holes_screw
   case_battery_preview:
-    - name: panel
-    - operation: stack
-      name: bat_cell
-    - operation: stack
-      name: bat_cell_803080
-    - operation: stack
-      name: _mount_holes
+    - panel
+    - ^bat_cell
+    - ^bat_cell_803080
+    - ^_mount_holes
 
   # ------------- PCB Face Previews ------------ #
   # Face previews reuse component outlines per PCB side.
@@ -1769,10 +1681,13 @@ pcbs:
           battery_connector_3dmodel_xyz_offset: [-1, 0, 0]
 
       # ------------ Scrollwheels -------------- #
-      scrollwheel_left:
+      scrollwheel:
         what: encoder_roller
-        where: roller_left
-        adjust.shift: [0, sw_origin_offset_y]
+        where: roller
+        adjust:
+          orient: sw_rotate
+          shift: [0, sw_origin_offset_y]
+          resist: true
         params:
           side: F
           S1: "{{from_net}}"
@@ -1780,43 +1695,20 @@ pcbs:
           A: RE_L_A
           B: RE_L_B
           C: GND
-          encoder_3dmodel_filename: "${KB_3DMODEL_DIR}/encoder_roller_panasonic_evqwgd001.step"
-          encoder_3dmodel_xyz_offset: [8.3, -7, -3.75]
-          encoder_3dmodel_xyz_rotation: [0, 0, -90]
-      scrollwheel_right:
-        what: encoder_roller
-        where: roller_right
-        adjust:
-          rotate: 180
-          shift: [0, -sw_origin_offset_y]
-        params:
-          side: F
-          S1: "{{from_net}}"
-          S2: "{{colrow}}"
-          A: RE_R_A
-          B: RE_R_B
-          C: GND
+          mirror:
+            A: RE_R_A
+            B: RE_R_B
           encoder_3dmodel_filename: "${KB_3DMODEL_DIR}/encoder_roller_panasonic_evqwgd001.step"
           encoder_3dmodel_xyz_offset: [8.3, -7, -3.75]
           encoder_3dmodel_xyz_rotation: [0, 0, -90]
 
-      scrollwheel_diode_left:
+      scrollwheel_diode:
         what: ceoloide/diode_tht_sod123
-        where: roller_left
-        adjust.shift: [sw_diode_shift_x, sw_diode_shift_y + sw_origin_offset_y]
-        params:
-          from: "{{colrow}}"
-          to: "{{to_net}}"
-          side: "B"
-          reversible: false
-          include_tht: false
-          diode_3dmodel_filename: "${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step"
-      scrollwheel_diode_right:
-        what: ceoloide/diode_tht_sod123
-        where: roller_right
+        where: roller
         adjust:
-          rotate: 180
-          shift: [sw_diode_shift_x, -(sw_diode_shift_y + sw_origin_offset_y)]
+          orient: sw_rotate
+          shift: [sw_diode_shift_x, sw_diode_shift_y + sw_origin_offset_y]
+          resist: true
         params:
           from: "{{colrow}}"
           to: "{{to_net}}"
@@ -1871,7 +1763,7 @@ pcbs:
         params:
           side: B
           mirrored: true
-          text: *kb_ref
+          text: "$concat(meta.ref)"
 
       # ------------- Key Switches ------------- #
       # Hotswap Dimensions and Position:
@@ -1927,11 +1819,10 @@ pcbs:
       # - All column chains are routed (0 unconnected items).
       key_fnet_src_route:
         $extends: templates.from_net_route
+        asym: both
         where:
           - /^matrix_c[1-5]_r1/
           - /^matrix_c[2-4]_r2/
-          - /^mirror_matrix_c[1-5]_r1/
-          - /^mirror_matrix_c[2-4]_r2/
         params:
           route: >-
             $concat('b', presets.routes.key_hs_from_pad_r, '(3.275, 22.875)')
@@ -1946,9 +1837,8 @@ pcbs:
               $concat(presets.routes.key_fnet_hs_from_pad_r_up_start, 'v')
       key_fnet_thumb_bcu_start_up_route:
         $extends: templates.from_net_route
-        where:
-          - /^thumb_/
-          - /^mirror_thumb/
+        asym: both
+        where: /^thumb_/
         params:
           route: "$concat(presets.routes.key_fnet_hs_from_pad_r_up_start)"
       key_fnet_mir_c2_r1_start_up_route:
@@ -1983,35 +1873,30 @@ pcbs:
         where: /^mirror_matrix_c1_r1$/
         params:
           route: "f(3.25, -4.25)(-6.75, -4.25)"
-      key_fnet_src_c5_r2_thumb_route:
+      # c5_r2 to thumb_out (left P6, mirror P7 on B.Cu, 0 vias):
+      # - Mirror runs around the thumb notch parallel to wing_r_P6.
+      key_fnet_c5_r2_thumb_route:
         $extends: templates.from_net_route
-        where: /^matrix_c5_r2/
+        where: /c5_r2$/
         params:
           routes:
             - >-
               $concat(presets.routes.key_hs_from_pad_r_down_knee, '(-7.78, 7.825)')
             - b(-7.78, 7.825)(-11.396, 10.76)(-14.437, 25.219)
-      # Mirror c5_r2 to mirror_thumb_out (P7, 0 vias):
-      # - The route runs on B.Cu under mirror_c5_r2.
-      # - The route goes around the thumb notch parallel to wing_r_P6.
-      # - The route runs under mirror_c4_r3 to mirror_thumb_out.
-      key_fnet_mir_c5_thumb_out_route:
-        $extends: templates.from_net_route
-        where: /^mirror_matrix_c5_r2/
-        params:
-          width: 0.2
-          routes:
-            # Run from pad 1 to the mirror_c5_r2 bottom edge.
-            - >-
-              $concat('b', presets.routes.key_hs_from_pad_r,
-                '(3.275, 7.75)(4.95, 9.425)')
-            - "b(4.95, 9.425)(7.067, 9.425)"
-            # Turn around the notch corner parallel to wing_r_P6.
-            - "b(7.067, 9.425)(8.575, 10.933)(8.575, 13.075)"
-            # Turn under mirror_c4_r3 past the stabilizer holes.
-            - "b(8.575, 13.075)(10.0, 14.5)(17.25, 14.5)"
-            # Connect to the mirror_thumb_out B.Cu start-up end.
-            - "b(17.25, 14.5)(19.25, 16.0)(20.796, 23.867)"
+          mirror:
+            width: 0.2
+            routes:
+              # Run from pad 1 to the mirror_c5_r2 bottom edge.
+              - >-
+                $concat('b', presets.routes.key_hs_from_pad_r,
+                  '(3.275, 7.75)(4.95, 9.425)')
+              - "b(4.95, 9.425)(7.067, 9.425)"
+              # Turn around the notch corner parallel to wing_r_P6.
+              - "b(7.067, 9.425)(8.575, 10.933)(8.575, 13.075)"
+              # Turn under mirror_c4_r3 past the stabilizer holes.
+              - "b(8.575, 13.075)(10.0, 14.5)(17.25, 14.5)"
+              # Connect to the mirror_thumb_out B.Cu start-up end.
+              - "b(17.25, 14.5)(19.25, 16.0)(20.796, 23.867)"
 
       # ---------- Sense Chains (to) ----------- #
       # Sense chains carry read signals (`to` side):
@@ -2115,20 +2000,16 @@ pcbs:
           mirror.route: >-
             $concat('f', presets.routes.diode_via,
               '(5.034, -3.5)(8.836, 2.905)')
-      key_tnet_c4_r1_right_outer_route:
+      key_tnet_c4_r1_outer_route:
         $extends: templates.to_net_route
-        where: /^matrix_c4_r1$/
+        where: /c4_r1$/
         params:
           routes:
             # Go around the right stabilizer arch.
             - "$concat('f', presets.routes.key_stab_outer_arch_r)"
             # Run past the stabilizer to the column exit.
             - "f(6.86, -0.271)(6.86, 4.08)(10.08, 7.3)"
-      key_tnet_mir_c4_r1_left_outer_route:
-        $extends: templates.to_net_route
-        where: /^mirror_matrix_c4_r1$/
-        params:
-          routes:
+          mirror.routes:
             # Go around the left stabilizer arch.
             - "f(-1.5, -3.5)(-4.036, -3.5)(-6.721, -0.816)(-6.94, -0.286)"
             # Run beside the stabilizer to the bottom lane.
@@ -2168,9 +2049,8 @@ pcbs:
               units.key_center_stab_x, ', 5.25)')
       key_tnet_c2_start_route:
         $extends: templates.to_net_route
-        where:
-          - /^matrix_c2_r[23]$/
-          - /^mirror.*_c2_r[23]/
+        asym: both
+        where: /^matrix_c2_r[23]$/
         params:
           route: >-
             $concat('f', presets.routes.diode_via, '(8.5, -3.375)')
@@ -2194,25 +2074,17 @@ pcbs:
           route: "f(-12.0, -3.5)(-15.875, -5.25)"
       key_tnet_c3_c4_route:
         $extends: templates.to_net_route
-        where: /^matrix_c3_r[23]$/
+        where: /c3_r[23]$/
         params:
           route: >-
             $concat('f(', units.key_center_stab_x, ', 0.875)(7.125, 3.7)')
-      key_tnet_mir_c3_c4_route:
-        $extends: templates.to_net_route
-        where: /^mirror.*_c3_r[23]$/
-        params:
-          route: "f(-10.25, 3.125)(-11.0, 3.75)(-15.875, 3.75)"
+          mirror.route: "f(-10.25, 3.125)(-11.0, 3.75)(-15.875, 3.75)"
       key_tnet_c4_c5_r2_route:
         $extends: templates.to_net_route
-        where: /^matrix_c4_r2$/
+        where: /c4_r2$/
         params:
           route: "$concat('f(', units.key_center_stab_x, ', 3.5)(7.125, 7.3)')"
-      key_tnet_mir_c4_c5_r2_route:
-        $extends: templates.to_net_route
-        where: /^mirror.*_c4_r2$/
-        params:
-          route: "f(-10.25, 3.125)(-14.5, 7.25)(-15.875, 7.25)"
+          mirror.route: "f(-10.25, 3.125)(-14.5, 7.25)(-15.875, 7.25)"
       key_tnet_c4_thumb_r3_route:
         $extends: templates.to_net_route
         where:
