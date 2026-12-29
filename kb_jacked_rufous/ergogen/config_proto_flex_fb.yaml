@@ -3329,9 +3329,8 @@ pcbs:
         params:
           width: 0.2
           routes:
-            # Leave the bridge on F.Cu and reach the B.Cu via.
-            # Drop on B.Cu along the c5 edge to c5_r2.
-            - "b(-42.3, -8.12)(-45.811, -8.12)(-46.411, -7.52)(-46.411, -3.36)(-53.874, 15.113)"
+            # Drop smoothly along the c5 board edge on B.Cu to c5_r2.
+            - "b(-42.3, -8.12)(-43.549, -7.87)(-44.606, -7.157)(-45.306, -6.092)(-53.874, 15.113)"
             # Turn at c5_r2 and run parallel to its bottom.
             - "b(-53.874, 15.113)(-55.436, 15.776)(-70.2, 9.811)"
             # Turn around the upper thumb-notch corner.
@@ -3358,23 +3357,18 @@ pcbs:
         params:
           width: 0.2
           routes:
-            # Cross the inner wing on the long diagonal.
-            - "f(-42.3, -8.34)(-47.05, -8.34)(-47.65, -7.74)(-47.65, -3.46)"
-            # Turn down from the bridge exit.
-            - "f(-47.65, -3.46)(-50.0, 2.75)"
-            # Finish on the short horizontal approach to c5_r2.
-            - "f(-50.0, 2.75)(-51.114, 3.25)(-56.375, 1.214)"
+            # Curve smoothly along the c5 board edge parallel to R3.
+            - "f(-42.3, -8.34)(-43.777, -8.044)(-45.025, -7.202)(-45.853, -5.944)(-49.458, 2.98)"
+            # Finish on the chamfered turn into c5_r2.
+            - "f(-49.458, 2.98)(-50.569, 3.461)(-56.375, 1.214)"
       wing_l_R3:
         $extends: templates.component_route
         $args: [ref_top_center, R3]
         params:
           width: 0.2
           routes:
-            # Fan out from the bridge exit.
-            - "f(-42.3, -7.9)(-45.811, -7.9)(-46.411, -7.3)(-46.411, -3.36)"
-            # Turn down from the bridge exit to the c5 edge.
-            # Drop along the c5 edge over wing_l_P7 to c5_r2.
-            - "f(-46.411, -3.36)(-53.874, 15.113)"
+            # Curve smoothly along the c5 board edge over wing_l_P7 to c5_r2.
+            - "f(-42.3, -7.9)(-43.6, -7.639)(-44.7, -6.898)(-45.428, -5.79)(-53.874, 15.113)"
             # Turn at c5_r2 and run parallel to its bottom.
             - "f(-53.874, 15.113)(-55.436, 15.776)(-70.2, 9.811)"
             # Turn around the upper thumb-notch corner.
@@ -3564,8 +3558,8 @@ pcbs:
         params:
           width: 0.2
           routes:
-            # Drop on B.Cu along mirror_c5 to mirror_c5_r2.
-            - "b(42.3, -8.1)(44.65, -8.1)(45.25, -7.5)(45.25, -5.65)(45.75, -4.4)(47.4, -2.75)(53.755, 15.393)"
+            # Curve smoothly along mirror_c5 board edge on B.Cu to mirror_c5_r2.
+            - "b(42.3, -8.1)(43.422, -7.875)(44.37, -7.236)(44.998, -6.28)(53.755, 15.393)"
             # Turn at mirror_c5_r2 and run parallel to bottom.
             - "b(53.755, 15.393)(55.318, 16.056)(70.198, 10.044)"
             # Turn around the upper thumb-notch corner.
@@ -3602,10 +3596,8 @@ pcbs:
         params:
           width: 0.2
           routes:
-            # Fan out from the bridge exit.
-            - "f(42.3, -8.18)(46.8, -8.18)(47.4, -7.58)(47.4, -3.0)"
-            # Run along the lower inner diagonal.
-            - "f(47.4, -3.0)(49.397, 3.386)"
+            # Curve smoothly along the mirror_c5 board edge parallel to R6.
+            - "f(42.3, -8.18)(43.344, -8.024)(44.296, -7.569)(45.074, -6.857)(45.61, -5.948)(49.397, 3.386)"
             # Turn out of the corridor toward mirror_c5_r2.
             - "f(49.397, 3.386)(50.178, 3.718)(57.418, 0.793)"
       wing_r_R6:
@@ -3614,10 +3606,8 @@ pcbs:
         params:
           width: 0.2
           routes:
-            # Leave the bridge on F.Cu to the mirror_c5 edge.
-            - "f(42.3, -7.77)(46.3, -7.77)(46.9, -7.17)(46.9, -2.7)(46.6, -2.4)"
-            # Drop along mirror_c5 over wing_r_P6 to c5_r2.
-            - "f(46.6, -2.4)(53.755, 15.393)"
+            # Curve smoothly along the mirror_c5 board edge over wing_r_P6 to mirror_c5_r2.
+            - "f(42.3, -7.77)(43.218, -7.633)(44.056, -7.234)(44.74, -6.606)(45.211, -5.806)(53.755, 15.393)"
             # Turn at mirror_c5_r2 and run parallel to bottom.
             - "f(53.755, 15.393)(55.318, 16.056)(70.198, 10.044)"
             # Turn around the upper thumb-notch corner.
