@@ -1,7 +1,7 @@
 ---
-# Template for Ergogen `meta`, `settings`, and `presets` sections.
-# Copy into a new keyboard config and fill in keyboard-specific `meta` fields
-# and `settings` / `presets.layout` selections.
+# Starter template for Ergogen v4.3.1 keyboard configs.
+# Copy into `kb_<name>/ergogen/config.yaml` and fill in keyboard-specific
+# `meta`, `settings`, `units`, `points`, `outlines`, `cases`, and `pcbs`.
 
 # ---------------------------------------------- #
 #                      META                      #
@@ -17,11 +17,11 @@ meta:
   name: &kb_name your_keyboard
   title: Your Keyboard
   tagline: Description
-  ref: &kb_ref "$concat(meta.title, ' v', meta.version)"
-  full_name: &kb_full_name "$concat(meta.title, ': ', meta.tagline)"
+  ref: "$concat(meta.title, ' v', meta.version)"
+  full_name: "$concat(meta.title, ': ', meta.tagline)"
   kb_repo: https://github.com/JackMatanky/kb_builds
   kb_dir: your_keyboard
-  url: &kb_url "$concat(meta.kb_repo, '/blob/main/', meta.kb_dir)"
+  url: "$concat(meta.kb_repo, '/blob/main/', meta.kb_dir)"
 
 # ---------------------------------------------- #
 #                    SETTINGS                    #
@@ -82,6 +82,10 @@ settings:
     $extends: presets.power.smd_side
     power_size_xo: 0.5(power_size_x)
     power_size_yo: 0.5(power_size_y)
+  toggle:
+    $extends: presets.toggle.smd_side
+    toggle_size_xo: 0.5(toggle_size_x)
+    toggle_size_yo: 0.5(toggle_size_y)
   reset:
     $extends: presets.reset.smd_side
     # $extends: presets.reset.tht_top
@@ -95,6 +99,9 @@ settings:
     bat_conn_size_yo: 0.5(bat_conn_size_y)
   scrollwheel:
     $extends: presets.scrollwheel.evqwgd001
+    # $extends: presets.scrollwheel.thqwgd001
+    # $extends: presets.scrollwheel.meh01
+    # $extends: presets.scrollwheel.ckw12
   # ------------------ Mounting ------------------ #
   screw_mount:
     $extends: presets.screw_mount.m2
@@ -106,6 +113,10 @@ settings:
     # $extends: presets.vik_connector.vertical
     vik_size_xo: 0.5(vik_size_x)
     vik_size_yo: 0.5(vik_size_y)
+  tb_ffc:
+    $extends: presets.tb_ffc.hirose_8p
+    tb_ffc_size_xo: 0.5(tb_ffc_size_x)
+    tb_ffc_size_yo: 0.5(tb_ffc_size_y)
   ffc_connector:
     $extends: presets.ffc_connector.molex_12p
   trackpoint:
@@ -114,17 +125,21 @@ settings:
     tp_size_yo: 0.5(tp_size_y)
     tp_reset_size_x: 3.36
     tp_reset_size_y: 7.975
+  case:
+    $extends:
+      - presets.case.defaults
+      - presets.case_mount.tray
+    pcb_size_h.$extends: settings.board.thickness
   board:
     # Title block for templates/kb_board.js.
     # Optional keys (defaults match stock kicad8):
     # - paper
-    # - thickness
     # - date
+    thickness.$extends: presets.board.t1_6.pcb_size_h
+    # thickness.$extends: presets.board.t1_2.pcb_size_h
     comments:
       - "$concat(meta.url)"
       - "$concat(meta.full_name)"
-  point_debugger:
-    enabled: true
 
 # ---------------------------------------------- #
 #                    PRESETS                     #
@@ -134,18 +149,19 @@ presets:
   # Match `pcbs` switch footprints to `settings.switch`.
 
   # ------------- Switches & Diodes -------------- #
-  # size:    Distance between key centers
-  # stagger: Cumulative vertical offset from the previous column.
-  #          Default: `0` (`$default_stagger`).
-  # spread:  Horizontal distance between adjacent columns.
-  #          Default: `u` = 19 (`$default_spread`).
-  # splay:   Column rotation around `origin`.
-  #          Default: `0` (`$default_splay`); origin: `[0, 0]`.
-  # padding: Vertical distance between adjacent rows.
-  #          Default: `u` = 19 (`$default_padding`).
-  # switch cutout: size of the PCB hole for the switch
-  #                (cherry, choc v2: 14, choc v1: 13.8)
-  # keycap: size of the keycap (cherry: 18 x 18, choc: 17.5 x 16.5)
+  # - size: Distance between key centers.
+  # - stagger: Cumulative vertical offset from the previous column.
+  #   Default: `0` (`$default_stagger`).
+  # - spread: Horizontal distance between adjacent columns.
+  #   Default: `u` = 19 (`$default_spread`).
+  # - splay: Column rotation around `origin`.
+  #   Default: `0` (`$default_splay`). Origin: `[0, 0]`.
+  # - padding: Vertical distance between adjacent rows.
+  #   Default: `u` = 19 (`$default_padding`).
+  # - switch cutout: PCB hole size for the switch.
+  #   Cherry and choc v2 use 14. Choc v1 uses 13.8.
+  # - keycap: Keycap size.
+  #   Cherry uses 18 x 18. Choc uses 17.5 x 16.5.
   key:
     mx:
       key_size_x: u # 19
@@ -165,6 +181,19 @@ presets:
       key_cap_y: key_size_y - 0.5
       key_col_spread: key_size_x + 0.5
       key_row_padding: key_size_y + 0.5
+      # Switch-local coordinates for center stabilizer clearance.
+      key_center_stab_x: 2.95
+      key_center_stab_y: 2.95
+      # Hotswap pad centers in footprint coordinates (mm).
+      # Router coordinates use the opposite Y sign:
+      # - Outer pad: (±8.275, -3.75)
+      # - Bottom pad: (±3.275, -5.95)
+      key_hs_to_pad_x: 8.275
+      key_hs_to_pad_y: 3.75
+      key_hs_from_pad_x: 3.275
+      key_hs_from_pad_y: 5.95
+      # Switch-local coordinates for hotswap stabilizer clearance.
+      key_hs_to_pad_stab_y: 1.825
     choc_v2:
       $extends: presets.key.choc_v1
       key_size_x: u
@@ -181,79 +210,98 @@ presets:
     1N4148W:
       diode_size_x: 4.3
       diode_size_y: 1.2
-    # single: one diode per key.
-    # double: one diode on each side of the key.
+    # single: one diode per key, placed above the center stabilizer.
+    # double: one diode per side, next to side stabilizers.
     # The `diode*` footprint entries must match the chosen preset.
     single:
       $extends: presets.key_diode.1N4148W
       diode_shift_x: 0
       diode_shift_y: 3.5
       diode_matrix_rotate: 180
+      diode_pad_x: 1.65
+      diode_pad_y: diode_shift_y
+      diode_via_x: 2.625
+      diode_via_y: $concat(presets.key_diode.single.diode_shift_y)
     double:
       $extends: presets.key_diode.1N4148W
-      diode_shift_x: 7.375
+      diode_shift_x: 7.5
       diode_shift_y: 0.5
       diode_matrix_rotate: 270
+      diode_pad_x: $concat(presets.key_diode.double.diode_shift_x)
+      diode_colrow_pad_y: 1.21
+      diode_row_pad_y: 2.2
+      diode_via_x: $concat(presets.key_diode.double.diode_shift_x)
+      diode_via_y: 3.125
 
+  # ---------------- Components ------------------ #
   mcu:
     nice_nano: # nice!nano: 18.3 x 33 x 3.3 (mm)
       mcu_size_x: 18.3
       mcu_size_y: 33
+      mcu_size_h: 3.3
       mcu_usb_conn_overhang: 1.1
-    xiao: # XIAO nRF52840: 17.8 x 21 x 5 (mm)
+    xiao: # XIAO nRF52840 Plus: 17.8 x 21 x 4.46 (mm)
+      # Heights come from the Seeed STEP model of the XIAO nRF52840.
+      # Total height: lowest pad to the top of the USB-C shell.
       mcu_size_x: 17.8
       mcu_size_y: 21
+      mcu_size_h: 4.46
       mcu_usb_conn_overhang: 1.51
+      # USB-C receptacle: 3.21 mm above the module PCB.
+      mcu_usb_size_h: 3.21
+      # Receptacle centerline: 2.6 mm above the module bottom.
+      mcu_usb_center_h: 2.6
+      # USB-IF maximum plug overmold: 12.35 x 6.5 mm.
+      mcu_usb_plug_size_x: 12.35
+      mcu_usb_plug_size_h: 6.5
 
   display:
-    nice_view: # nice!view: 36 x 14 x 2.9 (mm)
+    nice_view: # nice!view: 14 x 36 x 2.9 (mm)
       oled_size_x: 14
       oled_size_y: 36
       oled_jumper_x: 12.82
       oled_jumper_shift_y: -16.7
-      # nice!view Screen Size: 25.3 x 10.8 (mm)
+      # nice!view Screen Size: 10.8 x 25.3 (mm)
       oled_screen_size_x: 10.8 # 14 - 1.6 - 1.6
       oled_screen_size_y: 25.3 # 36 - (2.45 + 3.65) - (1.3 + 1.7 + 1.6)
       # Screen Offset From Center
       oled_screen_offset_x: 1.6
       oled_screen_offset_top_y: 2.45 + 3.65 # = 6.1
       oled_screen_offset_bot_y: 1.3 + 1.7 + 1.6 # = 4.6
-      # Display Rotation Based on Pin Position
-      oled_rotate_bottom: 0
-      oled_rotate_top: 180
-      oled_rotate_left: 270
-      oled_rotate_right: 90
-    ssd1306_091: # 0.91" 128x32 OLED: 38 x 12 x 2.6 (mm)
+      # Display rotation based on screen position relative to pins
+      oled_rotate_up: 0
+      oled_rotate_down: 180
+      oled_rotate_right: 270
+      oled_rotate_left: 90
+    ssd1306_091: # 0.91" 128x32 OLED: 12 x 38 x 2.6 (mm)
       oled_size_x: 12
       oled_size_y: 38
-      # Narrower for the 12mm width (4 pins at 2.54mm pitch span 10.16mm)
+      # Narrower for 12 mm width (4 pins at 2.54 mm pitch span 10.16 mm)
       oled_jumper_x: 10.82
       oled_jumper_y: 2.66
-      oled_jumper_shift_y: -17.7 # For 38mm length: -38/2 + 1.3
-      # Active screen: 22.38 x 5.58 (mm)
-      # Glass panel: 30.0 x 11.5 (mm)
+      oled_jumper_shift_y: -17.7 # For 38 mm length: -38/2 + 1.3
+      # Active screen: 5.58 x 22.38 (mm), glass: 11.5 x 30.0 (mm)
       oled_screen_size_x: 5.58 # 11.5 (full glass cutout)
       oled_screen_size_y: 22.38 # 30.0 (full glass cutout)
-      # Screen Offset From Center (Active Area margins on a 38x12 PCB)
+      # Screen Offset From Center (active area margins on 38x12 PCB)
       oled_screen_offset_x: 3.21 # (12 - 5.58) / 2
-      # Top: ~2.5 (mm) + 3.81 (mm) (PCB margin + glass bezel)
+      # Top: ~2.5 mm + 3.81 mm (PCB margin + glass bezel)
       oled_screen_offset_top_y: 6.31
-      # Bottom: ~5.5 (mm) + 3.81 (mm) (PCB header area + glass bezel)
+      # Bottom: ~5.5 mm + 3.81 mm (PCB header area + glass bezel)
       oled_screen_offset_bot_y: 9.31
     ssd1306_096: # 0.96" 128x64 OLED: 27.3 x 27.8 x 4.1 (mm)
       oled_size_x: 27.3
       oled_size_y: 27.8
       oled_jumper_x: 12.82
-      oled_jumper_shift_y: -12.6 # For 27.8mm length: -27.8/2 + 1.3
-      # Active Screen Size (Rotated Vertical): 10.86 x 21.74 (mm)
-      # Glass Panel: 19.26 x 26.7 (mm)
+      oled_jumper_shift_y: -12.6 # For 27.8 mm length: -27.8/2 + 1.3
+      # Active screen: 10.86 x 21.74 (mm), glass: 19.26 x 26.7 (mm)
       oled_screen_size_x: 10.86 # 19.26 (full glass cutout)
       oled_screen_size_y: 21.74 # 26.7 (full glass cutout)
-      # Screen Offset From Center (Active Area margins on a 27.3x27.8 PCB)
+      # Screen Offset From Center (27.3x27.8 PCB active area)
       oled_screen_offset_x: 8.22 # (27.3 - 10.86) / 2
-      # Top: ~0.5mm (PCB margin) + ~1.53mm (glass bezel)
+      # Top: ~0.5 mm + ~1.53 mm (PCB margin + glass bezel)
       oled_screen_offset_top_y: 2.03
-      # Bottom: ~0.5mm (PCB margin) + ~3.53mm (ribbon bezel)
+      # Bottom: ~0.5 mm + ~3.53 mm (PCB margin + ribbon bezel)
       oled_screen_offset_bot_y: 4.03
 
   power:
@@ -261,6 +309,8 @@ presets:
       # Footprint Dimensions
       power_size_x: 4.55
       power_size_y: 8.8
+      # Alps SSSS811101: 1.4 mm high.
+      power_size_h: 1.4
       power_switch_size_x: 1.25
       power_switch_size_y: 1.5
       power_body_size_x: power_size_x - power_switch_size_x
@@ -270,11 +320,23 @@ presets:
       power_rotate_right: 0
       power_rotate_left: 180
 
+  toggle:
+    smd_side: # C&K PCM12SMTR side-actuated SPDT slide switch
+      toggle_size_x: 4.55
+      toggle_size_y: 8.8
+      toggle_size_h: 1.4
+      toggle_rotate_up: 90
+      toggle_rotate_down: -90
+      toggle_rotate_right: 0
+      toggle_rotate_left: 180
+
   reset:
     smd_side: # Dimensions (mm): 2.9 x 4.7
       # Footprint Dimensions
       reset_size_x: 5.5
       reset_size_y: 3.4
+      # Panasonic EVQ-PUC02K: 1.65 mm high.
+      reset_size_h: 1.65
       reset_rotate_up: 0
       reset_rotate_down: 180
       reset_rotate_right: 90
@@ -286,13 +348,13 @@ presets:
 
   battery_connector:
     jst_2p_curved: # JST 2P Curved Needle
-      # Dimensions:
       # Dimensions (mm): 4.5 ± 0.2 x 6.1 ± 0.1
       # Footprint: center at (3.45, 1.85)
       bat_conn_size_x: 6.9
       bat_conn_size_y: 10.35
+      # JST S2B-PH-K-S: 4.8 mm above the PCB.
+      bat_conn_size_h: 4.8
     jst_2p_straight: # JST 2P Straight Needle
-      # Dimensions:
       # Dimensions (mm): 4.5 ± 0.2 x 4.5 ± 0.1
       # Footprint: center at (3.45, 1.85)
       bat_conn_size_x: 6.9
@@ -302,31 +364,18 @@ presets:
       bat_conn_size_x: 6.5
       bat_conn_size_y: 7.25
 
-  # Mounting hole radii by screw size (mm).
-  screw_mount:
-    m2:
-      hole_size: 0.1
-      hole_screw_r: 1
-      hole_standoff_r: 1.5
-      hole_mount_r: 2.1
-    m2_5:
-      hole_size: 0.1
-      hole_screw_r: 1.25
-      hole_standoff_r: 1.75
-      hole_mount_r: 2.35
-    m3:
-      hole_size: 0.1
-      hole_screw_r: 1.5
-      hole_standoff_r: 2
-      hole_mount_r: 2.6
-
   ffc_connector:
-    molex_12p: # Molex 2005280120
+    molex_12p: # Molex 2005280120 (12-pin, 1.0 mm pitch)
+      # Dimensions (mm): 18.0 x 5.3
       ffc_size_x: 18
       ffc_size_y: 5.3
 
+  trackpoint_cap:
+    radius_4_25:
+      tp_cap_cutout_r: 4.25
   trackpoint:
     t460s: # ThinkPad T460s trackpoint module
+      $extends: presets.trackpoint_cap.radius_4_25
       # Dimensions (mm): 12.5 x 23.0 (3.5 mm center hole)
       tp_size_x: 12.5
       tp_size_y: 23.3
@@ -345,14 +394,23 @@ presets:
       tp_hole_stick_r: 2.1
       tp_hole_cap_r: 3.7
 
-  vik_connector:
+  tb_ffc: # Trackball 8-pin FFC connector
+    hirose_8p: # Hirose FH34SRJ-8S-0.5SH
+      # Dimensions (mm): 6.0 x 3.8
+      tb_ffc_size_x: 6.0
+      tb_ffc_size_y: 3.8
+
+  vik_connector: # VIK 12-pin FFC connector
     horizontal:
+      # Dimensions (mm): 11.0 x 6.5
       vik_size_x: 11.0
       vik_size_y: 6.5
     horizontal_mini:
+      # Dimensions (mm): 7.7 x 3.35
       vik_size_x: 7.7
       vik_size_y: 3.35
     vertical:
+      # Dimensions (mm): 11.6 x 3.0
       vik_size_x: 11.6
       vik_size_y: 3.0
 
@@ -374,6 +432,60 @@ presets:
       sw_size_x: 18.0
       sw_size_y: 18.0
 
+  # ----------------- Mounting ------------------- #
+  # Mounting hole radii by screw size (mm).
+  screw_mount:
+    default:
+      hole_size: 0.1
+      hole_standoff_h: 4
+    m2:
+      $extends: presets.screw_mount.default
+      hole_screw_r: 1
+      hole_standoff_r: 1.5
+      hole_mount_r: 2.1
+    m2_5:
+      $extends: presets.screw_mount.default
+      hole_screw_r: 1.25
+      hole_standoff_r: 1.75
+      hole_mount_r: 2.35
+    m3:
+      $extends: presets.screw_mount.default
+      hole_screw_r: 1.5
+      hole_standoff_r: 2
+      hole_mount_r: 2.6
+
+  # ------------------- Board -------------------- #
+  board:
+    t1_6:
+      pcb_size_h: 1.6
+    t1_2:
+      pcb_size_h: 1.2
+
+  # -------------------- Case -------------------- #
+  case:
+    defaults:
+      $extends: presets.board.t1_6
+      cutout_clearance: 0.25
+    tray:
+      $extends:
+        - presets.case.defaults
+        - presets.case_mount.tray
+        - presets.case_cover.tray
+
+  case_mount:
+    tray:
+      case_floor_thickness: 2
+      # Wall thickness around the PCB. The cover adds its own wall.
+      case_wall_thickness: 2
+      case_wall_size_h: 12
+
+  case_cover:
+    tray:
+      cover_wall_thickness: 2
+      cover_face_thickness: 1
+      cover_wall_size_h: 8
+
+  # ------------------- Layout ------------------- #
   layout:
     example:
       base:
@@ -393,6 +505,130 @@ presets:
         ring_adj: -10
 
 # ---------------------------------------------- #
+#                   TEMPLATES                    #
+# ---------------------------------------------- #
+# Reusable YAML blocks applied with `$extends`.
+# Pass parameters with `$params` to substitute values.
+templates:
+  # Part zone using <PART>_size_*, <PART>_shift_*, <PART>_rotate:
+  # - PART: unit prefix for the part.
+  # Override one field with `key.height: <unit>` or drop with `rotate: $unset`.
+  part:
+    $params: [PART]
+    key:
+      tags: {part: true}
+      width: PART_size_x
+      height: PART_size_y
+    anchor:
+      shift: [PART_shift_x, PART_shift_y]
+      rotate: PART_rotate
+
+  # Wall cutout anchor. Moves a part point outward through the case wall.
+  # - PART: part point to start from
+  # - SHIFT_X, SHIFT_Y: shift in the part frame, in mm
+  cutout_point:
+    $params: [PART, SHIFT_X, SHIFT_Y]
+    key:
+      tags: {cutout: true}
+      width: 0
+      height: 0
+    anchor:
+      ref: PART
+      shift: [SHIFT_X, SHIFT_Y]
+
+  # Wall cutout outline. Use it for the inner and the outer outline.
+  # - WHAT: custom outline with the clearance shape
+  # - WHERE: point to place the outline on
+  # - EXPAND: clearance added around the shape, in mm
+  cutout_outline:
+    $params: [WHAT, WHERE, EXPAND]
+    cutout:
+      what: WHAT
+      where: WHERE
+      expand: EXPAND
+
+  # Wall cutout case part. Cuts one outline out of a wall.
+  # - OUTLINE: outline to extrude
+  # - EXTRUDE: cutout height, in mm
+  # - SHIFT_Z: bottom of the cutout, from the bottom of the case
+  cutout_part:
+    $params: [OUTLINE, EXTRUDE, SHIFT_Z]
+    name: OUTLINE
+    extrude: EXTRUDE
+    shift: [0, 0, SHIFT_Z]
+    operation: subtract
+
+  # Tray floor with mounting holes. Add component clearances at each use.
+  case_floor:
+    floor:
+      name: case_perimeter
+      extrude: case_floor_thickness
+    mounting_holes:
+      name: _holes_standoff
+      extrude: case_floor_thickness
+      operation: subtract
+
+  # Standoffs above the tray floor with screw holes.
+  case_standoffs:
+    posts:
+      name: _holes_standoff
+      extrude: hole_standoff_h
+      shift: [0, 0, case_floor_thickness]
+    screw_holes:
+      name: _holes_screw
+      extrude: hole_standoff_h
+      shift: [0, 0, case_floor_thickness]
+      operation: subtract
+
+  # Key Switch Diode Footprint (single-diode default):
+  # - SIDE: F or B
+  # For reversible double-diode boards, add a SIGN param (1 or -1) and set
+  # `shift: [SIGN * diode_shift_x, diode_shift_y]` with `reversible: false`.
+  key_diode:
+    $params: [SIDE]
+    what: ceoloide/diode_tht_sod123
+    where: key
+    adjust:
+      rotate: diode_matrix_rotate
+      shift: [diode_shift_x, diode_shift_y]
+    params:
+      from: "{{colrow}}"
+      to: "{{to_net}}"
+      side: SIDE
+      reversible: board_reversible
+      include_tht: false
+      diode_3dmodel_filename: "${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step"
+
+  # Route trace at a part zone (default width: 0.25 mm).
+  # Split multi-run routes into logical segments under `params.routes`:
+  #   power_pos_route:
+  #     $extends: templates.component_route
+  #     $args: [power, pos]
+  #     params.routes:
+  #       - "b(-1.75, 2.25)(-0.65, 2.25)v"
+  component_route:
+    $params: [PART, NET]
+    what: ceoloide/utility_router
+    where: PART
+    params:
+      net: NET
+      width: 0.25
+
+  # Route trace using key `from_net` (default width: 0.25 mm).
+  from_net_route:
+    what: ceoloide/utility_router
+    params:
+      net: "{{from_net}}"
+      width: 0.25
+
+  # Route trace using key `to_net` (default width: 0.25 mm).
+  to_net_route:
+    what: ceoloide/utility_router
+    params:
+      net: "{{to_net}}"
+      width: 0.25
+
+# ---------------------------------------------- #
 #                     UNITS                      #
 # ---------------------------------------------- #
 units:
@@ -403,10 +639,13 @@ units:
     - settings.mcu
     - settings.display
     - settings.power
+    - settings.toggle
     - settings.reset
     - settings.battery_connector
     - settings.screw_mount
+    - settings.case
     # - settings.vik_connector
+    # - settings.tb_ffc
     # - settings.ffc_connector
     # - settings.trackpoint
     - settings.scrollwheel
@@ -416,32 +655,20 @@ units:
   # Use `points.key` instead.
   $default_autobind: 0
 
-# Part zones (mcu, display, power, reset, ...) share one shape. A part named
-# `foo` needs the units foo_size_x, foo_size_y, foo_shift_x, foo_shift_y and
-# foo_rotate. Use it with `$extends: templates.part` and `$args: [foo]`.
-# Override one field with `key.height: <unit>` or remove it with `rotate: $unset`.
-templates:
-  part:
-    $params: [PART]
-    key:
-      tags: part
-      width: PART_size_x
-      height: PART_size_y
-    anchor:
-      shift: [PART_shift_x, PART_shift_y]
-      rotate: PART_rotate
+  # -------------- PCB Option Flags -------------- #
+  board_reversible: false
+  show_courtyards: false
+  show_silkscreen: true
 
-  # One route entry for any part. `$args` sets the part (the `where` name) and
-  # the net. Add `params.route` or `params.routes` in the entry. Example:
-  #   power_pos_route:
-  #     $extends: templates.component_route
-  #     $args: [power, pos]
-  #     params.route: "b(-1.75, 2.25)(-0.65, 2.25)v"
-  component_route:
-    $params: [PART, NET]
-    what: ceoloide/utility_router
-    where: PART
-    params.net: NET
+  # -------------- Case Z-Stack ------------------ #
+  pcb_bottom_z: case_floor_thickness + hole_standoff_h
+  pcb_top_z: pcb_bottom_z + pcb_size_h
+  usb_bottom_z: pcb_top_z + mcu_usb_center_h - 0.5(mcu_usb_plug_size_h)
+  usb_top_z: usb_bottom_z + mcu_usb_plug_size_h
+  wall_stack_thickness: case_wall_thickness
+
+  # ---------------- Switch Keys ----------------- #
+  key_rotate: 0
 
 # ---------------------------------------------- #
 #                     POINTS                     #
@@ -452,17 +679,44 @@ points.key:
   height: key_cap_y
   padding: key_row_padding
   spread: key_col_spread
+  keycap_model: switch_choc_v1_v2_keycap_mbk
+  keycap_model_z: 0
 
 points.zones:
+  # A part zone. The anchor can use `ref` or `aggregate.parts`.
+  # mcu:
+  #   $extends: templates.part
+  #   $args: [mcu]
+  #   anchor.ref: matrix_c5_r1
+  #
+  # Hole zones share one key block with `$extends`. A key-level `adjust`
+  # cannot reference points of other zones, so each hole keeps its own anchor.
+  # hole_top_left:
+  #   key:
+  #     tags: {hole: true}
+  #     width: hole_size
+  #     height: hole_size
+  #   anchor:
+  #     aggregate.parts: [matrix_c1_r1, matrix_c2_r1]
+  # hole_thumb_left:
+  #   key.$extends: points.zones.hole_top_left.key
+  #   anchor.ref: matrix_c1_r1
+  #
+  # A mirrored board needs the mirror on each zone that later zones anchor
+  # to. Define it once and share it with `$extends`:
+  #   matrix.mirror: {ref: <point>, shift: [x, y], distance: <mm>}
+  #   thumb.mirror.$extends: points.zones.matrix.mirror
+  # On footprints and routes, merge mirrored pairs with `asym: both` and
+  # `params.mirror` instead of duplicating source and mirror blocks.
   matrix:
     key:
       # Write tags as an object. Arrays merge by index, so a column tag
-      # list would replace the zone tag list.
-      tags.key: true
+      # list would replace the zone tag list. Drop inherited tags with `$unset`.
+      tags: {key: true}
     columns:
       c1:
         key:
-          tags.pinky: true
+          tags: {pinky: true}
           # Set the column net once. Override a row only when it differs.
           from_net: C1
         rows:
@@ -470,50 +724,130 @@ points.zones:
     rows:
       r1.to_net: R1
 
-  # A part zone. The anchor can use `ref` or `aggregate.parts`.
-  # mcu:
-  #   $extends: templates.part
-  #   $args: [mcu]
-  #   anchor.ref: matrix_c5_r1
-
-  # Hole zones share one key block with `$extends`. A key-level `adjust`
-  # cannot reference points of other zones, so each hole keeps its own anchor.
-  # hole_top_left:
-  #   key:
-  #     tags.hole: true
-  #     width: hole_size
-  #     height: hole_size
-  #   anchor:
-  #     aggregate.parts:
-  #       - ref: matrix_c1_r1
-  #       - ref: matrix_c2_r1
-  # hole_thumb_left:
-  #   key.$extends: points.zones.hole_top_left.key
-  #   anchor:
-  #     ref: matrix_c1_r1
-
-  # A mirrored board needs the mirror on each zone that later zones anchor
-  # to. Define it once and share it with `$extends`:
-  #   matrix.mirror: {ref: <point>, shift: [x, y], distance: <mm>}
-  #   thumb.mirror.$extends: points.zones.matrix.mirror
-
 # ---------------------------------------------- #
 #                    OUTLINES                    #
 # ---------------------------------------------- #
 outlines:
-  # Every switch point carries the `key` tag, so `where: key` selects them.
-  _switches:
+  # --------------- Key Geometry ----------------- #
+  _key_plate:
     - what: rectangle
+      bound: true
+      size: [key_pad_x, key_pad_y]
       where: key
+
+  _key_caps:
+    - what: rectangle
+      bound: false
+      size: [key_cap_x, key_cap_y]
+      where: key
+
+  _key_cutouts:
+    - what: rectangle
+      bound: false
       size: [key_switch_cutout_x, key_switch_cutout_y]
+      where: key
+
+  key_switches:
+    - what: choc_v1
+      where: key
+      adjust.rotate: key_rotate
+      operation: stack
+
+  # Keep hotswap socket unflipped on mirrored keys to match the PCB footprint.
+  _hotswap:
+    - what: choc_hotswap_socket
+      where: key
+      resist: true
+
+  # -------------- Mounting Holes ---------------- #
+  _holes_screw:
+    - what: circle
+      where: hole
+      radius: hole_screw_r
+  _holes_standoff:
+    - what: circle
+      where: hole
+      radius: hole_standoff_r
+  _holes_mount:
+    - what: circle
+      where: hole
+      radius: hole_mount_r
+    - ^_holes_screw
+
+  # ------------- Board & Plate Shapes ----------- #
+  panel:
+    - name: _key_plate
+      fillet: 1.5
+
+  switchplate:
+    - panel
+    - operation: subtract
+      name: _key_cutouts
+      fillet: 0.5
+    - -_holes_screw
+
+  case_perimeter:
+    - name: panel
+      expand: case_wall_thickness
+      fillet: 1.5
+
+  perimeter_preview:
+    - case_perimeter
+    - ^panel
+
+  # ------------- PCB Face Previews -------------- #
+  _preview_base:
+    - ^panel
+    - ^_key_caps
+    - ^_holes_mount
+
+  preview_front:
+    - ^_preview_base
+    - ^key_switches
+
+  preview_back:
+    - ^_preview_base
+    - ^_hotswap
+
+  demo_debug:
+    - ^panel
+    - ^_key_caps
+    - what: debug
+      where: true
+      operation: stack
 
 # ---------------------------------------------- #
 #                     CASES                      #
 # ---------------------------------------------- #
 cases:
-  switchplate:
-    - name: _switches
-      extrude: 1.2
+  # Tray case scaffold using v4.3 case shorthands:
+  # _case_floor:
+  #   $extends: templates.case_floor
+  # _standoffs:
+  #   $extends: templates.case_standoffs
+  # _case_wall:
+  #   outer:
+  #     name: case_perimeter
+  #     extrude: case_wall_size_h
+  #     shift: [0, 0, case_floor_thickness]
+  #   inner:
+  #     name: panel
+  #     extrude: case_wall_size_h
+  #     shift: [0, 0, case_floor_thickness]
+  #     operation: subtract
+  # bottom_case:
+  #   - _case_floor
+  #   - _standoffs
+  #   - _case_wall
+  switch_plate:
+    - name: switchplate
+      extrude: pcb_size_h
+  bottom_plate:
+    - name: panel
+      extrude: pcb_size_h
+    - name: _holes_standoff
+      extrude: pcb_size_h
+      operation: subtract
 
 # ---------------------------------------------- #
 #                      PCBS                      #
@@ -524,6 +858,35 @@ pcbs:
     params:
       $extends: settings.board
     outlines:
-      main:
-        outline: _switches
-    footprints:
+      main.outline: panel
+      plate_top:
+        outline: switchplate
+        layer: Eco1.User
+      plate_bottom:
+        outline: panel
+        layer: Eco2.User
+    # Starter footprints wired to unit flags (uncomment inside `footprints:`):
+    #   text_ref:
+    #     what: ceoloide/utility_text
+    #     where:
+    #       ref: matrix_c1_r1
+    #       shift: [0, -10]
+    #     params:
+    #       side: B
+    #       mirrored: true
+    #       text: "$concat(meta.ref)"
+    #   key_switch:
+    #     what: ceoloide/switch_choc_v1_v2
+    #     where: key
+    #     adjust.rotate: key_rotate
+    #     params:
+    #       reversible: board_reversible
+    #       from: "{{from_net}}"
+    #       to: "{{colrow}}"
+    #   key_diode:
+    #     $extends: templates.key_diode
+    #     $args: [B]
+    #   holes_mount:
+    #     what: ceoloide/mounting_hole_plated
+    #     where: hole
+    footprints: {}
