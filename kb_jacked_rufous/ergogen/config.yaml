@@ -520,7 +520,7 @@ templates:
       from: "{{colrow}}"
       to: "{{to_net}}"
       side: SIDE
-      reversible: false
+      reversible: board_reversible
       include_tht: false
       diode_3dmodel_filename: "${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step"
 
@@ -557,7 +557,7 @@ templates:
       from: "{{from_net}}"
       to: "{{to_net}}"
       side: SIDE
-      reversible: false
+      reversible: board_reversible
       include_tht: false
       diode_3dmodel_filename: "${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step"
 
@@ -673,8 +673,6 @@ units:
   neck_wall_fillet: 2.2
   neck_top_wall_fillet: 5.2
   neck_bend_fillet: 1.5
-  sw_arm_w: 2.2
-  sw_arm_h: 3.3
 
   # ---------------- Case Stack ---------------- #
   # Z positions from the bottom of the case.
@@ -685,10 +683,6 @@ units:
   # USB plug window. The plug is centered on the receptacle.
   usb_bottom_z: pcb_top_z + mcu_usb_center_h - 0.5(mcu_usb_plug_size_h)
   usb_top_z: usb_bottom_z + mcu_usb_plug_size_h
-  # Walls crossed by cutouts:
-  # - Power and reset cross the case wall only.
-  # - USB crosses both the case wall and the cover wall.
-  wall_stack_thickness: case_wall_thickness + cover_wall_thickness
 
   # ------------- Center References ------------ #
   ref_top_drop: 0.75(key_size_y) # Below the c5_r1 centers
@@ -741,9 +735,10 @@ units:
   reset_rotate: reset_rotate_up
 
   # ---------- JST Battery Connector ----------- #
-  # Mounted on B.Cu facing away from center (-X) with the
-  # opening flush at x=-20.0 for unobstructed plug access.
-  bat_conn_shift_x: -13.75
+  # Mounted on B.Cu facing away from center (-X), recessed
+  # 0.85 mm inside x=-20.0 (opening at -19.15) so the outer
+  # scrollwheel arm sweeps smoothly in a single R=9.50 arc.
+  bat_conn_shift_x: -12.9
   bat_conn_shift_y: -20.5
   bat_conn_rotate: -90
 
@@ -1358,10 +1353,10 @@ outlines:
       size: [2(center_half_w), center_h]
       where: center_island_anchor
 
-  # Smooth G1-tangent struts connect the lower center corners
-  # directly to the scrollwheel pads with uniform curvature
-  # (R=3.5 -> 45 deg -> R=6.5 outer, Bezier inner) while
-  # clearing JST1 and all 5-lane scrollwheel buses.
+  # Smooth G1-tangent struts connect the lower center walls
+  # directly to the scrollwheel pads with twin exact 90 deg
+  # quarter-circles (R=9.50 outer starting at Y=-19.95,
+  # R=9.80 inner) while clearing JST1 and all 5-lane buses.
   _sw_arms:
     - what: path
       where: neck_main
@@ -1369,32 +1364,23 @@ outlines:
       segments:
         - type: line
           points:
-            - shift: [12.0, -22.0]
+            - shift: [12.0, -19.45]
             - shift: [-2.0, 0]
         - type: arc
           points:
-            - shift: [-0.2664, -1.3394]
-            - shift: [-0.7587, -1.1355]
+            - shift: [-2.78249, -6.71751]
+            - shift: [-6.71751, -2.78249]
         - type: line
           points:
-            - shift: [-2.5713, -2.5713]
+            - shift: [0, -8.65]
+            - shift: [4.2, 0]
         - type: arc
           points:
-            - shift: [-2.1088, -1.4090]
-            - shift: [-2.4874, -0.4948]
+            - shift: [2.87035, 6.92965]
+            - shift: [6.92965, 2.87035]
         - type: line
           points:
-            - shift: [0, -8.05]
-            - shift: [2.8926, 0]
-        - type: bezier
-          accuracy: 0.05
-          points:
-            - shift: [0, 5.06]
-            - shift: [4.41, 4.14]
-            - shift: [5.39, 0]
-        - type: line
-          points:
-            - shift: [-2.5, 5.8]
+            - shift: [-2.5, 8.35]
 
   _sw_hole_pads:
     - what: circle
@@ -1844,7 +1830,8 @@ pcbs:
       holes_mount:
         what: ceoloide/mounting_hole_plated
         where: hole
-        # include_courtyard: false
+        params:
+          include_courtyard: show_courtyards
 
       # ---------------------------------------- #
       #                  ROUTES                  #
@@ -2273,11 +2260,11 @@ pcbs:
         params.routes:
           # Run from MCU1 D6 beside the diode array.
           - "b(-6.7, 1.72)(-7.75, 2.77)(-7.75, 12.55)"
-          - "b(-7.75, 12.55)(-8.1, 12.9)(-11.22, 12.9)"
+          - "b(-7.75, 12.55)(-8.1, 12.9)(-10.57, 12.9)"
           # Run down the left vertical bus beside JST1.
-          - "b(-11.22, 12.9)(-12.35, 14.03)(-12.35, 22.1)"
+          - "b(-10.57, 12.9)(-11.7, 14.03)(-11.7, 22.3)"
           # Pass horizontally below JST1.
-          - "b(-12.35, 22.1)(-13.25, 23)(-17.85, 23)"
+          - "b(-11.7, 22.3)(-12.4, 23)(-17.85, 23)"
           # Cross the left scrollwheel arm at 45 deg.
           - "b(-17.85, 23)(-24.98, 30.13)"
           # Cross the scrollwheel pad.
@@ -2291,11 +2278,11 @@ pcbs:
           # Run from MCU1 D5 beside MCU1.
           - "b(-6.7, -0.82)(-6.05, -0.17)(-6.05, 2.07)(-7.3, 3.32)"
           # Run beside the diode array to the left bus.
-          - "b(-7.3, 3.32)(-7.3, 12.74)(-7.91, 13.35)(-11.03, 13.35)"
+          - "b(-7.3, 3.32)(-7.3, 12.74)(-7.91, 13.35)(-10.38, 13.35)"
           # Run down the left vertical bus beside JST1.
-          - "b(-11.03, 13.35)(-11.9, 14.22)(-11.9, 22.3)"
+          - "b(-10.38, 13.35)(-11.25, 14.22)(-11.25, 22.5)"
           # Pass horizontally below JST1.
-          - "b(-11.9, 22.3)(-13.03, 23.43)(-17.67, 23.43)"
+          - "b(-11.25, 22.5)(-12.18, 23.43)(-17.67, 23.43)"
           # Cross the left scrollwheel arm at 45 deg.
           - "b(-17.67, 23.43)(-24.79, 30.55)"
           # Cross the scrollwheel pad.
@@ -2310,11 +2297,11 @@ pcbs:
         params.routes:
           # Run clear from the P4 diode pad.
           - "b(-5, 10.85)(-6.25, 10.85)(-6.85, 11.45)(-6.85, 12.93)"
-          - "b(-6.85, 12.93)(-7.72, 13.8)(-10.84, 13.8)"
+          - "b(-6.85, 12.93)(-7.72, 13.8)(-10.19, 13.8)"
           # Run down the left vertical bus beside JST1.
-          - "b(-10.84, 13.8)(-11.45, 14.41)(-11.45, 22.5)"
+          - "b(-10.19, 13.8)(-10.8, 14.41)(-10.8, 22.7)"
           # Pass horizontally below JST1.
-          - "b(-11.45, 22.5)(-12.81, 23.86)(-17.49, 23.86)"
+          - "b(-10.8, 22.7)(-11.96, 23.86)(-17.49, 23.86)"
           # Cross the left scrollwheel arm at 45 deg.
           - "b(-17.49, 23.86)(-24.6, 30.97)"
           # Cross the scrollwheel pad.
@@ -2326,11 +2313,11 @@ pcbs:
         $args: [ref_top_center, R2]
         params.routes:
           # Run from the R2 diode via to the left vertical bus.
-          - "b(-3, 13.72)(-3.53, 14.25)(-10.65, 14.25)"
+          - "b(-3, 13.72)(-3.53, 14.25)(-10.0, 14.25)"
           # Run down the left vertical bus beside JST1.
-          - "b(-10.65, 14.25)(-11, 14.6)(-11, 22.7)"
+          - "b(-10.0, 14.25)(-10.35, 14.6)(-10.35, 22.9)"
           # Pass horizontally below JST1.
-          - "b(-11, 22.7)(-12.59, 24.29)(-17.31, 24.29)"
+          - "b(-10.35, 22.9)(-11.74, 24.29)(-17.31, 24.29)"
           # Cross the left scrollwheel arm at 45 deg.
           - "b(-17.31, 24.29)(-24.41, 31.39)"
           # Cross the scrollwheel pad to left diode pad 1.
@@ -2344,11 +2331,11 @@ pcbs:
           width: 0.25
           routes:
             # Run from CONN1 pad 7 GND to the left vertical bus.
-            - "b(-0.5, 16.15)(-0.5, 16.85)(-1, 17.35)(-9.85, 17.35)"
+            - "b(-0.5, 16.15)(-0.5, 16.85)(-1, 17.35)(-9.2, 17.35)"
             # Run down the left vertical bus beside JST1.
-            - "b(-9.85, 17.35)(-10.35, 17.85)(-10.35, 22.9)"
+            - "b(-9.2, 17.35)(-9.7, 17.85)(-9.7, 23.1)"
             # Pass horizontally below JST1.
-            - "b(-10.35, 22.9)(-12.17, 24.72)(-17.13, 24.72)"
+            - "b(-9.7, 23.1)(-11.32, 24.72)(-17.13, 24.72)"
             # Cross the left scrollwheel arm at 45 deg.
             - "b(-17.13, 24.72)(-24.25, 31.84)"
             # Cross to the RE1 inner side.
@@ -2447,7 +2434,7 @@ pcbs:
       # - PWR1 (F.Cu) at (0, 26.27), rot -90
       # - CONN1 (B.Cu) at (0, 18.6), rot 0
       # - TR1 (B.Cu) at (13.05, 19.0), rot 180
-      # - JST1 (B.Cu) at (-13.75, 20.5), rot -90 (opening at -20.0)
+      # - JST1 (B.Cu) at (-12.9, 20.5), rot -90 (opening at -19.15)
       center_raw_route:
         $extends: templates.component_route
         $args: [ref_top_center, RAW]
@@ -2463,7 +2450,7 @@ pcbs:
         $args: [ref_top_center, pos]
         params:
           width: 0.4
-          route: "f(-13.75, 19.5)(-3.25, 19.5)(-2.25, 20.5)(-2.25, 24.535)"
+          route: "f(-12.9, 19.5)(-3.25, 19.5)(-2.25, 20.5)(-2.25, 24.535)"
       center_gnd_spine_route:
         $extends: templates.component_route
         $args: [ref_top_center, GND]
@@ -2485,9 +2472,9 @@ pcbs:
           width: 0.25
           routes:
             # Place a via on the sw_left GND bus below pos.
-            - "b(-10.35, 21.5)v"
+            - "b(-9.7, 21.5)v"
             # Connect on F.Cu to the JST1 GND pad.
-            - "f(-10.35, 21.5)(-13.75, 21.5)"
+            - "f(-9.7, 21.5)(-12.9, 21.5)"
             # Run on B.Cu from TR1 GND to the F.Cu via.
             - "b(13.963, 16.585)(13.963, 15.15)v"
             # Cross on F.Cu to the right GND spine via.
