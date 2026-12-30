@@ -354,6 +354,10 @@ presets:
       bat_conn_size_y: 10.35
       # JST S2B-PH-K-S: 4.8 mm above the PCB.
       bat_conn_size_h: 4.8
+      bat_conn_rotate_up: 180
+      bat_conn_rotate_down: 0
+      bat_conn_rotate_right: 90
+      bat_conn_rotate_left: -90
     jst_2p_straight: # JST 2P Straight Needle
       # Dimensions (mm): 4.5 ± 0.2 x 4.5 ± 0.1
       # Footprint: center at (3.45, 1.85)
@@ -558,6 +562,22 @@ templates:
     shift: [0, 0, SHIFT_Z]
     operation: subtract
 
+  # Wall cutout pair. Unions inner and outer outlines at the same Z/height
+  # so a parent case can subtract the combined solid with `-_<PART>_cutout`.
+  # - PART: part prefix (matches _<PART>_cutout_inner / _<PART>_cutout_outer)
+  # - EXTRUDE: cutout height, in mm
+  # - SHIFT_Z: bottom of the cutout, from the bottom of the case
+  cutout_pair:
+    $params: [PART, EXTRUDE, SHIFT_Z]
+    inner:
+      name: _PART_cutout_inner
+      extrude: EXTRUDE
+      shift: [0, 0, SHIFT_Z]
+    outer:
+      name: _PART_cutout_outer
+      extrude: EXTRUDE
+      shift: [0, 0, SHIFT_Z]
+
   # Tray floor with mounting holes. Add component clearances at each use.
   case_floor:
     floor:
@@ -614,18 +634,13 @@ templates:
       net: NET
       width: 0.25
 
-  # Route trace using key `from_net` (default width: 0.25 mm).
-  from_net_route:
+  # Route trace using a key-level net selector (default width: 0.25 mm).
+  # - NET: net name or Handlebars expression (e.g. "{{from_net}}", "{{to_net}}")
+  net_route:
+    $params: [NET]
     what: ceoloide/utility_router
     params:
-      net: "{{from_net}}"
-      width: 0.25
-
-  # Route trace using key `to_net` (default width: 0.25 mm).
-  to_net_route:
-    what: ceoloide/utility_router
-    params:
-      net: "{{to_net}}"
+      net: NET
       width: 0.25
 
 # ---------------------------------------------- #
@@ -825,6 +840,9 @@ cases:
   #   $extends: templates.case_floor
   # _standoffs:
   #   $extends: templates.case_standoffs
+  # _mcu_cutout:
+  #   $extends: templates.cutout_pair
+  #   $args: [mcu, case_wall_size_h, usb_bottom_z]
   # _case_wall:
   #   outer:
   #     name: case_perimeter
@@ -835,6 +853,7 @@ cases:
   #     extrude: case_wall_size_h
   #     shift: [0, 0, case_floor_thickness]
   #     operation: subtract
+  #   mcu: -_mcu_cutout
   # bottom_case:
   #   - _case_floor
   #   - _standoffs

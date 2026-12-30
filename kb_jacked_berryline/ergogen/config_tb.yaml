@@ -350,6 +350,10 @@ presets:
       bat_conn_size_y: 10.35
       # JST S2B-PH-K-S: 4.8 mm above the PCB.
       bat_conn_size_h: 4.8
+      bat_conn_rotate_up: 180
+      bat_conn_rotate_down: 0
+      bat_conn_rotate_right: 90
+      bat_conn_rotate_left: -90
     jst_2p_straight: # JST 2P Straight Needle
       # Dimensions (mm): 4.5 ± 0.2 x 4.5 ± 0.1
       # Footprint: center at (3.45, 1.85)
@@ -540,6 +544,22 @@ templates:
     shift: [0, 0, SHIFT_Z]
     operation: subtract
 
+  # Wall cutout pair. Unions inner and outer outlines at the same Z/height
+  # so a parent case can subtract the combined solid with `-_<PART>_cutout`.
+  # - PART: part prefix (matches _<PART>_cutout_inner / _<PART>_cutout_outer)
+  # - EXTRUDE: cutout height, in mm
+  # - SHIFT_Z: bottom of the cutout, from the bottom of the case
+  cutout_pair:
+    $params: [PART, EXTRUDE, SHIFT_Z]
+    inner:
+      name: _PART_cutout_inner
+      extrude: EXTRUDE
+      shift: [0, 0, SHIFT_Z]
+    outer:
+      name: _PART_cutout_outer
+      extrude: EXTRUDE
+      shift: [0, 0, SHIFT_Z]
+
   # Tray floor with mounting holes.
   # Add component clearances at each use.
   case_floor:
@@ -592,17 +612,13 @@ templates:
       net: NET
       width: 0.25
 
-  # Route trace using key `from_net` (default width: 0.25 mm).
-  from_net_route:
+  # Route trace using a key-level net selector (default width: 0.25 mm).
+  # - NET: net name or Handlebars expression (e.g. "{{from_net}}", "{{to_net}}")
+  net_route:
+    $params: [NET]
     what: ceoloide/utility_router
     params:
-      net: "{{from_net}}"
-      width: 0.25
-  # Route trace using key `to_net` (default width: 0.25 mm).
-  to_net_route:
-    what: ceoloide/utility_router
-    params:
-      net: "{{to_net}}"
+      net: NET
       width: 0.25
 
 # ---------------------------------------------- #
@@ -676,7 +692,7 @@ units:
   # Cutout reach: distance from the panel edge to the cutout.
   # Measure it in outlines/_mcu_cutout_inner.dxf after build.
   mcu_cutout_reach: 2.23
-  mcu_cutout_shift: wall_stack_thickness + cutout_clearance - mcu_cutout_reach
+  mcu_cutout_shift: case_wall_thickness + cutout_clearance - mcu_cutout_reach
   mcu_cutout_expand: 0.5(mcu_usb_plug_size_x - 9)
 
   # --------------- OLED Display --------------- #
@@ -712,7 +728,7 @@ units:
   bat_conn_shift_x: bat_conn_size_x # -(bat_conn_size_x + mcu_size_xo)
   # -(mcu_size_yo + oled_jumper_y + bat_conn_size_x)
   bat_conn_shift_y: -0.75(mcu_size_y)
-  bat_conn_rotate: 270
+  bat_conn_rotate: bat_conn_rotate_left
 
   # -------------- Trackball FFC --------------- #
   tb_ffc_shift_x: 0
@@ -1481,7 +1497,8 @@ pcbs:
       # --------- Column Chains (From) --------- #
       # Column chains carry strobe signals (`from` side).
       key_fnet_top_start_route:
-        $extends: templates.from_net_route
+        $extends: templates.net_route
+        $args: ["{{from_net}}"]
         where:
           - /^matrix_.*_r[12]$/
           - /^matrix_c4_r3$/
@@ -1495,7 +1512,8 @@ pcbs:
               $concat('b(', units.key_center_stab_x, ', 5.625)',
                 presets.routes.key_center_stab_mid)
       key_fnet_top_mid_route:
-        $extends: templates.from_net_route
+        $extends: templates.net_route
+        $args: ["{{from_net}}"]
         where:
           - /^matrix_c[12]_r1$/
           - /^matrix_.*_r2$/
@@ -1507,7 +1525,8 @@ pcbs:
             $concat('b', presets.routes.key_center_stab_mid,
               presets.routes.key_center_stab_hub)
       key_fnet_r1_start_route:
-        $extends: templates.from_net_route
+        $extends: templates.net_route
+        $args: ["{{from_net}}"]
         where: /^matrix_.*_r1$/
         params:
           routes:
@@ -1520,7 +1539,8 @@ pcbs:
               $concat('b(', units.key_center_stab_x, ', 6.275)(',
                 units.key_center_stab_x, ', 14.55)')
       key_fnet_top_r1_end_route:
-        $extends: templates.from_net_route
+        $extends: templates.net_route
+        $args: ["{{from_net}}"]
         where: /^matrix_c[12]_r1$/
         params:
           routes:
@@ -1533,7 +1553,8 @@ pcbs:
               $concat('f', presets.routes.key_r1_top_via, '(',
                 units.diode_via_x, ', -3.775)')
       key_fnet_right_r1_start_route:
-        $extends: templates.from_net_route
+        $extends: templates.net_route
+        $args: ["{{from_net}}"]
         where: /^matrix_c[3-5]_r1$/
         params:
           routes:
@@ -1545,7 +1566,8 @@ pcbs:
             - >-
               $concat('b(4.45, -1.5)', presets.routes.key_r1_diode_via, 'v')
       key_fnet_right_r1_end_route:
-        $extends: templates.from_net_route
+        $extends: templates.net_route
+        $args: ["{{from_net}}"]
         where: /^matrix_c[34]_r1$/
         params:
           routes:
@@ -1554,13 +1576,15 @@ pcbs:
             # Turn 45 deg parallel to R1 F.Cu to the row exit.
             - "f(8.65, 0.0)(10.5, 1.85)"
       key_fnet_r2_start_route:
-        $extends: templates.from_net_route
+        $extends: templates.net_route
+        $args: ["{{from_net}}"]
         where: /c[1-3]_r2/
         params:
           route: >-
             $concat('b', presets.routes.key_hs_from_pad_r, '(8.25, 9.75)')
       key_fnet_r2_mid_route:
-        $extends: templates.from_net_route
+        $extends: templates.net_route
+        $args: ["{{from_net}}"]
         where: /c3_r2/
         params:
           routes:
@@ -1571,7 +1595,8 @@ pcbs:
               $concat('b(8.25, 13.75)(8.5, 17.75)',
                 presets.routes.col_r2_exit)
       key_fnet_bottom_r3_start_route:
-        $extends: templates.from_net_route
+        $extends: templates.net_route
+        $args: ["{{from_net}}"]
         where: /c[23]_r3/
         params:
           routes:
@@ -1580,7 +1605,8 @@ pcbs:
             # Run left below B.Cu pad 2 to the column gap.
             - "b(-3.275, 5.625)(-9.625, 5.625)"
       key_fnet_top_r3_end_route:
-        $extends: templates.from_net_route
+        $extends: templates.net_route
+        $args: ["{{from_net}}"]
         where:
           - /^matrix_c4_r3$/
           - /^thumb_in$/
@@ -1589,13 +1615,15 @@ pcbs:
           route: >-
             $concat('b(1.95, -3.95)', presets.routes.key_center_stab_hub)
       key_fnet_c1_c2_r3_end_route:
-        $extends: templates.from_net_route
+        $extends: templates.net_route
+        $args: ["{{from_net}}"]
         where:
           - [/c2/, /r3/]
         params:
           route: "b(-9.625, 5.625)(-10.207, 5.043)(-10.207, 3.943)"
       key_fnet_c2_c3_r3_end_route:
-        $extends: templates.from_net_route
+        $extends: templates.net_route
+        $args: ["{{from_net}}"]
         where:
           - [/c3/, /r3/]
         params:
@@ -1605,7 +1633,8 @@ pcbs:
             # Run up past c2_r3 diode via to c2_r2 exit.
             - "b(-10.45, 4.8)(-10.45, -0.904)(-10.746, -1.2)"
       key_fnet_c3_c4_r3_end_route:
-        $extends: templates.from_net_route
+        $extends: templates.net_route
+        $args: ["{{from_net}}"]
         where:
           - [/c3/, /r2/]
         params:
@@ -1615,7 +1644,8 @@ pcbs:
             # Run horizontally above R3 to the c4_r3 elbow.
             - "b(11.75, 20.75)(20.45, 20.75)"
       key_fnet_thumb_out_start_route:
-        $extends: templates.from_net_route
+        $extends: templates.net_route
+        $args: ["{{from_net}}"]
         where: /^thumb_out$/
         params:
           # Run straight up from the hub until under c4_r3.
@@ -1623,7 +1653,8 @@ pcbs:
             $concat('b', presets.routes.key_center_stab_hub, '(',
               units.key_center_stab_x, ', -13.75)')
       key_fnet_thumb_out_end_route:
-        $extends: templates.from_net_route
+        $extends: templates.net_route
+        $args: ["{{from_net}}"]
         where:
           - [/c4/, /r2/]
         params:
@@ -1639,13 +1670,15 @@ pcbs:
               $concat('b(3.275, 12.375)',
                 presets.routes.key_hs_from_pad_r)
       key_fnet_thumb_in_start_route:
-        $extends: templates.from_net_route
+        $extends: templates.net_route
+        $args: ["{{from_net}}"]
         where: /^thumb_in$/
         params:
           # Run parallel above R3 to the thumb_in elbow.
           route: "b(-6.917, -3.95)(1.95, -3.95)"
       key_fnet_thumb_in_end_route:
-        $extends: templates.from_net_route
+        $extends: templates.net_route
+        $args: ["{{from_net}}"]
         where:
           - [/c5/, /r2/]
         params:
@@ -1664,7 +1697,8 @@ pcbs:
       # ----------- Row Chains (To) ------------ #
       # Row chains carry read signals (`to` side).
       key_tnet_left_start_route:
-        $extends: templates.to_net_route
+        $extends: templates.net_route
+        $args: ["{{to_net}}"]
         where:
           - /c[23]_r[12]/
           - [/c3/, /r3/]
@@ -1677,7 +1711,8 @@ pcbs:
             # Exit 45 deg to the shared left row exit junction.
             - "$concat('f(-8.0, 0.05)', presets.routes.row_exit_l)"
       key_tnet_right_start_route:
-        $extends: templates.to_net_route
+        $extends: templates.net_route
+        $args: ["{{to_net}}"]
         where:
           - /c3/
           - /c4_r[12]/
@@ -1690,61 +1725,70 @@ pcbs:
             # Exit 45 deg to the shared right row exit junction.
             - "$concat('f(8.0, 0.05)', presets.routes.row_exit_r)"
       key_tnet_c1_c2_mid_route:
-        $extends: templates.to_net_route
+        $extends: templates.net_route
+        $args: ["{{to_net}}"]
         where: /c2_r[12]/
         params:
           route: >-
             $concat('f', presets.routes.row_exit_l, '(-10.0, 5.25)',
               presets.routes.row_mid_c1c2)
       key_tnet_c1_c2_r1_route:
-        $extends: templates.to_net_route
+        $extends: templates.net_route
+        $args: ["{{to_net}}"]
         where:
           - [/c2/, /r1/]
         params:
           route: >-
             $concat('f', presets.routes.row_mid_c1c2, '(-13.60114, 8.749109)')
       key_tnet_c1_c2_r2_route:
-        $extends: templates.to_net_route
+        $extends: templates.net_route
+        $args: ["{{to_net}}"]
         where:
           - [/c2/, /r2/]
         params:
           route: >-
             $concat('f', presets.routes.row_mid_c1c2, '(-12.075914, 8.682516)')
       key_tnet_c2_c3_r1_route:
-        $extends: templates.to_net_route
+        $extends: templates.net_route
+        $args: ["{{to_net}}"]
         where:
           - [/c3/, /r1/]
         params:
           route: >-
             $concat('f', presets.routes.row_exit_l, '(-13.084905, 3.505685)')
       key_tnet_c2_c3_r2_route:
-        $extends: templates.to_net_route
+        $extends: templates.net_route
+        $args: ["{{to_net}}"]
         where:
           - [/c3/, /r2/]
         params:
           route: >-
             $concat('f', presets.routes.row_exit_l, '(-12.169026, 3.481702)')
       key_tnet_c2_c3_r3_route:
-        $extends: templates.to_net_route
+        $extends: templates.net_route
+        $args: ["{{to_net}}"]
         where:
           - [/c3/, /r3/]
         params:
           route: >-
             $concat('f', presets.routes.row_exit_l, '(-11.253147, 3.457719)')
       key_tnet_c3_c4_end_route:
-        $extends: templates.to_net_route
+        $extends: templates.net_route
+        $args: ["{{to_net}}"]
         where: /c3/
         params:
           route: >-
             $concat('f', presets.routes.row_exit_r, '(11.0, 4.075)')
       key_tnet_c4_c5_end_route:
-        $extends: templates.to_net_route
+        $extends: templates.net_route
+        $args: ["{{to_net}}"]
         where: /c4_r[12]$/
         params:
           route: >-
             $concat('f', presets.routes.row_exit_r, '(10.0, 5.25)(11.0, 7.675)')
       key_tnet_thumb_out_start_route:
-        $extends: templates.to_net_route
+        $extends: templates.net_route
+        $args: ["{{to_net}}"]
         where: /thumb_out/
         params:
           routes:
@@ -1755,7 +1799,8 @@ pcbs:
             # Enter the thumb_in left diode via.
             - "f(12.125, -5.75)(13.25, -2.75)"
       key_tnet_thumb_out_end_route:
-        $extends: templates.to_net_route
+        $extends: templates.net_route
+        $args: ["{{to_net}}"]
         where:
           - [/c4/, /r3/]
         params:
@@ -2103,7 +2148,8 @@ pcbs:
 
       # ------------ Diode Routing ------------- #
       diode_tnet_row_link_route:
-        $extends: templates.to_net_route
+        $extends: templates.net_route
+        $args: ["{{to_net}}"]
         where: key
         params:
           routes:
@@ -2116,7 +2162,8 @@ pcbs:
               $concat('f', presets.routes.diode_via_center,
                 presets.routes.diode_via_r)
       diode_f_tnet_via_route:
-        $extends: templates.to_net_route
+        $extends: templates.net_route
+        $args: ["{{to_net}}"]
         where: key
         params:
           # Connect right F.Cu diode pad to right via.
@@ -2124,7 +2171,8 @@ pcbs:
             $concat('f', presets.routes.diode_row_pad_r,
               presets.routes.diode_via_r, 'v')
       diode_b_tnet_via_route:
-        $extends: templates.to_net_route
+        $extends: templates.net_route
+        $args: ["{{to_net}}"]
         where: key
         params:
           # Connect left B.Cu diode pad to left via.
@@ -2164,12 +2212,22 @@ cases:
   _case_floor:
     $extends: templates.case_floor
     battery_clearance:
-      name: _jst
-      extrude: bat_conn_size_h
-      shift: [0, 0, pcb_bottom_z - bat_conn_size_h]
-      operation: subtract
+      $extends: templates.cutout_part
+      $args: [_jst, bat_conn_size_h, pcb_bottom_z - bat_conn_size_h]
   _standoffs:
     $extends: templates.case_standoffs
+  _power_cutout:
+    $extends: templates.cutout_pair
+    $args: [power, power_size_h, pcb_bottom_z - power_size_h]
+  _toggle_cutout:
+    $extends: templates.cutout_pair
+    $args: [toggle, toggle_size_h, pcb_bottom_z - toggle_size_h]
+  _reset_cutout:
+    $extends: templates.cutout_pair
+    $args: [reset, reset_size_h, pcb_bottom_z - reset_size_h]
+  _mcu_cutout:
+    $extends: templates.cutout_pair
+    $args: [mcu, case_wall_size_h, usb_bottom_z]
   _case_wall:
     outer:
       name: case_perimeter
@@ -2180,30 +2238,10 @@ cases:
       extrude: case_wall_size_h
       shift: [0, 0, case_floor_thickness]
       operation: subtract
-    power_inner:
-      $extends: templates.cutout_part
-      $args: [_power_cutout_inner, power_size_h, pcb_bottom_z - power_size_h]
-    power_outer:
-      $extends: templates.cutout_part
-      $args: [_power_cutout_outer, power_size_h, pcb_bottom_z - power_size_h]
-    toggle_inner:
-      $extends: templates.cutout_part
-      $args: [_toggle_cutout_inner, toggle_size_h, pcb_bottom_z - toggle_size_h]
-    toggle_outer:
-      $extends: templates.cutout_part
-      $args: [_toggle_cutout_outer, toggle_size_h, pcb_bottom_z - toggle_size_h]
-    reset_inner:
-      $extends: templates.cutout_part
-      $args: [_reset_cutout_inner, reset_size_h, pcb_bottom_z - reset_size_h]
-    reset_outer:
-      $extends: templates.cutout_part
-      $args: [_reset_cutout_outer, reset_size_h, pcb_bottom_z - reset_size_h]
-    mcu_inner:
-      $extends: templates.cutout_part
-      $args: [_mcu_cutout_inner, case_wall_size_h, usb_bottom_z]
-    mcu_outer:
-      $extends: templates.cutout_part
-      $args: [_mcu_cutout_outer, case_wall_size_h, usb_bottom_z]
+    power: -_power_cutout
+    toggle: -_toggle_cutout
+    reset: -_reset_cutout
+    mcu: -_mcu_cutout
 
   bottom_case:
     - _case_floor
