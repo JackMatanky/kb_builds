@@ -497,7 +497,7 @@ templates:
   part:
     $params: [PART]
     key:
-      tags: {part: true}
+      tags: { part: true }
       width: PART_size_x
       height: PART_size_y
     anchor:
@@ -511,7 +511,7 @@ templates:
   cutout_point:
     $params: [PART, SHIFT_X, SHIFT_Y]
     key:
-      tags: {cutout: true}
+      tags: { cutout: true }
       width: 0
       height: 0
     anchor:
@@ -626,6 +626,11 @@ units:
     # - settings.trackpoint
     - settings.scrollwheel
   $default_autobind: 0
+
+  # -------------- PCB Option Flags -------------- #
+  board_reversible: true
+  show_courtyards: false
+  show_silkscreen: true
 
   # -------------------------------------------- #
   #            Board Shape & Outline             #
@@ -744,7 +749,7 @@ points.zones:
     anchor.shift: [150, -150] # KiCad workspace
     # rotate: -matrix_angle + pinky_splay + ring_splay
     key:
-      tags: {key: true, non_tp: true}
+      tags: { key: true, non_tp: true }
       # autobind: false
       # bind: [top, right, bottom, left]
     rows:
@@ -754,14 +759,14 @@ points.zones:
     columns:
       c1:
         key:
-          tags: {pinky: true}
+          tags: { pinky: true }
           from_net: C1
         rows:
           r3.skip: true
           r2.bind: [0, 0, 2, 0]
       c2:
         key:
-          tags: {ring: true}
+          tags: { ring: true }
           from_net: C2
           stagger: ring_col_stagger
           splay: -pinky_splay
@@ -770,7 +775,7 @@ points.zones:
           r3.from_net: C1
       c3:
         key:
-          tags: {middle: true}
+          tags: { middle: true }
           from_net: C3
           stagger: middle_col_stagger
           splay: -ring_splay
@@ -779,7 +784,7 @@ points.zones:
           r3.from_net: C2
       c4:
         key:
-          tags: {index: true}
+          tags: { index: true }
           from_net: C4
           stagger: index_col_stagger
         rows:
@@ -789,7 +794,7 @@ points.zones:
             from_net: C3
       c5:
         key:
-          tags: {inner: true, non_tp: $unset}
+          tags: { inner: true, non_tp: $unset }
           from_net: C5
           stagger: inner_col_stagger
         rows:
@@ -799,7 +804,7 @@ points.zones:
 
   thumb:
     key:
-      tags: {key: true, thumb: true, non_tp: true}
+      tags: { key: true, thumb: true, non_tp: true }
     anchor:
       ref: matrix_c4_r3
       shift: [thumb_offset_x, thumb_offset_y]
@@ -882,7 +887,7 @@ points.zones:
   # -------------- Mounting Holes -------------- #
   hole_top_left:
     key:
-      tags: {hole: true}
+      tags: { hole: true }
       width: hole_size
       height: hole_size
     anchor:
@@ -1134,7 +1139,7 @@ pcbs:
         what: mcu_xiao_plus
         where: mcu
         params:
-          reversible: true
+          reversible: board_reversible
 
           include_traces_vias: true
           include_rst: true
@@ -1184,7 +1189,7 @@ pcbs:
         what: ceoloide/display_nice_view
         where: oled
         params:
-          reversible: true
+          reversible: board_reversible
           include_traces: true
           gnd_trace_width: 0.3
           signal_trace_width: 0.25
@@ -1271,10 +1276,10 @@ pcbs:
           from: pos
           to: RAW
           side: F
-          reversible: true
+          reversible: board_reversible
           invert_behavior: false
-          include_silkscreen: true
-          include_courtyard: false
+          include_silkscreen: show_silkscreen
+          include_courtyard: show_courtyards
           switch_3dmodel_filename: "${KB_3DMODEL_DIR}/power_switch_pcm12smtr.step"
           switch_3dmodel_xyz_rotation: [-90, 0, -90]
       power_pos_route:
@@ -1304,11 +1309,11 @@ pcbs:
         where: toggle
         params:
           side: F
-          reversible: true
+          reversible: board_reversible
           include_traces_vias: true
           include_bosses: true
-          include_silkscreen: true
-          include_courtyard: false
+          include_silkscreen: show_silkscreen
+          include_courtyard: show_courtyards
           label_a: "A"
           label_b: "B"
           A: TGL_A
@@ -1324,10 +1329,10 @@ pcbs:
         params:
           from: GND
           to: RST
-          reversible: true
+          reversible: board_reversible
           include_bosses: true
-          include_silkscreen: true
-          include_courtyard: false
+          include_silkscreen: show_silkscreen
+          include_courtyard: show_courtyards
           reset_switch_3dmodel_filename: "${KB_3DMODEL_DIR}/reset_switch_evq_p7a01p.step"
           reset_switch_3dmodel_xyz_rotation: [-90, 0, 180]
       reset_rst_route:
@@ -1352,12 +1357,12 @@ pcbs:
         what: ceoloide/battery_connector_jst_ph_2
         where: bat_conn
         params:
-          reversible: true
+          reversible: board_reversible
           include_traces: true
           trace_width: 0.4
-          include_silkscreen: true
+          include_silkscreen: show_silkscreen
           include_fabrication: true
-          include_courtyard: false
+          include_courtyard: show_courtyards
           BAT_P: pos
           BAT_N: GND
           battery_connector_3dmodel_filename: "${KB_3DMODEL_DIR}/battery_connector_jst_ph_2_s2b_ph_k.step"
@@ -1405,7 +1410,7 @@ pcbs:
         where: tb_ffc
         params:
           side: F
-          reversible: true
+          reversible: board_reversible
           include_traces_vias: true
           pin_1: VCC
           pin_2: GND
@@ -1442,7 +1447,7 @@ pcbs:
         where: key
         adjust.rotate: key_rotate
         params:
-          reversible: true
+          reversible: board_reversible
           include_stabilizer_pad: false
           from: "{{from_net}}"
           to: "{{colrow}}"

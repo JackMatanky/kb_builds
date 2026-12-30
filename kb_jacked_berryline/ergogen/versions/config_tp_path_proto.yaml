@@ -1,0 +1,2332 @@
+---
+# ---------------------------------------------- #
+#                      META                      #
+# ---------------------------------------------- #
+meta:
+  # Ergogen reads engine, version and author. KiCad shows
+  # version as the board revision and author as the company.
+  engine: 4.3.0
+  version: 0.1.0
+  author: JackMatanky
+  # PCB name, used by the `pcbs` section as its key.
+  name: &kb_name jacked_berryline_tp_path_proto
+  # Documentation Fields (ignored by Ergogen)
+  title: Jacked Berryline TP (Path Proto)
+  tagline: A Berryline Style Keyboard, on Steroids
+  ref: "$concat(meta.title, ' v', meta.version)"
+  full_name: "$concat(meta.title, ': ', meta.tagline)"
+  kb_repo: https://github.com/JackMatanky/kb_builds
+  kb_dir: kb_jacked_berryline
+  url: "$concat(meta.kb_repo, '/blob/main/', meta.kb_dir)"
+
+# ---------------------------------------------- #
+#                    SETTINGS                    #
+# ---------------------------------------------- #
+settings:
+  layout:
+    $extends: presets.layout.rufous.choc
+    # $extends: presets.layout.rufous.mx
+  switch:
+    # $extends: presets.key.mx
+    $extends: presets.key.choc_v1
+    # $extends: presets.key.choc_v2
+    key_size_xo: 0.5(key_size_x)
+    key_size_yo: 0.5(key_size_y)
+    # Key Padding
+    key_pad: 4
+    key_pad_x: key_size_x + key_pad
+    key_pad_y: key_size_y + key_pad
+    key_pad_xo: 0.5(key_pad_x)
+    key_pad_yo: 0.5(key_pad_y)
+  key_diode:
+    # $extends: presets.key_diode.single
+    $extends: presets.key_diode.double
+    diode_size_xo: 0.5(diode_size_x)
+    diode_size_yo: 0.5(diode_size_y)
+    diode_smd_size_x: diode_size_x
+    diode_smd_size_y: 0.9
+  mcu:
+    # $extends: presets.mcu.nice_nano
+    $extends: presets.mcu.xiao
+    mcu_size_xo: 0.5(mcu_size_x)
+    mcu_size_yo: 0.5(mcu_size_y)
+  display:
+    $extends: presets.display.nice_view
+    # $extends: presets.display.ssd1306_091
+    # $extends: presets.display.ssd1306_096
+    oled_size_xo: 0.5(oled_size_x)
+    oled_screen_offset_xo: 0.5(oled_screen_offset_x)
+    oled_size_yo: 0.5(oled_size_y)
+    oled_jumper_y: 2.66
+    oled_jumper_yo: 0.5(oled_jumper_y)
+  power:
+    $extends: presets.power.smd_side
+    power_size_xo: 0.5(power_size_x)
+    power_size_yo: 0.5(power_size_y)
+  toggle:
+    $extends: presets.toggle.smd_side
+    toggle_size_xo: 0.5(toggle_size_x)
+    toggle_size_yo: 0.5(toggle_size_y)
+  reset:
+    $extends: presets.reset.smd_side
+    # $extends: presets.reset.tht_top
+    reset_size_xo: 0.5(reset_size_x)
+    reset_size_yo: 0.5(reset_size_y)
+  battery_connector:
+    $extends: presets.battery_connector.jst_2p_curved
+    # $extends: presets.battery_connector.jst_2p_straight
+    bat_conn_size_xo: 0.5(bat_conn_size_x)
+    bat_conn_size_yo: 0.5(bat_conn_size_y)
+  screw_mount:
+    $extends: presets.screw_mount.m2
+    # $extends: presets.screw_mount.m2_5
+    # $extends: presets.screw_mount.m3
+  scrollwheel:
+    $extends: presets.scrollwheel.evqwgd001
+    # $extends: presets.scrollwheel.thqwgd001
+    # $extends: presets.scrollwheel.meh01
+    # $extends: presets.scrollwheel.ckw12
+  vik_connector:
+    # $extends: presets.vik_connector.horizontal
+    # $extends: presets.vik_connector.horizonal_mini
+    # $extends: presets.vik_connector.vertical
+    vik_size_xo: 0.5(vik_size_x)
+    vik_size_yo: 0.5(vik_size_y)
+  ffc_connector:
+    $extends: presets.ffc_connector.molex_12p
+  trackpoint:
+    $extends: presets.trackpoint.t460s
+    tp_size_xo: 0.5(tp_size_x)
+    tp_size_yo: 0.5(tp_size_y)
+    tp_reset_size_x: 3.36
+    tp_reset_size_y: 7.975
+  case:
+    $extends:
+      - presets.case.defaults
+      - presets.case_mount.tray
+    pcb_size_h.$extends: settings.board.thickness
+  board:
+    # Title block for templates/kb_board.js.
+    # Optional keys (defaults match stock kicad8):
+    # - paper
+    # - date
+    thickness.$extends: presets.board.t1_6.pcb_size_h
+    # thickness.$extends: presets.board.t1_2.pcb_size_h
+    comments:
+      - "$concat(meta.url)"
+      - "$concat(meta.full_name)"
+
+# ---------------------------------------------- #
+#                    PRESETS                     #
+# ---------------------------------------------- #
+presets:
+  # Select presets in `settings`.
+  # Match `pcbs` switch footprints to `settings.switch`.
+
+  # ------------ Switches & Diodes ------------- #
+  # - size: Distance between key centers.
+  # - stagger: Cumulative vertical offset from the previous
+  #   column. Default: `0` (`$default_stagger`).
+  # - spread: Horizontal distance between adjacent columns.
+  #   Default: `u` = 19 (`$default_spread`).
+  # - splay: Column rotation around `origin`.
+  #   Default: `0` (`$default_splay`). Origin: `[0, 0]`.
+  # - padding: Vertical distance between adjacent rows.
+  #   Default: `u` = 19 (`$default_padding`).
+  # - switch cutout: PCB hole size for the switch.
+  #   Cherry and choc v2 use 14. Choc v1 uses 13.8.
+  # - keycap: Keycap size.
+  #   Cherry uses 18 x 18. Choc uses 17.5 x 16.5.
+  key:
+    mx:
+      key_size_x: u # 19
+      key_size_y: u # 19
+      key_switch_cutout_x: 14
+      key_switch_cutout_y: 14
+      key_cap_x: 18
+      key_cap_y: 18
+      key_col_spread: 19
+      key_row_padding: 19
+    choc_v1:
+      key_size_x: cx # 18
+      key_size_y: cy # 17
+      key_switch_cutout_x: 13.8
+      key_switch_cutout_y: 13.8
+      key_cap_x: key_size_x - 0.5
+      key_cap_y: key_size_y - 0.5
+      key_col_spread: key_size_x + 0.5
+      key_row_padding: key_size_y + 0.5
+      # Switch-local coordinates for center stabilizer clearance.
+      key_center_stab_x: 2.95
+      key_center_stab_y: 2.95
+      # Hotswap pad centers in footprint coordinates (mm).
+      # Router coordinates use the opposite Y sign:
+      # - Outer pad: (±8.275, -3.75)
+      # - Bottom pad: (±3.275, -5.95)
+      key_hs_to_pad_x: 8.275
+      key_hs_to_pad_y: 3.75
+      key_hs_from_pad_x: 3.275
+      key_hs_from_pad_y: 5.95
+      # Switch-local coordinates for hotswap stabilizer clearance.
+      key_hs_to_pad_stab_y: 1.825
+    choc_v2:
+      $extends: presets.key.choc_v1
+      key_size_x: u # 19
+      key_size_y: u # 19
+      key_cap_x: 18
+      key_cap_y: 18
+      key_col_spread: 19
+      key_row_padding: 19
+
+  key_diode:
+    # Footprint Dimensions
+    # Full: 0.9 x 4.3
+    # Pad: 0.9 x 1.2
+    1N4148W: # Dimensions (mm, max): 1.7 x 3.85
+      diode_size_x: 4.3
+      diode_size_y: 1.2
+    single: # One diode per key, placed above the center stabilizer
+      $extends: presets.key_diode.1N4148W
+      diode_shift_x: 0
+      diode_shift_y: 3.5
+      diode_matrix_rotate: 180
+      diode_pad_x: 1.65
+      diode_pad_y: diode_shift_y
+      diode_via_x: 2.625
+      diode_via_y: $concat(presets.key_diode.single.diode_shift_y)
+    double: # One diode per side, next to side stabilizers
+      $extends: presets.key_diode.1N4148W
+      diode_shift_x: 7.5
+      diode_shift_y: 0.5
+      diode_matrix_rotate: 270
+      diode_pad_x: $concat(presets.key_diode.double.diode_shift_x)
+      diode_colrow_pad_y: 1.21
+      diode_row_pad_y: 2.2
+      diode_via_x: $concat(presets.key_diode.double.diode_shift_x)
+      diode_via_y: 3.125
+
+  # Use router coordinates for these tuples.
+  routes:
+    key_hs_to_pad: >-
+      $concat('(-', units.key_hs_to_pad_x, ', ', units.key_hs_to_pad_y, ')')
+    key_hs_to_pad_r: >-
+      $concat('(', units.key_hs_to_pad_x, ', ', units.key_hs_to_pad_y, ')')
+    key_hs_from_pad_r: >-
+      $concat('(', units.key_hs_from_pad_x, ', ', units.key_hs_from_pad_y, ')')
+    diode_row_pad_l: >-
+      $concat('(-', units.diode_pad_x, ', -', units.diode_row_pad_y, ')')
+    diode_row_pad_r: >-
+      $concat('(', units.diode_pad_x, ', -', units.diode_row_pad_y, ')')
+    diode_colrow_pad_l: >-
+      $concat('(-', units.diode_pad_x, ', ', units.diode_colrow_pad_y, ')')
+    diode_colrow_pad_r: >-
+      $concat('(', units.diode_pad_x, ', ', units.diode_colrow_pad_y, ')')
+    diode_via_l: >-
+      $concat('(-', units.diode_via_x, ', -', units.diode_via_y, ')')
+    diode_via_r: >-
+      $concat('(', units.diode_via_x, ', -', units.diode_via_y, ')')
+    diode_via_center: $concat('(0, -', units.diode_via_y, ')')
+    # Hotswap pad down-knee shared by under-key column routes.
+    key_hs_from_pad_r_down_knee: >-
+      $concat('b', presets.routes.key_hs_from_pad_r, '(1.4, 7.825)')
+    # Hotswap pad path below the hole (0.25 mm clearance).
+    # The path stops short of the left pad.
+    key_fnet_hs_from_pad_r_down_start: >-
+      $concat(presets.routes.key_hs_from_pad_r_down_knee,
+        '(-1.4, 7.825)(-3.275, 5.625)')
+    # Hotswap pad up-knee onto the center-stabilizer lane.
+    key_hs_from_pad_r_up_knee: >-
+      $concat('b', presets.routes.key_hs_from_pad_r, '(',
+        units.key_center_stab_x, ', 5.625)')
+    # Mid-key center-stabilizer junction on B.Cu.
+    key_center_stab_mid: >-
+      $concat('(', units.key_center_stab_x, ', 0)')
+    # Shared center-stabilizer hub above the switch on B.Cu.
+    key_center_stab_hub: >-
+      $concat('(', units.key_center_stab_x, ', -',
+        units.key_center_stab_y, ')')
+    # Minimal-clearance R1 via above R1 F.Cu (0.225 mm).
+    key_r1_top_via: >-
+      $concat('(', units.key_center_stab_x, ', -3.775)')
+    # Minimal-clearance R1 via beside the front diode.
+    key_r1_diode_via: "(8.65, -1.5)"
+    # Shared junctions used as starts or exits by routes.
+    col_r2_exit: "(10.5, 19.5)"
+    row_exit_l: "(-10.0, 2.05)"
+    row_exit_r: "(10.0, 2.05)"
+    row_mid_c1c2: "(-11.25, 7.75)"
+
+  # ---------------- Components ---------------- #
+  mcu:
+    nice_nano: # nice!nano
+      # Dimensions (mm): 18.3 x 33 x 3.3
+      mcu_size_x: 18.3
+      mcu_size_y: 33
+      mcu_size_h: 3.3
+      mcu_usb_conn_overhang: 1.1
+    xiao: # XIAO nRF52840 Plus
+      # Dimensions (mm): 17.8 x 21 x 4.46
+      # Heights come from the Seeed STEP model of the XIAO nRF52840.
+      # Total height: lowest pad to the top of the USB-C shell.
+      mcu_size_x: 17.8
+      mcu_size_y: 21
+      mcu_size_h: 4.46
+      mcu_usb_conn_overhang: 1.51
+      # USB-C receptacle: 3.21 mm above the module PCB.
+      mcu_usb_size_h: 3.21
+      # Receptacle centerline: 2.6 mm above the module bottom.
+      mcu_usb_center_h: 2.6
+      # USB-IF maximum plug overmold: 12.35 x 6.5 mm.
+      mcu_usb_plug_size_x: 12.35
+      mcu_usb_plug_size_h: 6.5
+
+  display:
+    nice_view: # nice!view
+      # Dimensions (mm): 14 x 36 x 2.9
+      oled_size_x: 14
+      oled_size_y: 36
+      # Screen Offset from Center
+      oled_screen_offset_x: 1.6
+      # Display rotation based on screen position relative to pins
+      oled_rotate_up: 0
+      oled_rotate_down: 180
+      oled_rotate_right: 270
+      oled_rotate_left: 90
+    ssd1306_091: # 0.91" 128x32 OLED
+      # Dimensions (mm): 12 x 38 x 2.6
+      oled_size_x: 12
+      oled_size_y: 38
+      oled_jumper_y: 2.66
+      # Screen Offset from Center (active area margins on a 38x12 PCB)
+      oled_screen_offset_x: 3.21 # (12 - 5.58) / 2
+    ssd1306_096: # 0.96" 128x64 OLED
+      # Dimensions (mm): 27.3 x 27.8 x 4.1
+      oled_size_x: 27.3
+      oled_size_y: 27.8
+      # Screen Offset from Center (27.3x27.8 PCB active area)
+      oled_screen_offset_x: 8.22 # (27.3 - 10.86) / 2
+
+  power:
+    smd_side: # Dimensions (mm): 8.3 x 3.0 ± 0.05
+      # Footprint Dimensions
+      power_size_x: 4.55
+      power_size_y: 8.8
+      # Alps SSSS811101: 1.4 mm high.
+      power_size_h: 1.4
+      power_rotate_up: 90
+      power_rotate_down: -90
+      power_rotate_right: 0
+      power_rotate_left: 180
+
+  toggle:
+    smd_side: # C&K PCM12SMTR side-actuated SPDT slide switch
+      toggle_size_x: 4.55
+      toggle_size_y: 8.8
+      toggle_size_h: 1.4
+      toggle_rotate_up: 90
+      toggle_rotate_down: -90
+      toggle_rotate_right: 0
+      toggle_rotate_left: 180
+
+  reset:
+    smd_side: # Dimensions (mm): 2.9 x 4.7
+      # Footprint Dimensions
+      reset_size_x: 5.5
+      reset_size_y: 3.4
+      # Panasonic EVQ-PUC02K: 1.65 mm high.
+      reset_size_h: 1.65
+      reset_rotate_up: 0
+      reset_rotate_down: 180
+      reset_rotate_right: 90
+      reset_rotate_left: -90
+    tht_top: # Dimensions (mm): 2.9 x 4.7
+      # Footprint Dimensions
+      reset_size_x: 6.5
+      reset_size_y: 3.4
+
+  battery_connector:
+    jst_2p_curved: # JST 2P Curved Needle
+      # Dimensions (mm): 4.5 ± 0.2 x 6.1 ± 0.1
+      # Footprint: center at (3.45, 1.85)
+      bat_conn_size_x: 6.9
+      bat_conn_size_y: 10.35
+      # JST S2B-PH-K-S: 4.8 mm above the PCB.
+      bat_conn_size_h: 4.8
+    jst_2p_straight: # JST 2P Straight Needle
+      # Dimensions (mm): 4.5 ± 0.2 x 4.5 ± 0.1
+      # Footprint: center at (3.45, 1.85)
+      bat_conn_size_x: 6.9
+      bat_conn_size_y: 8.75
+    molex_2p: # Molex PicoBlade 2P
+      # Dimensions (mm): 4.5 ± 0.1 x 3.5 ± 0.1
+      bat_conn_size_x: 6.5
+      bat_conn_size_y: 7.25
+
+  ffc_connector:
+    molex_12p: # Molex 2005280120 (12-pin, 1.0 mm pitch)
+      # Dimensions (mm): 18.0 x 5.3
+      ffc_size_x: 18
+      ffc_size_y: 5.3
+
+  trackpoint:
+    t460s: # ThinkPad T460s trackpoint module
+      # Dimensions (mm): 12.5 x 23.0 (3.5 mm center hole)
+      tp_size_x: 12.5
+      tp_size_y: 23.3
+      tp_hole_stick_r: 2.1
+      tp_hole_cap_r: 3.7
+    x240: # ThinkPad X240 / T440 trackpoint module
+      # Dimensions (mm): 19.0 x 23.0 (5.5 mm center hole)
+      tp_size_x: 19.0
+      tp_size_y: 23.0
+      tp_hole_stick_r: 3.0
+      tp_hole_cap_r: 3.7
+    t430: # ThinkPad T430 trackpoint module
+      # Dimensions (mm): 19.0 x 25.5 (3.7 mm center hole)
+      tp_size_x: 19.0
+      tp_size_y: 25.5
+      tp_hole_stick_r: 2.1
+      tp_hole_cap_r: 3.7
+
+  vik_connector: # VIK 12-pin FFC connector
+    horizontal: # Horizontal
+      # Dimensions (mm): 11.0 x 6.5
+      vik_size_x: 11.0
+      vik_size_y: 6.5
+    horizontal_mini: # Horizontal mini
+      # Dimensions (mm): 7.7 x 3.35
+      vik_size_x: 7.7
+      vik_size_y: 3.35
+    vertical: # Vertical
+      # Dimensions (mm): 11.6 x 3.0
+      vik_size_x: 11.6
+      vik_size_y: 3.0
+
+  scrollwheel:
+    evqwgd001: # Panasonic EVQWGD001
+      # Dimensions (mm): 16.8 x 13.8
+      sw_size_x: 16.8
+      sw_size_y: 13.8
+    thqwgd001: # Taro Hayashi THQWGD001
+      # Dimensions (mm): 18.0 x 17.6 (X/Y mapping unverified)
+      sw_size_x: 18.0
+      sw_size_y: 17.6
+    meh01: # Everyday Ergo MEH01
+      # Dimensions (mm): 16.75 x 13.9
+      sw_size_x: 16.75
+      sw_size_y: 13.9
+    ckw12: # kumamuk CKW12
+      # Dimensions (mm): 18.0 x 18.0
+      sw_size_x: 18.0
+      sw_size_y: 18.0
+
+  # ----------------- Mounting ----------------- #
+  # Mounting hole radii by screw size (mm)
+  screw_mount:
+    default:
+      hole_size: 0.1
+      hole_standoff_h: 4
+    m2:
+      $extends: presets.screw_mount.default
+      hole_screw_r: 1
+      hole_standoff_r: 1.5
+      hole_mount_r: 2.1
+    m2_5:
+      $extends: presets.screw_mount.default
+      hole_screw_r: 1.25
+      hole_standoff_r: 1.75
+      hole_mount_r: 2.35
+    m3:
+      $extends: presets.screw_mount.default
+      hole_screw_r: 1.5
+      hole_standoff_r: 2
+      hole_mount_r: 2.6
+
+  # ------------------ Board ------------------- #
+  board:
+    t1_6:
+      pcb_size_h: 1.6
+    t1_2:
+      pcb_size_h: 1.2
+
+  # ------------------- Case ------------------- #
+  case:
+    defaults:
+      $extends: presets.board.t1_6
+      cutout_clearance: 0.25
+    tray:
+      $extends:
+        - presets.case.defaults
+        - presets.case_mount.tray
+        - presets.case_cover.tray
+
+  case_mount:
+    tray:
+      case_floor_thickness: 2
+      # Wall thickness around the PCB. The cover adds its own wall.
+      case_wall_thickness: 2
+      case_wall_size_h: 12
+
+  case_cover:
+    tray:
+      cover_wall_thickness: 2
+      cover_face_thickness: 1
+      cover_wall_size_h: 8
+
+  # ------------------ Layout ------------------ #
+  layout:
+    rufous:
+      base: # Minimum spacing
+        # Degrees of splay between pinky and ring columns
+        pinky_splay: 5
+        # Adjustment to compensate for splay spacing
+        pinky_adj: -3
+        ring_splay: 3
+        ring_adj: -8
+        middle_splay: 3
+        middle_adj: -5
+        thumb_offset_x: key_col_spread/3
+      choc:
+        $extends: presets.layout.rufous.base
+        middle_splay: 0
+        middle_adj: 0
+        thumb_offset_x: key_col_spread/4
+      mx:
+        $extends: presets.layout.rufous.choc
+        pinky_adj: -4
+        ring_adj: -10
+
+# ---------------------------------------------- #
+#                   TEMPLATES                    #
+# ---------------------------------------------- #
+# Reusable YAML blocks applied with `$extends`.
+# Pass parameters with `$params` to substitute values.
+templates:
+  # Part zone using <PART>_size_*, <PART>_shift_*, <PART>_rotate:
+  # - PART: unit prefix for the part
+  part:
+    $params: [PART]
+    key:
+      tags: { part: true }
+      width: PART_size_x
+      height: PART_size_y
+    anchor:
+      shift: [PART_shift_x, PART_shift_y]
+      rotate: PART_rotate
+
+  # Wall cutout anchor.
+  # It sits on a part and moves out through the wall.
+  # - PART: part point to start from
+  # - SHIFT_X, SHIFT_Y: shift in the part frame, in mm
+  cutout_point:
+    $params: [PART, SHIFT_X, SHIFT_Y]
+    key:
+      tags: { cutout: true }
+      width: 0
+      height: 0
+    anchor:
+      ref: PART
+      shift: [SHIFT_X, SHIFT_Y]
+
+  # Wall cutout outline. Use it for the inner and the outer outline.
+  # - WHAT: custom outline with the clearance shape
+  # - WHERE: point to place the outline on
+  # - EXPAND: clearance added around the shape, in mm
+  cutout_outline:
+    $params: [WHAT, WHERE, EXPAND]
+    cutout:
+      what: WHAT
+      where: WHERE
+      expand: EXPAND
+
+  # Wall cutout case part. It cuts one outline out of a wall.
+  # - OUTLINE: outline to extrude
+  # - EXTRUDE: cutout height, in mm
+  # - SHIFT_Z: bottom of the cutout, from the bottom of the case
+  cutout_part:
+    $params: [OUTLINE, EXTRUDE, SHIFT_Z]
+    name: OUTLINE
+    extrude: EXTRUDE
+    shift: [0, 0, SHIFT_Z]
+    operation: subtract
+
+  # Tray floor with mounting holes.
+  # Add component clearances at each use.
+  case_floor:
+    floor:
+      name: case_perimeter
+      extrude: case_floor_thickness
+    mounting_holes:
+      name: _holes_standoff
+      extrude: case_floor_thickness
+      operation: subtract
+
+  # Standoffs above the tray floor with screw holes.
+  case_standoffs:
+    posts:
+      name: _holes_standoff
+      extrude: hole_standoff_h
+      shift: [0, 0, case_floor_thickness]
+    screw_holes:
+      name: _holes_screw
+      extrude: hole_standoff_h
+      shift: [0, 0, case_floor_thickness]
+      operation: subtract
+
+  # Key Switch Diode Footprint:
+  # - SIDE: F or B
+  # - SIGN: 1 or -1 for X shift
+  key_diode:
+    $params: [SIDE, SIGN]
+    what: ceoloide/diode_tht_sod123
+    where: key
+    adjust:
+      rotate: diode_matrix_rotate
+      shift: [SIGN * diode_shift_x, diode_shift_y]
+    params:
+      from: "{{colrow}}"
+      to: "{{to_net}}"
+      side: SIDE
+      reversible: false
+      include_tht: false
+      diode_3dmodel_filename: "${KB_3DMODEL_DIR}/diode_tht_sod123_1n4148w.step"
+
+  # Route trace at a part zone (default width: 0.25 mm):
+  # - PART: zone name
+  # - NET: net name
+  component_route:
+    $params: [PART, NET]
+    what: ceoloide/utility_router
+    where: PART
+    params:
+      net: NET
+      width: 0.25
+
+  # Route trace using key `from_net` (default width: 0.25 mm).
+  from_net_route:
+    what: ceoloide/utility_router
+    params:
+      net: "{{from_net}}"
+      width: 0.25
+  # Route trace using key `to_net` (default width: 0.25 mm).
+  to_net_route:
+    what: ceoloide/utility_router
+    params:
+      net: "{{to_net}}"
+      width: 0.25
+
+# ---------------------------------------------- #
+#                     UNITS                      #
+# ---------------------------------------------- #
+units:
+  $extends:
+    - settings.switch
+    - settings.layout
+    - settings.key_diode
+    - settings.mcu
+    - settings.display
+    - settings.power
+    - settings.toggle
+    - settings.reset
+    - settings.battery_connector
+    - settings.screw_mount
+    - settings.case
+    # - settings.vik_connector
+    - settings.ffc_connector
+    - settings.trackpoint
+    - settings.scrollwheel
+  $default_autobind: 0
+
+  # -------------- PCB Option Flags -------------- #
+  board_reversible: true
+  show_courtyards: false
+  show_silkscreen: true
+
+  # -------------------------------------------- #
+  #            Board Shape & Outline             #
+  # -------------------------------------------- #
+
+  # ---------------- Case Stack ---------------- #
+  # Z positions from the bottom of the case.
+  pcb_bottom_z: case_floor_thickness + hole_standoff_h
+  pcb_top_z: pcb_bottom_z + pcb_size_h
+  # USB plug window. The plug is centered on the receptacle.
+  usb_bottom_z: pcb_top_z + mcu_usb_center_h - 0.5(mcu_usb_plug_size_h)
+  usb_top_z: usb_bottom_z + mcu_usb_plug_size_h
+  # Walls that the cutouts must cross. Power and reset cross the case
+  # wall only. The USB cutout also crosses the cover wall.
+  wall_stack_thickness: case_wall_thickness
+
+  # ----------- Key Switch Positions ----------- #
+  key_rotate: 180
+
+  ring_col_stagger: 3(key_size_x)/5
+  middle_col_stagger: (key_size_x)/3
+  index_col_stagger: -2(key_size_x)/5
+  inner_col_stagger: -3(key_size_x)/5
+  thumb_col_stagger: -(key_size_x)/8
+
+  thumb_offset_x: 0
+  thumb_offset_y: -(key_size_y + 5)
+  thumb_out_splay: -12
+  thumb_in_splay: -13
+  thumb_in_spread: key_size_x + 1.75
+  thumb_in_bind_top: 1.5(key_size_y)
+  thumb_in_bind_right: 0
+  thumb_in_bind_bot: 0
+  thumb_in_bind_left: 0
+
+  # -------------------------------------------- #
+  #                  Components                  #
+  # -------------------------------------------- #
+
+  # ------------------- MCU -------------------- #
+  mcu_shift_x: 1.2(mcu_size_x)
+  mcu_shift_y: -0.5
+  # Cutout reach: distance from the panel edge to the cutout.
+  # Measure it in outlines/_mcu_cutout_inner.dxf after build.
+  mcu_cutout_reach: 2.23
+  mcu_cutout_shift: wall_stack_thickness + cutout_clearance - mcu_cutout_reach
+  mcu_cutout_expand: 0.5(mcu_usb_plug_size_x - 9)
+
+  # --------------- OLED Display --------------- #
+  oled_shift_x: 0
+  oled_shift_y: mcu_size_yo - oled_size_yo + 0.2(oled_jumper_y)
+  oled_rotate: oled_rotate_up
+
+  # --------------- Power Switch --------------- #
+  power_shift_x: power_size_xo
+  power_shift_y: key_size_yo - 0.03
+  power_rotate: power_rotate_up
+  power_cutout_reach: 1.515
+  power_cutout_shift: case_wall_thickness + cutout_clearance - power_cutout_reach
+  power_cutout_expand: cutout_clearance
+
+  # --------------- Toggle Switch -------------- #
+  toggle_shift_x: 0
+  toggle_shift_y: key_size_yo - 0.03
+  toggle_rotate: toggle_rotate_up
+  toggle_cutout_reach: 1.515
+  toggle_cutout_shift: case_wall_thickness + cutout_clearance - toggle_cutout_reach
+  toggle_cutout_expand: cutout_clearance
+
+  # --------------- Reset Switch --------------- #
+  reset_shift_x: 0
+  reset_shift_y: -(key_size_yo + 2)
+  reset_rotate: reset_rotate_down
+  reset_cutout_reach: 1.25
+  reset_cutout_shift: case_wall_thickness + cutout_clearance - reset_cutout_reach
+  reset_cutout_expand: cutout_clearance
+
+  # ---------- JST Battery Connector ----------- #
+  bat_conn_shift_x: bat_conn_size_x # -(bat_conn_size_x + mcu_size_xo)
+  # -(mcu_size_yo + oled_jumper_y + bat_conn_size_x)
+  bat_conn_shift_y: -0.75(mcu_size_y)
+  bat_conn_rotate: 270
+
+  # ---------------- Trackpoint ---------------- #
+  tp_shift_x: 1.9 # mirrored from the unibody right-half value (-2.5)
+  tp_shift_y: 0.75
+  tp_rotate: 0
+
+  # ------------- TP Reset Circuit ------------- #
+  tp_reset_shift_x: 0.75(key_size_x)
+  tp_reset_shift_y: -key_size_y
+  tp_reset_rotate: 90
+
+  # -------------- TP FFC Connector ------------ #
+  tp_ffc_size_x: ffc_size_x
+  tp_ffc_size_y: ffc_size_y
+  tp_ffc_shift_x: 0
+  tp_ffc_shift_y: -(key_size_y + 2)
+  tp_ffc_rotate: -90
+
+  # ------------- PCB & Case Holes ------------- #
+  # Hole sizes come from settings.screw_mount.
+  # Hole Positions
+  hole_thumb_shift: 0.25(key_col_spread) # 4.625
+  hole_top_right_shift_x: -(hole_screw_r)
+  hole_top_right_shift_y: 0.75(key_size_y) + 0.375
+
+  # ------------ Battery Rectangle ------------- #
+  bat_cell_size_x: 50
+  bat_cell_size_y: 40
+  bat_cell_shift_x: 2.5
+  bat_cell_shift_y: -6.75
+  bat_cell_rotate: 0
+
+# ---------------------------------------------- #
+#                     POINTS                     #
+# ---------------------------------------------- #
+# Defaults for every zone. Part and hole zones override the size.
+points.key:
+  width: key_cap_x
+  height: key_cap_y
+  padding: key_row_padding
+  spread: key_col_spread
+  keycap_model: switch_choc_v1_v2_keycap_mbk
+  keycap_model_z: 0
+
+points.zones:
+  # ----------- Base Keyboard Matrix ----------- #
+  matrix:
+    anchor.shift: [150, -150] # KiCad workspace
+    # rotate: -matrix_angle + pinky_splay + ring_splay
+    key:
+      tags: { key: true, non_tp: true }
+      # autobind: false
+      # bind: [top, right, bottom, left]
+    rows:
+      r3.to_net: R3 # Bottom
+      r2.to_net: R2 # Home
+      r1.to_net: R1 # Top
+    columns:
+      c1:
+        key:
+          tags: { pinky: true }
+          from_net: C1
+        rows:
+          r3.skip: true
+          r2.bind: [0, 0, 2, 0]
+      c2:
+        key:
+          tags: { ring: true }
+          from_net: C2
+          stagger: ring_col_stagger
+          splay: -pinky_splay
+          origin: [0, pinky_adj]
+        rows:
+          r3.from_net: C1
+      c3:
+        key:
+          tags: { middle: true }
+          from_net: C3
+          stagger: middle_col_stagger
+          splay: -ring_splay
+          origin: [0, ring_adj]
+        rows:
+          r3.from_net: C2
+      c4:
+        key:
+          tags: { index: true }
+          from_net: C4
+          stagger: index_col_stagger
+        rows:
+          r1.bind: [0, 0.7, 0, 0]
+          r3:
+            bind: [0, key_size_xo, key_size_y, 0]
+            from_net: C3
+      c5:
+        key:
+          tags: { inner: true, non_tp: $unset }
+          from_net: C5
+          stagger: inner_col_stagger
+        rows:
+          r3.skip: true
+          r2.bind: [0, 1.3(key_size_x), 0, 0]
+          r1.bind: [0, 1.3(key_size_x), 0, 0]
+
+  thumb:
+    key:
+      tags: { key: true, thumb: true, non_tp: true }
+    anchor:
+      ref: matrix_c4_r3
+      shift: [thumb_offset_x, thumb_offset_y]
+    rows.home:
+      to_net: R3
+    columns:
+      # Pinky side (tucky)
+      out.key:
+        name: thumb_out
+        splay: thumb_out_splay
+        bind: [key_size_yo, key_size_xo, 0, 0]
+        from_net: C4
+      # Inner side (reachy)
+      in.key:
+        name: thumb_in
+        stagger: thumb_col_stagger
+        spread: thumb_in_spread
+        splay: thumb_in_splay
+        bind:
+          [
+            thumb_in_bind_top,
+            thumb_in_bind_right,
+            thumb_in_bind_bot,
+            thumb_in_bind_left,
+          ]
+        from_net: C5
+
+  # ---------------- Components ---------------- #
+  mcu:
+    $extends: templates.part
+    $args: [mcu]
+    anchor:
+      ref: matrix_c5_r1
+      rotate: $unset
+
+  oled:
+    $extends: templates.part
+    $args: [oled]
+    anchor.ref: mcu
+
+  power:
+    $extends: templates.part
+    $args: [power]
+    anchor.ref: matrix_c5_r1
+
+  toggle:
+    $extends: templates.part
+    $args: [toggle]
+    anchor.ref: matrix_c1_r1
+
+  reset:
+    $extends: templates.part
+    $args: [reset]
+    anchor.ref: matrix_c1_r2
+
+  # Cutout anchors. They use templates.cutout_point.
+  mcu_cutout_out:
+    $extends: templates.cutout_point
+    $args: [mcu, 0, mcu_cutout_shift]
+  power_cutout_out:
+    $extends: templates.cutout_point
+    $args: [power, power_cutout_shift, 0]
+  toggle_cutout_out:
+    $extends: templates.cutout_point
+    $args: [toggle, toggle_cutout_shift, 0]
+  reset_cutout_out:
+    $extends: templates.cutout_point
+    $args: [reset, 0, reset_cutout_shift]
+
+  bat_conn:
+    $extends: templates.part
+    $args: [bat_conn]
+    anchor.ref: mcu
+
+  trackpoint:
+    $extends: templates.part
+    $args: [tp]
+    anchor:
+      aggregate.parts: [matrix_c5_r1, matrix_c4_r1, matrix_c4_r2]
+  trackpoint_reset:
+    $extends: templates.part
+    $args: [tp_reset]
+    anchor.ref: matrix_c5_r2
+  trackpoint_ffc:
+    $extends: templates.part
+    $args: [tp_ffc]
+    anchor.ref: matrix_c5_r2
+
+  # -------------- Mounting Holes -------------- #
+  hole_top_left:
+    key:
+      tags: { hole: true }
+      width: hole_size
+      height: hole_size
+    anchor:
+      aggregate.parts: [matrix_c1_r1, matrix_c1_r1, matrix_c2_r1, matrix_c2_r2]
+
+  # Pins the inner top corner under the display and MCU island.
+  hole_top_right:
+    key.$extends: points.zones.hole_top_left.key
+    anchor:
+      aggregate.parts: [matrix_c4_r1, matrix_c5_r1]
+      shift: [hole_top_right_shift_x, hole_top_right_shift_y]
+
+  hole_thumb_left:
+    key.$extends: points.zones.hole_top_left.key
+    anchor:
+      aggregate.parts: [thumb_out, thumb_in]
+      shift: [0, hole_thumb_shift]
+
+# ---------------------------------------------- #
+#                    OUTLINES                    #
+# ---------------------------------------------- #
+outlines:
+  # --------------- Key Geometry --------------- #
+  # Prototype perimeter using what: path (line + arc):
+  # - Keeps TGL (c1_r1), RST (c1_r2), PWR (c5_r1), and MCU USB edges flush.
+  # - Smooths upper keywell stagger with an arc and eliminates the OLED bulge.
+  _key_plate:
+    - what: path
+      segments:
+        # Left outer wall + top of c1_r1 (keeps RST and TGL flush),
+        # then climbs outside c2_r1 top-left to clear the 5-trace top bus.
+        - type: line
+          points:
+            - ref: matrix_c1_r2
+              shift: [-key_pad_xo, -key_pad_yo - 2]
+            - ref: matrix_c1_r1
+              shift: [-key_pad_xo, key_pad_yo]
+            - ref: matrix_c1_r1
+              shift: [key_pad_xo - 1.5, key_pad_yo]
+            - ref: matrix_c2_r1
+              shift: [-key_pad_xo - 0.5, key_pad_yo + 0.5]
+        # Smooth arc over the staggered upper keywell (clears c2/c3/c4 + H2).
+        - type: arc
+          points:
+            - ref: matrix_c3_r1
+              shift: [0, key_pad_yo + 2.0]
+            - ref: matrix_c4_r1
+              shift: [key_pad_xo + 3.0, key_pad_yo + 0.5]
+        # Step down clear of the H2 bus to PWR flush edge + MCU USB-C wall.
+        - type: line
+          points:
+            - ref: matrix_c5_r1
+              shift: [-key_pad_xo + 5.0, key_pad_yo]
+            - ref: matrix_c5_r1
+              shift: [key_pad_xo + 1.3(key_size_x), key_pad_yo]
+            - ref: matrix_c5_r2
+              shift: [key_pad_xo + 1.3(key_size_x), -key_pad_yo - 6.0]
+        # Gentle concave arc below OLED clearing CONN1 and thumb_in (S15).
+        - type: arc
+          points:
+            - ref: thumb_in
+              shift: [key_pad_xo + 3.5, key_pad_yo + 0.5]
+            - ref: thumb_in
+              shift: [key_pad_xo, -key_pad_yo]
+        # Straight thumb bottom, then arc past c2_r3 back to c1_r2 (RST).
+        - type: line
+          points:
+            - ref: thumb_out
+              shift: [-key_pad_xo, -key_pad_yo]
+        - type: arc
+          points:
+            - ref: matrix_c2_r3
+              shift: [-key_pad_xo - 1.0, -key_pad_yo - 0.5]
+            - ref: matrix_c1_r2
+              shift: [-key_pad_xo, -key_pad_yo - 2]
+
+  _key_caps:
+    # Key outline minus .5mm to show overlapping keys.
+    - what: rectangle
+      bound: false
+      size: [key_cap_x, key_cap_y]
+      where: key
+
+  _key_cutouts:
+    - what: rectangle
+      bound: false
+      size: [key_switch_cutout_x, key_switch_cutout_y]
+      where: key
+
+  key_switches:
+    - what: choc_v1
+      where: key
+      adjust.rotate: key_rotate
+      operation: stack
+
+  # Keep hotswap socket unflipped on mirrored keys to match the PCB footprint.
+  _hotswap:
+    - what: choc_hotswap_socket
+      where: key
+      resist: true
+
+  # ------------- Board Components ------------- #
+  _mcu:
+    - what: mcu_xiao
+      where: mcu
+
+  _oled:
+    - what: display_nice_view
+      where: oled
+  _oled_screen:
+    - what: display_nice_view_screen
+      where: oled
+
+  _power:
+    - what: switch_smd_side
+      where: power
+
+  _toggle:
+    - what: switch_smd_side
+      where: toggle
+
+  _reset:
+    - what: reset_smd_side
+      where: reset
+
+  _jst:
+    - what: jstph
+      where: bat_conn
+
+  _diodes:
+    - what: diode_tht_sod123
+      where: key
+      operation: stack
+      adjust:
+        rotate: diode_matrix_rotate
+        shift: [diode_shift_x, diode_shift_y]
+
+  # ---------------- Trackpoint ---------------- #
+  _trackpoint:
+    - what: tp_mount
+      where: trackpoint
+      include_mounts: false
+      stick_radius: tp_hole_stick_r
+      cap_radius: tp_hole_cap_r
+  _tp_stick_hole:
+    - what: circle
+      where: trackpoint
+      radius: tp_hole_stick_r
+  _trackpoint_reset:
+    - what: tp_reset
+      where: trackpoint_reset
+  _trackpoint_ffc:
+    - what: conn_ffc_molex_12p
+      where: trackpoint_ffc
+      side: F
+
+  # Face outline groups, one per PCB side.
+  _components_f:
+    - ^key_switches
+    - ^_mcu
+    - ^_oled
+    - ^_trackpoint
+    - ^_trackpoint_reset
+  _components_b:
+    - ^_power
+    - ^_toggle
+    - ^_jst
+    - ^_reset
+    - ^_diodes
+    - ^_hotswap
+    - ^_trackpoint
+    - ^_trackpoint_ffc
+
+  # -------------- Mounting Holes -------------- #
+  _holes_screw:
+    - what: circle
+      where: hole
+      radius: hole_screw_r
+  _holes_standoff:
+    - what: circle
+      where: hole
+      radius: hole_standoff_r
+  _holes_mount:
+    - what: circle
+      where: hole
+      radius: hole_mount_r
+    - ^_holes_screw
+
+  _mount_holes:
+    - ^_holes_mount
+    - ^_tp_stick_hole
+
+  # --------------- Wall Cutouts --------------- #
+  # Wall cutouts use inner and outer outlines.
+  # The outer outline sits on a shifted point to cross the
+  # wall. Cases cut both outlines. Do not union them in 2D.
+  _mcu_cutout_inner:
+    $extends: templates.cutout_outline
+    $args: [mcu_xiao_usb, mcu, mcu_cutout_expand]
+  _mcu_cutout_outer:
+    $extends: templates.cutout_outline
+    $args: [mcu_xiao_usb, mcu_cutout_out, mcu_cutout_expand]
+  _power_cutout_inner:
+    $extends: templates.cutout_outline
+    $args: [switch_smd_side_actuator, power, power_cutout_expand]
+  _power_cutout_outer:
+    $extends: templates.cutout_outline
+    $args: [switch_smd_side_actuator, power_cutout_out, power_cutout_expand]
+  _toggle_cutout_inner:
+    $extends: templates.cutout_outline
+    $args: [switch_smd_side_actuator, toggle, toggle_cutout_expand]
+  _toggle_cutout_outer:
+    $extends: templates.cutout_outline
+    $args: [switch_smd_side_actuator, toggle_cutout_out, toggle_cutout_expand]
+  _reset_cutout_inner:
+    $extends: templates.cutout_outline
+    $args: [reset_smd_side_button, reset, reset_cutout_expand]
+  _reset_cutout_outer:
+    $extends: templates.cutout_outline
+    $args: [reset_smd_side_button, reset_cutout_out, reset_cutout_expand]
+
+  # ----------------- Battery ------------------ #
+  bat_cell:
+    - what: rectangle
+      size: [bat_cell_size_x, bat_cell_size_y]
+      adjust:
+        ref: matrix_c3_r2
+        shift: [bat_cell_shift_x, bat_cell_shift_y]
+        rotate: bat_cell_rotate
+
+  # ------------------- Panel ------------------ #
+  panel:
+    - name: _key_plate
+      fillet: 1.5
+
+  # --------------- Switch Plate --------------- #
+  switchplate:
+    - panel
+    - operation: subtract
+      name: _key_cutouts
+      fillet: 0.5
+    - -_holes_screw
+    - -_tp_stick_hole
+    - -_oled_screen
+
+  switchplate_cutout:
+    - _power
+    - _toggle
+    - _reset
+
+  # ------------- Case Perimeters -------------- #
+  case_perimeter:
+    - name: panel
+      expand: case_wall_thickness
+      fillet: 1.5
+
+  perimeter_preview:
+    - case_perimeter
+    - ^panel
+
+  # ------------- PCB Face Previews ------------ #
+  # Face previews reuse component outlines per PCB side.
+  _preview_base:
+    - panel
+    - ^_mount_holes
+    - ^_tp_stick_hole
+    - ^_key_cutouts
+    - ^_oled_screen
+
+  preview_back:
+    - ^_preview_base
+    - ^_components_b
+
+  preview_front:
+    - ^_preview_base
+    - ^_components_f
+    - ^_key_caps
+
+  demo_debug:
+    - panel
+    - ^_key_cutouts
+    - what: debug
+      where: true
+      operation: stack
+
+# ---------------------------------------------- #
+#                      PCB                       #
+# ---------------------------------------------- #
+pcbs:
+  *kb_name :
+    template: kb_board
+    params:
+      $extends: settings.board
+    outlines:
+      main.outline: panel
+      plate_top:
+        outline: switchplate
+        layer: Eco1.User
+      plate_bottom:
+        outline: panel
+        layer: Eco2.User
+    footprints:
+      # ---------------------------------------- #
+      #                FOOTPRINTS                #
+      # ---------------------------------------- #
+      # ----------------- MCU ------------------ #
+      mcu:
+        what: mcu_xiao_plus
+        where: mcu
+        params:
+          reversible: board_reversible
+
+          include_traces_vias: true
+          include_rst: true
+          include_swd_traces: true
+          include_battery_pads: true
+          include_battery_traces: true
+
+          # Left Side
+          D0: TGL_A
+          D11: TGL_B
+          D1: C1
+          D12: C2
+          D2: C3
+          D13: C4
+          D3: C5
+          D14: R1
+          D4: R2
+          D15: R3
+          # D5:
+          # BAT_LVL
+          D6: CS # nice!view SPI
+
+          # Right Side
+          # VBUS
+          GND: GND
+          V3_3: VCC
+          D10: MOSI # nice!view SPI
+          D19: SCK # nice!view SPI
+          D9: TPD # TrackPoint PS/2 data
+          D18: TPC # TrackPoint PS/2 clock
+          # D17:
+          D7: ""
+
+          # Reset
+          RST: RST
+
+          # Power
+          BAT_POS: RAW
+          BAT_NEG: GND
+          mcu_3dmodel_filename: "${KB_3DMODEL_DIR}/mcu_xiao_nrf52840_plus.step"
+          mcu_3dmodel_xyz_offset: [6.12, -1.735, 0.2]
+          mcu_3dmodel_xyz_rotation: [-90, 0, -90]
+
+      # ------------- OLED Display ------------- #
+      oled:
+        what: ceoloide/display_nice_view
+        where: oled
+        params:
+          reversible: board_reversible
+          include_traces: true
+          gnd_trace_width: 0.3
+          signal_trace_width: 0.25
+          # The crossover routes connect to the lower jumper row.
+          invert_jumpers_position: true
+          include_labels: true
+          invert_labels_position: true
+          MOSI: MOSI # DPD
+          SCK: SCK # DPC
+          CS: CS # DPE
+          niceview_3dmodel_filename: "${KB_3DMODEL_DIR}/display_nice_view.step"
+          niceview_3dmodel_xyz_offset: [0, 0, 4]
+          niceview_3dmodel_xyz_rotation: [0, 0, -90]
+      oled_gnd_route:
+        $extends: templates.component_route
+        $args: [oled, GND]
+        params.routes:
+          # Leave left F.Cu jumper pad and drop to B.Cu via.
+          - "f(-2.54, 19.35)(-2.0, 19.5)(-1.425, 19.65)v"
+          # Enter the B.Cu crossover lane from the via.
+          - "b(-1.425, 19.65)(-1.025, 19.575)"
+          # Cross the center span on B.Cu.
+          - "b(-1.025, 19.575)(0.975, 19.575)"
+          # Step around the right SCK via on B.Cu.
+          - "b(0.975, 19.575)(1.2, 19.675)(1.7, 19.675)"
+          # Join the right B.Cu jumper pad.
+          - "b(1.7, 19.675)(2.0, 19.525)(2.54, 19.35)"
+      oled_sck_route:
+        $extends: templates.component_route
+        $args: [oled, SCK]
+        params.routes:
+          # Leave right F.Cu jumper pad and drop to B.Cu via.
+          - "f(2.54, 19.35)(2.0, 19.2)(1.425, 19.05)v"
+          # Enter the B.Cu crossover lane from the via.
+          - "b(1.425, 19.05)(1.025, 19.125)"
+          # Cross the center span on B.Cu.
+          - "b(1.025, 19.125)(-0.975, 19.125)"
+          # Step around the left GND via on B.Cu.
+          - "b(-0.975, 19.125)(-1.2, 19.025)(-1.7, 19.025)"
+          # Join the left B.Cu jumper pad.
+          - "b(-1.7, 19.025)(-2.0, 19.175)(-2.54, 19.35)"
+      oled_cs_route:
+        $extends: templates.component_route
+        $args: [oled, CS]
+        params.routes:
+          # Leave left F.Cu jumper pad and drop to B.Cu via.
+          - "f(-5.08, 19.35)(-3.95, 19.35)v"
+          # Enter the outer B.Cu lane from the via.
+          - "b(-3.95, 19.35)(-3.35, 19.975)(-2.05, 19.975)"
+          # Step around the left GND via on B.Cu.
+          - "b(-2.05, 19.975)(-1.65, 20.275)(-1.15, 20.275)(-0.875, 20.05)"
+          # Cross the center span on B.Cu.
+          - "b(-0.875, 20.05)(0.825, 20.05)"
+          # Step around the right GND hump on B.Cu.
+          - "b(0.825, 20.05)(1.1, 20.13)(1.8, 20.13)(2.15, 19.975)"
+          # Run right to the outer turn on B.Cu.
+          - "b(2.15, 19.975)(3.35, 19.975)"
+          # Join the right B.Cu jumper pad.
+          - "b(3.35, 19.975)(3.875, 19.275)(5.08, 19.275)"
+      oled_mosi_route:
+        $extends: templates.component_route
+        $args: [oled, MOSI]
+        params.routes:
+          # Leave right F.Cu jumper pad and drop to B.Cu via.
+          - "f(5.08, 19.275)(4.35, 20.15)v"
+          # Enter the outer B.Cu lane from the via.
+          - "b(4.35, 20.15)(4.075, 20.425)(2.275, 20.425)"
+          # Step around the right CS hump on B.Cu.
+          - "b(2.275, 20.425)(2.0, 20.58)(1.0, 20.58)(0.7, 20.5)"
+          # Cross the center span on B.Cu.
+          - "b(0.7, 20.5)(-0.65, 20.5)"
+          # Step around the left CS hump on B.Cu.
+          - "b(-0.65, 20.5)(-0.875, 20.725)(-1.9, 20.725)(-2.2, 20.425)"
+          # Run left to the outer turn on B.Cu.
+          - "b(-2.2, 20.425)(-3.75, 20.425)"
+          # Join the left B.Cu jumper pad.
+          - "b(-3.75, 20.425)(-4.95, 19.275)(-5.08, 19.275)"
+
+      # ------------- Power Switch ------------- #
+      power:
+        what: ceoloide/power_switch_smd_side
+        where: power
+        params:
+          from: pos
+          to: RAW
+          side: F
+          reversible: board_reversible
+          invert_behavior: false
+          include_silkscreen: show_silkscreen
+          include_courtyard: show_courtyards
+          switch_3dmodel_filename: "${KB_3DMODEL_DIR}/power_switch_pcm12smtr.step"
+          switch_3dmodel_xyz_rotation: [-90, 0, -90]
+      power_pos_route:
+        $extends: templates.component_route
+        $args: [power, pos]
+        params:
+          width: 0.4
+          routes:
+            # Run from F.Cu pos pad to shared via.
+            - "f(-1.75, 2.25)(-0.65, 2.25)v"
+            # Return from shared via to B.Cu pos pad.
+            - "b(-0.65, 2.25)(-1.75, 2.25)"
+      power_raw_route:
+        $extends: templates.component_route
+        $args: [power, RAW]
+        params:
+          width: 0.4
+          routes:
+            # Run from F.Cu RAW pad to center via.
+            - "f(-1.75, -0.75)(-1.75, 0)v"
+            # Continue from center via to B.Cu RAW pad.
+            - "b(-1.75, 0)(-1.75, 0.75)"
+
+      # ------------- Toggle Switch ------------ #
+      toggle:
+        what: switch_smd_side
+        where: toggle
+        params:
+          side: F
+          reversible: board_reversible
+          include_traces_vias: true
+          include_bosses: true
+          include_silkscreen: show_silkscreen
+          include_courtyard: show_courtyards
+          label_a: "A"
+          label_b: "B"
+          A: TGL_A
+          B: TGL_B
+          C: GND
+          switch_3dmodel_filename: "${KB_3DMODEL_DIR}/power_switch_pcm12smtr.step"
+          switch_3dmodel_xyz_rotation: [-90, 0, -90]
+
+      # ------------- Reset Button ------------- #
+      reset:
+        what: ceoloide/reset_switch_smd_side #switch_reset
+        where: reset
+        params:
+          from: GND
+          to: RST
+          reversible: board_reversible
+          include_bosses: true
+          include_silkscreen: show_silkscreen
+          include_courtyard: show_courtyards
+          reset_switch_3dmodel_filename: "${KB_3DMODEL_DIR}/reset_switch_evq_p7a01p.step"
+          reset_switch_3dmodel_xyz_rotation: [-90, 0, 180]
+      reset_rst_route:
+        $extends: templates.component_route
+        $args: [reset, RST]
+        params.routes:
+          # Run from left F.Cu pad to center via.
+          - "f(-2.5, 0.8)(-0.75, 0.8)(0, 0.45)v"
+          # Continue from center via to right B.Cu pad.
+          - "b(0, 0.45)(0.75, 0.8)(2.5, 0.8)"
+      reset_gnd_route:
+        $extends: templates.component_route
+        $args: [reset, GND]
+        params.routes:
+          # Run from right F.Cu pad to center via.
+          - "f(2.5, -0.8)(0.75, -0.8)(0, -0.45)v"
+          # Continue from center via to left B.Cu pad.
+          - "b(0, -0.45)(-0.75, -0.8)(-2.5, -0.8)"
+
+      # -------- JST Battery Connector --------- #
+      bat_connector:
+        what: ceoloide/battery_connector_jst_ph_2
+        where: bat_conn
+        params:
+          reversible: board_reversible
+          include_traces: true
+          trace_width: 0.4
+          include_silkscreen: show_silkscreen
+          include_fabrication: true
+          include_courtyard: show_courtyards
+          BAT_P: pos
+          BAT_N: GND
+          battery_connector_3dmodel_filename: "${KB_3DMODEL_DIR}/battery_connector_jst_ph_2_s2b_ph_k.step"
+          battery_connector_3dmodel_xyz_offset: [-1, 0, 0]
+      bat_pos_route:
+        $extends: templates.component_route
+        $args: [bat_conn, pos]
+        params:
+          width: 0.4
+          routes:
+            # Run from left F.Cu pad to top via.
+            - "f(-1.0, 2.82)(0, 3.7)v"
+            # Continue from top via to right B.Cu pad.
+            - "b(0, 3.7)(1.0, 2.82)"
+      bat_gnd_route:
+        $extends: templates.component_route
+        $args: [bat_conn, GND]
+        params:
+          width: 0.3
+          routes:
+            # Run on B.Cu between JST1 pads to bottom via.
+            - "b(-1.0, 2.82)(0, 1.5)(0, -1.25)v"
+            # Return on F.Cu between JST1 pads to right pad.
+            - "f(0, -1.25)(0, 1.5)(1.0, 2.82)"
+
+      # ------------- Scrollwheel -------------- #
+      # scrollwheel:
+      #   what: scrollwheel #scrollwheel_minimal
+      #   where:
+      #     ref: matrix_c5_r1
+      #     shift: [1.1, 0.875]
+      #     rotate: 180
+      #   params:
+      #     reverse: true
+      #     from: C5
+      #     to: R1
+      #     A: SW1
+      #     B: GND
+      #     C: SW2
+      #     D: ''
+
+      # -------------- Trackpoint -------------- #
+      tp_stick:
+        what: trackpoint_mount
+        where:
+          ref: trackpoint
+          rotate: 180
+        params:
+          side: F
+          model: t460s
+          # reversible: false
+          include_mounting_holes: false
+          # include_pads: false # The FFC connector carries signals.
+          tp_cap_3dmodel_filename: "${KB_3DMODEL_DIR}/trackpoint_cap_red_t460s.step"
+          tp_cap_3dmodel_xyz_offset: [0, 0, 10.5]
+
+      tp_ffc:
+        what: conn_ffc_molex_12p
+        where: trackpoint_ffc
+        params:
+          # Bottom-contact FFC. Check the side with the ribbon.
+          # side: F
+          reversible: board_reversible
+          include_traces_vias: true
+          pin_1: VCC
+          pin_2: TPD
+          pin_3: TPR
+          pin_7: GND
+          pin_8: TPC
+          conn_3dmodel_filename: "${KB_3DMODEL_DIR}/conn_ffc_molex_12p_2005280120.step"
+          conn_3dmodel_xyz_offset: [0, 1.46, 0]
+          conn_3dmodel_xyz_rotation: [90, 0, 180]
+
+      tp_reset:
+        what: trackpoint_reset
+        where: trackpoint_reset
+        params:
+          side: F
+          reversible: board_reversible
+          components: 4
+          p_1: GND
+          p_2: TPR
+          p_3: VCC
+          p_4: TPR
+          p_5: VCC
+          p_6: TPD
+          p_7: VCC
+          p_8: TPC
+
+      # -------------- Board Text -------------- #
+      text_ref:
+        what: ceoloide/utility_text
+        where:
+          ref: thumb_out
+          shift: [28.4, 6.9]
+          rotate: 76
+        params:
+          side: B
+          mirrored: true
+          height: 0.7
+          width: 0.7
+          text: "$concat(meta.ref)"
+
+      # ------------- Key Switches ------------- #
+      # Hotswap Dimensions and Position:
+      # Size: 2.6 x 2.6
+      # Relative to Key Switch Center:
+      # Outer Pad: (±8.275, -3.75)
+      # Bottom Pad: (±3.275, -5.95)
+      key_switch:
+        what: ceoloide/switch_choc_v1_v2
+        where: key
+        adjust.rotate: key_rotate
+        params:
+          reversible: board_reversible
+          include_stabilizer_pad: false
+          from: "{{from_net}}"
+          to: "{{colrow}}"
+          switch_3dmodel_filename: "${KB_3DMODEL_DIR}/switch_choc_v1_v2_switch.step"
+          switch_3dmodel_xyz_offset: [0, 0, -2.05]
+          switch_3dmodel_xyz_rotation: [0, 180, 0]
+          hotswap_3dmodel_filename: "${KB_3DMODEL_DIR}/switch_choc_v1_v2_hotswap.step"
+          hotswap_3dmodel_xyz_offset: [10, -5.95, 0.6]
+          hotswap_3dmodel_xyz_rotation: [90, 0, 0]
+          keycap_3dmodel_filename: "${KB_3DMODEL_DIR}/{{keycap_model}}.step"
+          keycap_3dmodel_xyz_offset: [0, 0, -7.85]
+          keycap_3dmodel_xyz_rotation: "[180, 0, {{keycap_model_z}}]"
+
+      # ---------------- Diodes ---------------- #
+      diode_f:
+        $extends: templates.key_diode
+        $args: [F, 1]
+      diode_b:
+        $extends: templates.key_diode
+        $args: [B, -1]
+
+      # ------------ M2 Screw Holes ------------ #
+      holes_mount:
+        what: ceoloide/mounting_hole_plated
+        where: hole
+        #include_courtyard: false
+
+      # ---------------------------------------- #
+      #                  ROUTES                  #
+      # ---------------------------------------- #
+      # --------- Column Chains (From) --------- #
+      # Column chains carry strobe signals (`from` side).
+      key_fnet_top_start_route:
+        $extends: templates.from_net_route
+        where:
+          - /^matrix_.*_r[12]$/
+          - /^matrix_c4_r3$/
+          - /^thumb_/
+        params:
+          routes:
+            # Bend inside the pad onto the center-stabilizer lane.
+            - "$concat(presets.routes.key_hs_from_pad_r_up_knee)"
+            # Run straight up to the mid-key stabilizer junction.
+            - >-
+              $concat('b(', units.key_center_stab_x, ', 5.625)',
+                presets.routes.key_center_stab_mid)
+      key_fnet_top_mid_route:
+        $extends: templates.from_net_route
+        where:
+          - /^matrix_c[12]_r1$/
+          - /^matrix_.*_r2$/
+          - /^matrix_c4_r3$/
+          - /^thumb_/
+        params:
+          # Extend up to the upper center-stabilizer hub.
+          route: >-
+            $concat('b', presets.routes.key_center_stab_mid,
+              presets.routes.key_center_stab_hub)
+      key_fnet_r1_start_route:
+        $extends: templates.from_net_route
+        where: /^matrix_.*_r1$/
+        params:
+          routes:
+            # Bend inside r1 pad to center-stabilizer lane.
+            - >-
+              $concat('b', presets.routes.key_hs_from_pad_r, '(',
+                units.key_center_stab_x, ', 6.275)')
+            # Drop straight into the r2 center-stabilizer hub.
+            - >-
+              $concat('b(', units.key_center_stab_x, ', 6.275)(',
+                units.key_center_stab_x, ', 14.55)')
+      key_fnet_top_r1_end_route:
+        $extends: templates.from_net_route
+        where: /^matrix_c[12]_r1$/
+        params:
+          routes:
+            # Cross R1 F.Cu on B.Cu to a top column via.
+            - >-
+              $concat('b', presets.routes.key_center_stab_hub,
+                presets.routes.key_r1_top_via, 'v')
+            # Run parallel above R1 F.Cu to the front diode via.
+            - >-
+              $concat('f', presets.routes.key_r1_top_via, '(',
+                units.diode_via_x, ', -3.775)')
+      key_fnet_right_r1_start_route:
+        $extends: templates.from_net_route
+        where: /^matrix_c[3-5]_r1$/
+        params:
+          routes:
+            # Turn 45 deg above the right stabilizer pin hole.
+            - >-
+              $concat('b', presets.routes.key_center_stab_mid,
+                '(4.45, -1.5)')
+            # Run under the front diode to an inner column via.
+            - >-
+              $concat('b(4.45, -1.5)', presets.routes.key_r1_diode_via, 'v')
+      key_fnet_right_r1_end_route:
+        $extends: templates.from_net_route
+        where: /^matrix_c[34]_r1$/
+        params:
+          routes:
+            # Drop straight beside the right diode R1 F.Cu route.
+            - "$concat('f', presets.routes.key_r1_diode_via, '(8.65, 0.0)')"
+            # Turn 45 deg parallel to R1 F.Cu to the row exit.
+            - "f(8.65, 0.0)(10.5, 1.85)"
+      key_fnet_r2_start_route:
+        $extends: templates.from_net_route
+        where: /c[1-3]_r2/
+        params:
+          route: >-
+            $concat('b', presets.routes.key_hs_from_pad_r, '(8.25, 9.75)')
+      key_fnet_r2_mid_route:
+        $extends: templates.from_net_route
+        where: /c3_r2/
+        params:
+          routes:
+            # Drop vertically along the column gap.
+            - "b(8.25, 9.75)(8.25, 13.75)"
+            # Angle out to the shared column exit junction.
+            - >-
+              $concat('b(8.25, 13.75)(8.5, 17.75)',
+                presets.routes.col_r2_exit)
+      key_fnet_bottom_r3_start_route:
+        $extends: templates.from_net_route
+        where: /c[23]_r3/
+        params:
+          routes:
+            # Route below bottom hotswap hole on B.Cu.
+            - "$concat(presets.routes.key_fnet_hs_from_pad_r_down_start)"
+            # Run left below B.Cu pad 2 to the column gap.
+            - "b(-3.275, 5.625)(-9.625, 5.625)"
+      key_fnet_top_r3_end_route:
+        $extends: templates.from_net_route
+        where:
+          - /^matrix_c4_r3$/
+          - /^thumb_in$/
+        params:
+          # Turn 45 deg from the R3 lane to the key hub.
+          route: >-
+            $concat('b(1.95, -3.95)', presets.routes.key_center_stab_hub)
+      key_fnet_c1_c2_r3_end_route:
+        $extends: templates.from_net_route
+        where:
+          - [/c2/, /r3/]
+        params:
+          route: "b(-9.625, 5.625)(-10.207, 5.043)(-10.207, 3.943)"
+      key_fnet_c2_c3_r3_end_route:
+        $extends: templates.from_net_route
+        where:
+          - [/c3/, /r3/]
+        params:
+          routes:
+            # Turn up past c3_r3 pad 2 into the column gap.
+            - "b(-9.625, 5.625)(-10.45, 4.8)"
+            # Run up past c2_r3 diode via to c2_r2 exit.
+            - "b(-10.45, 4.8)(-10.45, -0.904)(-10.746, -1.2)"
+      key_fnet_c3_c4_r3_end_route:
+        $extends: templates.from_net_route
+        where:
+          - [/c3/, /r2/]
+        params:
+          routes:
+            # Drop 45 deg toward the R3 row corridor.
+            - "$concat('b', presets.routes.col_r2_exit, '(11.75, 20.75)')"
+            # Run horizontally above R3 to the c4_r3 elbow.
+            - "b(11.75, 20.75)(20.45, 20.75)"
+      key_fnet_thumb_out_start_route:
+        $extends: templates.from_net_route
+        where: /^thumb_out$/
+        params:
+          # Run straight up from the hub until under c4_r3.
+          route: >-
+            $concat('b', presets.routes.key_center_stab_hub, '(',
+              units.key_center_stab_x, ', -13.75)')
+      key_fnet_thumb_out_end_route:
+        $extends: templates.from_net_route
+        where:
+          - [/c4/, /r2/]
+        params:
+          routes:
+            # Wrap 45 deg around c4_r3 bottom-right corner.
+            - "b(5.744, 26.664)(7.05, 25.358)"
+            # Run straight up along c4_r3 right side inside R3.
+            - "b(7.05, 25.358)(7.05, 16.15)"
+            # Cut 45 deg above c4_r3 between C3 and R3 via.
+            - "b(7.05, 16.15)(3.275, 12.375)"
+            # Run straight up into c4_r2 hotswap pad center.
+            - >-
+              $concat('b(3.275, 12.375)',
+                presets.routes.key_hs_from_pad_r)
+      key_fnet_thumb_in_start_route:
+        $extends: templates.from_net_route
+        where: /^thumb_in$/
+        params:
+          # Run parallel above R3 to the thumb_in elbow.
+          route: "b(-6.917, -3.95)(1.95, -3.95)"
+      key_fnet_thumb_in_end_route:
+        $extends: templates.from_net_route
+        where:
+          - [/c5/, /r2/]
+        params:
+          routes:
+            # Drop below c5_r2 hotswap hole and run left to R3 lane.
+            - >-
+              $concat(presets.routes.key_hs_from_pad_r_down_knee,
+                '(-8.75, 7.825)(-9.75, 8.825)')
+            # Run straight down parallel to the R3 B.Cu route.
+            - "b(-9.75, 8.825)(-9.75, 22.299)"
+            # Miter onto line parallel above the M2-hole R3 arch.
+            - "b(-9.75, 22.299)(-8.602, 23.849)"
+            # Run parallel above and beside the M2-hole R3 arch.
+            - "b(-8.602, 23.849)(-4.773, 25.017)(-4.249, 28.504)"
+
+      # ----------- Row Chains (To) ------------ #
+      # Row chains carry read signals (`to` side).
+      key_tnet_left_start_route:
+        $extends: templates.to_net_route
+        where:
+          - /c[23]_r[12]/
+          - [/c3/, /r3/]
+        params:
+          routes:
+            # Step 45 deg from the left diode via to the pad edge.
+            - "$concat('f', presets.routes.diode_via_l, '(-8.0, -2.625)')"
+            # Run straight down along the left diode edge.
+            - "f(-8.0, -2.625)(-8.0, 0.05)"
+            # Exit 45 deg to the shared left row exit junction.
+            - "$concat('f(-8.0, 0.05)', presets.routes.row_exit_l)"
+      key_tnet_right_start_route:
+        $extends: templates.to_net_route
+        where:
+          - /c3/
+          - /c4_r[12]/
+        params:
+          routes:
+            # Step 45 deg from the right diode via to the pad edge.
+            - "$concat('f', presets.routes.diode_via_r, '(8.0, -2.625)')"
+            # Run straight down along the right diode edge.
+            - "f(8.0, -2.625)(8.0, 0.05)"
+            # Exit 45 deg to the shared right row exit junction.
+            - "$concat('f(8.0, 0.05)', presets.routes.row_exit_r)"
+      key_tnet_c1_c2_mid_route:
+        $extends: templates.to_net_route
+        where: /c2_r[12]/
+        params:
+          route: >-
+            $concat('f', presets.routes.row_exit_l, '(-10.0, 5.25)',
+              presets.routes.row_mid_c1c2)
+      key_tnet_c1_c2_r1_route:
+        $extends: templates.to_net_route
+        where:
+          - [/c2/, /r1/]
+        params:
+          route: >-
+            $concat('f', presets.routes.row_mid_c1c2, '(-13.60114, 8.749109)')
+      key_tnet_c1_c2_r2_route:
+        $extends: templates.to_net_route
+        where:
+          - [/c2/, /r2/]
+        params:
+          route: >-
+            $concat('f', presets.routes.row_mid_c1c2, '(-12.075914, 8.682516)')
+      key_tnet_c2_c3_r1_route:
+        $extends: templates.to_net_route
+        where:
+          - [/c3/, /r1/]
+        params:
+          route: >-
+            $concat('f', presets.routes.row_exit_l, '(-13.084905, 3.505685)')
+      key_tnet_c2_c3_r2_route:
+        $extends: templates.to_net_route
+        where:
+          - [/c3/, /r2/]
+        params:
+          route: >-
+            $concat('f', presets.routes.row_exit_l, '(-12.169026, 3.481702)')
+      key_tnet_c2_c3_r3_route:
+        $extends: templates.to_net_route
+        where:
+          - [/c3/, /r3/]
+        params:
+          route: >-
+            $concat('f', presets.routes.row_exit_l, '(-11.253147, 3.457719)')
+      key_tnet_c3_c4_end_route:
+        $extends: templates.to_net_route
+        where: /c3/
+        params:
+          route: >-
+            $concat('f', presets.routes.row_exit_r, '(11.0, 4.075)')
+      key_tnet_c4_c5_end_route:
+        $extends: templates.to_net_route
+        where: /c4_r[12]$/
+        params:
+          route: >-
+            $concat('f', presets.routes.row_exit_r, '(10.0, 5.25)(11.0, 7.675)')
+      key_tnet_thumb_out_start_route:
+        $extends: templates.to_net_route
+        where: /thumb_out/
+        params:
+          routes:
+            # Leave thumb_out diode via toward thumb_in.
+            - "$concat('f', presets.routes.diode_via_r, '(9.25, -6.0)')"
+            # Cross the thumb gap on F.Cu.
+            - "f(9.25, -6.0)(12.125, -5.75)"
+            # Enter the thumb_in left diode via.
+            - "f(12.125, -5.75)(13.25, -2.75)"
+      key_tnet_thumb_out_end_route:
+        $extends: templates.to_net_route
+        where:
+          - [/c4/, /r3/]
+        params:
+          routes:
+            # Step right from c4_r3 diode via onto B.Cu drop lane.
+            - "$concat('b', presets.routes.diode_via_r, '(7.986, -2.639)')"
+            # Drop straight on B.Cu to thumb_out F-diode via.
+            - "b(7.986, -2.639)(7.986, 20.503)"
+
+      # --------- Matrix Bus (to MCU) ---------- #
+      # Tight 0.475 mm pitch F.Cu bus from R1 keys to MCU1.
+      # Column nets (C1-C5)
+      net_c1_r1_c2_route:
+        $extends: templates.component_route
+        $args: [matrix_c2_r1, C1]
+        params:
+          routes:
+            # Climb from c1_r1 parallel beside c2_r1 R1.
+            - "f(-13.657791, 8.101582)(-11.6, 7.3)(-10.475, 5.1)"
+            # Follow c2_r1 R1 up to the top bus lane.
+            - "f(-10.475, 5.1)(-10.475, 1.85)(-8.475, -0.15)(-8.475, -3.45)"
+            # Turn 45 deg and run above C2 via across c2_r1.
+            - "f(-8.475, -3.45)(-7.5, -4.425)(7.3, -4.425)"
+      net_c1_r1_c3_route:
+        $extends: templates.component_route
+        $args: [matrix_c3_r1, C1]
+        params:
+          routes:
+            # Climb from c2_r1 parallel outside C2.
+            - "f(-13.352668, 2.217934)(-10.725, 1.0)(-8.975, -0.75)"
+            # Follow C2 up to the upper c3_r1 lane.
+            - "f(-8.975, -0.75)(-8.975, -3.275)(-8.0, -4.25)(8.6, -4.25)"
+            # Drop beside c3_r1 C2 and exit 45 deg to c4_r1.
+            - "f(8.6, -4.25)(9.775, -3.075)(9.775, -0.235)(12.485, 2.475)"
+      net_c1_r1_c4_route:
+        $extends: templates.component_route
+        $args: [matrix_c4_r1, C1]
+        params:
+          routes:
+            # Run across c4_r1 below the top-right mount hole.
+            - "f(-6.015, -4.725)(8.8, -4.725)"
+            # Drop beside c4_r1 C2 inside the board edge.
+            - "f(8.8, -4.725)(10.25, -3.275)(10.25, -0.43)(11.925, 1.245)"
+      net_c1_r1_end_route:
+        $extends: templates.component_route
+        $args: [matrix_c5_r1, C1]
+        params:
+          routes:
+            # Drop beside C2 into the c5_r1 PWR1 channel.
+            - "f(-6.575, -9.555)(-6.575, -6.3)(-5.475, -5.2)"
+            # Run under PWR1 and fan out to MCU1 C1.
+            - "f(-5.475, -5.2)(10.2, -5.2)(10.82, -4.58)(12.855, -4.58)"
+      net_c2_r1_c3_route:
+        $extends: templates.component_route
+        $args: [matrix_c3_r1, C2]
+        params:
+          routes:
+            # Climb from c2_r1 parallel beside c3_r1 R1.
+            - "f(-13.118924, 2.856576)(-10.425, 1.55)(-8.475, -0.4)"
+            # Follow R1 up to the inner c3_r1 lane.
+            - "f(-8.475, -0.4)(-8.475, -3.075)(-7.775, -3.775)(8.4, -3.775)"
+            # Drop beside c3_r1 C3 and exit 45 deg to c4_r1.
+            - "f(8.4, -3.775)(9.3, -2.875)(9.3, -0.03)(12.28, 2.95)"
+      net_c2_r1_c4_route:
+        $extends: templates.component_route
+        $args: [matrix_c4_r1, C2]
+        params:
+          routes:
+            # Run across c4_r1 between C1 and C3.
+            - "f(-6.22, -4.25)(8.6, -4.25)"
+            # Drop beside c4_r1 C3 and exit 45 deg to c5_r1.
+            - "f(8.6, -4.25)(9.775, -3.075)(9.775, -0.235)(11.45, 1.44)"
+      net_c2_r1_end_route:
+        $extends: templates.component_route
+        $args: [matrix_c5_r1, C2]
+        params:
+          routes:
+            # Drop beside C3 into the c5_r1 PWR1 channel.
+            - "f(-7.05, -9.36)(-7.05, -6.1)(-5.675, -4.725)"
+            # Run under PWR1 and fan out to MCU1 C2.
+            - "f(-5.675, -4.725)(9.75, -4.725)(11.165, -3.31)(12.455, -3.31)"
+      net_c3_r1_c4_route:
+        $extends: templates.component_route
+        $args: [matrix_c4_r1, C3]
+        params:
+          routes:
+            # Continue 45 deg from c3_r1 onto the c4_r1 lane.
+            - "f(-8.0, -5.35)(-6.425, -3.775)(8.4, -3.775)"
+            # Drop beside c4_r1 C4 and exit 45 deg to c5_r1.
+            - "f(8.4, -3.775)(9.3, -2.875)(9.3, -0.03)(10.975, 1.645)"
+      net_c3_r1_end_route:
+        $extends: templates.component_route
+        $args: [matrix_c5_r1, C3]
+        params:
+          routes:
+            # Drop beside C4 into the c5_r1 PWR1 channel.
+            - "f(-7.525, -9.155)(-7.525, -5.9)(-5.875, -4.25)"
+            # Run under PWR1 and fan out to MCU1 C3.
+            - "f(-5.875, -4.25)(9.3, -4.25)(11.51, -2.04)(12.855, -2.04)"
+      net_c4_r1_end_route:
+        $extends: templates.component_route
+        $args: [matrix_c5_r1, C4]
+        params:
+          routes:
+            # Drop from c4_r1 beside R1 into the c5_r1 lane.
+            - "f(-8.0, -8.95)(-8.0, -5.7)(-6.075, -3.775)"
+            # Run above R1 and fan out to MCU1 C4.
+            - "f(-6.075, -3.775)(8.85, -3.775)(11.855, -0.77)(12.455, -0.77)"
+      net_c5_r1_end_route:
+        $extends: templates.component_route
+        $args: [matrix_c5_r1, C5]
+        params:
+          # Drop 45 deg from the c5_r1 via to MCU1 C5.
+          route: >-
+            $concat('f', presets.routes.key_r1_diode_via,
+              '(10.65, 0.5)(12.855, 0.5)')
+      # Row nets (R1-R3)
+      net_r1_mcu_route:
+        $extends: templates.component_route
+        $args: [matrix_c5_r1, R1]
+        params:
+          routes:
+            # Step 45 deg from the right diode via to the pad edge.
+            - "$concat('f', presets.routes.diode_via_r, '(8.0, -2.625)')"
+            # Drop beside the diode and fan out to MCU1 R1.
+            - "f(8.0, -2.625)(8.0, 0.05)(9.72, 1.77)(12.455, 1.77)"
+
+      # -------- Control Bus (to MCU) ---------- #
+      # Tight 0.475 mm B.Cu bus (GND, RST, TGL_A, TGL_B) to MCU1.
+      # Ground net (GND)
+      net_gnd_c1_r2_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c1_r1, GND]
+        params:
+          routes:
+            # Climb from RST1 pad 1 along c1 left edge on F.Cu.
+            - "f(-2.62, 28.85)(-7.25, 28.85)(-9.2, 26.9)(-9.2, -3.5)"
+            # Bend 45 deg below TGL1 into TGL1 F.Cu GND pad.
+            - "f(-9.2, -3.5)(-8.15, -4.55)(-1.2, -4.55)(-0.75, -5.0)(-0.75, -6.735)"
+      net_gnd_c1_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c1_r1, GND]
+        params:
+          routes:
+            # Exit TGL1 up between bosses with 45 deg turns.
+            - "f(0, -6.735)(0, -9.1)(0.5, -9.6)(2.05, -9.6)"
+            # Hug upper mount pad on F.Cu and drop via to B.Cu.
+            - "f(2.05, -9.6)(2.9, -8.75)(4.75, -8.75)(5.55, -9.55)v"
+            # Run on B.Cu to c1_r1 top-right exit.
+            - "b(5.55, -9.55)(9.846, -9.55)"
+      net_gnd_c2_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c2_r1, GND]
+        params:
+          routes:
+            # Climb from c1_r1 onto the outer c2_r1 left lane.
+            - "b(-11.824042, 2.144091)(-9.9, 0.22)(-9.9, -4.85)"
+            # Hug c2_r1 top border above RST to c2_r1 exit.
+            - "b(-9.9, -4.85)(-8.9, -5.85)(8.127, -5.85)"
+      net_gnd_c3_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c3_r1, GND]
+        params:
+          routes:
+            # Climb from c2_r1 onto the outer c3_r1 lane.
+            - "b(-12.60138, 0.751604)(-9.9, -1.95)(-9.9, -4.2)"
+            # Hug c3_r1 top border above RST across the key.
+            - "b(-9.9, -4.2)(-8.9, -5.2)(8.8, -5.2)"
+            # Drop beside c3_r1 RST and exit 45 deg to c4_r1.
+            - "b(8.8, -5.2)(10.725, -3.275)(10.725, -0.625)(13.35, 2.0)"
+      net_gnd_c4_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c4_r1, GND]
+        params:
+          routes:
+            # Hug c4_r1 top border below H2 above RST.
+            - "b(-5.15, -5.2)(8.8, -5.2)"
+            # Drop beside c4_r1 RST inside the extended right edge.
+            - "b(8.8, -5.2)(10.725, -3.275)(10.725, -0.625)(12.4, 1.05)"
+      net_gnd_c5_r1_end_route:
+        $extends: templates.component_route
+        $args: [matrix_c5_r1, GND]
+        params:
+          routes:
+            # Drop into the c5_r1 PWR1 channel above RST.
+            - "b(-6.1, -9.75)(-6.1, -6.5)(-4.8, -5.2)(6.5, -5.2)"
+            # Climb 45 deg right of PWR1 above RST.
+            - "b(6.5, -5.2)(9.725, -8.425)(15.85, -8.425)"
+            # Drop 45 deg and cross to the GND via next to VIA RST.
+            - "b(15.85, -8.425)(16.525, -7.75)(22.35, -7.75)v"
+            # Cross over MCU1 on F.Cu and drop 45 deg to VIA GND.
+            - "f(22.35, -7.75)(24.89, -7.75)(28.06, -4.58)"
+      # Reset net (RST)
+      net_rst_c1_r2_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c1_r1, RST]
+        params:
+          routes:
+            # Climb from RST1 pad 2 beside GND along c1 left edge.
+            - "f(-2.62, 27.15)(-7.775, 27.15)(-8.725, 26.2)(-8.725, -3.2)"
+            # Pass below TGL1 on F.Cu and climb to the RST via.
+            - "f(-8.725, -3.2)(-7.85, -4.075)(0.2, -4.075)(0.675, -4.55)"
+            - "f(0.675, -4.55)(5.35, -4.55)(6.45, -5.65)(6.45, -8.35)(6.95, -8.85)v"
+            # Step onto the B.Cu lane below GND to c1_r1 exit.
+            - "b(6.95, -8.85)(7.8, -8.85)(8.025, -9.075)(10.019, -9.075)"
+      net_rst_c2_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c2_r1, RST]
+        params:
+          routes:
+            # Climb from c1_r1 parallel inside GND.
+            - "b(-11.610302, 2.602206)(-9.425, 0.417)(-9.425, -4.575)"
+            # Hug c2_r1 top border below GND to c2_r1 exit.
+            - "b(-9.425, -4.575)(-8.625, -5.375)(8.309, -5.375)"
+      net_rst_c3_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c3_r1, RST]
+        params:
+          routes:
+            # Climb from c2_r1 parallel inside GND.
+            - "b(-12.39477, 1.216428)(-9.425, -1.753)(-9.425, -4.0)"
+            # Hug c3_r1 top border below GND across the key.
+            - "b(-9.425, -4.0)(-8.7, -4.725)(8.6, -4.725)"
+            # Drop beside c3_r1 TGL_A and exit 45 deg to c4_r1.
+            - "b(8.6, -4.725)(10.25, -3.075)(10.25, -0.43)(13.155, 2.475)"
+      net_rst_c4_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c4_r1, RST]
+        params:
+          routes:
+            # Hug c4_r1 top border between GND and TGL_A.
+            - "b(-5.345, -4.725)(8.6, -4.725)"
+            # Drop beside c4_r1 TGL_A and exit 45 deg to c5_r1.
+            - "b(8.6, -4.725)(10.25, -3.075)(10.25, -0.43)(11.925, 1.245)"
+      net_rst_c5_r1_end_route:
+        $extends: templates.component_route
+        $args: [matrix_c5_r1, RST]
+        params:
+          routes:
+            # Drop into the c5_r1 PWR1 channel below GND.
+            - "b(-6.575, -9.555)(-6.575, -6.3)(-5.0, -4.725)(6.8, -4.725)"
+            # Climb 45 deg right of PWR1 above MCU1 VBUS.
+            - "b(6.8, -4.725)(10.025, -7.95)(15.55, -7.95)"
+            # Drop 45 deg on B.Cu into MCU1 VIA RST.
+            - "b(15.55, -7.95)(16.447, -7.053)(21.36, -7.053)"
+      # Toggle nets (TGL_A, TGL_B)
+      net_tgl_a_c1_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c1_r1, TGL_A]
+        params:
+          routes:
+            # Step down toward lower mount pad on B.Cu from TGL1.
+            - "b(2.45, -8.07)(2.58, -8.2)(5.85, -8.2)"
+            # Clear the RST via and align on the B.Cu bus to c2_r1.
+            - "b(5.85, -8.2)(6.2, -7.85)(7.8, -7.85)(8.55, -8.6)(10.192, -8.6)"
+      net_tgl_a_c2_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c2_r1, TGL_A]
+        params:
+          routes:
+            # Climb from c1_r1 parallel inside RST.
+            - "b(-11.396561, 3.06032)(-8.95, 0.614)(-8.95, -4.3)"
+            # Hug c2_r1 top border below RST to c2_r1 exit.
+            - "b(-8.95, -4.3)(-8.35, -4.9)(8.492, -4.9)"
+      net_tgl_a_c3_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c3_r1, TGL_A]
+        params:
+          routes:
+            # Climb from c2_r1 parallel inside RST.
+            - "b(-12.187161, 1.6812)(-8.95, -1.556)(-8.95, -3.8)"
+            # Hug c3_r1 top border below RST across the key.
+            - "b(-8.95, -3.8)(-8.5, -4.25)(8.4, -4.25)"
+            # Drop beside c3_r1 TGL_B and exit 45 deg to c4_r1.
+            - "b(8.4, -4.25)(9.775, -2.875)(9.775, -0.235)(12.96, 2.95)"
+      net_tgl_a_c4_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c4_r1, TGL_A]
+        params:
+          routes:
+            # Hug c4_r1 top border between RST and TGL_B.
+            - "b(-5.54, -4.25)(8.4, -4.25)"
+            # Drop beside c4_r1 TGL_B and exit 45 deg to c5_r1.
+            - "b(8.4, -4.25)(9.775, -2.875)(9.775, -0.235)(11.45, 1.44)"
+      net_tgl_a_c5_r1_end_route:
+        $extends: templates.component_route
+        $args: [matrix_c5_r1, TGL_A]
+        params:
+          routes:
+            # Drop into the c5_r1 PWR1 channel below RST.
+            - "b(-7.05, -9.36)(-7.05, -6.1)(-5.2, -4.25)(7.25, -4.25)"
+            # Climb 45 deg right of PWR1 to the TGL_A via.
+            - "b(7.25, -4.25)(10.12, -7.12)v"
+            # Run straight on F.Cu into MCU1 D0.
+            - "f(10.12, -7.12)(12.855, -7.12)"
+      net_tgl_b_c1_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c1_r1, TGL_B]
+        params:
+          routes:
+            # Run right from TGL1 B.Cu bar below the mount pad.
+            - "b(1.95, -5.47)(6.5, -5.47)"
+            # Climb 45 deg onto the inner B.Cu bus lane to c2_r1.
+            - "b(6.5, -5.47)(9.155, -8.125)(10.365, -8.125)"
+      net_tgl_b_c2_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c2_r1, TGL_B]
+        params:
+          routes:
+            # Climb from c1_r1 hugging c2_r1 left diode on B.Cu.
+            - "b(-11.18282, 3.518435)(-8.475, 0.811)(-8.475, -4.025)"
+            # Hug c2_r1 top border above C2 via to c2_r1 exit.
+            - "b(-8.475, -4.025)(-8.075, -4.425)(8.675, -4.425)"
+      net_tgl_b_c3_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c3_r1, TGL_B]
+        params:
+          routes:
+            # Climb from c2_r1 hugging c3_r1 left diode on B.Cu.
+            - "b(-11.979553, 2.145971)(-8.475, -1.359)(-8.475, -3.6)"
+            # Hug c3_r1 top border above R1 across the key.
+            - "b(-8.475, -3.6)(-8.3, -3.775)(8.2, -3.775)"
+            # Drop beside c3_r1 C3 via and exit 45 deg to c4_r1.
+            - "b(8.2, -3.775)(9.3, -2.675)(9.3, -0.03)(12.755, 3.425)"
+      net_tgl_b_c4_r1_route:
+        $extends: templates.component_route
+        $args: [matrix_c4_r1, TGL_B]
+        params:
+          routes:
+            # Hug c4_r1 top border directly above R1.
+            - "b(-5.745, -3.775)(8.2, -3.775)"
+            # Drop beside c4_r1 C4 via and exit 45 deg to c5_r1.
+            - "b(8.2, -3.775)(9.3, -2.675)(9.3, -0.03)(10.975, 1.645)"
+      net_tgl_b_c5_r1_end_route:
+        $extends: templates.component_route
+        $args: [matrix_c5_r1, TGL_B]
+        params:
+          routes:
+            # Drop into the c5_r1 PWR1 channel directly above R1.
+            - "b(-7.525, -9.155)(-7.525, -5.9)(-5.4, -3.775)(8.05, -3.775)"
+            # Climb 45 deg right of PWR1 to the TGL_B via.
+            - "b(8.05, -3.775)(10.125, -5.85)v"
+            # Run straight on F.Cu into MCU1 D11.
+            - "f(10.125, -5.85)(12.455, -5.85)"
+
+      # ------------ Diode Routing ------------- #
+      diode_tnet_row_link_route:
+        $extends: templates.to_net_route
+        where: key
+        params:
+          routes:
+            # Bridge left diode via to center via on B.Cu.
+            - >-
+              $concat('b', presets.routes.diode_via_l,
+                presets.routes.diode_via_center, 'v')
+            # Bridge center via to right diode via on F.Cu.
+            - >-
+              $concat('f', presets.routes.diode_via_center,
+                presets.routes.diode_via_r)
+      diode_f_tnet_via_route:
+        $extends: templates.to_net_route
+        where: key
+        params:
+          # Connect right F.Cu diode pad to right via.
+          route: >-
+            $concat('f', presets.routes.diode_row_pad_r,
+              presets.routes.diode_via_r, 'v')
+      diode_b_tnet_via_route:
+        $extends: templates.to_net_route
+        where: key
+        params:
+          # Connect left B.Cu diode pad to left via.
+          route: >-
+            $concat('b', presets.routes.diode_row_pad_l,
+              presets.routes.diode_via_l, 'v')
+      diode_f_colrow_route:
+        $extends: templates.component_route
+        $args: [key, "{{colrow}}"]
+        params:
+          # Connect right F.Cu hotswap pad to front diode pad.
+          route: >-
+            $concat('f', presets.routes.key_hs_to_pad_r,
+              presets.routes.diode_colrow_pad_r)
+      diode_b_colrow_route:
+        $extends: templates.component_route
+        $args: [key, "{{colrow}}"]
+        params:
+          # Connect left B.Cu hotswap pad to back diode pad.
+          route: >-
+            $concat('b', presets.routes.key_hs_to_pad,
+              presets.routes.diode_colrow_pad_l)
+
+# ---------------------------------------------- #
+#                     CASES                      #
+# ---------------------------------------------- #
+cases:
+  switch_plate:
+    - name: switchplate
+      extrude: 1
+  bottom_plate:
+    - name: panel
+      extrude: 1
+    - name: _holes_standoff
+      extrude: 1
+      operation: subtract
+  _case_floor:
+    $extends: templates.case_floor
+    battery_clearance:
+      name: _jst
+      extrude: bat_conn_size_h
+      shift: [0, 0, pcb_bottom_z - bat_conn_size_h]
+      operation: subtract
+  _standoffs:
+    $extends: templates.case_standoffs
+  _case_wall:
+    outer:
+      name: case_perimeter
+      extrude: case_wall_size_h
+      shift: [0, 0, case_floor_thickness]
+    inner:
+      name: panel
+      extrude: case_wall_size_h
+      shift: [0, 0, case_floor_thickness]
+      operation: subtract
+    power_inner:
+      $extends: templates.cutout_part
+      $args: [_power_cutout_inner, power_size_h, pcb_bottom_z - power_size_h]
+    power_outer:
+      $extends: templates.cutout_part
+      $args: [_power_cutout_outer, power_size_h, pcb_bottom_z - power_size_h]
+    toggle_inner:
+      $extends: templates.cutout_part
+      $args: [_toggle_cutout_inner, toggle_size_h, pcb_bottom_z - toggle_size_h]
+    toggle_outer:
+      $extends: templates.cutout_part
+      $args: [_toggle_cutout_outer, toggle_size_h, pcb_bottom_z - toggle_size_h]
+    reset_inner:
+      $extends: templates.cutout_part
+      $args: [_reset_cutout_inner, reset_size_h, pcb_bottom_z - reset_size_h]
+    reset_outer:
+      $extends: templates.cutout_part
+      $args: [_reset_cutout_outer, reset_size_h, pcb_bottom_z - reset_size_h]
+    mcu_inner:
+      $extends: templates.cutout_part
+      $args: [_mcu_cutout_inner, case_wall_size_h, usb_bottom_z]
+    mcu_outer:
+      $extends: templates.cutout_part
+      $args: [_mcu_cutout_outer, case_wall_size_h, usb_bottom_z]
+
+  bottom_case:
+    - _case_floor
+    - _standoffs
+    - _case_wall
