@@ -413,6 +413,17 @@ presets:
       hole_screw_r: 1
       hole_standoff_r: 1.5
       hole_mount_r: 2.1
+    m2_5:
+      $extends: presets.screw_mount.default
+      hole_screw_r: 1.25
+      hole_standoff_r: 1.75
+      hole_mount_r: 2.35
+    m3:
+      $extends: presets.screw_mount.default
+      hole_screw_r: 1.5
+      hole_standoff_r: 2
+      hole_mount_r: 2.6
+
   # ------------------ Board ------------------- #
   board:
     t1_6:
